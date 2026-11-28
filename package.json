@@ -13,6 +13,6 @@
     "test": "pnpm -r test",
     "typecheck": "pnpm -r typecheck",
     "check": "pnpm typecheck && pnpm test && pnpm build",
-    "deploy": "pnpm --filter @scamshield/web build && firebase deploy --only hosting,firestore"
+    "deploy": "pnpm --filter @scamshield/web build && node scripts/check-no-secrets.mjs && firebase deploy --only hosting,firestore,remoteconfig"
   }
 }

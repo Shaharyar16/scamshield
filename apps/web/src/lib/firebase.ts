@@ -23,21 +23,30 @@ export const app = initializeApp({
   appId: env.VITE_FIREBASE_APP_ID,
 });
 
-// App Check. Debug provider when VITE_APPCHECK_DEBUG=true (judges accept debug tokens);
-// reCAPTCHA Enterprise when a site key exists. Must be set up before any AI call.
-const siteKey = env.VITE_RECAPTCHA_ENTERPRISE_SITE_KEY as string | undefined;
-const appCheckDebug = env.VITE_APPCHECK_DEBUG === "true" || !siteKey;
+// App Check. Must be set up before any AI call.
+// - Dev / extension: debug provider (VITE_APPCHECK_DEBUG=true + registered VITE_APPCHECK_DEBUG_TOKEN).
+// - Hosted: reCAPTCHA Enterprise when VITE_RECAPTCHA_ENTERPRISE_SITE_KEY is set.
+// - Hosted without a site key: App Check is NOT initialized (enforcement is off) — the debug token
+//   must never ship in a public bundle (apps/web/.env.production.local blanks it for builds).
+const siteKey = (env.VITE_RECAPTCHA_ENTERPRISE_SITE_KEY as string | undefined) || "";
+const appCheckDebug = env.VITE_APPCHECK_DEBUG === "true";
 if (appCheckDebug) {
   (self as unknown as { FIREBASE_APPCHECK_DEBUG_TOKEN: boolean | string }).FIREBASE_APPCHECK_DEBUG_TOKEN =
     (env.VITE_APPCHECK_DEBUG_TOKEN as string | undefined) || true;
 }
-export const appCheck = initializeAppCheck(app, {
-  provider: siteKey
-    ? new ReCaptchaEnterpriseProvider(siteKey)
-    : // Never called in debug mode; the SDK exchanges the debug token instead.
-      new CustomProvider({ getToken: () => Promise.reject(new Error("No App Check site key configured")) }),
-  isTokenAutoRefreshEnabled: true,
-});
+export type AppCheckMode = "recaptcha-enterprise" | "debug" | "off";
+export const appCheckMode: AppCheckMode = siteKey ? "recaptcha-enterprise" : appCheckDebug ? "debug" : "off";
+export const appCheck =
+  appCheckMode === "off"
+    ? null
+    : initializeAppCheck(app, {
+        provider: siteKey
+          ? new ReCaptchaEnterpriseProvider(siteKey)
+          : // Never called in debug mode; the SDK exchanges the debug token instead.
+            new CustomProvider({ getToken: () => Promise.reject(new Error("No App Check site key configured")) }),
+        isTokenAutoRefreshEnabled: true,
+      });
+if (appCheckMode === "off") console.info("App Check not initialized: no site key configured for this build.");
 
 export const auth = getAuth(app);
 export const ready = signInAnonymously(auth).catch((e) => console.warn("Anonymous sign-in failed", e));
