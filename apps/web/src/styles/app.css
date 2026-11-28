@@ -67,7 +67,8 @@ main:focus{outline:none}
 .site-foot .mark .seal{width:24px;height:24px;border-width:2px}
 .site-foot .mark .seal::after{inset:2.5px}
 .site-foot .mark .seal svg{width:11px;height:11px}
-.site-foot p{font-size:13.5px;color:var(--ink-3);margin-top:10px;max-width:520px}
+.site-foot p{font-size:13.5px;color:var(--ink-2);margin-top:10px;max-width:520px}
+.site-foot p + p{margin-top:6px}
 .site-foot ul{list-style:none;display:flex;flex-wrap:wrap;gap:8px 24px;font-size:14px}
 .site-foot ul a{color:var(--ink-2);text-decoration:none}
 .site-foot ul a:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
@@ -78,7 +79,13 @@ main:focus{outline:none}
   .site-foot ul a{display:inline-block;padding:6px 0}
 }
 
+/* ---------- larger text (privacy setting; full mode is Tier 3) ---------- */
+html[data-text-size="large"] body{font-size:18px}
+@media (min-width:1000px){ html[data-text-size="large"] .app-main{zoom:1.12} }
+
 /* ---------- small shared bits used by pages ---------- */
 .back-link{display:inline-flex;align-items:center;gap:6px;color:var(--ink-2);text-decoration:none}
 .back-link:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 .uth-status{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-top:20px;font-size:14.5px;color:var(--ink-2)}
+.bar .end .end-link{font-size:15px;color:var(--ink-2);text-decoration:none;white-space:nowrap}
+.bar .end .end-link:hover{color:var(--ink)}

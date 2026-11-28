@@ -1,5 +1,5 @@
 /** Public source repository (Apache-2.0). */
-export const REPO_URL = "https://github.com/Shaharyar16/scamshield";
+export const REPO_URL = (import.meta.env.VITE_REPO_URL as string | undefined) || "https://github.com/Shaharyar16/scamshield";
 
 /** Where "Install the extension" goes: the install section on the landing page. */
 export const INSTALL_PATH = "/#install";
@@ -18,6 +18,16 @@ export const MAIN_NAV: NavItem[] = [
   { to: "/community", label: "Scams this week" },
   { to: "/privacy", label: "Privacy" },
 ];
+
+/** Landing nav, as in docs/design/01-landing.html. "How it works" is an anchor on the landing page. */
+export const LANDING_NAV: NavItem[] = [
+  { to: "/#how", label: "How it works", end: true },
+  { to: "/community", label: "Scams this week" },
+  { to: "/privacy", label: "Privacy" },
+];
+
+/** Optional download link for the packed extension (a GitHub release asset). */
+export const EXTENSION_ZIP_URL = (import.meta.env.VITE_EXTENSION_ZIP_URL as string | undefined) || undefined;
 
 /** Extra pages, listed in the footer and the mobile menu. */
 export const MORE_NAV: NavItem[] = [

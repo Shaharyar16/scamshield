@@ -5,8 +5,11 @@
 // - Stale async results are ignored by comparing the check id (new check, or "Stop waiting").
 import {
   CloudDisabled,
+  PROMPT_VERSION,
   PrivacyViolation,
   analyzeHeuristics,
+  maskText,
+  truncateMasked,
   checkMessage,
   rulesOnlyVerdict,
   secondOpinion,
@@ -18,7 +21,7 @@ import {
   type SecondOpinion,
 } from "@scamshield/core";
 import type { CheckContext } from "./checkOptions";
-import { logCheck } from "./checkLog";
+import { logCheck, type CheckLogEntry } from "./checkLog";
 import { trackAdapters, type CallRecord, type StageName } from "./trackedAdapters";
 
 export type CheckPhase = "checking" | "done" | "error";
@@ -50,6 +53,8 @@ export interface CheckSession {
   opinionStartedAt?: number;
   /** The second opinion was started automatically (low confidence, Urdu script...). */
   opinionAuto?: boolean;
+  /** Check log entry id of this check (second opinions link to it). */
+  logId?: string;
   feedback?: { kind: "not_scam" | "is_scam"; at: number };
 }
 
@@ -58,6 +63,8 @@ export interface CheckDeps {
   getOptions: () => { opts: CheckOptions; context: CheckContext };
   /** Monotonic clock for latencies. */
   now?: () => number;
+  /** Cloud model names for the log (known once Firebase is loaded). */
+  cloudModels?: () => { hybrid?: string; cloud?: string };
 }
 
 const STORAGE_KEY = "scamshield.session.v1";
@@ -161,6 +168,8 @@ export async function startCheck(text: string, options: { userConfirmed?: boolea
   try {
     const adapters = trackAdapters(await d.loadAdapters(), {
       now,
+      cloudModels: d.cloudModels?.(),
+      guard: { text },
       onStart: (stage) => patch(id, { running: stage, attempted: [...(session?.id === id ? session.attempted : []), stage] }),
       onCall: (c) => calls.push(c),
     });
@@ -170,6 +179,8 @@ export async function startCheck(text: string, options: { userConfirmed?: boolea
     const kind: CheckErrorKind = e instanceof PrivacyViolation ? "privacy" : "unknown";
     patch(id, { phase: "error", error: kind, running: undefined });
     logCheck({
+      ...logMeta(text, [], opts, context),
+      signals: session.quick?.signals,
       kind: "check",
       stage: 0,
       source: "rules",
@@ -183,7 +194,11 @@ export async function startCheck(text: string, options: { userConfirmed?: boolea
     return;
   }
 
-  logCheck({
+  const entry = logCheck({
+    ...logMeta(text, output.names, opts, context),
+    signals: output.result.signals,
+    reason: output.result.reason,
+    language: output.result.language,
     kind: "check",
     stage: output.result.stage,
     source: output.result.source,
@@ -197,7 +212,7 @@ export async function startCheck(text: string, options: { userConfirmed?: boolea
   });
 
   if (session?.id !== id || session.quickOnly) return; // replaced, or the user stopped waiting
-  patch(id, { phase: "done", output, running: undefined });
+  patch(id, { phase: "done", output, running: undefined, logId: entry.id });
 
   if (shouldEscalate(output.result, opts)) void startOpinion({ auto: true });
 }
@@ -244,10 +259,18 @@ export function startOpinion(options: { auto?: boolean; userConfirmed?: boolean 
   const calls: CallRecord[] = [];
   const run = (async () => {
     try {
-      const adapters = trackAdapters(await d.loadAdapters(), { now, onCall: (c) => calls.push(c) }, "second-opinion");
       const out = s.output!;
+      const adapters = trackAdapters(
+        await d.loadAdapters(),
+        { now, cloudModels: d.cloudModels?.(), guard: { text: s.text, names: out.names }, onCall: (c) => calls.push(c) },
+        "second-opinion",
+      );
       const op = await secondOpinion(s.text, out.result, out.names, adapters, opts);
       logCheck({
+        ...logMeta(s.text, out.names, s.opts, s.context),
+        escalation: escalationOf(s, !!options.auto),
+        signals: out.result.signals,
+        parentId: s.logId,
         kind: "second-opinion",
         stage: 2,
         source: "cloud",
@@ -269,6 +292,10 @@ export function startOpinion(options: { auto?: boolean; userConfirmed?: boolean 
       patch(id, { opinionState: "error", opinionError: err });
       if (err !== "disabled" && err !== "needs_confirmation") {
         logCheck({
+          ...logMeta(s.text, s.output!.names, s.opts, s.context),
+          escalation: escalationOf(s, !!options.auto),
+          signals: s.output!.result.signals,
+          parentId: s.logId,
           kind: "second-opinion",
           stage: 2,
           source: "cloud",
@@ -286,6 +313,23 @@ export function startOpinion(options: { auto?: boolean; userConfirmed?: boolean 
   })();
   opinionInFlight = { id, promise: run };
   return run;
+}
+
+/** Masked, short preview + run metadata for the check log. Never the raw text. */
+function logMeta(text: string, names: readonly string[], opts: CheckOptions, ctx: CheckContext) {
+  return {
+    preview: truncateMasked(maskText(text, [...names]).masked, 80).text,
+    availability: ctx.modelStatus,
+    threshold: opts.escalationThreshold ?? 0.6,
+    promptVersion: PROMPT_VERSION,
+  };
+}
+
+function escalationOf(s: CheckSession, auto: boolean): CheckLogEntry["escalation"] {
+  const r = s.output!.result;
+  const threshold = s.opts.escalationThreshold ?? 0.6;
+  if (!auto) return { reason: "user_asked", threshold };
+  return { reason: r.language === "urdu" || r.language === "other" ? "language" : "low_confidence", threshold, confidence: r.confidence };
 }
 
 function isBusy(e: unknown): boolean {

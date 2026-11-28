@@ -1,0 +1,13 @@
+/* From docs/design/08-privacy.html (.cols, .col, .stay, .ask, .never). */
+.pcols{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:20px}
+.pcol{border-radius:14px;padding:24px 24px 20px}
+.pcol h2,.pcol h3{font-size:21px;display:flex;align-items:center;gap:10px}
+.pcol h2 svg,.pcol h3 svg{width:22px;height:22px;flex:none}
+.pcol p.l{font-size:14.5px;margin-top:4px}
+.pcol ul{list-style:none;margin-top:16px}
+.pcol li{padding:9px 0;border-top:1px solid;font-size:15px}
+.pcol.stay{background:var(--green-wash)} .pcol.stay h2,.pcol.stay h3,.pcol.stay p.l{color:var(--green)} .pcol.stay li{border-color:#C4E1CF}
+.pcol.ask{background:var(--cloud-wash)} .pcol.ask h2,.pcol.ask h3,.pcol.ask p.l{color:var(--cloud)} .pcol.ask li{border-color:#C8D8EE}
+.pcol.never{background:var(--surface);border:1px solid var(--line)} .pcol.never h2,.pcol.never h3,.pcol.never p.l{color:var(--red)} .pcol.never li{border-color:var(--line)}
+.pcols-note{font-size:14px;color:var(--ink-2);margin-top:14px;max-width:760px}
+@media (max-width:900px){ .pcols{grid-template-columns:minmax(0,1fr)} }

@@ -1,61 +1,133 @@
+// Landing page. Spec: docs/features/landing.md. Design: docs/design/01-landing.html.
+// Copy is deliberately more careful than the design: chats stay on the laptop, but a second opinion
+// (masked) can be sent; offline only works once Gemini Nano is ready; the extension isn't in a store.
+import { useEffect, useId, useState, type FormEvent } from "react";
+import { Link, useLocation, useNavigate } from "react-router";
 import { Button } from "../components/Button";
-import { ChromeIcon, LaptopIcon } from "../components/Icons";
+import { ChromeIcon, DownloadIcon, LaptopIcon } from "../components/Icons";
+import { PrivacyColumns } from "../components/PrivacyColumns";
 import { SourceTag } from "../components/SourceTag";
 import { Stamp } from "../components/Stamp";
-import { REPO_URL } from "../lib/links";
+import { useModelStatus } from "../hooks/useModelStatus";
+import { EXAMPLES } from "../lib/examples";
+import { EXTENSION_ZIP_URL, REPO_URL } from "../lib/links";
 import "./landing.css";
 
-// Landing page from docs/design/01-landing.html. Phase 2 adds the live "try it" box.
-// The example message is invented test data (0000 number block).
+const TRY_EXAMPLES = [
+  { label: "Fake prize", text: EXAMPLES.find((e) => e.id === "s01")!.text },
+  { label: "New number, send money", text: EXAMPLES.find((e) => e.id === "s04")!.text },
+  // fixture n09
+  { label: "Ordinary message", text: "Meeting moved to 3 PM in room 204. Agenda: sprint review and demo planning." },
+];
+
+/** Hand the text to the shared check session (loaded lazily, so the landing stays light) and open /check. */
+async function startFromLanding(text: string, go: (path: string) => void) {
+  await import("../hooks/useCheckSession"); // wires the real adapters
+  const { startCheck } = await import("../lib/checkSession");
+  void startCheck(text);
+  go("/check");
+}
+
+function ModelLine() {
+  const { status } = useModelStatus();
+  if (status === "available")
+    return (
+      <p className="model-line">
+        <SourceTag source="on-device" label="Gemini Nano is ready on this laptop" />
+      </p>
+    );
+  if (status === "downloading")
+    return (
+      <p className="model-line">
+        Gemini Nano is downloading on this laptop. You can still check messages now; names and numbers are masked first.
+      </p>
+    );
+  if (status === "unavailable")
+    return <p className="model-line">This browser can&rsquo;t run Gemini Nano. Checks will use the cloud with names and numbers masked.</p>;
+  if (status === "downloadable")
+    return (
+      <p className="model-line">
+        Gemini Nano isn&rsquo;t on this laptop yet. Until it is, checks use the cloud with names and numbers masked.
+      </p>
+    );
+  return null;
+}
+
 export default function LandingPage() {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [text, setText] = useState("");
+  const tryId = useId();
+
+  // Anchor links (#how, #try, #privacy, #install) move focus to the section heading.
+  useEffect(() => {
+    if (!location.hash) return;
+    const el = document.getElementById(location.hash.slice(1));
+    el?.querySelector<HTMLElement>("h2")?.focus({ preventScroll: true });
+  }, [location.hash, location.key]);
+
+  function onTry(e: FormEvent) {
+    e.preventDefault();
+    const t = text.trim();
+    if (!t) return;
+    void startFromLanding(t, navigate);
+  }
+
   return (
     <div className="landing">
       <section className="hero" aria-labelledby="hero-title">
         <div className="hero-copy">
           <h1 id="hero-title">Know it&rsquo;s a scam before you reply.</h1>
           <p className="lede">
-            ScamShield reads your WhatsApp and Gmail messages on your own laptop and warns you about fake prizes,
-            &ldquo;account blocked&rdquo; threats and urgent money requests. Your chats never leave your device.
+            ScamShield reads your WhatsApp and Gmail messages on your own laptop and warns you about fake prizes, &ldquo;account
+            blocked&rdquo; threats and urgent money requests. Your chats stay on your laptop; if a second opinion is needed,
+            names and numbers are masked first.
           </p>
           <div className="ctas">
             <Button to="/check">Check a message</Button>
             <Button to="/#install" variant="ghost" icon={<ChromeIcon />}>
-              Add to Chrome, it&rsquo;s free
+              Get the Chrome extension
             </Button>
           </div>
-          <p className="fine">Works offline. No account needed to start.</p>
+          <p className="fine">Free. No account needed to start.</p>
+          <ModelLine />
         </div>
 
-        <figure className="sheet" aria-label="Example: a fake prize message, stamped as a scam">
-          <div className="who">
-            <div className="av" aria-hidden="true">
-              +92
+        <div className="sheet-wrap">
+          <figure className="sheet" aria-label="Example of a scam message ScamShield caught">
+            <div className="who">
+              <div className="av" aria-hidden="true">
+                +92
+              </div>
+              <div>
+                <b>+92 311 0000482</b>
+                <span>Not in your contacts</span>
+              </div>
             </div>
-            <div>
-              <b>+92 311 0000482</b>
-              <span>Not in your contacts</span>
+            <div className="bub-wrap">
+              <p className="bub">
+                Congratulations! Your number has won Rs 50,000 in the BISP lucky draw. Send your CNIC number and the 6-digit
+                code we just sent you before 6 PM today to claim it.
+              </p>
+              <Stamp variant="scam" label="Fake prize message" rotate={-9} className="sheet-stamp" animate />
             </div>
-          </div>
-          <div className="bub-wrap">
-            <p className="bub">
-              Congratulations! Your number has won Rs 50,000 in the BISP lucky draw. Send your CNIC number and the
-              6-digit code we just sent you before 6 PM today to claim it.
-            </p>
-            <Stamp variant="scam" label="Fake prize message" rotate={-9} className="sheet-stamp" />
-          </div>
-          <figcaption className="note">
-            <h3>BISP never asks for codes or your CNIC over WhatsApp.</h3>
-            <p>Don&rsquo;t reply and don&rsquo;t share the code. Anyone with it can take over your accounts.</p>
-            <div className="where">
-              <LaptopIcon stroke="#1E7A4C" />
-              Checked on this laptop in 0.3 seconds. Nothing was sent anywhere.
-            </div>
-          </figcaption>
-        </figure>
+            <figcaption className="note">
+              <h3>BISP never asks for codes or your CNIC over WhatsApp.</h3>
+              <p>Don&rsquo;t reply and don&rsquo;t share the code. Anyone with it can take over your accounts.</p>
+              <div className="where">
+                <LaptopIcon stroke="#1E7A4C" />
+                Checked on this laptop. Nothing was sent anywhere.
+              </div>
+            </figcaption>
+          </figure>
+          <p className="sheet-caption">Example. Names and numbers are made up.</p>
+        </div>
       </section>
 
-      <section className="how" aria-labelledby="how-title">
-        <h2 id="how-title">How each message gets checked</h2>
+      <section className="how" id="how" aria-labelledby="how-title">
+        <h2 id="how-title" tabIndex={-1}>
+          How each message gets checked
+        </h2>
         <ol className="how-steps">
           <li className="step">
             <span className="n" aria-hidden="true">
@@ -69,7 +141,7 @@ export default function LandingPage() {
               2
             </span>
             <h3>A verdict on your laptop</h3>
-            <p>Gemini Nano decides if it&rsquo;s a scam. Free, private, and it keeps working offline.</p>
+            <p>Gemini Nano decides if it&rsquo;s a scam. Free, private, and once it&rsquo;s downloaded it keeps working offline.</p>
             <SourceTag source="on-device" label="On this laptop" />
           </li>
           <li className="step">
@@ -83,19 +155,106 @@ export default function LandingPage() {
         </ol>
       </section>
 
+      <section className="try card-sec" id="try" aria-labelledby="try-title">
+        <div className="sec-head">
+          <h2 id="try-title" tabIndex={-1}>
+            Try it with a message you got
+          </h2>
+          <p>Paste it below. It&rsquo;s checked on this laptop first, and it never goes in a link or a web address.</p>
+        </div>
+        <form className="try-form" onSubmit={onTry}>
+          <label htmlFor={tryId} className="vh">
+            The message you got
+          </label>
+          <textarea
+            id={tryId}
+            className="msg try-text"
+            rows={3}
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) onTry(e);
+            }}
+            placeholder={"Paste the message here, for example: Your parcel is held at customs…"}
+            spellCheck={false}
+          />
+          <div className="try-row">
+            <Button type="submit" aria-disabled={!text.trim()}>
+              Check this message
+            </Button>
+            {!text.trim() && <span className="try-hint">Paste a message first</span>}
+          </div>
+          <div className="try-examples">
+            <span>Or try an example:</span>
+            {TRY_EXAMPLES.map((ex) => (
+              <Button key={ex.label} variant="ghost" size="sm" onClick={() => void startFromLanding(ex.text, navigate)}>
+                {ex.label}
+              </Button>
+            ))}
+          </div>
+        </form>
+      </section>
+
+      <section className="promise" id="privacy" aria-labelledby="promise-title">
+        <div className="sec-head">
+          <h2 id="promise-title" tabIndex={-1}>
+            What stays on your laptop, and what doesn&rsquo;t
+          </h2>
+        </div>
+        <PrivacyColumns headingLevel={3} />
+        <p className="promise-link">
+          <Link to="/privacy">Read how privacy works</Link>
+        </p>
+      </section>
+
       <section className="install-cta" id="install" aria-labelledby="install-title">
-        <div>
-          <h2 id="install-title">Get the Chrome extension</h2>
+        <div className="sec-head">
+          <h2 id="install-title" tabIndex={-1}>
+            Get the Chrome extension
+          </h2>
           <p>
-            The extension checks new WhatsApp Web and Gmail messages as they arrive, on this laptop, and puts a warning
-            right under any scam. Download it from the project&rsquo;s GitHub page and load it in Chrome. The steps are
-            on that page.
+            The extension checks new WhatsApp Web and Gmail messages as they arrive, on this laptop, and puts a warning right
+            under any scam. It isn&rsquo;t in the Chrome Web Store yet, so it&rsquo;s installed by hand:
           </p>
         </div>
-        <Button href={REPO_URL} target="_blank" rel="noreferrer" variant="ghost" icon={<ChromeIcon />}>
-          Open the GitHub page
-          <span className="vh"> (opens in a new tab)</span>
-        </Button>
+        <ol className="install-steps">
+          <li className="step">
+            <span className="n" aria-hidden="true">
+              1
+            </span>
+            <p>Download the ScamShield extension (.zip) and unzip it.</p>
+          </li>
+          <li className="step">
+            <span className="n" aria-hidden="true">
+              2
+            </span>
+            <p>
+              Open <code>chrome://extensions</code> and switch on Developer mode.
+            </p>
+          </li>
+          <li className="step">
+            <span className="n" aria-hidden="true">
+              3
+            </span>
+            <p>Click Load unpacked and choose the unzipped folder.</p>
+          </li>
+        </ol>
+        <div className="install-acts">
+          {EXTENSION_ZIP_URL ? (
+            <Button href={EXTENSION_ZIP_URL} icon={<DownloadIcon />}>
+              Download the extension
+            </Button>
+          ) : (
+            <>
+              <p className="install-soon">The download link is coming soon. See the README on GitHub.</p>
+              <Button href={REPO_URL} target="_blank" rel="noreferrer" variant="ghost" icon={<ChromeIcon />}>
+                Open on GitHub
+                <span className="vh"> (opens in a new tab)</span>
+              </Button>
+            </>
+          )}
+          <p className="install-note">Needs Chrome 139 or newer on a laptop or desktop.</p>
+        </div>
       </section>
     </div>
   );

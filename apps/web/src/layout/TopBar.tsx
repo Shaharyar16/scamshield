@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import { NavLink, useLocation } from "react-router";
+import { Link, NavLink, useLocation } from "react-router";
 import { Button } from "../components/Button";
 import { Mark } from "../components/Brand";
 import { ChromeIcon, CloseIcon, MenuIcon } from "../components/Icons";
 import { ModelStatusChip } from "../components/ModelStatusChip";
-import { INSTALL_PATH, MAIN_NAV, MORE_NAV } from "../lib/links";
+import { INSTALL_PATH, LANDING_NAV, MAIN_NAV, MORE_NAV } from "../lib/links";
 
 const navClass = ({ isActive }: { isActive: boolean }) => (isActive ? "on" : undefined);
 
@@ -42,22 +42,39 @@ export function TopBar() {
     };
   }, [open]);
 
+  // The landing page has its own nav (docs/design/01-landing.html) and no model chip.
+  const landing = location.pathname === "/";
+  const nav = landing ? LANDING_NAV : MAIN_NAV;
+
   return (
     <header className="site-head">
       <div className="bar">
         <Mark />
         <nav className="nav" aria-label="Main">
-          {MAIN_NAV.map((n) => (
+          {nav.map((n) => (
             <NavLink key={n.to} to={n.to} end={n.end} className={navClass}>
               {n.label}
             </NavLink>
           ))}
         </nav>
         <div className="end">
-          <ModelStatusChip />
-          <Button to={INSTALL_PATH} variant="ghost" size="sm" className="install" icon={<ChromeIcon />}>
-            Install the extension
-          </Button>
+          {landing ? (
+            <>
+              <Link to="/check" className="end-link install">
+                Check a message
+              </Link>
+              <Button to={INSTALL_PATH} size="sm" className="install">
+                Get the extension
+              </Button>
+            </>
+          ) : (
+            <>
+              <ModelStatusChip />
+              <Button to={INSTALL_PATH} variant="ghost" size="sm" className="install" icon={<ChromeIcon />}>
+                Install the extension
+              </Button>
+            </>
+          )}
           <Button
             ref={menuBtn}
             variant="ghost"
@@ -75,7 +92,7 @@ export function TopBar() {
       <div id="site-menu" className="sheet-menu" ref={sheet} hidden={!open}>
         <nav aria-label="Main">
           <ul>
-            {[...MAIN_NAV, ...MORE_NAV].map((n) => (
+            {(landing ? [...LANDING_NAV, { to: "/check", label: "Check a message" }, ...MORE_NAV] : [...MAIN_NAV, ...MORE_NAV]).map((n) => (
               <li key={n.to}>
                 <NavLink to={n.to} end={n.end} className={navClass}>
                   {n.label}
@@ -84,12 +101,14 @@ export function TopBar() {
             ))}
           </ul>
         </nav>
-        <div className="sheet-status">
-          <span className="lbl">On-device model</span>
-          <ModelStatusChip />
-        </div>
-        <Button to={INSTALL_PATH} variant="ghost" className="install-full" icon={<ChromeIcon />}>
-          Install the extension
+        {!landing && (
+          <div className="sheet-status">
+            <span className="lbl">On-device model</span>
+            <ModelStatusChip />
+          </div>
+        )}
+        <Button to={INSTALL_PATH} variant={landing ? "primary" : "ghost"} className="install-full" icon={<ChromeIcon />}>
+          {landing ? "Get the extension" : "Install the extension"}
         </Button>
       </div>
     </header>

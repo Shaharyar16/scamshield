@@ -106,5 +106,16 @@ export function clearHood(): Promise<void>;
 - **Manual:** screenshots `under-the-hood-empty.png`, `under-the-hood-samples.png`, `under-the-hood-row-expanded-cloud.png`, `under-the-hood-downloading.png`, `under-the-hood-mobile.png`.
 
 ## 8. Status
-Core helpers ready 2026-11-29: `truncateMasked(..., 80)` for `preview`, `SIGNAL_LABEL` / `signalLabel(id)` for the signals column, `RulesReason` in `types.ts`. Page not started.
-Notes: depends on `db.ts` (history.md) and `remoteConfig.ts`. The `instrument()` wrapper should be used by every check call site from day one.
+
+**Built (2026-11-29, web-builder). Not committed by the builder.**
+
+Done (`apps/web/src/pages/UnderTheHoodPage.tsx`):
+- Status cards: Gemini Nano (ready / downloading % with progress bar / download button / unavailable with "Prompt API: found / not found. Chrome N."), App Check mode (`appCheckMode`: reCAPTCHA Enterprise / debug / off, with the cloud model names), Remote Config (all five keys, honestly labelled "built-in defaults", since RC isn't connected yet; `prompt_version` shows core's `PROMPT_VERSION`), This session (counts + split bar).
+- "How the hybrid routing works": stage 0 rules; stage 1 `ONLY_ON_DEVICE` (raw) or masked `PREFER_ON_DEVICE` with `response.inferenceSource`; stage 2 masked `ONLY_IN_CLOUD`; plus the two cloud guards.
+- Try a sample (n01, s03, s04 + explain) running the real pipeline; "Open it in Check a message".
+- Recent checks table (time, masked preview, furthest step with mini stamp, where it ran, SDK mode as code, time taken, bytes sent) with expandable rows: pipeline strip with skip reasons, signal chips, per-call lines (adapter · mode · inferenceSource · ms · bytes · model, failures), escalation reason, the masked payload box plus "Show the full prompt" (cloud-bound prompts only), meta line. Clear log with inline confirmation, offline banner, storage-unavailable note, "New" badge, polite announcements. Mobile rows become blocks.
+- Data: instead of `lib/hood.ts` + IndexedDB (owned by the history builder), the page reads `lib/checkLog.ts` (sessionStorage, newest 50, never raw text), extended with preview, signals, reason, language, escalation, availability, threshold, prompt version and parent links. Live across tabs of the same browser via BroadcastChannel `scamshield-hood`. `lib/trackedAdapters.ts` is the spec's `instrument()`: it records adapter / mode / inferenceSource / bytes / model, keeps prompts only for calls that went to the cloud, and acts as the **privacy tripwire** (refuses any runHybrid/runCloud prompt with a value from `maskText(text, names).map`, before the real call).
+- Verified: unit tests (`trackedAdapters.test.ts`: on-device call records no prompt and 0 bytes; hybrid provenance on_device vs in_cloud; tripwire refuses unmasked prompts and never calls the real adapter). In a normal Chrome tab with Nano: s03 → `ONLY_ON_DEVICE`, on_device, 14.9–18.3 s, 0 bytes; s04 → on-device verdict, then `ONLY_IN_CLOUD` second opinion (gemini-3.5-flash), 2.0 KB masked with `Person 1` / `Phone 1` / `Account 1`. In a DevTools tab (no Nano): s03 → `PREFER_ON_DEVICE` / in_cloud. Screenshots `under-the-hood-1440.png`, `under-the-hood-mobile-390.png`.
+
+Remaining: extension entries via the bridge; "Refresh values" once Remote Config is wired; screenshot-check entries (`runOnDeviceImage`).
+Known: a check run from a CDP-created tab didn't appear live in a DevTools-MCP tab (different browser contexts); tabs in the same context update live.

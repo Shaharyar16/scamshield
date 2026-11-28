@@ -1,0 +1,28 @@
+import { describe, expect, it } from "vitest";
+import { DEFAULT_SETTINGS, parseSettings, readSettings, writeSettings } from "./settings";
+import { buildCheckOptions } from "./checkOptions";
+import { DEFAULT_CONFIG } from "./config";
+
+describe("settings", () => {
+  it("falls back to defaults on corrupt JSON and ignores unknown keys / wrong types", () => {
+    expect(parseSettings("{not json")).toEqual(DEFAULT_SETTINGS);
+    const s = parseSettings(JSON.stringify({ askBeforeCloud: true, evil: 1, largeText: "yes" }));
+    expect(s.askBeforeCloud).toBe(true);
+    expect(s.largeText).toBe(false);
+    expect("evil" in s).toBe(false);
+  });
+
+  it("keeps choices in memory when storage is unavailable (node has no localStorage)", () => {
+    const r = writeSettings({ askBeforeCloud: true });
+    expect(r.persisted).toBe(false);
+    expect(readSettings().askBeforeCloud).toBe(true);
+    expect(typeof readSettings().updatedAt).toBe("number");
+    writeSettings({ askBeforeCloud: false });
+  });
+
+  it("maps cloudWhileDownloading to ask-first only while Nano isn't ready", () => {
+    const off = { ...DEFAULT_SETTINGS, cloudWhileDownloading: false };
+    expect(buildCheckOptions(DEFAULT_CONFIG, off, "downloading", true).opts.askBeforeCloud).toBe(true);
+    expect(buildCheckOptions(DEFAULT_CONFIG, off, "available", true).opts.askBeforeCloud).toBe(false);
+  });
+});

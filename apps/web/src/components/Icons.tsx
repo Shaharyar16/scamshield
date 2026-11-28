@@ -161,3 +161,9 @@ export const ChromeIcon = (p: IconProps) => (
     <path d="M3 9h18M6.5 7h.01M9 7h.01" />
   </Svg>
 );
+
+export const ChevronIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M9 6l6 6-6 6" />
+  </Svg>
+);

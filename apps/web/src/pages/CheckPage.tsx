@@ -399,7 +399,13 @@ function PendingSlip({
         <SourceTag source="rules" label="Quick look, no AI" />
       </div>
       <h2>{QUICK_TITLE[quick.verdict]}</h2>
-      <p className="quick-sub">This is a quick look for warning signs. Gemini Nano is reading the whole message now.</p>
+      <p className="quick-sub">
+        {cloud
+          ? "This is a quick look for warning signs. Gemini in the cloud is reading the masked message now."
+          : onDevice
+            ? "This is a quick look for warning signs. Gemini Nano is reading the whole message now."
+            : "This is a quick look for warning signs. The full check is starting."}
+      </p>
       {labels.length > 0 && (
         <ul className="signals" aria-label="Warning signs spotted">
           {labels.map((l) => (

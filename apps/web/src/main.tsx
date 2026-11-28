@@ -7,6 +7,10 @@ import "./styles/tokens.css";
 import "./styles/components.css";
 import "./styles/app.css";
 import { router } from "./router";
+import { applyTextSize, readSettings } from "./lib/settings";
+
+// Larger text (privacy settings) applies before first paint.
+applyTextSize(readSettings().largeText);
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

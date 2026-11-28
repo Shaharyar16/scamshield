@@ -32,8 +32,14 @@ async function devSimulate(adapters: ModelAdapters): Promise<ModelAdapters> {
 }
 
 // Real dependencies for the browser. Firebase is loaded lazily on the first check.
+let cloudModels: { hybrid?: string; cloud?: string } = {};
 configureCheckSession({
-  loadAdapters: async () => devSimulate((await import("../lib/firebase")).adapters),
+  loadAdapters: async () => {
+    const fb = await import("../lib/firebase");
+    cloudModels = { hybrid: fb.CLOUD_MODEL_FAST, cloud: fb.CLOUD_MODEL_DEEP };
+    return devSimulate(fb.adapters);
+  },
+  cloudModels: () => cloudModels,
   getOptions: () => buildCheckOptions(getConfig(), readSettings(), getModelStatus(), typeof navigator === "undefined" ? true : navigator.onLine),
 });
 

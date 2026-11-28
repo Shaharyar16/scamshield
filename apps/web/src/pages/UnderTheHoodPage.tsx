@@ -1,21 +1,568 @@
-import { GaugeIcon } from "../components/Icons";
-import { ModelStatusChip } from "../components/ModelStatusChip";
-import { PlaceholderPage } from "./PlaceholderPage";
+// /under-the-hood: makes the hybrid routing visible for judges. Spec: docs/features/under-the-hood.md.
+// Reads the masked-only check log (lib/checkLog.ts), live across tabs.
+import { Fragment, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { Link } from "react-router";
+import { PROMPT_VERSION } from "@scamshield/core";
+import { Button } from "../components/Button";
+import { ChevronIcon, CloudIcon, DownloadIcon, LaptopIcon } from "../components/Icons";
+import { MaskedText } from "../components/MaskedText";
+import { PageHeader } from "../components/PageHeader";
+import { SourceTag } from "../components/SourceTag";
+import { Stamp, variantFor } from "../components/Stamp";
+import { useOnline } from "../hooks/useCheckSession";
+import { useModelStatus } from "../hooks/useModelStatus";
+import { appCheckMode, CLOUD_MODEL_DEEP, CLOUD_MODEL_FAST } from "../lib/firebase";
+import { clearCheckLog, getCheckLog, logStorageAvailable, subscribeCheckLog, type CheckLogEntry } from "../lib/checkLog";
+import { startCheck, startOpinion, getSession } from "../lib/checkSession";
+import { getConfig } from "../lib/config";
+import { EXAMPLES } from "../lib/examples";
+import { readSettings } from "../lib/settings";
+import { VERDICT_STAMP, formatLatency, utf8Bytes } from "../lib/verdictLabels";
+import "./under-the-hood.css";
 
-// Placeholder. Tier 2: live log of recent checks for judges.
+const SAMPLES = {
+  ordinary: "ok see you at 5", // fixture n01
+  scam: EXAMPLES.find((e) => e.id === "s03")!.text,
+  family: EXAMPLES.find((e) => e.id === "s04")!.text,
+};
+
+const STEP_NAME = ["Quick look", "Verdict", "Second opinion"] as const;
+
+function useCheckLog() {
+  return useSyncExternalStore(subscribeCheckLog, getCheckLog, getCheckLog);
+}
+
+function fmtBytes(n: number) {
+  if (n === 0) return "0 bytes";
+  return n < 1000 ? `${n} bytes, masked` : `${(n / 1000).toFixed(1)} KB, masked`;
+}
+
+function sentBytes(e: CheckLogEntry): number {
+  const fromCalls = e.calls.reduce((s, c) => s + (c.bytesSent ?? 0), 0);
+  if (fromCalls) return fromCalls;
+  return e.maskedPayload ? utf8Bytes(e.maskedPayload) : 0;
+}
+
+function timeOf(at: number) {
+  return new Date(at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+}
+
 export default function UnderTheHoodPage() {
+  const log = useCheckLog();
+  const online = useOnline();
+  const persisted = useMemo(() => logStorageAvailable(), []);
+  const checks = log.filter((e) => e.kind === "check");
+  const counts = {
+    device: checks.filter((e) => e.source === "on-device").length,
+    cloud: checks.filter((e) => e.source === "cloud").length,
+    rules: checks.filter((e) => e.source === "rules").length,
+  };
+
+  // Polite announcement for new rows, at most once every 3 s.
+  const [announce, setAnnounce] = useState("");
+  const lastId = useRef(log[0]?.id);
+  const lastAt = useRef(0);
+  useEffect(() => {
+    const top = log[0];
+    if (!top || top.id === lastId.current) return;
+    lastId.current = top.id;
+    if (Date.now() - lastAt.current < 3000) return;
+    lastAt.current = Date.now();
+    const where = top.source === "on-device" ? "checked on this laptop" : top.source === "cloud" ? "checked in the cloud, masked" : "quick look only";
+    setAnnounce(`New ${top.kind === "second-opinion" ? "second opinion" : "check"}: ${VERDICT_STAMP[top.verdict]}, ${where}, ${formatLatency(top.latencyMs)}.`);
+  }, [log]);
+
   return (
-    <PlaceholderPage
-      title="Under the hood"
-      sub="How each check ran: which stage it reached, on this laptop or in the cloud, how long it took, and exactly what was sent."
-      icon={<GaugeIcon />}
-      emptyTitle="No checks in this session yet"
-      emptyBody="Check a message and each step will show up here, with the masked text that left the laptop, if any."
-    >
-      <div className="uth-status">
-        <span>On-device model on this browser</span>
-        <ModelStatusChip />
+    <div className="page uth">
+      <PageHeader title="Under the hood">
+        Every check, step by step: what ran, where it ran, and exactly what left this laptop. This log is kept only on this
+        laptop.
+      </PageHeader>
+      <p className="vh" role="status" aria-live="polite">
+        {announce}
+      </p>
+
+      {!online && (
+        <p className="uth-banner" role="status">
+          You&rsquo;re offline. Checks still run on this laptop; cloud steps will show as skipped.
+        </p>
+      )}
+
+      <div className="uth-cards">
+        <ModelCard />
+        <AppCheckCard />
+        <ConfigCard />
+        <section className="uth-card" aria-labelledby="c-session">
+          <h2 id="c-session">This session</h2>
+          <p className="big-num">
+            {checks.length} <span>{checks.length === 1 ? "check" : "checks"}</span>
+          </p>
+          <div className="split" aria-hidden="true">
+            {checks.length > 0 && (
+              <>
+                <i className="s-dev" style={{ width: `${(counts.device / checks.length) * 100}%` }} />
+                <i className="s-cloud" style={{ width: `${(counts.cloud / checks.length) * 100}%` }} />
+                <i className="s-rules" style={{ width: `${(counts.rules / checks.length) * 100}%` }} />
+              </>
+            )}
+          </div>
+          <p className="split-key">
+            <b>{counts.device}</b> checked on this laptop &middot; <b>{counts.cloud}</b> in the cloud, masked &middot;{" "}
+            <b>{counts.rules}</b> quick look only
+          </p>
+        </section>
       </div>
-    </PlaceholderPage>
+
+      <HowItWorks />
+
+      <Samples />
+
+      <section className="uth-log" aria-labelledby="log-title">
+        <div className="uth-log-head">
+          <h2 id="log-title">Recent checks</h2>
+          {log.length > 0 && <ClearLog />}
+        </div>
+        {!persisted && (
+          <p className="uth-note">This log can&rsquo;t be saved in this browser window, so it only shows checks from this visit.</p>
+        )}
+        {log.length === 0 ? (
+          <p className="uth-empty">
+            No checks yet in this browser. Run a sample above, or <Link to="/check">check a message</Link>.
+          </p>
+        ) : (
+          <LogTable entries={log} />
+        )}
+      </section>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+
+function ModelCard() {
+  const m = useModelStatus();
+  const settings = readSettings();
+  const pct = m.progress === null ? null : Math.round(m.progress * 100);
+  const promptApi = typeof (globalThis as { LanguageModel?: unknown }).LanguageModel !== "undefined";
+  const chrome = /Chrome\/(\d+)/.exec(navigator.userAgent)?.[1];
+  return (
+    <section className="uth-card" aria-labelledby="c-model">
+      <h2 id="c-model">Gemini Nano on this laptop</h2>
+      {m.status === "checking" && <p>Checking&hellip;</p>}
+      {m.status === "available" && (
+        <>
+          <SourceTag source="on-device" label="Ready" />
+          <p>Gemini Nano is ready. Messages are checked on this laptop.</p>
+        </>
+      )}
+      {m.status === "downloading" && (
+        <>
+          <p className="dl-pct">{pct === null ? "Downloading" : `Downloading ${pct}%`}</p>
+          <div className="uth-prog" role="progressbar" aria-label="Gemini Nano download" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct ?? undefined}>
+            <i style={{ width: `${pct ?? 30}%` }} className={pct === null ? "indet" : undefined} />
+          </div>
+          <p>
+            {settings.cloudWhileDownloading
+              ? "Until it’s ready, checks use the cloud with names and numbers masked."
+              : "Until it’s ready, checks use the quick look only."}
+          </p>
+        </>
+      )}
+      {m.status === "downloadable" && (
+        <>
+          <p>Gemini Nano hasn&rsquo;t been downloaded on this laptop yet.</p>
+          <Button size="sm" variant="ghost" icon={<DownloadIcon />} onClick={() => void m.startDownload()}>
+            Download Gemini Nano
+          </Button>
+          {m.error && <p className="uth-note">{m.error}</p>}
+        </>
+      )}
+      {m.status === "unavailable" && (
+        <>
+          <p>Gemini Nano isn&rsquo;t available in this browser.</p>
+          <p className="uth-detail">
+            Prompt API: {promptApi ? "found" : "not found"}.{chrome ? ` Chrome ${chrome}.` : ""}
+          </p>
+        </>
+      )}
+      <p className="uth-detail">
+        Checked with <code>LanguageModel.availability()</code>, every 5 s while downloading.
+      </p>
+    </section>
+  );
+}
+
+function AppCheckCard() {
+  const label =
+    appCheckMode === "recaptcha-enterprise"
+      ? "reCAPTCHA Enterprise"
+      : appCheckMode === "debug"
+        ? "Debug provider (development build)"
+        : "Off in this build";
+  const detail =
+    appCheckMode === "recaptcha-enterprise"
+      ? "Every Firebase AI Logic request carries an App Check token, so only this app can call Gemini through our project."
+      : appCheckMode === "debug"
+        ? "This development build uses a registered App Check debug token. The hosted build uses reCAPTCHA Enterprise when a site key is set."
+        : "No App Check site key was set for this build, so requests carry no App Check token.";
+  return (
+    <section className="uth-card" aria-labelledby="c-appcheck">
+      <h2 id="c-appcheck">App Check</h2>
+      <p className="kv-strong">{label}</p>
+      <p>{detail}</p>
+      <p className="uth-detail">
+        Cloud models: <code>{CLOUD_MODEL_FAST}</code> (masked verdicts), <code>{CLOUD_MODEL_DEEP}</code> (second opinions).
+      </p>
+    </section>
+  );
+}
+
+function ConfigCard() {
+  const c = getConfig();
+  const rows: Array<[string, string]> = [
+    ["escalation_threshold", String(c.escalationThreshold)],
+    ["cloud_escalation_enabled", String(c.cloudEscalationEnabled)],
+    ["scam_keywords_extra", JSON.stringify(c.extraKeywords)],
+    ["prompt_version", PROMPT_VERSION],
+    ["community_enabled", "true"],
+  ];
+  return (
+    <section className="uth-card" aria-labelledby="c-rc">
+      <h2 id="c-rc">Remote Config</h2>
+      <dl className="kv">
+        {rows.map(([k, v]) => (
+          <Fragment key={k}>
+            <dt>
+              <code>{k}</code>
+            </dt>
+            <dd>
+              <code>{v}</code>
+            </dd>
+          </Fragment>
+        ))}
+      </dl>
+      <p className="uth-detail">Source: built-in defaults. Remote Config isn&rsquo;t connected in this build yet.</p>
+    </section>
+  );
+}
+
+function HowItWorks() {
+  return (
+    <section className="uth-how" aria-labelledby="how-title">
+      <h2 id="how-title">How the hybrid routing works</h2>
+      <ol className="uth-stages">
+        <li>
+          <span className="n" aria-hidden="true">
+            1
+          </span>
+          <div>
+            <h3>Quick look, no model</h3>
+            <p>
+              <code>analyzeHeuristics()</code> scores links, money, urgency and requests for codes in a few milliseconds.
+              Ordinary chat stops here with <code>source: &quot;rules&quot;</code>.
+            </p>
+          </div>
+        </li>
+        <li>
+          <span className="n" aria-hidden="true">
+            2
+          </span>
+          <div>
+            <h3>Verdict, on this laptop when possible</h3>
+            <p>
+              If <code>LanguageModel.availability()</code> is <code>available</code>, the raw message goes only to a Firebase AI
+              Logic model created with <code>InferenceMode.ONLY_ON_DEVICE</code>. The SDK throws instead of falling back, and
+              the app also refuses any answer whose <code>inferenceSource</code> isn&rsquo;t on-device.
+            </p>
+            <p>
+              Otherwise names and numbers are masked first, and the masked text goes to <code>InferenceMode.PREFER_ON_DEVICE</code>.
+              The SDK&rsquo;s <code>response.inferenceSource</code> tells us where it really ran. Structured output uses{" "}
+              <code>responseConstraint</code> on-device and <code>responseJsonSchema</code> in the cloud.
+            </p>
+            <div className="uth-tags">
+              <SourceTag source="on-device" label="ONLY_ON_DEVICE: raw text, never leaves" />
+              <SourceTag source="cloud" label="PREFER_ON_DEVICE: masked text only" />
+            </div>
+          </div>
+        </li>
+        <li>
+          <span className="n" aria-hidden="true">
+            3
+          </span>
+          <div>
+            <h3>Second opinion, only if needed</h3>
+            <p>
+              When the laptop isn&rsquo;t sure (below <code>escalation_threshold</code>), the message isn&rsquo;t in English, or you
+              ask for &ldquo;Explain in detail&rdquo;, the masked text goes to <code>InferenceMode.ONLY_IN_CLOUD</code>. The real
+              names and numbers are put back into the answer on this laptop.
+            </p>
+            <div className="uth-tags">
+              <SourceTag source="cloud" label="ONLY_IN_CLOUD: masked text only" />
+            </div>
+          </div>
+        </li>
+      </ol>
+      <p className="uth-detail">
+        Every prompt that can reach the cloud passes two checks before it is sent: the core masking guard, and this app&rsquo;s
+        tripwire, which refuses the call if any value the masker found is still in the prompt.
+      </p>
+    </section>
+  );
+}
+
+function Samples() {
+  const [running, setRunning] = useState<null | string>(null);
+  const [done, setDone] = useState(false);
+  async function run(kind: keyof typeof SAMPLES) {
+    setRunning(kind);
+    setDone(false);
+    try {
+      await startCheck(SAMPLES[kind]);
+      if (kind === "family" && getSession()?.output) await startOpinion({ userConfirmed: true });
+    } finally {
+      setRunning(null);
+      setDone(true);
+    }
+  }
+  return (
+    <section className="uth-samples" aria-labelledby="samples-title">
+      <h2 id="samples-title">Try a sample</h2>
+      <p>Runs the real pipeline on an invented message. Each run adds a row to the log below.</p>
+      <div className="uth-sample-row">
+        <Button variant="ghost" size="sm" disabled={!!running} onClick={() => void run("ordinary")}>
+          Run an ordinary message
+        </Button>
+        <Button variant="ghost" size="sm" disabled={!!running} onClick={() => void run("scam")}>
+          Run a scam message
+        </Button>
+        <Button variant="ghost" size="sm" disabled={!!running} onClick={() => void run("family")} icon={<CloudIcon />}>
+          Run a family emergency and explain it
+        </Button>
+        {running && (
+          <span className="uth-running" role="status">
+            Running&hellip;
+          </span>
+        )}
+        {done && !running && <Link to="/check">Open it in Check a message</Link>}
+      </div>
+    </section>
+  );
+}
+
+function ClearLog() {
+  const [confirming, setConfirming] = useState(false);
+  const [cleared, setCleared] = useState(false);
+  if (cleared) return <span role="status">The log was cleared.</span>;
+  if (!confirming)
+    return (
+      <Button variant="ghost" size="sm" onClick={() => setConfirming(true)}>
+        Clear log
+      </Button>
+    );
+  return (
+    <span className="uth-confirm">
+      Clear the log on this laptop?
+      <Button size="sm" onClick={() => (clearCheckLog(), setCleared(true))}>
+        Clear log
+      </Button>
+      <Button variant="ghost" size="sm" onClick={() => setConfirming(false)}>
+        Keep it
+      </Button>
+    </span>
+  );
+}
+
+function modesOf(e: CheckLogEntry): string[] {
+  return [...new Set(e.calls.map((c) => c.mode))];
+}
+
+function LogTable({ entries }: { entries: readonly CheckLogEntry[] }) {
+  const [open, setOpen] = useState<string | null>(null);
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, []);
+  return (
+    <table className="uth-table">
+      <thead>
+        <tr>
+          <th scope="col">Time</th>
+          <th scope="col">Message</th>
+          <th scope="col">Furthest step</th>
+          <th scope="col">Where it ran</th>
+          <th scope="col" className="col-mode">
+            Mode
+          </th>
+          <th scope="col">Time taken</th>
+          <th scope="col" className="col-sent">
+            Sent
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {entries.map((e) => {
+          const isOpen = open === e.id;
+          const modes = modesOf(e);
+          return (
+            <Fragment key={e.id}>
+              <tr className={isOpen ? "open" : undefined}>
+                <td data-label="Time">
+                  <button type="button" className="row-toggle" aria-expanded={isOpen} aria-controls={`d-${e.id}`} onClick={() => setOpen(isOpen ? null : e.id)}>
+                    <ChevronIcon className={isOpen ? "rot" : undefined} />
+                    <span>{timeOf(e.at)}</span>
+                    <span className="vh"> details</span>
+                  </button>
+                  {now - e.at < 5000 && <span className="new-badge">New</span>}
+                </td>
+                <td className="col-msg" data-label="Message">
+                  {e.preview ? <MaskedText text={e.preview} /> : <span className="muted">Not recorded</span>}
+                </td>
+                <td data-label="Furthest step">
+                  <span className="step-cell">
+                    <Stamp variant={variantFor(e.verdict)} size="sm" />
+                    {STEP_NAME[e.stage]}
+                  </span>
+                </td>
+                <td data-label="Where it ran">
+                  <SourceTag source={e.source} label={e.source === "rules" ? "Quick look" : undefined} />
+                </td>
+                <td className="col-mode" data-label="Mode">
+                  {modes.length ? modes.map((m) => <code key={m}>{m}</code>) : <span className="muted">No model</span>}
+                </td>
+                <td data-label="Time taken">{formatLatency(e.latencyMs)}</td>
+                <td className="col-sent" data-label="Sent">
+                  {fmtBytes(sentBytes(e))}
+                </td>
+              </tr>
+              {isOpen && (
+                <tr className="detail-row" id={`d-${e.id}`}>
+                  <td colSpan={7}>
+                    <EntryDetail e={e} entries={entries} />
+                  </td>
+                </tr>
+              )}
+            </Fragment>
+          );
+        })}
+      </tbody>
+    </table>
+  );
+}
+
+const REASON_TEXT: Record<string, string> = {
+  ordinary: "Not needed: ordinary message",
+  on_device_unavailable: "Off: Gemini Nano isn’t ready and cloud checks are paused",
+  cloud_not_allowed: "Off: waiting for you to allow the cloud",
+  model_error: "Failed: the model didn’t give a usable answer",
+};
+
+function EntryDetail({ e, entries }: { e: CheckLogEntry; entries: readonly CheckLogEntry[] }) {
+  const opinion = e.kind === "check" ? entries.find((x) => x.parentId === e.id) : undefined;
+  const threshold = e.threshold ?? 0.6;
+  const steps: Array<{ reached: boolean; text: string }> = [
+    { reached: true, text: `${(e.signals ?? []).length} signals` },
+    e.kind === "second-opinion" || e.stage >= 1
+      ? { reached: true, text: e.kind === "second-opinion" ? "See the check row" : e.source === "on-device" ? "On this laptop" : "In the cloud, masked" }
+      : { reached: false, text: REASON_TEXT[e.reason ?? ""] ?? e.note ?? "Skipped" },
+    e.kind === "second-opinion"
+      ? { reached: true, text: "In the cloud, masked" }
+      : opinion
+        ? { reached: true, text: "See the second-opinion row" }
+        : {
+            reached: false,
+            text:
+              e.stage === 0
+                ? "Not reached"
+                : e.verdict === "safe"
+                  ? "Not needed: looks safe"
+                  : `Not needed: laptop was sure (${Math.round(e.confidence * 100)}%)`,
+          },
+  ];
+  const sent = e.maskedPayload;
+  const prompts = e.calls.filter((c) => c.prompt);
+  const esc = e.escalation;
+  return (
+    <div className="detail">
+      <ol className="pipe">
+        {steps.map((s, i) => (
+          <li key={i} className={s.reached ? "on" : "off"}>
+            <b>
+              {i + 1} {STEP_NAME[i]}
+            </b>
+            <span>{s.text}</span>
+          </li>
+        ))}
+      </ol>
+
+      {e.signals && e.signals.length > 0 && (
+        <div className="chips" aria-label="Stage 0 signals">
+          {e.signals.map((s) => (
+            <code key={s} className="chip">
+              {s}
+            </code>
+          ))}
+        </div>
+      )}
+
+      {e.calls.length > 0 && (
+        <ul className="calls">
+          {e.calls.map((c, i) => (
+            <li key={i}>
+              <code>{c.adapter ?? "call"}</code> &middot; <code>{c.mode}</code> &middot; {c.inferenceSource ?? "unknown"} &middot;{" "}
+              {c.ms} ms &middot; {fmtBytes(c.bytesSent ?? 0)}
+              {c.model ? (
+                <>
+                  {" "}
+                  &middot; <code>{c.model}</code>
+                </>
+              ) : null}
+              {!c.ok && <span className="failed"> &middot; Failed{c.error ? `: ${c.error}` : ""}</span>}
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {esc && (
+        <p className="esc">
+          {esc.reason === "user_asked"
+            ? "You asked for a second opinion."
+            : esc.reason === "language"
+              ? "Escalated because the message isn’t in English (Gemini Nano works best with English)."
+              : `Escalated because confidence ${Math.round((esc.confidence ?? 0) * 100)}% was below the threshold ${Math.round(esc.threshold * 100)}%.`}
+        </p>
+      )}
+
+      {sent ? (
+        <div className="box cloud">
+          <div className="cap">
+            <CloudIcon />
+            Sent to Gemini (masked)
+          </div>
+          <MaskedText text={sent} />
+          {prompts.length > 0 && (
+            <details className="prompt-details">
+              <summary>Show the full prompt</summary>
+              {prompts.map((c, i) => (
+                <pre key={i}>{c.prompt}</pre>
+              ))}
+            </details>
+          )}
+        </div>
+      ) : (
+        <div className="box local">
+          <div className="cap">
+            <LaptopIcon />
+            Stayed on your laptop
+          </div>
+          Nothing left this laptop for this check.
+        </div>
+      )}
+
+      <p className="meta">
+        Prompt version {e.promptVersion ?? PROMPT_VERSION} &middot; Threshold {threshold} &middot; Gemini Nano was {e.availability ?? "unknown"}{" "}
+        &middot; Model {e.calls.find((c) => c.model)?.model ?? (e.source === "on-device" ? "Gemini Nano" : e.source === "rules" ? "none" : "cloud")}
+      </p>
+    </div>
   );
 }

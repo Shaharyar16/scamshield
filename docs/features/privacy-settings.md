@@ -94,5 +94,14 @@ export function useSettings(): [Settings, (patch: Partial<Settings>) => void];
 - **Manual:** screenshots `privacy-default.png`, `privacy-mobile.png`, `check-ask-before.png`; DevTools Network shows no AI request during the ask-before state.
 
 ## 8. Status
-Not started.
-Notes: uses the existing core `askBeforeCloud` / `userConfirmed` / `cloudGate`; no core change needed. Design copy "They apply on every device you sign in on" was replaced because settings are local, not synced to an account.
+
+**Built (2026-11-29, web-builder). Not committed by the builder.**
+
+Done:
+- `/privacy` per 08-privacy: h1, sub, the three columns (shared `components/PrivacyColumns.tsx`), "Your choices" with four switches that save immediately (`role="switch"`, label/description linked, 44px hit area, focus ring offset 3px, "Saved" status for 2 s), the RC-paused note, the "can't run Gemini Nano" note under `cloudWhileDownloading` (shown live: this DevTools tab reports unavailable), storage-unavailable warning (choices then last for the tab, in memory), and the "Your history" row linking to `/history`.
+- `lib/settings.ts`: `loadSettings` / `saveSettings` (aliases of `readSettings` / `writeSettings`), `parseSettings` (defaults on corrupt JSON, unknown keys dropped), `updatedAt`, memory fallback, change subscription (also across tabs via the `storage` event), `applyTextSize()`; `hooks/useSettings.ts`. Larger text sets `<html data-text-size="large">` before first paint; for now that means a 1.12 zoom of the page content at ≥ 1000px and 18px body text (full mode is Tier 3).
+- Verified in Chrome: Space toggles a switch, "Saved" shows, the value persists in `localStorage["scamshield.settings.v1"]`, larger text applies without horizontal scroll. Ask-before-cloud end to end was verified on `/check` (zero Gemini requests until confirmed). Unit tests: `settings.test.ts`. Screenshots `privacy-1440.png`, `privacy-mobile-390.png`.
+
+Copy changes for honesty (beyond the design): sub line "…and only after names and numbers have been masked" (the design said "never anything that identifies a person", but an unusual name can be missed); "Your choices" sub "They're saved in this browser, for this website." + "The ScamShield extension keeps its own copy of these choices for now." (no bridge yet, so we can't say whether the extension is installed); the columns add "Messages checked while Gemini Nano isn't ready on this laptop" and a footnote about names.
+
+Remaining: the extension bridge (settings:get/set) and "Saved. Also updated in the ScamShield extension."; "Delete my history" opens `/history` but not its delete confirmation (owned by the history builder); the escalation "Get a second opinion / No thanks" prompt (with ask-first on, `/check` offers "Explain in detail" behind a confirmation dialog instead).

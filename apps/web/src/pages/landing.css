@@ -28,13 +28,39 @@
 .step p{font-size:14.5px;color:var(--ink-2);margin-top:4px}
 .step .tag{margin-top:10px}
 
-.install-cta{margin:48px 96px 0;padding:28px 32px;background:var(--surface);border:1px solid var(--line);border-radius:14px;display:flex;align-items:center;justify-content:space-between;gap:32px;scroll-margin-top:24px}
-.install-cta h2{font-size:22px}
-.install-cta p{font-size:15px;color:var(--ink-2);margin-top:6px;max-width:680px}
+/* sections added to the design: try box, privacy promise, install. Same quiet system. */
+.sheet-wrap{align-self:start}
+.sheet-caption{font-size:13.5px;color:var(--ink-2);margin-top:10px;text-align:right}
+.model-line{margin-top:14px;font-size:14.5px;color:var(--ink-2);max-width:520px}
+.card-sec,.promise,.install-cta{margin:56px 96px 0;scroll-margin-top:24px}
+.card-sec,.install-cta{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:30px 32px}
+.sec-head h2{font-size:28px}
+.sec-head h2:focus{outline:none}
+.sec-head p{font-size:16px;color:var(--ink-2);margin-top:8px;max-width:720px}
+.sec-head{margin-bottom:20px}
+.how h2:focus{outline:none}
+.try-text{min-height:0;height:auto;font-size:17px;line-height:1.6;padding:16px 18px;width:100%;display:block;resize:vertical;font-family:var(--sans);color:var(--ink);field-sizing:content;min-block-size:96px;max-height:320px}
+.try-row{display:flex;align-items:center;gap:12px;margin-top:14px;flex-wrap:wrap}
+.try-row .btn[aria-disabled="true"]{opacity:.45;cursor:not-allowed}
+.try-row .btn[aria-disabled="true"]:hover{background:var(--ink);border-color:var(--ink)}
+.try-hint{font-size:14px;color:var(--ink-2)}
+.try-examples{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.try-examples > span{font-size:14px;color:var(--ink-2);margin-right:4px}
+.promise-link{margin-top:12px;font-size:15px}
+.promise-link a{color:var(--ink);font-weight:500;text-underline-offset:3px}
+.install-steps{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;margin-top:6px}
+.install-steps p{font-size:15px;color:var(--ink-2);padding-top:4px}
+.install-steps code{font-family:ui-monospace,Consolas,monospace;font-size:14px;background:var(--sunk);border-radius:4px;padding:1px 5px;color:var(--ink)}
+.install-acts{display:flex;align-items:center;flex-wrap:wrap;gap:12px 20px;margin-top:24px;padding-top:20px;border-top:1px solid var(--line)}
+.install-soon{font-size:15px;color:var(--ink)}
+.install-note{font-size:14px;color:var(--ink-2);flex-basis:100%}
 
 @media (max-width:1360px){
   .hero{padding:56px 48px 0;gap:48px;grid-template-columns:1fr 500px}
-  .how,.install-cta{margin-left:48px;margin-right:48px}
+  .how,.card-sec,.promise,.install-cta{margin-left:48px;margin-right:48px}
+  /* 1280: stamp sits fully below the bubble, never on the text */
+  .bub-wrap{margin-bottom:104px}
+  .sheet .sheet-stamp{bottom:-96px}
 }
 @media (max-width:1100px){
   .hero{grid-template-columns:1fr;min-height:0}
@@ -50,10 +76,15 @@
   .hero .ctas .btn{flex:1 1 100%;justify-content:center}
   .sheet{padding:20px 18px;min-height:0}
   .bub-wrap{margin-bottom:28px;display:flex;flex-direction:column}
+  .hero .ctas .btn{height:48px}
   .sheet .sheet-stamp{position:static;align-self:flex-end;margin:22px 14px 0}
   .note{margin-top:0}
   .how{margin:40px 16px 0}
   .how-steps{grid-template-columns:1fr;gap:24px}
-  .install-cta{margin:40px 16px 0;padding:22px 20px;flex-direction:column;align-items:stretch}
-  .install-cta .btn{justify-content:center}
+  .card-sec,.promise,.install-cta{margin:40px 16px 0}
+  .card-sec,.install-cta{padding:22px 18px}
+  .sec-head h2{font-size:24px}
+  .install-steps{grid-template-columns:minmax(0,1fr);gap:16px}
+  .install-acts .btn,.try-row .btn{flex:1 1 100%;justify-content:center}
+  .sheet-caption{text-align:left}
 }

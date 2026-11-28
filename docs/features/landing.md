@@ -80,5 +80,16 @@ New sections (try, privacy, install, footer) use the same quiet system: `--surfa
 
 ## 8. Status
 
-Not started.
-Notes: copy deviates from the design in three places for honesty (lede qualifier, "Get the Chrome extension" instead of "Add to Chrome", fine print without "Works offline"); logged for the orchestrator.
+**Built (2026-11-29, web-builder). Not committed by the builder.**
+
+Done:
+- Landing top bar variant (01-landing): How it works (`/#how`), Scams this week, Privacy; end: "Check a message" link + "Get the extension" button; no model chip on `/`. The mobile menu has the same items.
+- Hero with the honest lede ("Your chats stay on your laptop; if a second opinion is needed, names and numbers are masked first."), CTAs **Check a message** / **Get the Chrome extension**, fine print "Free. No account needed to start.", and a model status line (ready / downloading / not downloaded / unavailable).
+- Example sheet: invented s01 data, stamp lands once (reduced-motion aware), where line without a latency claim, caption "Example. Names and numbers are made up." At 1280 the stamp sits fully below the bubble; at 375 it is inline.
+- `#how` three steps ("once it's downloaded it keeps working offline"). `#try` box: textarea + **Check this message** (disabled hint "Paste a message first", Ctrl+Enter) + examples Fake prize (s01), New number, send money (s04), Ordinary message (n09). Submitting loads the check session lazily, starts the check and opens `/check` (no text in the URL). `#privacy` promise (shared `PrivacyColumns`) + "Read how privacy works". `#install` with the three steps, **Download the extension** from `VITE_EXTENSION_ZIP_URL` or the fallback "The download link is coming soon. See the README on GitHub." + **Open on GitHub**, and "Needs Chrome 139 or newer on a laptop or desktop." Footer: "ScamShield is open source (Apache-2.0). Built with Firebase AI Logic and Gemini Nano." + "View the code on GitHub".
+- Anchor links focus the section heading. Firebase stays out of the landing chunk (loaded lazily by the status line and the try box).
+- Verified in Chrome: 1440 and 390 (no horizontal scroll); try box with the courier message landed on `/check` with the check running; `/#try` focuses the heading. Screenshots `landing-1440.png`, `landing-mobile-390.png`, `landing-tryit.png`.
+
+Deviations: privacy test "sessionStorage contains no s04 values" no longer holds, because the orchestrator decided the current check is kept in sessionStorage (this tab only). The privacy columns add "Messages checked while Gemini Nano isn't ready on this laptop" to "Sent only when needed", plus a note that an unusual name can be missed.
+
+Remaining: `VITE_EXTENSION_ZIP_URL` / `VITE_REPO_URL` need documenting in the root `.env.example` (outside the web scope); `public/og.png`; Lighthouse run on the hosted build; component tests.

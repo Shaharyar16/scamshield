@@ -47,6 +47,12 @@ button.toggle:disabled{opacity:.45;cursor:not-allowed}
 .opt label{cursor:pointer}
 .opt b{font-weight:500;font-size:15.5px;display:block}
 .opt label span{display:block;font-size:14px;color:var(--ink-2)}
+.opt label .opt-note{margin-top:6px;font-size:13.5px;color:var(--ink);background:var(--sunk);border-radius:8px;padding:8px 10px}
+.opt-end{display:inline-flex;align-items:center;gap:12px;flex:none}
+.opt-status{font-size:13.5px;color:var(--green);font-weight:500;min-width:0}
+/* 44px hit area around the 38x22 switch */
+button.toggle::before{content:"";position:absolute;inset:-11px -4px}
+button.toggle:focus-visible{outline-offset:3px}
 @media (max-width:560px){ .opt{gap:16px} }
 
 /* ---------- meter (02-scan .sure) ---------- */
