@@ -10,9 +10,10 @@
   },
   "scripts": {
     "test": "vitest run",
-    "test:node": "node --experimental-strip-types --no-warnings test/core.test.ts",
+    "test:node": "node --experimental-strip-types --no-warnings test/run-node.ts",
     "typecheck": "tsc -p tsconfig.json",
-    "build": "echo core is consumed as source"
+    "build": "echo core is consumed as source",
+    "accuracy": "node --experimental-strip-types --no-warnings scripts/accuracy.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",

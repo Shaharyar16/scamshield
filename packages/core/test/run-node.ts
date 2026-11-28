@@ -1,0 +1,13 @@
+// Plain-Node runner: node --experimental-strip-types --no-warnings test/run-node.ts
+// Imports every test file (which queue their cases), then runs them. Vitest uses the same files directly.
+import { runQueued } from "./harness.ts";
+import "./heuristics.test.ts";
+import "./names.test.ts";
+import "./redact.test.ts";
+import "./prompts.test.ts";
+import "./router.test.ts";
+import "./privacy.test.ts";
+import "./accuracy.test.ts";
+
+const failed = await runQueued();
+if (failed) process.exitCode = 1;

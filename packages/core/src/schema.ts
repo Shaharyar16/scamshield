@@ -35,12 +35,15 @@ export const verdictSchema = {
 export const secondOpinionSchema = {
   type: "object",
   properties: {
+    verdict: { type: "string", enum: ["safe", "suspicious", "scam"] },
+    confidence: { type: "number" },
+    category: { type: "string", enum: [...CATEGORIES] },
     title: { type: "string" },
     explanation: { type: "string" },
     steps: { type: "array", items: { type: "string" } },
     reportTo: { type: "array", items: { type: "string" } },
   },
-  required: ["title", "explanation", "steps", "reportTo"],
+  required: ["verdict", "confidence", "category", "title", "explanation", "steps", "reportTo"],
 } as const;
 
 /** Screenshot check (image input, on-device). */

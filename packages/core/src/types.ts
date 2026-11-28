@@ -41,14 +41,30 @@ export interface CheckResult {
   stage: 0 | 1 | 2;
   /** The exact text that left the device, if any (always masked). */
   sentToCloud?: string;
+  /**
+   * Why a result came from the rules only (source "rules"). Unset when a model ran.
+   * - ordinary: plain chat, no model needed
+   * - on_device_unavailable: Nano not ready and the cloud is switched off (Remote Config)
+   * - cloud_not_allowed: Nano not ready and the user asked to be asked before any cloud call
+   *   (re-run with `userConfirmed: true` after they agree)
+   * - model_error: the model failed or returned unusable output
+   */
+  reason?: RulesReason;
 }
 
+export type RulesReason = "ordinary" | "on_device_unavailable" | "cloud_not_allowed" | "model_error";
+
 export interface SecondOpinion {
+  /** The cloud's own verdict; may correct the on-device one. */
+  verdict: Verdict;
+  /** 0..1 */
+  confidence: number;
+  category: ScamCategory;
   title: string;
   explanation: string;
   steps: string[];
   reportTo: string[];
-  /** Text after placeholders were swapped back on the client. */
+  /** The exact masked text that was sent to the cloud (placeholders, no personal data). */
   maskedPayload: string;
   latencyMs: number;
 }
@@ -81,6 +97,11 @@ export interface CheckOptions {
   extraKeywords?: string[];
   /** If true, the user wants to be asked before any cloud call. */
   askBeforeCloud?: boolean;
+  /**
+   * The user has just agreed to this one cloud call (e.g. tapped "Explain in detail" and confirmed).
+   * Overrides askBeforeCloud for this call only. Never overrides cloudEscalationEnabled === false.
+   */
+  userConfirmed?: boolean;
   /** Clock injection for tests. */
   now?: () => number;
 }

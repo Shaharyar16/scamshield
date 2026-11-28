@@ -1,6 +1,8 @@
 // Stage 0: instant, rule-based look at a message. No AI.
 // Goal: let ordinary chat skip the model entirely, and give the model hints.
 
+import type { Language, ScamCategory, Verdict } from "./types.ts";
+
 export interface HeuristicResult {
   /** 0..1, rough risk score */
   score: number;
@@ -9,6 +11,8 @@ export interface HeuristicResult {
   needsModel: boolean;
   /** Script-based language guess */
   script: "latin" | "arabic" | "mixed";
+  /** Cheap language guess: Urdu script, Roman Urdu (common function words) or English. */
+  language: Language;
 }
 
 const SUSPICIOUS_TLDS = [".top", ".xyz", ".site", ".click", ".info", ".live", ".buzz", ".online", ".shop", ".icu", ".cyou", ".rest", ".monster"];
@@ -17,31 +21,48 @@ const SHORTENERS = ["bit.ly", "tinyurl.com", "t.ly", "cutt.ly", "is.gd", "rb.gy"
 interface Rule {
   id: string;
   weight: number;
+  /** English / Roman Urdu pattern */
   re: RegExp;
+  /** Urdu-script pattern (no \b: it does not work for Arabic letters) */
+  ur?: RegExp;
 }
 
+const AMOUNT = String.raw`(?:rs\.?\s?\d|pkr|rupees?|\d{1,3}(?:,\d{3})+|\d+\s?(?:k|hazar|hazaar|lakh)\b)`;
+const PAY_VERB = String.raw`(?:send|transfer|pay|deposit|bhej(?:o|ein|dein|en|do|dain|diye)?|jama kar(?:ao|wa|wayein|wa dein)|kar dein)`;
+
 const RULES: Rule[] = [
-  { id: "credential_ask", weight: 0.35, re: /\b(otp|pin|password|passcode|verification code|6[- ]?digit code|4[- ]?digit|cvv|code (we )?(just )?sent|code you (receive|get)|login code)\b/i },
-  { id: "cnic_ask", weight: 0.3, re: /\b(cnic|id card|shanakhti)\b/i },
-  { id: "prize", weight: 0.3, re: /\b(congratulations|you have won|has won|winner|lucky draw|jackpot|prize|inaam|inam|qurandazi|qura andazi|jeet gaya|jeet gaye|mubarak ho)\b/i },
-  { id: "threat_block", weight: 0.3, re: /\b(blocked|suspended|deactivated|will be closed|band ho|legal action|fir will|police case)\b/i },
-  { id: "urgency", weight: 0.2, re: /\b(urgent(ly)?|immediately|right now|within \d+ ?(hours?|minutes?|hrs?)|in \d+ ?(hours?|minutes?)|today before|before \d+ ?(pm|am)|abhi|jaldi|foran|fori|aaj \d+ baje)\b/i },
-  { id: "money_request", weight: 0.25, re: /\b(send|transfer|pay|deposit|bhej(o|ein|dein|en)?|jama kar(ao|wa))\b[^.!?\n]{0,40}\b(rs\.?|pkr|rupees?|\d{1,3}(,\d{3})+)/i },
-  { id: "money_need", weight: 0.2, re: /\b(need|chahiye|zaroorat)\b[^.!?\n]{0,25}(rs\.?\s?\d|pkr|rupees|\d{1,3}(,\d{3})+)/i },
-  { id: "new_number", weight: 0.3, re: /\b(new number|naya number|mera number|phone (fell|broke|lost|is broken)|mine is broken|friend'?s phone|phone kho|lost my phone)\b/i },
-  { id: "dont_call", weight: 0.25, re: /\b(don'?t call|can'?t talk|call mat karo|baat nahi kar sakta)\b/i },
-  { id: "fee_to_release", weight: 0.25, re: /\b(customs|parcel|courier|delivery)\b[^.!?\n]{0,60}\b(fee|charges?|pay|held)\b/i },
-  { id: "job_easy_money", weight: 0.25, re: /\b(work from home|earn rs|earn \d|daily earning|liking videos|part[- ]time job|ghar baith(e)? kar|kamayein|kamaen)\b/i },
-  { id: "upfront_fee", weight: 0.2, re: /\b(registration fee|joining fee|processing fee|sirf [^.!?\n]{0,15}fee|fee only)\b/i },
-  { id: "fake_payment", weight: 0.25, re: /\b(check the screenshot|payment screenshot|i have sent you rs|sent you rs|hand over|driver)\b/i },
-  { id: "too_good", weight: 0.2, re: /\b(business opportunity|change your life|easy money|risk[- ]free)\b/i },
-  { id: "investment", weight: 0.25, re: /\b(double your money|guaranteed (profit|return)|crypto|forex|investment plan|\d+% (daily|weekly) (profit|return))\b/i },
+  { id: "credential_ask", weight: 0.35, re: /\b(otp|pin|password|passcode|verification code|6[- ]?digit code|4[- ]?digit|cvv|code (we )?(just )?sent|code you (receive|get)|login code)\b/i, ur: /پن کوڈ|(?<!\p{L})پن(?!\p{L})|پاس ورڈ|او ٹی پی|(?<!\p{L})کوڈ(?!\p{L})/u },
+  { id: "cnic_ask", weight: 0.3, re: /\b(cnic|id card|shanakhti)\b/i, ur: /شناختی کارڈ/u },
+  { id: "prize", weight: 0.3, re: /\b(congratulations|you have won|has won|winner|lucky draw|jackpot|prize|lottery|inaam|inam|qurandazi|qura andazi|jeet gaya|jeet gaye|mubarak ho|(payment|amount|rs\.? ?[\d,]+) (has been |is )?approved|approved for your family)\b/i, ur: /انعام|قرعہ اندازی|مبارک ہو|جیت گی|جیت گئ|منتخب/u },
+  { id: "threat_block", weight: 0.3, re: /\b(blocked|block|locked|suspended|suspension|deactivated|will be closed|band ho|legal action|fir will|police case)\b/i, ur: /بند کر دیا|بند ہو جائے|بلاک|معطل/u },
+  { id: "urgency", weight: 0.2, re: /\b(urgent(ly)?|immediately|right now|within \d+ ?(hours?|minutes?|hrs?)|in \d+ ?(hours?|minutes?)|today before|before \d+ ?(pm|am)|abhi|jaldi|foran|fori|aaj \d+ baje|warna)\b/i, ur: /فوری|فوراً|فورا|ابھی|جلدی|گھنٹے میں/u },
+  { id: "money_request", weight: 0.25, re: new RegExp(String.raw`\b${PAY_VERB}\b[^.!?\n]{0,40}${AMOUNT}|${AMOUNT}[^.!?\n]{0,40}\b${PAY_VERB}\b`, "i"), ur: /(بھیج|جمع کر|ٹرانسفر)[^۔.!?\n]{0,40}(روپے|\d)|روپے[^۔.!?\n]{0,40}(بھیج|جمع کر|ٹرانسفر)/u },
+  // Short, bare money asks: "send 5000 to this number", "is number par 3000 bhej do"
+  { id: "money_to_number", weight: 0.3, re: new RegExp(String.raw`\b${PAY_VERB}\b[^.!?\n]{0,30}\b(\d{3,}|this (number|account)|is (number|account))\b|\b(\d{3,}|this (number|account)|is (number|account))\b[^.!?\n]{0,30}\b${PAY_VERB}\b`, "i"), ur: /اس (نمبر|اکاؤنٹ)[^۔.!?\n]{0,30}بھیج/u },
+  { id: "money_need", weight: 0.2, re: /\b(need|chahiye|zaroorat)\b[^.!?\n]{0,25}(rs\.?\s?\d|pkr|rupees|\d{1,3}(,\d{3})+)|(rs\.?\s?\d[\d,]*|rupees)[^.!?\n]{0,15}\b(chahiye|chahiyen)\b/i },
+  { id: "new_number", weight: 0.3, re: /\b(new number|naya number|mera number|phone (fell|broke|lost|is broken)|mine is broken|friend'?s phone|phone kho|lost my phone|purana kho|phone is broken)\b/i, ur: /نیا نمبر/u },
+  { id: "dont_call", weight: 0.25, re: /\b(don'?t call|can'?t talk|call mat|call nahi kar|baat nahi kar sakta)\b/i, ur: /کال مت|فون مت|کال نہ کریں/u },
+  { id: "fee_to_release", weight: 0.25, re: /\b(customs|parcel|package|courier|delivery|redelivery|deliver)\b[^.!?\n]{0,60}\b(fee|charges?|pay|held|ruka)\b|\b(redelivery|delivery) (fee|charges)\b/i },
+  { id: "job_easy_money", weight: 0.25, re: /\b(work from home|earn rs|earn \d|daily earning|liking videos|videos like|part[- ]time job|online job|ghar baith(e)? kar|kamayein|kamaen|no experience needed)\b/i },
+  { id: "upfront_fee", weight: 0.2, re: /\b(registration fee|joining fee|processing fee|sirf [^.!?\n]{0,15}fee|fee only|tax [^.!?\n]{0,20}bhej)\b/i },
+  { id: "fake_payment", weight: 0.25, re: /\b(check the screenshot|payment screenshot|screenshot dekh|i have sent you rs|sent you rs|i have transferred|hand over|driver|zyada chale gaye|wapis bhej)\b/i },
+  // "I already paid you": the fake-payment / overpayment opener
+  { id: "payment_claim", weight: 0.2, re: /\b(i have (sent|transferred|paid)|maine [^.!?\n]{0,30}bhej diye|payment will (show|reflect)|will (show|reflect) in your account|zyada (chale|bhej) (gaye|diye))\b/i },
+  { id: "too_good", weight: 0.2, re: /\b(business opportunity|change your life|easy money|risk[- ]free|koi risk nahi)\b/i },
+  { id: "investment", weight: 0.25, re: /\b(double your money|guaranteed (profit|return)|guaranteed|crypto|forex|investment plan|\d+% (daily|weekly) (profit|return)|\d+% profit)\b/i },
   { id: "scarcity", weight: 0.15, re: /\b(limited (seats|slots|offer|time)|only \d+ (slots|seats|spots) left|\d+ slots left|last chance|offer ends)\b/i },
-  { id: "impersonate_official", weight: 0.15, re: /\b(bisp|ehsaas|fbr|nadra|pta|state bank|sbp|bank manager|customer care|helpline)\b/i },
-  { id: "verify_update", weight: 0.15, re: /\b(verify|verification|update (now|your)|kyc|biometric)\b/i },
+  { id: "impersonate_official", weight: 0.15, re: /\b(bisp|ehsaas|fbr|nadra|pta|state bank|sbp|bank manager|customer care|helpline)\b/i, ur: /بی آئی ایس پی|احساس|نادرا|ایف بی آر|جاز کیش|ایزی پیسہ/u },
+  { id: "verify_update", weight: 0.15, re: /\b(verify|verification|update (now|your)|kyc|biometric|unlock|reactivate)\b/i, ur: /تصدیق|دوبارہ چالو/u },
+  { id: "unknown_contact", weight: 0.15, re: /\b(got your number|saw your profile|wrong number|who is this)\b/i, ur: /رابطہ کریں/u },
 ];
 
+/** Genuine bank/wallet notices say "never share". Lowers the score when nothing else is off. */
+const SAFETY_NOTICE = /\b(never (share|ask|call)|do not share|don'?t share( it)? with anyone|kisi (ko|ke saath) (na|mat))\b/i;
+
 const ORDINARY_HINTS = /^(ok|okay|k|thanks?|thank you|shukriya|jazakallah|haan|han|nahi|yes|no|sure|done|on my way|coming|see you|good (morning|night)|salam|assalam o alaikum|walaikum assalam|kahan ho|kya haal|khana kha liya)\b/i;
+
+/** Common Roman Urdu function words; two or more -> roman_urdu. */
+const ROMAN_URDU_WORDS = /\b(hai|hain|ho|hoon|ka|ke|ki|ko|mein|aap|ap|nahi|kar|karein|karo|dein|bhej|kya|ye|yeh|abhi|aur|liye|wala|gaya|gayi|raha|rahi|beta|bhai|ammi|abbu)\b/gi;
 
 export function findLinks(text: string): string[] {
   const re = /\b((?:https?:\/\/)?(?:[a-z0-9-]+\.)+[a-z]{2,}(?:\/[^\s]*)?)/gi;
@@ -50,7 +71,9 @@ export function findLinks(text: string): string[] {
   while ((m = re.exec(text))) {
     const v = m[1];
     // skip things like "Rs.50" or decimals and plain emails
-    if (/^\d/.test(v) || text[m.index - 1] === "@") continue;
+    // part of an email address ("claims.office0000@gmail.com")?
+    const inEmail = text[m.index - 1] === "@" || /^[\w.%+-]*@/.test(text.slice(m.index + m[0].length));
+    if (/^\d/.test(v) || inEmail || /^rs\.?$/i.test(v)) continue;
     out.push(v);
   }
   return out;
@@ -65,7 +88,7 @@ export function analyzeHeuristics(text: string, extraKeywords: string[] = []): H
   let score = 0;
 
   for (const r of RULES) {
-    if (r.re.test(text)) {
+    if (r.re.test(text) || (r.ur && r.ur.test(text))) {
       signals.push(r.id);
       score += r.weight;
     }
@@ -79,7 +102,7 @@ export function analyzeHeuristics(text: string, extraKeywords: string[] = []): H
       const d = domainOf(l);
       if (SHORTENERS.includes(d)) { signals.push("short_link"); score += 0.2; }
       if (SUSPICIOUS_TLDS.some((t) => d.endsWith(t))) { signals.push("suspicious_domain"); score += 0.25; }
-      if (/\d{2,}|-(verify|secure|update|login|claim)|(verify|secure|update|login|claim)-/.test(d)) { signals.push("lookalike_domain"); score += 0.2; }
+      if (/\d{2,}|-(verify|secure|update|login|claim|pk|redelivery)|(verify|secure|update|login|claim)-/.test(d)) { signals.push("lookalike_domain"); score += 0.2; }
     }
   }
 
@@ -88,15 +111,64 @@ export function analyzeHeuristics(text: string, extraKeywords: string[] = []): H
     if (k && lower.includes(k.toLowerCase())) { signals.push(`keyword:${k}`); score += 0.15; }
   }
 
+  // "Never share this code" with no link and no money ask reads like a genuine notice.
+  if (SAFETY_NOTICE.test(text) && !links.length && !signals.some((s) => s.startsWith("money_") || s === "fake_payment")) {
+    signals.push("safety_notice");
+    score -= 0.35;
+  }
+
   const hasArabic = /[؀-ۿ]/.test(text);
   const hasLatin = /[a-z]/i.test(text);
   const script: HeuristicResult["script"] = hasArabic && hasLatin ? "mixed" : hasArabic ? "arabic" : "latin";
+  const romanHits = (text.match(ROMAN_URDU_WORDS) ?? []).length;
+  const language: Language = hasArabic && (!hasLatin || text.replace(/[^؀-ۿ]/g, "").length > text.replace(/[^a-z]/gi, "").length)
+    ? "urdu" : romanHits >= 2 ? "roman_urdu" : "en";
 
-  score = Math.min(1, Number(score.toFixed(2)));
+  score = Math.max(0, Math.min(1, Number(score.toFixed(2))));
+  const risky = signals.filter((s) => s !== "safety_notice");
   const short = text.trim().length < 40;
-  const ordinary = signals.length === 0 && (short || ORDINARY_HINTS.test(text.trim()));
-  // Urdu-script text can't be judged by our English rules: always send to a model.
-  const needsModel = script !== "latin" ? true : !ordinary && (signals.length > 0 || text.trim().length >= 40);
+  const ordinary = risky.length === 0 && (short || ORDINARY_HINTS.test(text.trim()));
+  // Longer Urdu-script text is always sent to a model: our Urdu rules are thinner than the English ones.
+  const needsModel = script !== "latin" && !short ? true : !ordinary && (risky.length > 0 || text.trim().length >= 40);
 
-  return { score, signals: [...new Set(signals)], needsModel, script };
+  return { score, signals: [...new Set(signals)], needsModel, script, language };
+}
+
+/** Score thresholds for the rules-only verdict (used when no model may run, and for stage-0 accuracy). */
+export const RULE_THRESHOLDS = { scam: 0.6, suspicious: 0.2 } as const;
+
+const CATEGORY_BY_SIGNAL: [string, ScamCategory][] = [
+  ["fake_payment", "fake_payment"],
+  ["new_number", "family_emergency"],
+  ["dont_call", "family_emergency"],
+  ["prize", "fake_prize"],
+  ["job_easy_money", "fake_job"],
+  ["investment", "investment"],
+  ["fee_to_release", "courier_fee"],
+  ["threat_block", "account_blocked"],
+  ["suspicious_domain", "phishing_link"],
+  ["short_link", "phishing_link"],
+  ["lookalike_domain", "phishing_link"],
+];
+
+/** Best-guess scam category from stage-0 signals. */
+export function guessCategory(signals: readonly string[]): ScamCategory {
+  for (const [sig, cat] of CATEGORY_BY_SIGNAL) if (signals.includes(sig)) return cat;
+  return "other";
+}
+
+/** Verdict from the rules alone. */
+export function rulesVerdict(h: HeuristicResult): { verdict: Verdict; confidence: number; category: ScamCategory } {
+  const verdict: Verdict = h.score >= RULE_THRESHOLDS.scam ? "scam" : h.score >= RULE_THRESHOLDS.suspicious ? "suspicious" : "safe";
+  return {
+    verdict,
+    confidence: Math.min(0.85, 0.4 + h.score / 2),
+    category: verdict === "safe" ? "none" : guessCategory(h.signals),
+  };
+}
+
+/** What stage 0 alone would say: "safe" when the model is skipped, otherwise the rules verdict. */
+export function stage0Verdict(text: string, extraKeywords: string[] = []): Verdict {
+  const h = analyzeHeuristics(text, extraKeywords);
+  return h.needsModel ? rulesVerdict(h).verdict : "safe";
 }
