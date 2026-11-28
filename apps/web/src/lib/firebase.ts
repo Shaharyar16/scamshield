@@ -57,7 +57,7 @@ const ai = getAI(app, { backend: new GoogleAIBackend() });
 export const CLOUD_MODEL_FAST = "gemini-3.5-flash-lite";
 export const CLOUD_MODEL_DEEP = "gemini-3.5-flash";
 
-const onDeviceCreate = {
+export const onDeviceCreate = {
   expectedInputs: [{ type: "text" as const, languages: ["en"] }],
   expectedOutputs: [{ type: "text" as const, languages: ["en"] }],
 };

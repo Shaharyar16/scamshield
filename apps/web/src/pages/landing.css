@@ -1,0 +1,59 @@
+/* Landing page, from docs/design/01-landing.html. Fixed artboard heights are relaxed so the page can reflow. */
+.landing{max-width:1440px;margin:0 auto;padding-bottom:64px}
+.hero{display:grid;grid-template-columns:1fr 560px;gap:72px;padding:64px 48px 0 96px;min-height:560px}
+.hero h1{font-size:68px;font-weight:800;max-width:600px;letter-spacing:-.025em;line-height:1.04}
+.hero p.lede{font-size:19px;color:var(--ink-2);max-width:520px;margin-top:24px;line-height:1.55}
+.hero .ctas{display:flex;gap:12px;margin-top:36px;flex-wrap:wrap}
+.hero .ctas .btn{height:52px;padding:0 24px;font-size:16px}
+.hero .fine{margin-top:22px;font-size:14px;color:var(--ink-3)}
+
+.sheet{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:26px 28px;position:relative;min-height:440px;display:flex;flex-direction:column;align-self:start}
+.sheet .who{display:flex;align-items:center;gap:12px;padding-bottom:16px;border-bottom:1px solid var(--line);margin-bottom:22px}
+.sheet .av{width:38px;height:38px;border-radius:50%;background:var(--sunk);display:grid;place-items:center;font-weight:600;color:var(--ink-2);font-size:14px;flex:none}
+.sheet .who b{font-weight:500;font-size:15px} .sheet .who span{display:block;font-size:13px;color:var(--ink-3)}
+.bub{background:#F3F5F4;border-radius:4px 16px 16px 16px;padding:14px 16px;font-size:15.5px;max-width:420px;line-height:1.5}
+.bub-wrap{position:relative;margin-bottom:68px}
+.sheet .sheet-stamp{position:absolute;right:2px;bottom:-53px}
+.note{margin-top:auto;padding-top:16px;border-top:2px solid var(--red)}
+.note h3{font-size:19px;font-weight:700}
+.note p{font-size:14.5px;color:var(--ink-2);margin-top:4px;max-width:440px}
+.note .where{margin-top:12px}
+
+.how{margin:22px 96px 0;border-top:1px solid var(--line);padding-top:30px;display:grid;grid-template-columns:200px 1fr;gap:40px}
+.how h2{font-size:22px}
+.how-steps{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:40px}
+.step{position:relative;padding-left:44px}
+.step .n{position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--ink);display:grid;place-items:center;font-family:var(--serif);font-weight:700;font-size:15px}
+.step h3{font-size:17px;font-family:var(--sans);font-weight:600;letter-spacing:0}
+.step p{font-size:14.5px;color:var(--ink-2);margin-top:4px}
+.step .tag{margin-top:10px}
+
+.install-cta{margin:48px 96px 0;padding:28px 32px;background:var(--surface);border:1px solid var(--line);border-radius:14px;display:flex;align-items:center;justify-content:space-between;gap:32px;scroll-margin-top:24px}
+.install-cta h2{font-size:22px}
+.install-cta p{font-size:15px;color:var(--ink-2);margin-top:6px;max-width:680px}
+
+@media (max-width:1360px){
+  .hero{padding:56px 48px 0;gap:48px;grid-template-columns:1fr 500px}
+  .how,.install-cta{margin-left:48px;margin-right:48px}
+}
+@media (max-width:1100px){
+  .hero{grid-template-columns:1fr;min-height:0}
+  .hero h1{font-size:56px}
+  .sheet{max-width:560px}
+  .how{grid-template-columns:1fr;gap:24px}
+}
+@media (max-width:760px){
+  .hero{padding:32px 16px 0;gap:32px}
+  .hero h1{font-size:40px}
+  .hero p.lede{font-size:17px;margin-top:16px}
+  .hero .ctas{margin-top:24px}
+  .hero .ctas .btn{flex:1 1 100%;justify-content:center}
+  .sheet{padding:20px 18px;min-height:0}
+  .bub-wrap{margin-bottom:28px;display:flex;flex-direction:column}
+  .sheet .sheet-stamp{position:static;align-self:flex-end;margin:22px 14px 0}
+  .note{margin-top:0}
+  .how{margin:40px 16px 0}
+  .how-steps{grid-template-columns:1fr;gap:24px}
+  .install-cta{margin:40px 16px 0;padding:22px 20px;flex-direction:column;align-items:stretch}
+  .install-cta .btn{justify-content:center}
+}

@@ -1,4 +1,9 @@
-/* Design tokens + core components from docs/design/base.css. Keep in sync. */
+/* Design tokens + core components, copied from docs/design/base.css. KEEP IN SYNC.
+   Only differences from base.css:
+   - the artboard rule `html,body{width:1440px;height:900px;overflow:hidden}` is not copied (real pages scroll);
+   - `.stamp` also sets the unprefixed `mask-image`/`mask-size` next to the -webkit- ones (same values);
+   - `.stamp` rotation goes through `--stamp-rot` (default -7deg, same as base.css) so the landing
+     animation and per-use rotations (landing hero uses -9deg) can share one transform. */
 :root{
   --paper:#EEF1EC; --surface:#FFFFFF; --sunk:#E4E8E2;
   --ink:#1B2A35; --ink-2:#4A5A66; --ink-3:#7F8C97; --line:#D3D9D3; --line-2:#C2CAC3;
@@ -30,11 +35,12 @@ button{font-family:var(--sans)}
 .btn svg{width:16px;height:16px}
 
 /* stamp: the one loud element */
-.stamp{display:inline-flex;flex-direction:column;align-items:center;font-family:var(--serif);font-weight:900;color:var(--red);
+.stamp{--stamp-rot:-7deg;display:inline-flex;flex-direction:column;align-items:center;font-family:var(--serif);font-weight:900;color:var(--red);
   border:4px solid currentColor;border-radius:12px;padding:8px 22px 9px;outline:2px solid currentColor;outline-offset:5px;
-  transform:rotate(-7deg);letter-spacing:.08em;line-height:1;text-transform:uppercase;mix-blend-mode:multiply;
+  transform:rotate(var(--stamp-rot));letter-spacing:.08em;line-height:1;text-transform:uppercase;mix-blend-mode:multiply;
   -webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 1.75'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E");
-  -webkit-mask-size:300px 300px}
+  mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 1.75'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E");
+  -webkit-mask-size:300px 300px;mask-size:300px 300px}
 .stamp .big{font-size:44px}
 .stamp .small{font-family:var(--sans);font-weight:600;font-size:13px;letter-spacing:.02em;text-transform:none;margin-top:6px}
 .stamp.amber{color:var(--amber-ink)} .stamp.green{color:var(--green)}

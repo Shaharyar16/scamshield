@@ -1,0 +1,91 @@
+import { useId, useMemo, type ReactNode, type Ref } from "react";
+import type { CheckResult } from "@scamshield/core";
+import { numberFlags } from "../lib/flagSegments";
+import { CATEGORY_LABEL, DEFAULT_NEXT_STEP, stampFor } from "../lib/verdictLabels";
+import { Meter } from "./Meter";
+import { SourceTag } from "./SourceTag";
+import { Stamp, variantFor } from "./Stamp";
+
+export interface VerdictSlipProps {
+  result: CheckResult;
+  /** The checked message. Used to number the flags in order of appearance, matching <MessageWithFlags>. */
+  message?: string;
+  /** Heading override; defaults to `result.advice` (the one plain next step). */
+  title?: string;
+  /** "What to do" body. Defaults to `result.advice` when a title override is given, else a generic step per verdict (none for safe). Pass "" to hide. */
+  whatToDo?: string;
+  /** Buttons row (design `.acts`). */
+  actions?: ReactNode;
+  /** Small grey line under the actions (design `.acts .hint`). */
+  hint?: ReactNode;
+  /** Content between the header and the flags, e.g. a "quick check only" banner. */
+  notice?: ReactNode;
+  animateStamp?: boolean;
+  /** Receives the heading, so pages can move focus to it when a result arrives. */
+  headingRef?: Ref<HTMLHeadingElement>;
+  className?: string;
+}
+
+/** The result card from 02-scan.html: stamp, category, heading, meter, numbered red flags, what to do, where it ran. */
+export function VerdictSlip({
+  result,
+  message,
+  title,
+  whatToDo,
+  actions,
+  hint,
+  notice,
+  animateStamp,
+  headingRef,
+  className,
+}: VerdictSlipProps) {
+  const headingId = useId();
+  const stamp = stampFor(result.verdict, result.confidence);
+  const numbered = useMemo(() => numberFlags(message ?? "", result.redFlags), [message, result.redFlags]);
+  const heading = title ?? result.advice;
+  const doText = whatToDo ?? (title ? result.advice : DEFAULT_NEXT_STEP[result.verdict]);
+  const isSafe = result.verdict === "safe";
+
+  return (
+    <article className={`slip ${stamp.tone}${className ? ` ${className}` : ""}`} aria-labelledby={headingId}>
+      <Stamp variant={variantFor(result.verdict)} label={stamp.small} animate={animateStamp} />
+      <div className="kind">{CATEGORY_LABEL[result.category]}</div>
+      <h2 id={headingId} ref={headingRef} tabIndex={-1}>
+        {heading}
+      </h2>
+      {!isSafe && <Meter value={result.confidence} tone={stamp.tone} />}
+      {notice}
+      {numbered.length > 0 ? (
+        <ol className="flags" aria-label="Warning signs">
+          {numbered.map((f) => (
+            <li key={f.n}>
+              <b aria-hidden="true">{f.n}</b>
+              <span>
+                <span className="vh">Warning sign {f.n}: </span>
+                {f.flag.reason}
+              </span>
+            </li>
+          ))}
+        </ol>
+      ) : (
+        isSafe && <p className="slip-none">We didn&rsquo;t find anything that looks like a scam.</p>
+      )}
+      {doText && (
+        <div className="do">
+          <h3>What to do</h3>
+          <p>{doText}</p>
+        </div>
+      )}
+      {(actions || hint) && (
+        <div className="acts">
+          {actions}
+          {hint && <span className="hint">{hint}</span>}
+        </div>
+      )}
+      <div className="slip-meta">
+        <span>Where this was checked</span>
+        <SourceTag source={result.source} latencyMs={result.latencyMs} />
+      </div>
+    </article>
+  );
+}
