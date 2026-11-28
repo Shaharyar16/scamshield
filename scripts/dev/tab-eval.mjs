@@ -1,0 +1,11 @@
+﻿const base = 'http://127.0.0.1:9222';
+const expr = (await import('node:fs')).readFileSync(process.argv[2], 'utf8');
+const tab = await (await fetch(`${base}/json/new?http://localhost:5173/`, { method: 'PUT' })).json();
+const ws = new WebSocket(tab.webSocketDebuggerUrl); let id = 0; const pending = new Map();
+ws.onmessage = (m) => { const d = JSON.parse(m.data); if (d.id && pending.has(d.id)) { pending.get(d.id)(d); pending.delete(d.id); } };
+await new Promise((r) => (ws.onopen = r));
+const send = (method, params = {}) => new Promise((r) => { const i = ++id; pending.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
+await new Promise((r) => setTimeout(r, 3000));
+const res = await send('Runtime.evaluate', { expression: expr, awaitPromise: true, returnByValue: true, userGesture: true, timeout: 300000 });
+console.log(JSON.stringify(res.result?.result?.value ?? res.result?.exceptionDetails ?? res, null, 1));
+ws.close(); await fetch(`${base}/json/close/${tab.id}`);
