@@ -72,13 +72,13 @@ scamshield/
 ### The detection pipeline (core/router.ts)
 
 1. **Stage 0 — quick look** (no AI): `heuristics.ts` scores the text. Clearly ordinary chat ("ok see you at 5") returns `safe` immediately with `source: "rules"`.
-2. **Stage 1 — on-device verdict**: Firebase AI Logic model created with `InferenceMode.PREFER_ON_DEVICE` and structured JSON output. Returns verdict, confidence, category, red flags (with exact quotes so the UI can underline them), advice, detected person names, language.
+2. **Stage 1 — on-device verdict**: when Gemini Nano is available, raw text goes ONLY to a Firebase AI Logic model with `InferenceMode.ONLY_ON_DEVICE` (adapter `runOnDevice`, guarded: availability re-checked right before the call, response rejected unless `inferenceSource === "on_device"`). When it isn't available (or the on-device call fails), the text is masked first and sent to the `InferenceMode.PREFER_ON_DEVICE` hybrid model (adapter `runHybrid`, masked text only). Both use structured JSON output. Returns verdict, confidence, category, red flags (with exact quotes so the UI can underline them), advice, detected person names, language.
 3. **Stage 2 — cloud second opinion**: a second model with `InferenceMode.ONLY_IN_CLOUD`. Runs only when: the user taps "Explain in detail", OR stage-1 confidence < `escalation_threshold` (Remote Config), OR the language is Urdu script / unsupported on-device. Input is **always masked** first.
 
 ### PRIVACY INVARIANT (non-negotiable)
 
 **No unmasked user text may ever reach a code path that can run in the cloud.**
-- `PREFER_ON_DEVICE` silently falls back to cloud when Nano is unavailable. Therefore: before stage 1, check on-device availability (`LanguageModel.availability()` or the SDK's equivalent). If on-device is NOT available, mask the text before calling the model.
+- `PREFER_ON_DEVICE` silently falls back to cloud when Nano is unavailable OR when the SDK's own availability/compatibility checks fail — so it only ever receives masked text. Raw text goes only through `ONLY_ON_DEVICE` (verified in @firebase/ai 3.1.0: if `LanguageModel` is undefined when the model object is created, even ONLY_ON_DEVICE goes to the cloud — hence the call-time guard and lazy model creation). See docs/modules/firebase.md.
 - `ONLY_IN_CLOUD` calls always receive masked text.
 - Unmasking (swapping real names back into the cloud's answer) happens only on the client.
 - Firestore stores only masked text from reports the user explicitly chose to share. Never raw messages, never chat history.

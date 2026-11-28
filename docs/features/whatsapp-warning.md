@@ -1,0 +1,113 @@
+# Feature: WhatsApp Web warning card (extension content script)
+
+Tier 1. Owner: `extension-builder`. Design: `docs/design/04-chat.html` (the `.guard` card). Architecture: `apps/extension/ARCHITECTURE.md`.
+
+## 1. User story
+
+As an older relative who reads WhatsApp on the family laptop, I want a clear warning to appear right under a scam message before I reply, with its link switched off, so I don't tap a fake link or send a code. As their son or daughter, I want this to work without them doing anything, and without their chats leaving the laptop.
+
+## 2. Flow and UI states
+
+Flow:
+1. Content script `src/content/whatsapp.ts` loads on `https://web.whatsapp.com/*`; reads `chrome.storage.sync["sites"].whatsapp` (off → do nothing, listen for `chrome.storage.onChanged`).
+2. Waits for the conversation panel; attaches one `MutationObserver` (subtree, childList) to it. Re-attaches when the user switches chats (observe the app root for panel replacement).
+3. For each incoming message row added (and, on chat open, the last 10 visible incoming rows): extract text, compute `id = sha256(dataId + "\u0000" + text)` (first 16 hex), skip if already handled (in-memory `Set` + `chrome.storage.session` result cache), skip empty/media-only messages.
+4. Sends `check` to the service worker → offscreen document runs `checkMessage`. Requests are queued (max 1 in flight per tab, newest first, queue cap 20).
+5. On `scam` or `suspicious`: inject the card under the message; for `scam`, disable links in that message; underline red-flag quotes with the CSS Custom Highlight API. On `safe`: nothing visible.
+6. Card buttons: **Why is this a scam?** expands the card in place; **Report** (Tier 2 report flow; until then opens the expanded view with "Report the number to PTA" guidance from `reportTo`); **It's not a scam** restores links, collapses the card to a note, and stores feedback.
+7. If `shouldEscalate()` is true (offscreen decides), a second opinion is fetched in the background and cached; the expanded view uses it.
+
+Selectors (keep in `src/content/whatsappSelectors.ts`, ordered fallbacks; never obfuscated class names; log which matched in dev):
+- Panel: `#main`, fallback `[data-testid="conversation-panel-wrapper"]`, fallback `[role="application"]`.
+- Message row: `[data-id]` inside the panel. Incoming when `data-id` starts with `false_`; outgoing (`true_`) is ignored.
+- Text: `[data-pre-plain-text] [dir]` text content within the row (exclude quoted-reply blocks `[aria-label*="Quoted"]`), fallback `.selectable-text`. Never read `data-pre-plain-text` itself into the payload (it contains the sender's number and time).
+- Links: `a[href]` inside the text element.
+Verify every selector on a real session (Needs human: phone login). Builder tests against `apps/extension/test/fixtures/whatsapp-chat.html`, a hand-made page with the same attributes.
+
+Card states (exact copy):
+
+| State | Card |
+|---|---|
+| Checking (only if > 600 ms) | Slim line under the message: "ScamShield is checking this message…" (ink-3, 12.5px). No stamp. Removed when result arrives. |
+| Scam | `.stamp.mini` red "Scam". h3 = `CATEGORY_LABEL[category]` (e.g. "Fake prize message"). p = `advice` + " We’ve turned off the link." (only if links were disabled). Buttons **Why is this a scam?** (primary), **Report** (ghost), **It’s not a scam** (ghost). Meta row: "ScamShield" + source tag. |
+| Suspicious | `.stamp.mini.amber` "Check first". h3 = category label, or "Some warning signs" for `other`. p = `advice`. Buttons **Why should I be careful?**, **Report**, **It’s safe**. Links stay on. Left border `--amber-ink`. |
+| Safe | No card. |
+| Source tag | on-device: `.tag.local` "Checked on this laptop"; cloud: `.tag.cloud` "Cloud, masked"; rules (fallback): neutral tag "Quick check". After a second opinion: add `.tag.cloud` "Second opinion, masked". |
+| Expanded | Under the buttons: h4 "What gave it away" + numbered list of `redFlags` (reasons; numbers match the underlines' order). Then the second-opinion block: loading "Asking Gemini in the cloud for more detail. Names and numbers are masked first."; ready: `opinion.title` (bold), `opinion.explanation`, numbered `opinion.steps`, "Report it" rows from `reportTo` (plain text), disclosure **See what was sent** (shows `opinion.maskedPayload` with `.mask` chips). Button **Show less**. |
+| Expanded, ask-before-cloud | Instead of auto-request: button **Ask Gemini for more detail** + line "Names and numbers are masked first." |
+| Expanded, offline | "You’re offline. We’ll get more detail when you’re back online." (request queued in offscreen memory). |
+| Expanded, cloud disabled | Red flags only; no second-opinion block. |
+| Expanded, error | "We couldn’t get more detail right now. Only masked text was sent." **Try again**. |
+| Privacy refused | "We didn’t send this message for more detail because we couldn’t hide every name and number." |
+| Marked not a scam | Card collapses to one line: "You marked this as safe. Links are back on." **Undo**. |
+| Model downloading / unavailable | Checks still run via masked cloud (if `cloudWhileDownloading`) or rules-only; card shows the matching tag. No extra banner in the chat (popup explains). |
+| Extension error (offscreen failed) | No card; increments `errors` stat; popup shows the error state. Never block the page. |
+
+## 3. UI spec
+
+- Card host: `<scamshield-card data-ss-for="{id}">` inserted directly after the message bubble inside its row; `attachShadow({ mode: "closed" })`. Re-insert from cache if WhatsApp re-renders the row (observer sees host missing).
+- Styles inside shadow root: copy tokens + `.btn`, `.btn.sm`, `.btn.ghost`, `.stamp`, `.stamp.mini`, `.tag.local`, `.tag.cloud`, `.mask` from `docs/design/base.css`, plus `.guard` from `04-chat.html` (white, 1px `--red-line`, 5px left border red, radius `4px 12px 12px 12px`, grid `110px 1fr`, shadow `0 6px 18px rgba(27,42,53,.10)`, buttons 32px tall). Width: `min(560px, 100%)`. Fonts: bundled `@fontsource` Bitter/Fira Sans files declared via `@font-face` with `chrome.runtime.getURL("assets/…")` (no remote fonts).
+- Disabled links (scam only): add `data-ss-disabled="1"`, `aria-disabled="true"`, inline style `color:#8A949C;text-decoration:line-through;cursor:not-allowed`; a capture-phase `click`/`auxclick`/`keydown(Enter)` listener on the row calls `preventDefault()` + `stopImmediatePropagation()` for those links. Do not remove `href` (keeps WhatsApp's React tree intact). Title attribute: "ScamShield turned off this link".
+- Underlines: `CSS.highlights.set("ss-flag", new Highlight(...ranges))` with a page-level `<style>` `::highlight(ss-flag){ text-decoration: underline 3px #F0C3C9; text-underline-offset: 3px }`. No DOM changes to message text. Numbers appear in the card list only.
+- WhatsApp dark theme: card keeps its own light surface (readable); host gets `color-scheme: light`.
+- A11y: card root `role="region"` `aria-label="ScamShield warning: Scam"`; buttons are real `<button>`s with visible focus ring; expanded content toggled with `aria-expanded`/`aria-controls`; new scam cards announced via a single visually hidden `aria-live="polite"` node in the host: "ScamShield: this message looks like a scam." Don't steal focus from the compose box.
+- Motion: card fades in 150 ms; none under `prefers-reduced-motion`.
+- Layout: WhatsApp column widths vary (narrow window ~ 360px chat panel): at < 420px the card grid becomes one column (stamp above text).
+
+## 4. Data and API contracts
+
+Messages: use the protocol already in `apps/extension/src/lib/messages.ts` (source of truth; `send()`, `parseRequest()` guards):
+```ts
+type Site = "whatsapp" | "gmail";
+// content script -> service worker
+{ type: "check"; id: string; text: string; site: Site }      -> { ok: true; result: CheckResult } | { ok: false; error: string }
+{ type: "explain"; id: string }                               -> { ok: true; opinion: SecondOpinion } | { ok: false; error: string }
+{ type: "feedback"; id: string; notScam: boolean }            -> { ok: true } | { ok: false; error: string }
+// service worker -> offscreen (target: "offscreen")
+"offscreen:check" | "offscreen:explain" | "offscreen:forget" | "offscreen:status"
+```
+Names found on-device and the raw text needed for `secondOpinion` stay in offscreen memory keyed by `id`; they never return to the content script. `explain` therefore only needs the `id`.
+Proposed additions (add to `messages.ts` with guards if needed): `error` values standardised to `"privacy" | "offline" | "cloud_disabled" | "ask_first" | "model" | "unknown"` so the card can pick the right copy; `{ type: "explain"; id; userAsked: true }` to override ask-before-cloud when the user taps **Ask Gemini for more detail**; push event `{ type: "opinion-ready"; id; opinion }` (SW → tab via `chrome.tabs.sendMessage`) when an automatic or queued second opinion finishes.
+SW ensures the offscreen doc exists (`chrome.offscreen.createDocument({ url: "src/offscreen/offscreen.html", reasons: [chrome.offscreen.Reason.WORKERS] /* verify the closest valid reason */, justification: "Run Gemini Nano checks on device" })`).
+Offscreen: `checkMessage(text, adapters, opts)`, then `shouldEscalate(result, opts)`; if true, starts `secondOpinion(...)` in the background and caches it. Adapters mirror `apps/web/src/lib/firebase.ts` (same names, same modes, same on-device guard).
+Storage (keys from `apps/extension/src/lib/stats.ts`):
+- `chrome.storage.local["stats"]`: `DailyStats` `{ day, checkedToday, scamsToday, suspiciousToday, rules, onDevice, cloud, markedNotScam }`; resets when `day` changes.
+- `chrome.storage.sync["sites"]`: `{ whatsapp: true, gmail: true }`.
+- Proposed: `chrome.storage.local["settings"]` `{ askBeforeCloud: false, cloudWhileDownloading: true }` (Tier 2 privacy page also writes it).
+- Proposed: `chrome.storage.session["result:{id}"]` `{ result, opinion? }` (memory-only, cleared when Chrome closes) so re-rendered rows get their card without a re-check. Never put raw text or names there.
+- Remote Config (defaults until Tier 2): `escalation_threshold`, `cloud_escalation_enabled`, `scam_keywords_extra`.
+
+## 5. Privacy notes
+
+- Raw message text travels only content script → service worker → offscreen document (all on the laptop) and goes only to `runOnDevice`. Any cloud call gets core-masked text.
+- `data-id` and `data-pre-plain-text` contain phone numbers: never sent to the model, never stored; only the one-way hash `id` is kept, and only in session storage.
+- Raw text and names are never written to any `chrome.storage` area; names never leave the offscreen document. `chrome.storage.session` may hold results (red-flag quotes are short message excerpts, memory-only).
+- Queued second opinions (offline) are held in offscreen memory only and dropped if the offscreen doc closes.
+- Outgoing messages, contact names, chat titles and chat lists are never read.
+
+## 6. Acceptance criteria
+
+1. [ ] On the fixture page, an incoming s02 message gets a "Scam" card within 3 s (Nano ready), its link is struck through and does not navigate on click, Enter or middle-click.
+2. [ ] Outgoing messages and n01–n12 get no card; re-rendering the row does not trigger a second `check` request (cache hit).
+3. [ ] u04 gets an amber "Check first" card with links still working.
+4. [ ] **Why is this a scam?** shows numbered red flags immediately and a second opinion (or the correct offline / ask-before-cloud / disabled state).
+5. [ ] **It’s not a scam** restores links and **Undo** re-disables them; feedback entry has no text.
+6. [ ] Turning WhatsApp off in the popup stops new checks without reload.
+7. [ ] Page CSS cannot change the card (shadow DOM); card readable in WhatsApp dark theme.
+8. [ ] Screenshots `ext-whatsapp-scam.png`, `-suspicious.png`, `-expanded.png`, `-not-scam.png`; real-WhatsApp verification logged as "Needs human" if not possible.
+
+## 7. Test cases
+
+- Unit (Vitest + jsdom): `extractIncoming(fixtureDom)` returns only `false_` rows' text, excluding quoted replies and `data-pre-plain-text`.
+- Unit: `messageId(dataId, text)` is stable and differs for the same text in two rows.
+- Unit: `disableLinks(row)` + simulated click → `defaultPrevented`; `restoreLinks(row)` reverses it.
+- Unit: card renderer for s01 (scam, on-device) contains "Scam", "Fake prize message", "Checked on this laptop"; for u02 (suspicious) "Check first".
+- **Privacy (unit):** spy on `chrome.runtime.sendMessage` with the fixture page containing s04 and s12: payload `text` equals the bubble text only, and no payload contains the `data-id` or the `data-pre-plain-text` sender number.
+- **Privacy (offscreen unit):** offscreen handler with Nano unavailable on s04/s12/s13: `runHybrid`/`runCloud` prompts contain no digit-bearing `pii` from the fixture.
+- **Privacy:** after a session, `chrome.storage.local` contains no fixture text substrings (scan all keys).
+- Manual (Needs human): real WhatsApp Web with a second phone sending s02, s04, n02; record result and screenshots.
+
+## 8. Status
+
+Not started.
+Notes: first verify that the Prompt API (`LanguageModel`) is exposed in the offscreen document; if not, move inference to a side panel page and update this spec's message routing.
