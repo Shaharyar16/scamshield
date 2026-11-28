@@ -60,6 +60,8 @@ export const screenshotSchema = {
           finding: { type: "string" },
           why: { type: "string" },
           area: { type: "string", enum: ["amount", "time", "date", "name", "reference", "status_bar", "logo", "layout", "other"] },
+          // Optional: where on the image, as [x, y, w, h] in percent (0..100). Not required: Nano may omit it.
+          box: { type: "array", items: { type: "number" } },
         },
         required: ["finding", "why", "area"],
       },

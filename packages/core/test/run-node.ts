@@ -8,6 +8,12 @@ import "./prompts.test.ts";
 import "./router.test.ts";
 import "./privacy.test.ts";
 import "./accuracy.test.ts";
+import "./labels.test.ts";
+import "./links.test.ts";
+import "./screenshot.test.ts";
+import "./practice.test.ts";
+import "./family.test.ts";
+import "./report.test.ts";
 
 const failed = await runQueued();
 if (failed) process.exitCode = 1;

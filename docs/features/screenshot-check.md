@@ -89,5 +89,5 @@ export async function checkScreenshot(image: ImageInput, models: ModelAdapters, 
 - **Fallback text:** in the unavailable state click "Type it instead", paste fixture `u04` → normal text check runs (masked if it goes to the cloud).
 
 ## 8. Status
-Not started.
+Core done 2026-11-29 (`packages/core/src/screenshot.ts`, tests `test/screenshot.test.ts`): `checkScreenshot`, `ScreenshotUnavailable` (`reason: "on_device_unavailable"`), `normalizeScreenshot`, `normalizeBox`, `screenshotSupported`, optional `runOnDeviceImage` / `isOnDeviceImageAvailable` on `ModelAdapters`, `box` in `screenshotSchema`, new `screenshotPrompt()`. Additions to the contract: `ScreenshotResult.stamp: "check_first"` and `editSignal: "looks_edited" | "cant_confirm" | "no_edits_found"` (use with core `screenshotStamp()` and `SCREENSHOT_AREA_LABEL` for the pin rail). Boxes given in 0..1 are scaled to percent. If `isOnDeviceImageAvailable` is absent, `isOnDeviceAvailable` is used. GIF/other types throw `TypeError`. Web UI and image adapter not started.
 Notes: needs core `checkScreenshot` + optional `runOnDeviceImage` adapter and the `box` schema field (core-engineer), then web UI (web-builder).

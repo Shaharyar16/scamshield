@@ -140,7 +140,29 @@ export function unmask(text: string, map: Record<string, string>): string {
  * Use this for anything that may leave the device (hybrid/cloud prompts, shared reports).
  */
 export function maskText(text: string, knownNames: readonly string[] = []): Redaction {
-  return redact(text, mergeNames(knownNames, detectNames(text)));
+  // Caller names (model names, words the user chose to hide) are always masked, even common words like "YES";
+  // only the detector's own guesses go through the stopword filter.
+  const known = knownNames.filter((n): n is string => typeof n === "string").map((n) => n.trim()).filter((n) => n.length >= 2 && !/^\[[A-Z]+_\d+\]$/.test(n));
+  return redact(text, [...new Set([...known, ...mergeNames(detectNames(text))])]);
+}
+
+/**
+ * Cut masked text to at most `max` characters (including the trailing "…"), at a word boundary and never
+ * inside a placeholder like "[PHONE_1]" or "[link: x.top/…]". Used for reports (500), alert snippets (120),
+ * history previews (200) and the hood (80).
+ */
+export function truncateMasked(text: string, max: number): { text: string; truncated: boolean } {
+  const t = text.trim();
+  if (t.length <= max) return { text: t, truncated: false };
+  const limit = Math.max(1, max - 1);
+  let cut = limit;
+  // Don't end inside [...]: move back to before the last unclosed "[".
+  const open = t.lastIndexOf("[", cut);
+  if (open >= 0 && t.indexOf("]", open) >= cut) cut = open;
+  // Prefer a word boundary.
+  const space = t.lastIndexOf(" ", cut);
+  if (space > limit * 0.5) cut = space;
+  return { text: `${t.slice(0, cut).trimEnd().replace(/[,;:]$/, "")}…`, truncated: true };
 }
 
 /**

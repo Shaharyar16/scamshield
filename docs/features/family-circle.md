@@ -125,5 +125,5 @@ Local state:
 
 ## 8. Status
 
-Not started.
+Core done 2026-11-29 (`packages/core/src/family.ts`, tests `test/family.test.ts`): `buildFamilyAlert(message, result, names, ctx)` (uses `maskText`, so locally detected names are masked too; `ctx.action` defaults to `blocked` for whatsapp/gmail, `flagged` for web; throws `PrivacyViolation` if the snippet fails `containsPii` or `looksMaskedForUpload(snippet, 120)`, and `TypeError` for a bad label or site), `ALERT_DOC_KEYS`, `isValidDeviceLabel`, `alertHeadline`, `alertTimePhrase(caughtAtMs, nowMs, tzOffsetMinutes)` ("at 10:42" / "yesterday at 10:42" / "on 27 Nov at 10:42"), `CATEGORY_PHRASE`, `generateJoinCode` (rules alphabet, uniform), `normalizeJoinCode`, `formatJoinCode`. The app adds `uid`, `caughtAt` and `createdAt`. The deployed `firestore.rules` already contains the joinCodes / family update / alert key rules. Web and extension parts not started.
 Notes: blocked on the rules change in section 4 (report to orchestrator before building). Google sign-in popup needs `scamshield-drgth.web.app` and `localhost` in Auth authorized domains (localhost is default; check hosted domain after deploy).

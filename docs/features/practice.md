@@ -131,5 +131,5 @@ Storage (browser only, never Firestore): `localStorage["scamshield.practice.v1"]
 
 ## 8. Status
 
-Not started.
+Core done 2026-11-29 (`packages/core/src/practice.ts`, tests `test/practice.test.ts`): `practicePrompt` (moved here from `prompts.ts`; the old text-only version is gone), `practiceSchema`, `validatePracticeItem`, `planRound`, `pickBankItem`, `generatePracticeItem` (opts `{ timeoutMs = 12000, now }`), `PRACTICE_BANK` (28 items: 16 scam covering all 8 categories, 12 safe, English and Roman Urdu), `SCENARIO_HINTS`, `seededRng`, and scoring helpers `isCorrect`, `feedbackHeading`, `summarizeRound` (headline, sentence, encouragement, misses), `updatePracticeStats`. Web page not started.
 Notes: depends on `adapters.runOnDevice` (exists) and the shared Stamp/Slip/MessageWithFlags components from Phase 1. Web Prompt API may be gated on judges' Chrome (see HANDOFF risks), so the bank path must be fully polished, not a stub. Verify that `ONLY_ON_DEVICE` calls make no network request (e.g. App Check token fetch); if they do, criterion 7 becomes "no request carries message text" and log the finding in PROGRESS.md.

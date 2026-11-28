@@ -106,5 +106,5 @@ export function clearHood(): Promise<void>;
 - **Manual:** screenshots `under-the-hood-empty.png`, `under-the-hood-samples.png`, `under-the-hood-row-expanded-cloud.png`, `under-the-hood-downloading.png`, `under-the-hood-mobile.png`.
 
 ## 8. Status
-Not started.
+Core helpers ready 2026-11-29: `truncateMasked(..., 80)` for `preview`, `SIGNAL_LABEL` / `signalLabel(id)` for the signals column, `RulesReason` in `types.ts`. Page not started.
 Notes: depends on `db.ts` (history.md) and `remoteConfig.ts`. The `instrument()` wrapper should be used by every check call site from day one.

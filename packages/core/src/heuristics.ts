@@ -15,8 +15,10 @@ export interface HeuristicResult {
   language: Language;
 }
 
-const SUSPICIOUS_TLDS = [".top", ".xyz", ".site", ".click", ".info", ".live", ".buzz", ".online", ".shop", ".icu", ".cyou", ".rest", ".monster"];
-const SHORTENERS = ["bit.ly", "tinyurl.com", "t.ly", "cutt.ly", "is.gd", "rb.gy", "shorturl.at", "tiny.cc", "s.id"];
+/** Top-level domains often used by scam sites. Shared with links.ts. */
+export const SUSPICIOUS_TLDS: readonly string[] = [".top", ".xyz", ".site", ".click", ".info", ".live", ".buzz", ".online", ".shop", ".icu", ".cyou", ".rest", ".monster"];
+/** URL shorteners (hide the real destination). Shared with links.ts. */
+export const SHORTENERS: readonly string[] = ["bit.ly", "tinyurl.com", "t.ly", "cutt.ly", "is.gd", "rb.gy", "shorturl.at", "tiny.cc", "s.id"];
 
 interface Rule {
   id: string;

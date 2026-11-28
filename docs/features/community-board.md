@@ -104,5 +104,5 @@ Expected aggregation at seeding time (All filter): fake_prize 3 this week / 1 la
 - **Manual:** screenshots `community-results.png`, `community-filter-roman-urdu.png`, `community-empty.png`, `community-offline.png`, `community-mobile.png`.
 
 ## 8. Status
-Not started.
+Core done 2026-11-29 (`packages/core/src/community.ts`, tests in `test/report.test.ts`; the 12 seeds aggregate exactly as section 4 says): `aggregateReports`, `trendFor`, `sitePercents`, `sparklinePoints`, types `ReportLite`, `CommunityRow`, `CommunitySummary`. `tzOffsetMinutes` = minutes AHEAD of UTC (PKT 300 = `-new Date().getTimezoneOffset()`). `COMMUNITY_LABEL` and `SITE_LABEL` are in `labels.ts`; `validateReportDoc(doc, { extraKeys: ["seed"], forbidden: piiList })` is ready for `scripts/seed-reports.ts` (script itself not written). Page not started.
 Notes: needs `COMMUNITY_LABEL` in core `labels.ts` and the shared `MaskedText` component (history/report flow). Seed via `--emit` + Firebase MCP unless ADC is available.

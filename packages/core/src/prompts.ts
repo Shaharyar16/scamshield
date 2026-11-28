@@ -68,13 +68,11 @@ ${maskedMessage}
 """`;
 }
 
+/** Screenshot check (on-device only, image attached). Keep short: Nano re-reads it every call. */
 export function screenshotPrompt(): string {
-  return `This is a screenshot someone sent as "proof of payment". Look for signs it was edited or faked:
-an amount in a different font or misaligned, impossible times or dates (like 14:72), the phone's status-bar clock not matching the receipt time, odd spacing, mismatched names, missing reference numbers.
-Return up to 4 findings, each with the area it is in. Advice: one plain next step (e.g. check your own account balance before handing anything over).`;
-}
-
-export function practicePrompt(kind: "scam" | "safe", category: string): string {
-  return `Write one realistic ${kind === "scam" ? "scam" : "normal, harmless"} chat message a person in Pakistan might receive on WhatsApp${kind === "scam" ? ` (type: ${category})` : ""}.
-Use invented names and numbers only; numbers must contain "0000". Mix English and Roman Urdu naturally. Max 45 words. Return only the message text.`;
+  return `This screenshot was sent as "proof of payment". Look for signs it was edited or faked:
+an amount in a different font or misaligned, impossible times or dates (like 14:72), the phone's clock not matching the receipt time, odd spacing, mismatched names, missing reference numbers.
+verdict: scam = clear signs of editing; suspicious = something looks off; safe = no signs found.
+findings: up to 4. finding = what looks wrong; why = one plain sentence; area = amount, time, date, name, reference, status_bar, logo, layout or other; box = [x, y, w, h] in percent of the image, if you can tell.
+advice: one plain next step, max 20 words.`;
 }

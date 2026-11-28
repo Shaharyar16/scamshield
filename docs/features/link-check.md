@@ -119,5 +119,5 @@ Content script: event delegation on the conversation panel (`#main`, `[role="app
 
 ## 8. Status
 
-Not started.
+Core done 2026-11-29 (`packages/core/src/links.ts`, tests `test/links.test.ts`, all section 7 cases pass): `analyzeLink`, `linkPrompt`, `linkSchema`, `mergeModelRisk(rules, model, source = "on-device")`, `LINK_WEIGHTS`, `BRAND_TOKENS`, `registrableDomain`, `riskFromScore`, plus `linkReasonText(reason)` (section 2 copy), `LINK_CARD` (title + next step per risk) and `canAskCloudAboutDomain(domain)` (gate for the cloud button). `SHORTENERS` / `SUSPICIOUS_TLDS` are now exported from `heuristics.ts`. 3-letter brand tokens (pta, hbl, tcs, ...) only match a whole hyphen part, so `dubliner.com` is not a `ubl` lookalike. Extension card not started.
 Notes: depends on the WhatsApp content script and offscreen messaging from Tier 1. Gmail can reuse the same card later (not in scope).

@@ -107,5 +107,5 @@ The service worker accepts these only from `sender.origin` in the allowlist. The
 - **Manual:** screenshots `history-empty.png`, `history-list.png`, `history-filtered-empty.png`, `history-delete-confirm.png`, `history-mobile.png` in `docs/screenshots/`.
 
 ## 8. Status
-Not started.
+Core helpers ready 2026-11-29: `truncateMasked(maskText(text, names).masked, 200)` for `preview` (word boundary, never inside a placeholder), `CATEGORY_LABEL` / `stampFor` in core `labels.ts`. Page not started.
 Notes: `db.ts` is shared with under-the-hood; build it first. Extension bridge is optional and can ship later.

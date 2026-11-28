@@ -95,5 +95,5 @@ The offscreen document keeps the raw text and names for `id` in memory (a `Map`,
 - **Manual:** screenshots `report-preview.png`, `report-success.png`, `report-offline.png` in `docs/screenshots/`.
 
 ## 8. Status
-Not started.
+Core done 2026-11-29 (`packages/core/src/report.ts`, tests `test/report.test.ts`): `buildReport(text, names, result)` returns `ReportDraft`, `toReportFields(draft, site)` (fields for `addDoc`, or a typed refusal `empty | has_long_number | too_long | bad_site | bad_category | bad_language`), `reportProblem`, `validateReportDoc` (for the seed script), `REPORT_DOC_KEYS`. In `labels.ts`: `placeholderLabel`, `splitMasked` (parts for `MaskedText`, with aria labels), `PLACEHOLDER_ARIA`, `LANGUAGE_LABEL`. `maskText` now always masks words the caller passes (even common words like "YES"). Web and extension UI not started.
 Notes: depends on `check-message.md` (names from stage 1, `labels.ts`) and `community-board.md` (where reports show up). Rules already enforce the `language` enum and the spaced-digit/email checks.

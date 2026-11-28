@@ -91,6 +91,47 @@ export interface ModelAdapters {
   runHybrid(prompt: string, schema: object): Promise<{ text: string; ranOnDevice?: boolean }>;
   /** Cloud-only call (InferenceMode.ONLY_IN_CLOUD). Must only ever receive masked text. */
   runCloud(prompt: string, schema: object): Promise<{ text: string }>;
+  /**
+   * OPTIONAL. On-device-only image call (ONLY_ON_DEVICE with image input). Absent = images unsupported.
+   * Screenshots can't be masked, so there is no hybrid or cloud equivalent, ever.
+   */
+  runOnDeviceImage?(prompt: string, image: ImageInput, schema: object): Promise<{ text: string }>;
+  /** OPTIONAL. True when Nano can take image input right now (same createOptions as runOnDeviceImage). */
+  isOnDeviceImageAvailable?(): Promise<boolean>;
+}
+
+export interface ImageInput {
+  mimeType: "image/png" | "image/jpeg";
+  /** Base64 without the data: prefix. */
+  base64: string;
+}
+
+export type ScreenshotArea = "amount" | "time" | "date" | "name" | "reference" | "status_bar" | "logo" | "layout" | "other";
+
+export interface ScreenshotFinding {
+  finding: string;
+  why: string;
+  area: ScreenshotArea;
+  /** x, y, w, h in percent of the image (0..100). Absent when the model gave none or an invalid one: use the pin rail. */
+  box?: [number, number, number, number];
+}
+
+/**
+ * Screenshot verdicts use "check first" semantics: the UI ALWAYS shows the amber "Check first" stamp,
+ * even for `verdict: "safe"` ("No edits found"), because a screenshot is never proof of payment.
+ * `stamp` is the literal "check_first" so a renderer can't pick a green stamp by mistake.
+ */
+export interface ScreenshotResult {
+  verdict: Verdict;
+  /** looks_edited (scam), cant_confirm (suspicious), no_edits_found (safe). */
+  editSignal: "looks_edited" | "cant_confirm" | "no_edits_found";
+  stamp: "check_first";
+  confidence: number;
+  findings: ScreenshotFinding[];
+  advice: string;
+  source: "on-device";
+  latencyMs: number;
+  stage: 1;
 }
 
 export interface CheckOptions {

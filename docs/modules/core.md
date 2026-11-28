@@ -13,21 +13,27 @@ The detection engine. Pure TypeScript: it decides what runs where. The apps supp
 | Path | Responsibility |
 |---|---|
 | `src/index.ts` | Re-exports everything below |
-| `src/types.ts` | `Verdict`, `ScamCategory`, `Language`, `Source`, `RedFlag`, `CheckResult`, `RulesReason`, `SecondOpinion`, `ModelAdapters`, `CheckOptions` |
-| `src/heuristics.ts` | Stage 0: `analyzeHeuristics`, `rulesVerdict`, `stage0Verdict`, `guessCategory`, `RULE_THRESHOLDS`, `findLinks`, `domainOf` |
+| `src/types.ts` | `Verdict`, `ScamCategory`, `Language`, `Source`, `RedFlag`, `CheckResult`, `RulesReason`, `SecondOpinion`, `ModelAdapters`, `CheckOptions`, `ImageInput`, `ScreenshotArea`, `ScreenshotFinding`, `ScreenshotResult` |
+| `src/heuristics.ts` | Stage 0: `analyzeHeuristics`, `rulesVerdict`, `stage0Verdict`, `guessCategory`, `RULE_THRESHOLDS`, `findLinks`, `domainOf`, `SHORTENERS`, `SUSPICIOUS_TLDS` |
 | `src/names.ts` | `detectNames` (local person-name detector, Latin + Urdu script), `mergeNames` |
-| `src/redact.ts` | `redact`, `maskText`, `unmask`, `containsPii`, `looksMaskedForUpload`, `asciiDigits`, `PiiKind`, `Redaction` |
+| `src/redact.ts` | `redact`, `maskText`, `unmask`, `containsPii`, `looksMaskedForUpload`, `truncateMasked`, `asciiDigits`, `PiiKind`, `Redaction` |
 | `src/schema.ts` | `CATEGORIES`, `verdictSchema`, `secondOpinionSchema`, `screenshotSchema` (plain JSON Schema objects) |
-| `src/prompts.ts` | `PROMPT_VERSION` (`"v2"`), `CATEGORY_GUIDE`, `warmupPrompt`, `verdictPrompt`, `secondOpinionPrompt`, `screenshotPrompt`, `practicePrompt` |
+| `src/prompts.ts` | `PROMPT_VERSION` (`"v2"`), `CATEGORY_GUIDE`, `warmupPrompt`, `verdictPrompt`, `secondOpinionPrompt`, `screenshotPrompt` |
 | `src/router.ts` | `checkMessage`, `secondOpinion`, `shouldEscalate`, `cloudGate`, `rulesOnlyVerdict`, `normalizeVerdict`, `parseJson`, `PrivacyViolation`, `CloudDisabled`, `CheckOutput` |
 | `test/harness.ts` | Dual-mode `test()` (Vitest global `it` or a Node queue), `assert`/`eq`, `fixtures`, `leaks()`, `messageBlock()`, mock `recorder()` adapters |
 | `test/eval.ts` | `evaluateStage0` (confusion matrix, precision/recall), `evaluateMasking` (PII recall without the model) |
-| `test/*.test.ts` | `heuristics`, `names`, `redact`, `prompts`, `router`, `privacy`, `accuracy`: 49 tests |
+| `test/*.test.ts` | 13 files (one per module + `privacy`, `accuracy`): 89 tests |
 | `test/run-node.ts` | Imports every test file and runs the queue under plain Node |
 | `test/fixtures/messages.json` | 79 invented, labelled messages |
 | `scripts/accuracy.ts` | Prints the confusion matrix, precision/recall and PII masking recall. Exits 1 below 85% or on any leak |
 | `vitest.config.ts` | `globals: true`, include `test/**/*.test.ts` |
-| `src/screenshot.ts`, `src/practice.ts` | **planned** (screenshot check on-device; Tier 3 practice helpers) |
+| `src/labels.ts` | UI copy shared by web + extension (mirrors `apps/web/src/lib/verdictLabels.ts` exactly), placeholder chips, signal, community, site, screenshot labels |
+| `src/links.ts` | Link check: `analyzeLink`, `linkPrompt`, `linkSchema`, `mergeModelRisk`, reason copy |
+| `src/screenshot.ts` | `checkScreenshot` (on-device image only), `ScreenshotUnavailable`, `normalizeScreenshot`, `normalizeBox` |
+| `src/practice.ts` | Spot the scam: `practicePrompt`, `practiceSchema`, validator, round planner, 28-item bank, generator, scoring |
+| `src/family.ts` | `buildFamilyAlert`, `alertHeadline`, `alertTimePhrase`, `CATEGORY_PHRASE`, join codes |
+| `src/report.ts` | `buildReport`, `toReportFields`, `reportProblem`, `validateReportDoc` |
+| `src/community.ts` | `aggregateReports`, `trendFor`, `sitePercents`, `sparklinePoints` |
 
 ## Types (contract with the apps)
 ```ts
@@ -47,6 +53,10 @@ interface CheckOptions { escalationThreshold?; cloudEscalationEnabled?; extraKey
 interface CheckOutput { result: CheckResult; names: string[] /*client-only, for masking later*/ }
 class PrivacyViolation extends Error {}                      // masking guard failed. Never retry unmasked
 class CloudDisabled extends Error { reason: "disabled" | "needs_confirmation" }
+interface ImageInput { mimeType: "image/png" | "image/jpeg"; base64: string }
+interface ScreenshotResult { verdict; editSignal: "looks_edited"|"cant_confirm"|"no_edits_found"; stamp: "check_first";
+  confidence; findings: { finding; why; area: ScreenshotArea; box?: [x, y, w, h] /*% 0..100*/ }[] /*≤4*/; advice; source: "on-device"; latencyMs; stage: 1 }
+class ScreenshotUnavailable extends Error { reason: "on_device_unavailable" }
 ```
 `reason` values: `ordinary` (plain chat, no model needed); `on_device_unavailable` (Nano not ready and Remote Config has the cloud off); `cloud_not_allowed` (Nano not ready and the user wants to be asked: offer "Check in the cloud (masked)" and re-run with `userConfirmed: true`); `model_error` (Nano or hybrid failed, or returned unusable JSON).
 
@@ -57,6 +67,8 @@ class CloudDisabled extends Error { reason: "disabled" | "needs_confirmation" }
 | `runOnDevice(prompt, schema)` | `ONLY_ON_DEVICE` | **Yes, the only one** | SDK throws instead of falling back. Returns `{ text }` |
 | `runHybrid(prompt, schema)` | `PREFER_ON_DEVICE` | **No, masked only** | SDK may silently go to the cloud. `ranOnDevice` from `response.inferenceSource` |
 | `runCloud(prompt, schema)` | `ONLY_IN_CLOUD` | **No, masked only** | Second opinions |
+| `runOnDeviceImage?(prompt, image, schema)` | `ONLY_ON_DEVICE` + image input | Image, on-device only | **Optional.** Absent = screenshots unsupported. No cloud path for images, ever |
+| `isOnDeviceImageAvailable?()` | none | n/a | **Optional.** Same `createOptions` as the image model; if absent, `isOnDeviceAvailable` is used |
 
 `schema` is passed by reference. The web adapter caches models in a `WeakMap` keyed by schema object, so always pass the exported constants.
 
@@ -100,7 +112,8 @@ Each rule fires once (English/Roman Urdu regex **or** its Urdu-script twin) and 
 - Placeholders: `[KIND_n]`, numbered per kind. Kinds: `PERSON, PHONE, CNIC, ACCOUNT, CARD, EMAIL, IBAN`. The same value reuses one placeholder.
 - Order: EMAIL → links protected (`[link: domain]` or `[link: domain/…]`; the domain stays as evidence) → IBAN → CNIC (5-7-1, dashes/spaces or 13 digits) → CARD (Luhn) → PK mobile → international `+cc` → ACCOUNT (4-4-4[-4] or 10–20 digits) → landline (`0[2-9]x…`) → catch-all: any 7+ digit run (any script, spaces/dots/dashes allowed between: `29-11-2026`, `ID0000123`) as ACCOUNT; commas and slashes break runs, so `Rs 25,000` and `29/11/2026` stay → names (longest first, whole word, case-insensitive).
 - Digits include Urdu `۰-۹` and Arabic-Indic `٠-٩`.
-- `maskText(text, knownNames)` = `redact(text, mergeNames(knownNames, detectNames(text)))`. **Use this for anything that leaves the device** (hybrid, cloud, Firestore reports).
+- `maskText(text, knownNames)` = `redact(text, knownNames + detectNames(text))`. Caller names are always masked (even "YES" typed into "Anything else to hide?"); only detector guesses pass the stopword filter. **Use this for anything that leaves the device** (hybrid, cloud, Firestore).
+- `truncateMasked(text, max)`: cut at a word boundary, never inside `[...]`, with "…" (reports 500, alerts 120, history 200, hood 80).
 - `detectNames`: greetings ("Dear/Hi/Salam/Assalam o alaikum X"), sign-offs ("Regards, X", "- X" at line end), kinship ("X bhai/baji/sahab", "Uncle/Mr X"), self-intro ("I am / this is / it's me / mera naam X", "main X," / "main X bol raha"), Urdu ("میں X بول رہا", "X بھائی"), plus capitalised common first names (Latin and Urdu lists). Big stopword list for brands, institutions, places, months and forms of address.
 - Link domains with 7+ digits (ignoring `.`/`-`) get those digits shown as `x` (`bisp-xxxxxxx.site`), so masked text always passes the upload rule.
 - `looksMaskedForUpload(text, maxLen = 500)` mirrors the Firestore `looksMasked` rule exactly: 1..maxLen chars; strip `[\t\n\f\r .-]` (RE2's `\s`), then no `\p{Nd}{7,}`; nothing email-shaped. A test checks every fixture passes after `maskText`.
@@ -110,10 +123,19 @@ Each rule fires once (English/Roman Urdu regex **or** its Urdu-script twin) and 
 ## Schemas and prompts
 - `verdictSchema` (stage 1, on-device and cloud): verdict, confidence, category, redFlags[{quote,reason}], advice, names[], language. All required.
 - `secondOpinionSchema`: verdict, confidence, category, title, explanation, steps[], reportTo[]. All required.
-- `screenshotSchema`: verdict, confidence, findings[{finding, why, area}], advice. Not wired yet.
+- `screenshotSchema`: verdict, confidence, findings[{finding, why, area, box?}], advice. `screenshotPrompt()` asks for `box` in percent.
 - `verdictPrompt` (v2): about 1,100 characters plus the message. It doesn't restate the schema (responseConstraint enforces it). `CATEGORY_GUIDE` gives one line per category, "pick the first that fits", with fake_prize before account_blocked. The second-opinion prompt includes the guide too. Neither prompt contains real-looking names or numbers (a test checks this).
 - `warmupPrompt`: tiny, no user data. Send it on-device at start-up to load Nano (cold start is ~35 s on CPU).
 - Bump `PROMPT_VERSION` when you change a prompt (Remote Config `prompt_version` may pin it).
+
+## Tier 2/3 helpers (pure; app builders only wire them)
+- **Screenshot** (`screenshot-check.md`): `checkScreenshot(image, adapters)` calls only `runOnDeviceImage`; throws `ScreenshotUnavailable` (offer "Type it instead") or a parse error. Max 4 findings, unknown area → `other`, box kept only if inside 0..100 with w,h ≥ 2 (0..1 boxes are scaled). Render with `screenshotStamp(result)`: always amber "Check first", never green.
+- **Links** (`link-check.md`): `analyzeLink(href, visibleText?)` → `{ domain, risk: low|check|high, reasons, score, source, latencyMs }` from the host only (weights per spec; ≥0.5 high, ≥0.25 check). `linkPrompt(domain, reasonIds)` holds only the domain. `mergeModelRisk` can raise risk, never lower it. `canAskCloudAboutDomain` gates the cloud button. Copy: `linkReasonText`, `LINK_CARD`.
+- **Practice** (`practice.md`): `planRound(rng)` (10 slots, 5–7 scam, all different categories) → `generatePracticeItem(slot, adapters, usedIds, rng)` (only `runOnDevice`, 12 s timeout, bank fallback) → `isCorrect`/`feedbackHeading` → `summarizeRound` → `updatePracticeStats`. `seededRng` for tests.
+- **Family** (`family-circle.md`): `buildFamilyAlert(message, result, names, { site, deviceLabel })` → the six core alert fields, or null unless `scam`; the app adds `uid`, `caughtAt`, `createdAt` (`ALERT_DOC_KEYS`). Throws `PrivacyViolation` (snippet) / `TypeError` (label, site). `alertHeadline(label, category, action, alertTimePhrase(caughtAt, now, tzOffset))`. Join codes: `generateJoinCode`, `normalizeJoinCode`, `formatJoinCode` (rules alphabet).
+- **Reports** (`report-flow.md`): `buildReport(text, names, result)` → `ReportDraft` (preview; `hasLongNumber` disables Share) → `toReportFields(draft, site)` → fields or a typed refusal. `validateReportDoc(doc, { extraKeys, forbidden })` for the seed script.
+- **Community** (`community-board.md`): `aggregateReports(reports, now, tzOffsetMinutes)` → rows (this/last week, trend words, `daily[7]`, example), sites (percents sum to 100), totals. `tzOffsetMinutes` = minutes ahead of UTC (PKT 300).
+- **Labels**: `CATEGORY_LABEL`, `stampFor`, `confidenceLabel`, `formatLatency`, `DEFAULT_NEXT_STEP` (web copy, identical), `SIGNAL_LABEL`/`signalLabel`, `placeholderLabel`/`splitMasked`/`PLACEHOLDER_ARIA`, `orderFlags`, `COMMUNITY_LABEL`, `SITE_LABEL`, `LANGUAGE_LABEL`, `SCREENSHOT_AREA_LABEL`.
 
 ## What apps must do
 - Pass `{ ...opts, userConfirmed: true }` to `secondOpinion` (and to a re-run of `checkMessage`) after the user confirms a cloud call. Catch `CloudDisabled` (`reason` `disabled` → hide the button; `needs_confirmation` → ask).
@@ -123,6 +145,7 @@ Each rule fires once (English/Roman Urdu regex **or** its Urdu-script twin) and 
 - When a second opinion is shown, set `result.stage = op.stage` (2).
 - Send `warmupPrompt` through `runOnDevice` once Nano is available.
 - Keep `names` from `CheckOutput` on the client only.
+- Web: re-export the labels from `@scamshield/core` and delete `apps/web/src/lib/verdictLabels.ts` (the copy is identical today).
 
 ## Fixtures and test data
 `test/fixtures/messages.json`: `[{ id, label, category, lang: "en"|"roman_urdu"|"urdu", text, pii?: string[] }]`. Ids: `sNN` scam, `uNN` suspicious, `nNN` safe. `pii` lists every name, number, account and email in the text.
@@ -132,11 +155,8 @@ Each rule fires once (English/Roman Urdu regex **or** its Urdu-script twin) and 
 - **All test data is invented.** Every 7+ digit number contains a `0000` block (a test enforces it). Names are common first names. Never paste real chats or numbers.
 
 ## Tests
-- `heuristics`: model skip, scam scores, short money asks, Urdu rules, safety notice, language, categories.
-- `names`: patterns, stopwords, and no false names on any fixture.
-- `redact`: every number kind, emails before links, Urdu digits, maskText on all fixtures with no model names.
-- `prompts`: length, category guide, warmup.
-- `router`: reasons, userConfirmed, CloudDisabled, second-opinion verdict, unmasked quotes.
+- One file per module: heuristics, names, redact, prompts, router, labels, links, screenshot, practice, family, report (+ community).
+- Tier 2/3 privacy: screenshot never calls runHybrid/runCloud/runOnDevice; practice never calls runHybrid/runCloud; link prompts hold only the domain; no pii fixture's family alert or report contains its pii.
 - `privacy`: every fixture × {Nano unavailable, unavailable but SDK ran on-device, available with and without model names, Nano crash}. Asserts no fixture PII in any `runHybrid`/`runCloud` message block, `runOnDevice` only when available, correct `source`, and short safe chats are `rules` with zero model calls.
 - `accuracy`: fixture hygiene, ≥85% direction, 0 safe→scam, 100% masking.
 
