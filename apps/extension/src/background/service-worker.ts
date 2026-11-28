@@ -3,8 +3,8 @@
 // No Firebase here: the SDK needs a DOM-ish context and the offscreen document is the single place inference runs.
 
 import { errorMessage, parseRequest, type OffscreenRequest, type OffscreenResponseFor } from "../lib/messages.ts";
-import { DEFAULT_SITES, DOWNLOAD_KEY, SITES_KEY, siteToggles, StatsStore, type KV } from "../lib/stats.ts";
-import { handleRequest, type HandlerDeps } from "./handler.ts";
+import { DEFAULT_SITES, DOWNLOAD_KEY, SETTINGS_KEY, settingsFrom, SITES_KEY, siteToggles, StatsStore, type KV } from "../lib/stats.ts";
+import { allowed, handleRequest, type HandlerDeps, type SenderKind } from "./handler.ts";
 
 const OFFSCREEN_PATH = "src/offscreen/offscreen.html";
 const WELCOME_PATH = "src/welcome/index.html";
@@ -62,9 +62,15 @@ const local: KV = {
 };
 const stats = new StatsStore(local);
 
+async function closeOffscreen(): Promise<void> {
+  if (await hasOffscreen()) await chrome.offscreen.closeDocument();
+}
+
 const deps: HandlerDeps = {
   toOffscreen,
+  closeOffscreen,
   stats,
+  settings: async () => settingsFrom((await chrome.storage.local.get(SETTINGS_KEY))[SETTINGS_KEY]),
   sites: async () => siteToggles((await chrome.storage.sync.get(SITES_KEY))[SITES_KEY]),
   downloadProgress: async () => {
     const d = (await chrome.storage.local.get(DOWNLOAD_KEY))[DOWNLOAD_KEY] as { progress?: number } | undefined;
@@ -74,10 +80,20 @@ const deps: HandlerDeps = {
 
 // ---------- events ----------
 
+function senderKind(sender: chrome.runtime.MessageSender): SenderKind {
+  const origin = chrome.runtime.getURL("");
+  if (!sender.url?.startsWith(origin)) return "content";
+  return sender.url.startsWith(chrome.runtime.getURL(OFFSCREEN_PATH)) ? "offscreen" : "extension-page";
+}
+
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (sender.id !== chrome.runtime.id) return false;
   const req = parseRequest(message);
   if (!req) return false; // not for us (e.g. offscreen traffic)
+  if (!allowed(req.type, senderKind(sender))) {
+    sendResponse({ ok: false, error: "not_allowed" });
+    return false;
+  }
   handleRequest(req, deps).then(sendResponse);
   return true; // async response
 });

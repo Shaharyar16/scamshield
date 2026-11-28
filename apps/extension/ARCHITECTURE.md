@@ -23,3 +23,18 @@ WhatsApp Web / Gmail page
 Build: Vite + @crxjs/vite-plugin. If CRXJS has trouble with the current Vite version, switch to a plain multi-entry Vite build that outputs manifest + bundles. Firebase and fonts must be bundled — MV3 forbids remote code.
 
 Load for testing: `pnpm --filter @scamshield/extension build`, then chrome://extensions → Developer mode → Load unpacked → `apps/extension/dist`.
+
+## Status (2026-11-29)
+
+Built and verified (Nano available on the dev machine):
+- Offscreen inference works (reason `WORKERS`); see `src/offscreen/handler.ts`. Second opinions run in the background when `shouldEscalate()`; `explain` reuses them. `cloud-used` events from offscreen move a message's count to "cloud" so the popup split counts each message once.
+- WhatsApp content script: `src/content/whatsappSelectors.ts` (all DOM assumptions, ordered fallbacks), `whatsappController.ts` (observer, newest-first queue, de-dupe by sha256(data-id + text), re-render re-attach), `card.ts` + `cardStyles.ts` (closed shadow root), `links.ts` (capture-phase link guard, href kept), `highlights.ts` (CSS Custom Highlight underlines), `fonts.ts` (page-level @font-face, private family names).
+- Popup: `src/popup/state.ts` (pure state machine) + `popup.ts`.
+
+Dev loop (no WhatsApp login needed):
+1. `pnpm --filter @scamshield/extension build:dev` (adds `http://localhost:5199/*` to the WhatsApp content script; production manifest stays clean).
+2. `pnpm --filter @scamshield/extension serve:mock` → http://localhost:5199/whatsapp-mock.html (`?clean` hides the mock controls; `addIncoming('s02')`, `rerender()`, `switchChat()` in the page console).
+3. `node scripts/dev/load-ext.mjs <abs dist path>`.
+4. Popup states in dev builds: `src/popup/index.html?emulate=offline|downloading|downloadable|unavailable|error|paused|empty|cloud-off&progress=0.62`.
+
+Needs human: verify every selector in `whatsappSelectors.ts` on a real logged-in WhatsApp Web session.

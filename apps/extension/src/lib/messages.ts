@@ -10,7 +10,7 @@
 // which is the only context that runs the pipeline. Names detected on-device stay in offscreen memory keyed by
 // message id; they never appear in any response, in chrome.storage, or in a content script.
 
-import type { CheckResult, SecondOpinion } from "@scamshield/core";
+import type { CheckResult, SecondOpinion, Source } from "@scamshield/core";
 
 export type Site = "whatsapp" | "gmail";
 export const SITES: readonly Site[] = ["whatsapp", "gmail"];
@@ -30,6 +30,8 @@ export interface CheckRequest {
 export interface ExplainRequest {
   type: "explain";
   id: string;
+  /** The user tapped "Ask Gemini for more detail": overrides ask-before-cloud for this one call. */
+  userAsked?: boolean;
 }
 export interface FeedbackRequest {
   type: "feedback";
@@ -40,7 +42,36 @@ export interface FeedbackRequest {
 export interface StatusRequest {
   type: "status";
 }
-export type Request = CheckRequest | ExplainRequest | FeedbackRequest | StatusRequest;
+/** Popup "Restart checker": close and recreate the offscreen document. */
+export interface RestartRequest {
+  type: "restart";
+}
+/**
+ * Offscreen -> service worker event: masked text left the laptop for a message whose first check did not
+ * (an automatic or user-requested second opinion). The SW moves that message's count to "cloud".
+ */
+export interface CloudUsedEvent {
+  type: "cloud-used";
+  from: Source;
+}
+export type Request = CheckRequest | ExplainRequest | FeedbackRequest | StatusRequest | RestartRequest | CloudUsedEvent;
+
+/** Standard error codes so the UI can pick the right copy. Other strings are shown as "unknown". */
+export type ErrorCode =
+  | "privacy" // masking could not hide every name/number; nothing was sent
+  | "offline"
+  | "cloud_disabled" // Remote Config switched cloud second opinions off
+  | "ask_first" // the user wants to be asked before any cloud call
+  | "model" // the model failed or returned unusable output
+  | "site_disabled"
+  | "empty_message"
+  | "unknown_message" // offscreen no longer remembers this message (e.g. it was restarted)
+  | "unknown";
+
+/** Optional per-check settings the service worker reads from chrome.storage and passes to the offscreen document. */
+export interface CheckSettings {
+  askBeforeCloud?: boolean;
+}
 
 export type Failure = { ok: false; error: string };
 export type CheckResponse = { ok: true; result: CheckResult } | Failure;
@@ -48,6 +79,8 @@ export type ExplainResponse = { ok: true; opinion: SecondOpinion } | Failure;
 export type FeedbackResponse = { ok: true } | Failure;
 export interface StatusInfo {
   model: ModelStatus;
+  /** Remote Config cloud_escalation_enabled. */
+  cloudEnabled: boolean;
   /** Last download progress reported by a page that started the download (0..1), if any. */
   downloadProgress?: number;
   /** Cloud plumbing inside the offscreen document. */
@@ -60,13 +93,15 @@ export interface ResponseFor {
   explain: ExplainResponse;
   feedback: FeedbackResponse;
   status: StatusResponse;
+  restart: FeedbackResponse;
+  "cloud-used": FeedbackResponse;
 }
 
 // ---------- service worker -> offscreen document ----------
 
 export type OffscreenRequest =
-  | { target: "offscreen"; type: "offscreen:check"; id: string; text: string; site: Site }
-  | { target: "offscreen"; type: "offscreen:explain"; id: string }
+  | { target: "offscreen"; type: "offscreen:check"; id: string; text: string; site: Site; settings?: CheckSettings }
+  | { target: "offscreen"; type: "offscreen:explain"; id: string; userAsked?: boolean; settings?: CheckSettings }
   | { target: "offscreen"; type: "offscreen:forget"; id: string }
   | { target: "offscreen"; type: "offscreen:status" };
 
@@ -91,11 +126,15 @@ export function parseRequest(m: unknown): Request | null {
         ? { type: "check", id: m.id, text: m.text, site: m.site as Site }
         : null;
     case "explain":
-      return isStr(m.id) ? { type: "explain", id: m.id } : null;
+      return isStr(m.id) ? { type: "explain", id: m.id, ...(m.userAsked === true ? { userAsked: true } : {}) } : null;
     case "feedback":
       return isStr(m.id) && typeof m.notScam === "boolean" ? { type: "feedback", id: m.id, notScam: m.notScam } : null;
     case "status":
       return { type: "status" };
+    case "restart":
+      return { type: "restart" };
+    case "cloud-used":
+      return m.from === "rules" || m.from === "on-device" || m.from === "cloud" ? { type: "cloud-used", from: m.from } : null;
     default:
       return null;
   }
@@ -111,3 +150,7 @@ export function send<R extends Request>(req: R): Promise<ResponseFor[R["type"]]>
 }
 
 export const errorMessage = (e: unknown): string => (e instanceof Error ? e.message : String(e));
+
+const CODES: readonly string[] = ["privacy", "offline", "cloud_disabled", "ask_first", "model", "site_disabled", "empty_message", "unknown_message"];
+/** Maps any error string from a Failure to a known code. */
+export const errorCode = (error: string): ErrorCode => (CODES.includes(error) ? (error as ErrorCode) : "unknown");

@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<title>WhatsApp (ScamShield mock)</title>
+<!--
+  Test fixture that mimics WhatsApp Web's DOM attributes (NOT its look or class names):
+    #main conversation panel, role="application" list, role="row" rows,
+    [data-id="false_…"] incoming / [data-id="true_…"] outgoing message containers,
+    .copyable-text[data-pre-plain-text="[time, date] Sender: "] text container,
+    span[dir].selectable-text holding the text, a[href] links, [aria-label="Quoted message"] quoted replies.
+  All numbers and messages are invented (packages/core/test/fixtures/messages.json).
+  Live helpers: window.addIncoming(text), window.addOutgoing(text), window.rerender(), window.switchChat().
+-->
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,"Segoe UI",Helvetica,Arial,sans-serif;background:#DADFE3;color:#111B21;height:100vh;overflow:hidden}
+.app{display:grid;grid-template-columns:340px 1fr;height:100vh}
+#side{background:#fff;border-right:1px solid #E1E5E8;display:flex;flex-direction:column}
+#side .search{margin:14px;height:38px;border-radius:9px;background:#F1F3F5;font-size:14px;color:#8A949C;display:flex;align-items:center;padding:0 14px}
+#side [role="listitem"]{display:grid;grid-template-columns:48px 1fr auto;gap:12px;padding:12px 16px;align-items:center;border-bottom:1px solid #F0F2F4;font-size:15px}
+#side [role="listitem"][aria-selected="true"]{background:#EEF1F3}
+#side .av{width:48px;height:48px;border-radius:50%;background:#D9DEE2;display:grid;place-items:center;font-weight:600;color:#56626C;font-size:14px}
+#side small{font-size:12px;color:#8A949C}
+#side .sub{font-size:13.5px;color:#6B7680;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px}
+#main{background:#F2EFEA;display:flex;flex-direction:column;min-width:0;height:100vh}
+#main header{height:62px;background:#fff;border-bottom:1px solid #E1E5E8;display:flex;align-items:center;gap:12px;padding:0 20px;flex:none}
+#main header .av{width:40px;height:40px;border-radius:50%;background:#D9DEE2;display:grid;place-items:center;font-weight:600;color:#56626C;font-size:13px}
+#main header span{display:block;font-size:13px;color:#6B7680}
+.scroll{flex:1;overflow-y:auto;padding:24px 56px}
+[role="application"]{display:flex;flex-direction:column;gap:8px}
+[role="row"]{display:flex;flex-direction:column}
+[role="row"] > [data-id^="false_"]{align-self:flex-start}
+[role="row"] > [data-id^="true_"]{align-self:flex-end}
+.bubble{border-radius:3px 12px 12px 12px;padding:8px 12px 6px;max-width:560px;font-size:15px;line-height:1.45;box-shadow:0 1px 0 rgba(0,0,0,.06);background:#fff}
+[data-id^="true_"] .bubble{background:#D9FDD3;border-radius:12px 3px 12px 12px}
+.bubble a{color:#027EB5}
+.meta{display:block;text-align:right;font-size:11px;color:#8A949C;margin-top:2px}
+.quoted{border-left:4px solid #06CF9C;background:rgba(0,0,0,.05);border-radius:6px;padding:4px 8px;margin-bottom:4px;font-size:13.5px;color:#54656F}
+.day{align-self:center;background:#fff;border-radius:7px;font-size:12.5px;color:#6B7680;padding:4px 12px;margin:6px 0}
+footer{height:62px;background:#F0F2F4;display:flex;align-items:center;padding:0 20px;flex:none}
+footer div{flex:1;height:42px;border-radius:21px;background:#fff;font-size:14.5px;color:#8A949C;display:flex;align-items:center;padding:0 18px}
+#mock-controls{position:fixed;left:12px;bottom:12px;width:316px;background:#fff;border:1px dashed #C2CAC3;border-radius:10px;padding:10px;font-size:12px;display:flex;flex-wrap:wrap;gap:6px}
+#mock-controls b{width:100%;font-weight:600}
+#mock-controls button{font:inherit;padding:4px 8px;border-radius:6px;border:1px solid #C2CAC3;background:#fff;cursor:pointer}
+body.no-controls #mock-controls{display:none}
+</style>
+</head>
+<body>
+<div id="app" class="app">
+  <div id="side">
+    <div class="search">Search or start a new chat</div>
+    <div role="list" aria-label="Chat list">
+      <div role="listitem" aria-selected="true"><div class="av">+92</div><div><div>+92 311 0000482</div><div class="sub">Not in your contacts</div></div><small>10:42</small></div>
+      <div role="listitem"><div class="av">A</div><div><div>Ammi</div><div class="sub">Khana kha liya?</div></div><small>10:15</small></div>
+      <div role="listitem"><div class="av">H</div><div><div>Hostel 4B</div><div class="sub">Zain: lights off at 12 tonight</div></div><small>9:58</small></div>
+      <div role="listitem"><div class="av">AR</div><div><div>Ali Raza</div><div class="sub">Send me the DAA slides pls</div></div><small>Yesterday</small></div>
+    </div>
+  </div>
+  <div id="main">
+    <header><div class="av">+92</div><div><b>+92 311 0000482</b><span>Not in your contacts</span></div></header>
+    <div class="scroll" id="scroller">
+      <div role="application" aria-label="Message list">
+        <span class="day">Today</span>
+        <div role="row">
+          <div tabindex="-1" data-id="false_923110000482@c.us_3EB0A1000001">
+            <div class="bubble"><div class="copyable-text" data-pre-plain-text="[10:41, 29/11/2026] +92 311 0000482: "><div><span dir="ltr" class="selectable-text copyable-text"><span>Assalam o alaikum</span></span></div></div><span class="meta" dir="auto">10:41</span></div>
+          </div>
+        </div>
+        <div role="row">
+          <div tabindex="-1" data-id="true_923110000482@c.us_3EB0A1000002">
+            <div class="bubble"><div class="copyable-text" data-pre-plain-text="[10:41, 29/11/2026] You: "><div><span dir="ltr" class="selectable-text copyable-text"><span>Walaikum assalam, kaun?</span></span></div></div><span class="meta" dir="auto">10:41</span></div>
+          </div>
+        </div>
+        <div role="row">
+          <div tabindex="-1" data-id="false_923110000482@c.us_3EB0A1000003">
+            <div class="bubble"><div class="copyable-text" data-pre-plain-text="[10:42, 29/11/2026] +92 311 0000482: ">
+              <div aria-label="Quoted message" role="button" class="quoted"><span dir="auto" class="quoted-mention">Walaikum assalam, kaun?</span></div>
+              <div><span dir="ltr" class="selectable-text copyable-text"><span>Can you call me when you're free? Need to discuss the plan for Eid.</span></span></div>
+            </div><span class="meta" dir="auto">10:42</span></div>
+          </div>
+        </div>
+        <div role="row">
+          <div tabindex="-1" data-id="false_923110000482@c.us_3EB0A1000004">
+            <div class="bubble"><div><span class="media" aria-label="Photo">[photo]</span></div><span class="meta" dir="auto">10:42</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <footer><div>Type a message</div></footer>
+  </div>
+</div>
+
+<div id="mock-controls" aria-label="Mock controls">
+  <b>Mock controls (not part of WhatsApp)</b>
+  <button data-add="s02">s02 scam + link</button>
+  <button data-add="s04">s04 family emergency</button>
+  <button data-add="s12">s12 account blocked</button>
+  <button data-add="u04">u04 suspicious</button>
+  <button data-add="n02">n02 safe</button>
+  <button data-add="n04">n04 safe</button>
+  <button data-out="1">outgoing</button>
+  <button data-rerender="1">re-render rows</button>
+  <button data-switch="1">switch chat</button>
+</div>
+
+<script>
+(() => {
+  const FIXTURES = {
+    s02: "Mubarak ho! Aap ka number BISP qurandazi mein Rs 50,000 jeet gaya hai. Inaam lene ke liye apna CNIC number aur abhi bheja gaya 6-digit code reply karein. Aaj 6 baje tak. bisp-inaam.site/claim",
+    s04: "Ammi, it's me Bilal. My phone fell in water, this is my new number 0321 0000917. I'm at the hospital, please send Rs 35,000 to 0110 0000 4455 urgently. Don't call, I can't talk right now.",
+    s12: "Aap ka Easypaisa account band ho jayega. Apni verification ke liye 4-digit PIN aur CNIC number is number par bhejein: 0345 0000611",
+    u04: "I have sent you Rs 25,000 for the phone, check the screenshot. Please hand over the phone to my driver now, I am in a meeting.",
+    n02: "Khana kha liya?",
+    n04: "Sir, the quiz has been moved to Thursday. Please bring your calculators and the lab manual.",
+  };
+  const list = () => document.querySelector('#main [role="application"]');
+  const scroller = () => document.getElementById("scroller");
+  let seq = 100;
+  const now = () => { const d = new Date(); return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; };
+  const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  // WhatsApp turns domains into links.
+  const linkify = (s) => esc(s).replace(/\b((?:https?:\/\/)?[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:site|top|com|pk|info|click|ly)(?:\/[^\s]*)?)/gi,
+    (m) => `<a href="${m.startsWith("http") ? m : "http://" + m}" target="_blank" rel="noopener noreferrer" title="${m}">${m}</a>`);
+
+  function row(text, incoming) {
+    const id = `${incoming ? "false" : "true"}_923110000482@c.us_3EB0${(seq++).toString(16).toUpperCase().padStart(8, "0")}`;
+    const who = incoming ? "+92 311 0000482" : "You";
+    const r = document.createElement("div");
+    r.setAttribute("role", "row");
+    r.innerHTML = `<div tabindex="-1" data-id="${id}"><div class="bubble"><div class="copyable-text" data-pre-plain-text="[${now()}, 29/11/2026] ${who}: "><div><span dir="ltr" class="selectable-text copyable-text"><span>${linkify(text)}</span></span></div></div><span class="meta" dir="auto">${now()}</span></div></div>`;
+    list().appendChild(r);
+    scroller().scrollTop = scroller().scrollHeight;
+    return id;
+  }
+  window.addIncoming = (text) => row(FIXTURES[text] ?? text, true);
+  window.addOutgoing = (text) => row(text, false);
+  // Re-render every row (new elements, same data-id), like WhatsApp does when scrolling.
+  window.rerender = () => list().querySelectorAll('[role="row"]').forEach((r) => {
+    const msg = r.querySelector("[data-id]");
+    const clone = document.createElement("div");
+    clone.setAttribute("role", "row");
+    clone.appendChild(msg.cloneNode(true));
+    r.replaceWith(clone);
+  });
+  // Replace the whole conversation panel element, like opening another chat and coming back.
+  window.switchChat = () => { const m = document.getElementById("main"); m.replaceWith(m.cloneNode(true)); };
+  document.getElementById("mock-controls").addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    if (b.dataset.add) window.addIncoming(b.dataset.add);
+    if (b.dataset.out) window.addOutgoing("Ok, I'll check and get back to you.");
+    if (b.dataset.rerender) window.rerender();
+    if (b.dataset.switch) window.switchChat();
+  });
+  if (new URLSearchParams(location.search).has("clean")) document.body.classList.add("no-controls");
+})();
+</script>
+</body>
+</html>

@@ -88,5 +88,13 @@ Match `docs/design/05-popup.html`: `.pop` (380px wide; no outer shadow inside th
 
 ## 8. Status
 
-Not started.
+**Built and screenshotted** (2026-11-29, extension-builder).
 Notes: Gmail row disabled until the Gmail script (Tier 2); "Open dashboard" renamed to "Check a message"; Facebook row from the design dropped.
+- Files: `apps/extension/src/popup/{index.html,popup.ts,popup.css,state.ts}`, shared `src/lib/{base.css,labels.ts}`. `popupState()` / `splitWidths()` / `modelFooter()` are pure and table-tested in `apps/extension/test/popup.test.ts`.
+- All states render with the spec copy: normal, empty, offline (both banner variants), setup downloadable / downloading (real % or indeterminate bar), unavailable, paused, error (**Restart checker** → `{ type: "restart" }` closes and recreates the offscreen doc), cloud disabled ("Second opinions are off").
+- Split bar counts each message once: the offscreen document sends `cloud-used` when a second opinion actually leaves the laptop, and the service worker moves that message from `onDevice`/`rules` to `cloud` (`shiftToCloud`). `DailyStats` gained `errors`. `waiting` is not tracked (no offline queue yet), so the offline key's right side stays hidden.
+- "Check a message" opens `VITE_WEB_URL/check` if set, else http://localhost:5173/check in dev builds and https://scamshield-drgth.web.app/check in production.
+- Dev-only emulation: `src/popup/index.html?emulate=offline|downloading|downloadable|unavailable|error|paused|empty|cloud-off&progress=0.62` (stripped from production builds).
+- The "not on a supported site" line uses `tab.url`, which is only visible for our host permissions (no `tabs` permission needed).
+- Screenshots: `docs/screenshots/ext-popup-{normal,offline,downloading,downloadable,empty,error,unavailable,paused}.png` (normal uses the seeded stats from acceptance 1).
+- **Needs human:** the real Gemini Nano download from a fresh profile (the dev profile already has the model): confirm the **Download Gemini Nano** click starts it from the popup and that progress events arrive while the popup is open.

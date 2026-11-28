@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import type { CheckResult, ModelAdapters } from "@scamshield/core";
-import { handleRequest, type HandlerDeps } from "../src/background/handler.ts";
+import { allowed, handleRequest, type HandlerDeps } from "../src/background/handler.ts";
 import { createOffscreenHandler } from "../src/offscreen/handler.ts";
 import { parseRequest, type OffscreenRequest, type OffscreenResponseFor } from "../src/lib/messages.ts";
-import { addResult, currentStats, emptyStats, siteToggles, StatsStore, STATS_KEY, type KV } from "../src/lib/stats.ts";
+import { addResult, currentStats, emptyStats, shiftToCloud, siteToggles, StatsStore, STATS_KEY, type KV } from "../src/lib/stats.ts";
 
 const SCAM =
   "Congratulations! Your BISP payment of Rs 25,000 is approved. Pay Rs 500 fee to 0311 0000482 via JazzCash to receive it.";
@@ -94,9 +94,11 @@ describe("service worker routing", () => {
       toOffscreen: (async (req: OffscreenRequest) => {
         sent.push(req);
         if (req.type === "offscreen:check") return { ok: true, result: result("scam", "cloud") };
-        if (req.type === "offscreen:status") return { ok: true, model: "downloading", cloud: { auth: true, appCheck: true } };
+        if (req.type === "offscreen:status") return { ok: true, model: "downloading", cloudEnabled: true, cloud: { auth: true, appCheck: true } };
         return { ok: true };
       }) as HandlerDeps["toOffscreen"],
+      closeOffscreen: async () => undefined,
+      settings: async () => ({ askBeforeCloud: false }),
       stats: new StatsStore(kv, () => "2026-11-29"),
       sites: async () => ({ whatsapp: true, gmail: false }),
       downloadProgress: async () => 0.4,
@@ -109,7 +111,7 @@ describe("service worker routing", () => {
     const { d, sent, kv } = deps();
     const res = await handleRequest({ type: "check", id: "whatsapp:1", text: SCAM, site: "whatsapp" }, d);
     expect(res.ok && res.result.verdict).toBe("scam");
-    expect(sent).toEqual([{ target: "offscreen", type: "offscreen:check", id: "whatsapp:1", text: SCAM, site: "whatsapp" }]);
+    expect(sent).toEqual([{ target: "offscreen", type: "offscreen:check", id: "whatsapp:1", text: SCAM, site: "whatsapp", settings: { askBeforeCloud: false } }]);
     expect(kv.data[STATS_KEY]).toMatchObject({ checkedToday: 1, scamsToday: 1, cloud: 1 });
   });
 
@@ -119,10 +121,36 @@ describe("service worker routing", () => {
     expect(sent).toHaveLength(0);
   });
 
-  it("does not count failed checks and turns thrown errors into {ok:false}", async () => {
+  it("counts failed checks as errors (not as checks) and turns thrown errors into {ok:false}", async () => {
     const { d, kv } = deps({ toOffscreen: (async () => { throw new Error("boom"); }) as HandlerDeps["toOffscreen"] });
     expect(await handleRequest({ type: "check", id: "whatsapp:2", text: SCAM, site: "whatsapp" }, d)).toEqual({ ok: false, error: "boom" });
-    expect(kv.data[STATS_KEY]).toBeUndefined();
+    expect(kv.data[STATS_KEY]).toMatchObject({ checkedToday: 0, errors: 1 });
+  });
+
+  it("cloud-used moves one message from on-device to cloud so the popup split counts each message once", async () => {
+    const { d, kv } = deps({
+      toOffscreen: (async () => ({ ok: true, result: result("scam", "on-device") })) as HandlerDeps["toOffscreen"],
+    });
+    await handleRequest({ type: "check", id: "whatsapp:3", text: SCAM, site: "whatsapp" }, d);
+    await handleRequest({ type: "cloud-used", from: "on-device" }, d);
+    expect(kv.data[STATS_KEY]).toMatchObject({ checkedToday: 1, onDevice: 0, cloud: 1 });
+    expect(shiftToCloud(emptyStats("d"), "rules")).toEqual(emptyStats("d")); // never negative
+  });
+
+  it("web pages may only check, explain and give feedback; cloud-used only from offscreen", () => {
+    expect(allowed("check", "content")).toBe(true);
+    expect(allowed("restart", "content")).toBe(false);
+    expect(allowed("status", "content")).toBe(false);
+    expect(allowed("cloud-used", "content")).toBe(false);
+    expect(allowed("cloud-used", "extension-page")).toBe(false);
+    expect(allowed("cloud-used", "offscreen")).toBe(true);
+    expect(allowed("restart", "extension-page")).toBe(true);
+  });
+
+  it("explain passes userAsked through", async () => {
+    const { d, sent } = deps();
+    await handleRequest({ type: "explain", id: "whatsapp:1", userAsked: true }, d);
+    expect(sent[0]).toMatchObject({ type: "offscreen:explain", id: "whatsapp:1", userAsked: true });
   });
 
   it("'It's not a scam' is counted and makes the offscreen document forget the message", async () => {
@@ -134,11 +162,43 @@ describe("service worker routing", () => {
 
   it("status merges offscreen model status with stored download progress", async () => {
     const { d } = deps();
-    expect(await handleRequest({ type: "status" }, d)).toEqual({ ok: true, model: "downloading", downloadProgress: 0.4, cloud: { auth: true, appCheck: true } });
+    expect(await handleRequest({ type: "status" }, d)).toEqual({ ok: true, model: "downloading", cloudEnabled: true, downloadProgress: 0.4, cloud: { auth: true, appCheck: true } });
   });
 });
 
 describe("offscreen handler", () => {
+  it("ask-before-cloud: explain refuses until the user asks, then sends masked text once", async () => {
+    const seen: string[] = [];
+    const h = createOffscreenHandler({ adapters: cloudOnlyAdapters(seen), ...{ modelStatus: async () => "available" as const, cloudStatus: async () => ({ auth: true, appCheck: true }) } });
+    const settings = { askBeforeCloud: true };
+    const res = await h.handle({ target: "offscreen", type: "offscreen:check", id: "m", text: SCAM, site: "whatsapp", settings });
+    // Nano "unavailable" in these adapters + ask-before-cloud => rules-only result, nothing sent.
+    expect(res.ok && res.result.source).toBe("rules");
+    expect(seen).toHaveLength(0);
+    expect(await h.handle({ target: "offscreen", type: "offscreen:explain", id: "m", settings })).toEqual({ ok: false, error: "ask_first" });
+    const ok = await h.handle({ target: "offscreen", type: "offscreen:explain", id: "m", settings, userAsked: true });
+    expect(ok.ok).toBe(true);
+    expect(seen).toHaveLength(1);
+    expect(seen[0]).not.toContain(PHONE);
+  });
+
+  it("low-confidence on-device verdicts get a background second opinion and report the cloud use", async () => {
+    const seen: string[] = [];
+    const used: string[] = [];
+    const adapters: ModelAdapters = {
+      ...cloudOnlyAdapters(seen),
+      isOnDeviceAvailable: async () => true,
+      runOnDevice: async () => ({ text: JSON.stringify({ verdict: "suspicious", confidence: 0.4, category: "fake_prize", redFlags: [], advice: "Check first.", names: [], language: "en" }) }),
+    };
+    const h = createOffscreenHandler({ adapters, modelStatus: async () => "available", cloudStatus: async () => ({ auth: true, appCheck: true }), onCloudUsed: (f) => used.push(f) });
+    const res = await h.handle({ target: "offscreen", type: "offscreen:check", id: "m", text: SCAM, site: "whatsapp" });
+    expect(res.ok && res.result.source).toBe("on-device");
+    const ex = await h.handle({ target: "offscreen", type: "offscreen:explain", id: "m" });
+    expect(ex.ok).toBe(true);
+    expect(seen).toHaveLength(1); // the background opinion was reused
+    expect(used).toEqual(["on-device"]);
+  });
+
   const status = { modelStatus: async () => "downloading" as const, cloudStatus: async () => ({ auth: true, appCheck: true }) };
 
   it("while Nano is downloading, checks go to the cloud masked and explain reuses the stored names", async () => {
@@ -153,6 +213,8 @@ describe("offscreen handler", () => {
 
     const ex = await h.handle({ target: "offscreen", type: "offscreen:explain", id: "whatsapp:1" });
     expect(ex.ok && ex.opinion.title).toBe("This is a fake BISP message.");
+    // Cached: a second tap does not call the cloud again.
+    await h.handle({ target: "offscreen", type: "offscreen:explain", id: "whatsapp:1" });
     expect(seen.length).toBe(2);
     for (const p of seen) expect(p).not.toContain(PHONE);
   });

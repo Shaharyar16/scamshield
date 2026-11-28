@@ -1,81 +1,239 @@
-// Minimal popup: model status (+ download button), today's counters, per-site toggles.
-// The designed popup (docs/design/05-popup.html, states normal / offline / downloading) comes in its own task.
+// Popup (spec: docs/features/extension-popup.md, design: docs/design/05-popup.html).
+// Shows counts only: never message text, senders or chat names. No network requests of its own.
 
 import "../lib/base.css";
 import "./popup.css";
-import { send, type ModelStatus, type Site } from "../lib/messages.ts";
-import { onDeviceStatus, startModelDownload } from "../lib/model.ts";
-import { currentStats, dayKey, siteToggles, SITES_KEY, STATS_KEY } from "../lib/stats.ts";
+import { send, type StatusResponse } from "../lib/messages.ts";
+import { startModelDownload } from "../lib/model.ts";
+import { formatCount, plural } from "../lib/labels.ts";
+import { currentStats, dayKey, siteToggles, SETTINGS_KEY, settingsFrom, SITES_KEY, STATS_KEY, type DailyStats, type SiteToggles } from "../lib/stats.ts";
+import { modelFooter, popupState, splitWidths, type PopupState } from "./state.ts";
 
-const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+const DEV = import.meta.env.MODE === "development";
+const WEB_CHECK_URL = (import.meta.env.VITE_WEB_URL as string | undefined)?.replace(/\/$/, "").concat("/check")
+  ?? (DEV ? "http://localhost:5173/check" : "https://scamshield-drgth.web.app/check");
+const DISMISS_KEY = "popupSetupDismissed";
 
-const MODEL_TEXT: Record<ModelStatus, string> = {
-  available: "Ready. Messages are checked on this laptop.",
-  downloading: "Downloading. Until it's ready, checks use the cloud with names and numbers masked.",
-  downloadable: "Not downloaded yet. Until it is, checks use the cloud with names and numbers masked.",
-  unavailable: "Not available on this laptop. Checks use the cloud with names and numbers masked.",
-};
+const SEAL = `<span class="seal"><svg viewBox="0 0 24 24" fill="none" stroke="#C4162A" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>`;
+const TICK = `<svg viewBox="0 0 24 24" fill="none" stroke="#1E7A4C" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`;
 
-function showModel(status: ModelStatus, progress?: number) {
-  $("model-status").textContent = MODEL_TEXT[status];
-  $("download").hidden = status !== "downloadable" && status !== "downloading";
-  const bar = $("progress");
-  bar.hidden = status !== "downloading" || progress === undefined;
-  if (progress !== undefined) (bar.firstElementChild as HTMLElement).style.width = `${Math.round(progress * 100)}%`;
+interface Model {
+  status: StatusResponse;
+  stats: DailyStats;
+  sites: SiteToggles;
+  online: boolean;
+  setupDismissed: boolean;
+  askBeforeCloud: boolean;
+  onSupportedSite: boolean;
+  /** Live progress from a download started in this popup (0..1), or undefined when unknown. */
+  liveProgress?: number;
+  downloading: boolean;
 }
 
-async function refreshStatus() {
-  const res = await send({ type: "status" }).catch((e: unknown) => ({ ok: false as const, error: String(e) }));
-  if (!res.ok) {
-    showModel(await onDeviceStatus());
-    $("cloud-status").textContent = `Couldn't reach the checker: ${res.error}`;
+const root = document.getElementById("root") as HTMLElement;
+let m: Model | null = null;
+
+// ---------- data ----------
+
+async function load(): Promise<Model> {
+  const [status, local, sync, onSupportedSite] = await Promise.all([
+    send({ type: "status" }).catch((e: unknown): StatusResponse => ({ ok: false, error: String(e) })),
+    chrome.storage.local.get([STATS_KEY, DISMISS_KEY, SETTINGS_KEY]),
+    chrome.storage.sync.get(SITES_KEY),
+    activeTabSupported(),
+  ]);
+  return {
+    status, stats: currentStats(local[STATS_KEY], dayKey()), sites: siteToggles(sync[SITES_KEY]), online: navigator.onLine,
+    setupDismissed: local[DISMISS_KEY] === true, askBeforeCloud: settingsFrom(local[SETTINGS_KEY]).askBeforeCloud,
+    onSupportedSite, downloading: false,
+  };
+}
+
+/** tab.url is only visible for our host permissions, so "no url" means "not WhatsApp/Gmail". */
+async function activeTabSupported(): Promise<boolean> {
+  try {
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    return /^https:\/\/(web\.whatsapp\.com|mail\.google\.com)\//.test(tab?.url ?? "");
+  } catch {
+    return false;
+  }
+}
+
+/** Dev builds only: ?emulate=offline|downloading|downloadable|unavailable|error|paused|empty&progress=0.62 */
+function emulate(x: Model): Model {
+  if (!DEV) return x;
+  const q = new URLSearchParams(location.search);
+  const e = q.get("emulate");
+  if (!e) return x;
+  const ok = x.status.ok ? x.status : { ok: true as const, model: "available" as const, cloudEnabled: true, cloud: { auth: true, appCheck: true } };
+  const progress = q.has("progress") ? Number(q.get("progress")) : undefined;
+  switch (e) {
+    case "offline": return { ...x, online: false };
+    case "downloading": return { ...x, setupDismissed: false, status: { ...ok, model: "downloading", downloadProgress: progress } };
+    case "downloadable": return { ...x, setupDismissed: false, status: { ...ok, model: "downloadable" } };
+    case "unavailable": return { ...x, status: { ...ok, model: "unavailable" } };
+    case "error": return { ...x, status: { ok: false, error: "emulated" } };
+    case "paused": return { ...x, sites: { whatsapp: false, gmail: false } };
+    case "empty": return { ...x, stats: { ...x.stats, checkedToday: 0, scamsToday: 0, rules: 0, onDevice: 0, cloud: 0 } };
+    case "cloud-off": return { ...x, status: { ...ok, cloudEnabled: false } };
+    default: return x;
+  }
+}
+
+// ---------- render ----------
+
+function header(state: PopupState): string {
+  const tag =
+    state === "error" ? `<span class="tag red">Needs attention</span>`
+    : state === "paused" ? `<span class="tag neutral">Paused</span>`
+    : state.startsWith("setup") ? ""
+    : `<span class="tag local">Protected</span>`;
+  return `<div class="ph"><div class="mark">${SEAL}ScamShield</div>${tag}</div>`;
+}
+
+function today(x: Model, offline: boolean): string {
+  const s = x.stats;
+  const checkedLabel = offline ? "checked today" : plural(s.checkedToday, "message checked today", "messages checked today");
+  const scams = s.checkedToday > 0
+    ? `<div><span class="big red">${formatCount(s.scamsToday)}</span><span>${plural(s.scamsToday, "scam caught", "scams caught")}</span></div>`
+    : "";
+  return `<div class="today"><div><span class="big">${formatCount(s.checkedToday)}</span><span>${checkedLabel}</span></div>${scams}</div>`;
+}
+
+function split(x: Model, offline: boolean): string {
+  const s = x.stats;
+  const w = splitWidths(s);
+  if (!w) return `<p class="line">Open WhatsApp Web or Gmail and ScamShield will start checking new messages.</p>`;
+  const laptop = s.rules + s.onDevice;
+  const cloudOn = x.status.ok ? x.status.cloudEnabled : true;
+  const [l, c] = cloudOn ? w : [100, 0];
+  const right = offline
+    ? "" // "{waiting} waiting for internet": no offline queue yet, so waiting is always 0 (hidden)
+    : !cloudOn ? `<span>Second opinions are off</span>`
+    : `<span><b>${formatCount(s.cloud)}</b> ${plural(s.cloud, "second opinion", "second opinions")}</span>`;
+  const label = `${laptop} of ${laptop + s.cloud} messages checked on this laptop, ${s.cloud} sent masked to the cloud`;
+  return `<div class="split"><div class="barx" role="img" aria-label="${label}"><i style="width:${l}%"></i><u style="width:${c}%"></u></div>
+    <div class="key"><span><b>${formatCount(laptop)}</b> checked on this laptop</span>${right}</div></div>`;
+}
+
+function sitesList(x: Model): string {
+  const row = (site: "whatsapp" | "gmail", name: string, onText: string, disabled = false) => {
+    const on = x.sites[site] && !disabled;
+    const sub = disabled ? "Coming soon" : on ? onText : "Off";
+    return `<div class="site" data-site="${disabled ? "" : site}"><div id="site-${site}">${name}<span>${sub}</span></div>
+      <button class="toggle" role="switch" aria-checked="${on}" aria-labelledby="site-${site}" data-switch="${site}"${disabled ? " disabled" : ""}></button></div>`;
+  };
+  // Gmail is Tier 2: the toggle stays disabled until its content script ships.
+  return `<div class="sites">${row("whatsapp", "WhatsApp Web", "Watching new messages")}${row("gmail", "Gmail", "Watching your inbox", true)}</div>`;
+}
+
+function footer(x: Model, left: string, right: string): string {
+  const note = x.onSupportedSite ? "" : `<p class="info">ScamShield works on WhatsApp Web and Gmail.</p>`;
+  return `${note}<div class="pf"><span>${left}</span>${right}</div>`;
+}
+
+const checkLink = `<button class="link" data-act="open-web">Check a message</button>`;
+
+function setupView(x: Model, state: PopupState): string {
+  const status = x.status.ok ? x.status : null;
+  const progress = x.liveProgress ?? (status?.downloadProgress !== undefined && status.downloadProgress < 1 ? status.downloadProgress : undefined);
+  const downloading = state === "setup-downloading" || x.downloading;
+  const pct = progress !== undefined ? Math.round(progress * 100) : undefined;
+  const bar = downloading
+    ? `<div class="prog${pct === undefined ? " indeterminate" : ""}" role="progressbar" aria-label="Gemini Nano download"${pct !== undefined ? ` aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"` : ""}><i${pct !== undefined ? ` style="width:${pct}%"` : ""}></i></div>
+       <div class="pk"><span>Downloading</span><span>${pct !== undefined ? `${pct}%` : ""}</span></div>`
+    : `<div class="acts"><button class="btn sm" data-act="download">Download Gemini Nano</button></div>`;
+  const first = x.askBeforeCloud
+    ? "Until it finishes, ScamShield does a quick check on this laptop."
+    : "You’re protected already. Until it finishes, checks use the cloud with names and numbers masked.";
+  return `${header(state)}<div class="pb dl">
+      <h3>Getting your private checker ready</h3>
+      <p>${downloading ? "Chrome is downloading Gemini Nano so messages can be checked on this laptop. This happens once." : "Chrome needs to download Gemini Nano once so messages can be checked on this laptop."}</p>
+      ${bar}
+      <ul><li>${TICK}<span>${first}</span></li><li>${TICK}<span>No account needed.</span></li></ul>
+    </div>
+    <div class="pf"><span>This can take a while on a slow connection</span><button class="link" data-act="continue">Continue</button></div>`;
+}
+
+function render() {
+  if (!m) return;
+  const x = m;
+  const state = popupState(x);
+  root.dataset.state = state;
+  if (state === "setup-downloadable" || state === "setup-downloading") {
+    root.innerHTML = setupView(x, state);
     return;
   }
-  showModel(res.model, res.downloadProgress);
-  $("cloud-status").textContent = !navigator.onLine
-    ? "You're offline. Only on-device checks can run."
-    : res.cloud.auth && res.cloud.appCheck
-      ? "Cloud second opinion: connected."
-      : `Cloud second opinion: not connected${res.cloud.error ? ` (${res.cloud.error})` : ""}.`;
-}
-
-async function refreshStats() {
-  const s = currentStats((await chrome.storage.local.get(STATS_KEY))[STATS_KEY], dayKey());
-  $("checked").textContent = String(s.checkedToday);
-  $("scams").textContent = String(s.scamsToday);
-  $("split").textContent = `On this laptop ${s.onDevice} · Cloud, masked ${s.cloud} · Quick check ${s.rules}`;
-}
-
-async function setupSites() {
-  const sites = siteToggles((await chrome.storage.sync.get(SITES_KEY))[SITES_KEY]);
-  for (const site of Object.keys(sites) as Site[]) {
-    const box = $<HTMLInputElement>(`site-${site}`);
-    box.checked = sites[site];
-    box.addEventListener("change", async () => {
-      const now = siteToggles((await chrome.storage.sync.get(SITES_KEY))[SITES_KEY]);
-      await chrome.storage.sync.set({ [SITES_KEY]: { ...now, [site]: box.checked } });
-    });
+  const status = x.status.ok ? x.status : null;
+  const nanoReady = status?.model === "available";
+  let banner = "";
+  let body = "";
+  if (state === "offline") {
+    banner = nanoReady
+      ? `<div class="banner" role="status"><b>You’re offline. Checking still works.</b>Every message is checked on this laptop. Second opinions will be sent when you’re back online.</div>`
+      : `<div class="banner" role="status"><b>You’re offline.</b>Without Gemini Nano ready, we can only do a quick check on this laptop until you’re back online.</div>`;
   }
+  if (state === "error") {
+    body = `<div class="err"><p>ScamShield couldn’t start its checker.</p><button class="btn sm" data-act="restart">Restart checker</button></div>`;
+  } else if (state === "paused") {
+    body = `<p class="line">ScamShield isn’t checking any sites. Turn one on below.</p>`;
+  } else {
+    body = today(x, state === "offline") + split(x, state === "offline");
+    if (state === "unavailable")
+      body += `<p class="note">${x.askBeforeCloud
+        ? "Gemini Nano can’t run on this laptop or this version of Chrome. ScamShield still does a quick check on this laptop."
+        : "Gemini Nano can’t run on this laptop or this version of Chrome. ScamShield still checks messages in the cloud with names and numbers masked."}</p>`;
+  }
+  const left = status
+    ? status.model === "downloadable" ? `<button class="link" data-act="download">Get the on-device model</button>` : modelFooter(status.model, status.downloadProgress)
+    : "Checker not running";
+  root.innerHTML = `${header(state)}${banner}<div class="pb">${body}${sitesList(x)}</div>${footer(x, left, checkLink)}`;
 }
 
-$("download").addEventListener("click", async () => {
-  const btn = $<HTMLButtonElement>("download");
-  btn.disabled = true;
-  btn.textContent = "Downloading...";
-  try {
-    showModel(await startModelDownload((p) => showModel("downloading", p)));
-  } catch (e) {
-    $("model-status").textContent = `Download didn't start: ${e instanceof Error ? e.message : String(e)}`;
-  } finally {
-    btn.disabled = false;
-    btn.textContent = "Download Gemini Nano";
+// ---------- events ----------
+
+root.addEventListener("click", async (e) => {
+  const t = e.target as HTMLElement;
+  const sw = t.closest<HTMLElement>("[data-switch]") ?? (t.closest<HTMLElement>(".site[data-site]:not([data-site=''])")?.querySelector<HTMLElement>("[data-switch]") ?? null);
+  if (sw && !(sw as HTMLButtonElement).disabled && m) {
+    const site = sw.dataset.switch as keyof SiteToggles;
+    const now = siteToggles((await chrome.storage.sync.get(SITES_KEY))[SITES_KEY]);
+    await chrome.storage.sync.set({ [SITES_KEY]: { ...now, [site]: !now[site] } });
+    return; // storage.onChanged re-renders
+  }
+  const act = t.closest<HTMLElement>("[data-act]")?.dataset.act;
+  if (!act || !m) return;
+  if (act === "open-web") void chrome.tabs.create({ url: WEB_CHECK_URL });
+  if (act === "continue") await chrome.storage.local.set({ [DISMISS_KEY]: true });
+  if (act === "restart") {
+    await send({ type: "restart" }).catch(() => undefined);
+    await refresh();
+  }
+  if (act === "download") {
+    // Must run inside the click: LanguageModel.create() needs user activation while downloadable.
+    m = { ...m, downloading: true, setupDismissed: false, liveProgress: undefined };
+    render();
+    try {
+      await startModelDownload((p) => {
+        if (m) (m.liveProgress = p), render();
+      });
+    } catch (err) {
+      console.warn("Gemini Nano download did not start", err);
+    }
+    if (m) m.downloading = false;
+    await refresh();
   }
 });
+
+async function refresh() {
+  m = emulate({ ...(await load()), liveProgress: m?.liveProgress, downloading: m?.downloading ?? false });
+  render();
+}
 
 chrome.storage.onChanged.addListener((changes) => {
-  if (STATS_KEY in changes) void refreshStats();
+  if (STATS_KEY in changes || SITES_KEY in changes || DISMISS_KEY in changes || SETTINGS_KEY in changes) void refresh();
 });
+addEventListener("online", () => void refresh());
+addEventListener("offline", () => void refresh());
 
-void refreshStats();
-void setupSites();
-void refreshStatus();
+void refresh();

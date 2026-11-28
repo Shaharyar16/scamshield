@@ -1,31 +1,53 @@
-/* Shared tokens for extension pages. Fonts are bundled (MV3 forbids remote fonts). */
-@import "@fontsource/fira-sans/400.css";
-@import "@fontsource/fira-sans/500.css";
-@import "@fontsource/bitter/600.css";
+/* Shared tokens + components for extension pages (copy of docs/design/base.css, minus the fixed 1440x900 size).
+   Fonts are bundled (MV3 forbids remote fonts); latin + latin-ext subsets only. */
+@import "@fontsource/fira-sans/latin-400.css";
+@import "@fontsource/fira-sans/latin-500.css";
+@import "@fontsource/fira-sans/latin-600.css";
+@import "@fontsource/fira-sans/latin-ext-400.css";
+@import "@fontsource/fira-sans/latin-ext-500.css";
+@import "@fontsource/fira-sans/latin-ext-600.css";
+@import "@fontsource/bitter/latin-700.css";
+@import "@fontsource/bitter/latin-800.css";
+@import "@fontsource/bitter/latin-900.css";
 
 :root {
-  --paper: #eef1ec;
-  --surface: #ffffff;
-  --sunk: #e4e8e2;
-  --ink: #1b2a35;
-  --ink-2: #4a5a66;
-  --ink-3: #7f8c97;
-  --line: #d3d9d3;
-  --stamp: #c4162a;
-  --amber: #e3a21a;
-  --green: #1e7a4c;
-  --blue: #2f6db5;
-  --serif: "Bitter", Georgia, serif;
-  --sans: "Fira Sans", system-ui, sans-serif;
+  --paper: #EEF1EC; --surface: #FFFFFF; --sunk: #E4E8E2;
+  --ink: #1B2A35; --ink-2: #4A5A66; --ink-3: #7F8C97; --line: #D3D9D3; --line-2: #C2CAC3;
+  --red: #C4162A; --red-wash: #FBEAEC; --red-line: #F0C3C9;
+  --amber: #A86F00; --amber-ink: #E3A21A; --amber-wash: #FDF3DC;
+  --green: #1E7A4C; --green-wash: #E3F1E8;
+  --cloud: #2F6DB5; --cloud-wash: #E7EFF9;
+  --serif: "Bitter", Georgia, serif; --sans: "Fira Sans", system-ui, sans-serif;
 }
 
-* { box-sizing: border-box; }
-body { margin: 0; background: var(--paper); color: var(--ink); font: 400 14px/1.45 var(--sans); }
-h1, h2 { font-family: var(--serif); font-weight: 600; margin: 0; }
-button {
-  font: 500 14px var(--sans); color: var(--surface); background: var(--ink); border: 0; border-radius: 6px;
-  padding: 8px 14px; cursor: pointer;
-}
-button:disabled { opacity: 0.6; cursor: default; }
-:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--paper); color: var(--ink); font-family: var(--sans); font-size: 1rem; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+h1, h2, h3 { font-family: var(--serif); font-weight: 700; line-height: 1.15; letter-spacing: -.01em; }
+button { font-family: var(--sans); }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+.mark { display: flex; align-items: center; gap: 10px; font-family: var(--serif); font-weight: 800; font-size: 21px; letter-spacing: -.01em; }
+.mark .seal { width: 30px; height: 30px; border-radius: 50%; border: 2.5px solid var(--red); display: grid; place-items: center; position: relative; }
+.mark .seal::after { content: ""; position: absolute; inset: 3px; border-radius: 50%; border: 1px solid var(--red); }
+.mark .seal svg { width: 14px; height: 14px; }
+
+.btn { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 20px; border-radius: 8px; font-size: 15px; font-weight: 500; border: 1px solid var(--ink); background: var(--ink); color: #fff; white-space: nowrap; cursor: pointer; }
+.btn.ghost { background: transparent; color: var(--ink); border-color: var(--line-2); }
+.btn.sm { height: 36px; padding: 0 14px; font-size: 14px; border-radius: 7px; }
+.btn:disabled { opacity: .6; cursor: default; }
+.link { background: none; border: 0; padding: 0; font: inherit; color: var(--ink); font-weight: 500; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line-2); }
+
+.tag { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 13px; font-size: 13px; font-weight: 500; white-space: nowrap; }
+.tag svg { width: 14px; height: 14px; }
+.tag.local { background: var(--green-wash); color: var(--green); }
+.tag.cloud { background: var(--cloud-wash); color: var(--cloud); }
+.tag.red { background: var(--red-wash); color: var(--red); }
+.tag.neutral { background: var(--sunk); color: var(--ink-2); }
+
+.toggle { width: 38px; height: 22px; border-radius: 11px; background: var(--line-2); position: relative; flex: none; border: 0; cursor: pointer; }
+.toggle::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.2); transition: left .15s; }
+.toggle[aria-checked="true"] { background: var(--ink); }
+.toggle[aria-checked="true"]::after { left: 19px; }
+.toggle:disabled { opacity: .5; cursor: default; }
+
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

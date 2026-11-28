@@ -1,7 +1,7 @@
 // Daily counters for the popup (chrome.storage.local) and per-site toggles (chrome.storage.sync).
 // Pure functions + a tiny storage interface so the logic is unit-testable without Chrome.
 
-import type { CheckResult } from "@scamshield/core";
+import type { CheckResult, Source } from "@scamshield/core";
 import type { Site } from "./messages.ts";
 
 export interface DailyStats {
@@ -16,6 +16,19 @@ export interface DailyStats {
   cloud: number;
   /** "It's not a scam" taps. */
   markedNotScam: number;
+  /** Checks that failed inside the extension (offscreen error). */
+  errors: number;
+}
+
+/** Local-only user settings (the Tier 2 privacy page writes these too). */
+export interface Settings {
+  askBeforeCloud: boolean;
+}
+export const DEFAULT_SETTINGS: Settings = { askBeforeCloud: false };
+export const SETTINGS_KEY = "settings";
+export function settingsFrom(stored: unknown): Settings {
+  const t = typeof stored === "object" && stored !== null ? (stored as Partial<Settings>) : {};
+  return { askBeforeCloud: typeof t.askBeforeCloud === "boolean" ? t.askBeforeCloud : DEFAULT_SETTINGS.askBeforeCloud };
 }
 
 export type SiteToggles = Record<Site, boolean>;
@@ -31,7 +44,7 @@ export function dayKey(d: Date = new Date()): string {
 }
 
 export function emptyStats(day: string): DailyStats {
-  return { day, checkedToday: 0, scamsToday: 0, suspiciousToday: 0, rules: 0, onDevice: 0, cloud: 0, markedNotScam: 0 };
+  return { day, checkedToday: 0, scamsToday: 0, suspiciousToday: 0, rules: 0, onDevice: 0, cloud: 0, markedNotScam: 0, errors: 0 };
 }
 
 /** Returns today's stats, starting fresh if the stored ones are from another day (or missing/corrupt). */
@@ -50,6 +63,20 @@ export function addResult(s: DailyStats, r: Pick<CheckResult, "verdict" | "sourc
     onDevice: s.onDevice + (r.source === "on-device" ? 1 : 0),
     cloud: s.cloud + (r.source === "cloud" ? 1 : 0),
   };
+}
+
+/**
+ * Masked text left the laptop for a message first counted as `from`. Each message is counted once, so
+ * "checked on this laptop" (rules + onDevice) really means nothing left the laptop for those messages.
+ */
+export function shiftToCloud(s: DailyStats, from: Source): DailyStats {
+  if (from === "rules" && s.rules > 0) return { ...s, rules: s.rules - 1, cloud: s.cloud + 1 };
+  if (from === "on-device" && s.onDevice > 0) return { ...s, onDevice: s.onDevice - 1, cloud: s.cloud + 1 };
+  return s;
+}
+
+export function addError(s: DailyStats): DailyStats {
+  return { ...s, errors: s.errors + 1 };
 }
 
 export function addNotScam(s: DailyStats): DailyStats {

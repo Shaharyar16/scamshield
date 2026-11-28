@@ -1,13 +1,42 @@
-body { width: 340px; }
-.popup { padding: 14px; display: grid; gap: 10px; }
-header h1 { font-size: 20px; }
-.card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px; display: grid; gap: 8px; }
-.card h2 { font-size: 15px; }
-.card p { margin: 0; }
-.muted { color: var(--ink-2); font-size: 13px; }
-.counts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0; }
-.counts dt { color: var(--ink-2); font-size: 13px; }
-.counts dd { margin: 0; font: 600 24px var(--serif); }
-.bar { height: 6px; background: var(--sunk); border-radius: 3px; overflow: hidden; }
-.bar span { display: block; height: 100%; width: 0; background: var(--green); }
-label { display: flex; gap: 8px; align-items: center; }
+/* Popup layout from docs/design/05-popup.html. Fixed 380px; Chrome caps popup height at 600px. */
+html, body { background: var(--surface); overflow-x: hidden; }
+body { width: 380px; max-height: 600px; }
+.pop { width: 380px; background: var(--surface); }
+.ph { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid var(--line); }
+.ph .mark { font-size: 18px; }
+.ph .mark .seal { width: 26px; height: 26px; }
+.pb { padding: 18px 20px; }
+.big { display: block; font-family: var(--serif); font-weight: 800; font-size: 40px; line-height: 1; white-space: nowrap; }
+.today { display: flex; gap: 28px; align-items: flex-end; }
+.today div span:not(.big) { display: block; font-size: 13.5px; color: var(--ink-2); margin-top: 4px; }
+.red { color: var(--red); }
+.split { margin-top: 20px; }
+.split .barx { height: 10px; border-radius: 5px; display: flex; overflow: hidden; background: var(--sunk); }
+.split .barx i { background: var(--green); }
+.split .barx u { background: var(--cloud); }
+.split .key { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; color: var(--ink-2); margin-top: 8px; }
+.split .key b { font-weight: 600; color: var(--ink); }
+.line, .note { font-size: 14px; color: var(--ink-2); margin-top: 16px; }
+.pb > .line:first-child { margin-top: 0; }
+.note { background: var(--paper); border-radius: 10px; padding: 10px 12px; }
+.sites { border-top: 1px solid var(--line); margin-top: 18px; }
+.site { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+.site[data-site="whatsapp"], .site[data-site="gmail"] { cursor: pointer; }
+.site span { font-size: 13px; color: var(--ink-2); display: block; }
+.info { font-size: 13px; color: var(--ink-2); padding: 0 20px 12px; }
+.pf { padding: 14px 20px; background: var(--paper); display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 13.5px; color: var(--ink-2); }
+.banner { background: var(--amber-wash); border-bottom: 1px solid #F1DDA8; padding: 14px 20px; font-size: 14px; color: #5E4700; }
+.banner b { display: block; font-weight: 600; margin-bottom: 2px; color: #4A3800; }
+.err p { font-size: 15px; margin-bottom: 12px; }
+.dl h3 { font-size: 22px; }
+.dl p { font-size: 14.5px; color: var(--ink-2); margin-top: 6px; }
+.dl .acts { margin-top: 18px; }
+.prog { height: 8px; border-radius: 4px; background: var(--sunk); margin-top: 20px; overflow: hidden; position: relative; }
+.prog i { display: block; height: 100%; width: 0; background: var(--ink); }
+.prog.indeterminate i { width: 35%; position: absolute; animation: slide 1.4s ease-in-out infinite; }
+@keyframes slide { from { left: -35%; } to { left: 100%; } }
+@media (prefers-reduced-motion: reduce) { .prog.indeterminate i { width: 100%; opacity: .35; animation: none; } }
+.dl .pk { display: flex; justify-content: space-between; font-size: 13px; color: var(--ink-2); margin-top: 8px; }
+.dl ul { list-style: none; margin-top: 20px; border-top: 1px solid var(--line); }
+.dl li { padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px; display: flex; gap: 10px; align-items: flex-start; }
+.dl li svg { width: 16px; height: 16px; flex: none; margin-top: 3px; }

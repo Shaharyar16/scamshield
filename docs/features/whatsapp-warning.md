@@ -109,5 +109,13 @@ Storage (keys from `apps/extension/src/lib/stats.ts`):
 
 ## 8. Status
 
-Not started.
-Notes: first verify that the Prompt API (`LanguageModel`) is exposed in the offscreen document; if not, move inference to a side panel page and update this spec's message routing.
+**Built; verified on a local mock, not yet on real WhatsApp Web** (2026-11-29, extension-builder).
+- Prompt API works in the offscreen document (reason `WORKERS`); no side panel needed.
+- Files: `apps/extension/src/content/{whatsapp,whatsappController,whatsappSelectors,card,cardStyles,links,highlights,fonts}.ts`; protocol additions in `src/lib/messages.ts` (`explain.userAsked`, `ErrorCode`, `restart`, `cloud-used`, `StatusInfo.cloudEnabled`, per-check `settings`); local `settings` key (`askBeforeCloud`) in `src/lib/stats.ts`.
+- Fixture: `apps/extension/test/fixtures/whatsapp-mock.html` (named `whatsapp-mock`, not `whatsapp-chat`), served by `apps/extension/scripts/serve-mock.mjs` on http://localhost:5199; the dev build (`build:dev`) adds that origin to the content-script matches.
+- Verified in dev Chrome with real Gemini Nano + real cloud second opinion: s02 got a Scam card about 20 s after arrival (on-device on this CPU-only laptop, not 3 s); link struck through and a click opened no tab; flags underlined; "Why is this a scam?" showed numbered flags + masked second opinion; "It’s not a scam" restored links and Undo re-disabled them; re-render and panel replacement kept cards with no second check; the WhatsApp toggle in the popup stopped and resumed checks without reload; safe n02/n04 were checked with no card; `chrome.storage` holds no message text, numbers or data-ids.
+- Tests: `apps/extension/test/whatsapp.test.ts` (selectors, quoted replies, id hashing, link guard, card copy and states, closed shadow root, controller privacy payload, re-render, pending re-render, history not re-checked, stop()).
+- Screenshots: `docs/screenshots/ext-whatsapp-{checking,card-scam,card-explain-loading,card-explain,card-suspicious,card-not-scam,safe}.png`.
+- Deviations: card uses `chrome.storage.session` cache = no (in-memory per page instead; a page reload re-checks the last 10 messages). No `opinion-ready` push: background second opinions are picked up when the user taps "Why is this a scam?". "Report" expands the card and scrolls to the "Report it" rows (Tier 2 report flow not built). Offline second-opinion queue not built (shows the offline copy).
+- Findings for core: on-device Nano flagged the safe n27 message ("Can you call me when you're free? Need to discuss the plan for Eid.") as "Check first", and labelled u04 as scam (expected suspicious).
+- **Needs human:** verify every selector in `whatsappSelectors.ts` on a real logged-in WhatsApp Web session (incoming `false_` ids, `[data-pre-plain-text] [dir]` text, quoted replies, link anchors, card placement after the `[data-id]` element) with a second phone sending s02, s04, n02.

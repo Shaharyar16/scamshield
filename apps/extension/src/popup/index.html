@@ -5,29 +5,7 @@
     <title>ScamShield</title>
   </head>
   <body>
-    <main class="popup">
-      <header><h1>ScamShield</h1></header>
-      <section class="card" aria-labelledby="model-h">
-        <h2 id="model-h">On-device model</h2>
-        <p id="model-status" role="status">Checking...</p>
-        <div id="progress" class="bar" hidden><span></span></div>
-        <button id="download" type="button" hidden>Download Gemini Nano</button>
-        <p id="cloud-status" class="muted"></p>
-      </section>
-      <section class="card" aria-labelledby="today-h">
-        <h2 id="today-h">Today</h2>
-        <dl class="counts">
-          <div><dt>Messages checked</dt><dd id="checked">0</dd></div>
-          <div><dt>Scams caught</dt><dd id="scams">0</dd></div>
-        </dl>
-        <p class="muted" id="split">On this laptop 0 · Cloud, masked 0 · Quick check 0</p>
-      </section>
-      <section class="card" aria-labelledby="sites-h">
-        <h2 id="sites-h">Check messages on</h2>
-        <label><input type="checkbox" id="site-whatsapp" /> WhatsApp Web</label>
-        <label><input type="checkbox" id="site-gmail" /> Gmail</label>
-      </section>
-    </main>
+    <div id="root" class="pop"></div>
     <script type="module" src="./popup.ts"></script>
   </body>
 </html>
