@@ -1,9 +1,10 @@
 // The hybrid pipeline. Core decides WHAT runs WHERE; apps provide the Firebase adapters.
 
-import type { CheckOptions, CheckResult, ModelAdapters, RedFlag, RulesReason, SecondOpinion, ScamCategory, Verdict, Language } from "./types.ts";
-import { analyzeHeuristics, rulesVerdict } from "./heuristics.ts";
+import type { Calibration, CheckOptions, CheckResult, ModelAdapters, RedFlag, RulesReason, SecondOpinion, ScamCategory, Verdict, Language } from "./types.ts";
+import { analyzeHeuristics, rulesVerdict, RULE_THRESHOLDS } from "./heuristics.ts";
 import { maskText, unmask, containsPii } from "./redact.ts";
 import { detectNames, mergeNames } from "./names.ts";
+import { stripUnverifiedContacts, stripUnverifiedList, GENERIC_REPORT_TO } from "./sanitize.ts";
 import { verdictPrompt, secondOpinionPrompt } from "./prompts.ts";
 import { verdictSchema, secondOpinionSchema, CATEGORIES } from "./schema.ts";
 
@@ -62,7 +63,7 @@ export function normalizeVerdict(raw: RawVerdict, message: string, map?: Record<
     confidence: clamp01(raw.confidence),
     category,
     redFlags: cleanFlags(raw.redFlags, message, map),
-    advice: (map ? unmask(raw.advice ?? "", map) : raw.advice ?? "").trim() || (verdict === "safe" ? "No action needed." : "Don't reply or share any codes until you've checked another way."),
+    advice: stripUnverifiedContacts(map ? unmask(raw.advice ?? "", map) : raw.advice ?? "", message) || (verdict === "safe" ? "No action needed." : "Don't reply or share any codes until you've checked another way."),
     names: Array.isArray(raw.names) ? raw.names.filter((n) => typeof n === "string") : [],
     language,
   };
@@ -107,11 +108,17 @@ export async function checkMessage(message: string, models: ModelAdapters, opts:
 
   if (available) {
     // Raw text only ever goes to the ONLY_ON_DEVICE adapter, which cannot reach the cloud.
-    try {
-      text = (await models.runOnDevice(verdictPrompt(message, h.signals), verdictSchema)).text;
-      ranOnDevice = true;
-    } catch {
-      text = undefined; // on-device failed: fall through to the masked hybrid path
+    // One retry after a short pause: a fresh Nano session sometimes fails right after another prompt.
+    // Still ONLY_ON_DEVICE, so the retry can't reach the cloud. Never more than one retry.
+    const prompt = verdictPrompt(message, h.signals);
+    for (let attempt = 0; attempt < 2 && text === undefined; attempt++) {
+      if (attempt > 0) await sleep(opts.onDeviceRetryDelayMs ?? 300);
+      try {
+        text = (await models.runOnDevice(prompt, verdictSchema)).text;
+        ranOnDevice = true;
+      } catch {
+        text = undefined; // failed twice: fall through to the masked hybrid path
+      }
     }
   }
 
@@ -138,7 +145,7 @@ export async function checkMessage(message: string, models: ModelAdapters, opts:
 
   let raw: RawVerdict;
   try { raw = parseJson<RawVerdict>(text); } catch { return rulesOnly("model_error"); }
-  const v = normalizeVerdict(raw, message, map);
+  const v = calibrateVerdict(normalizeVerdict(raw, message, map), h);
   // On the masked path the model never saw real names (only placeholders), so don't trust its list.
   const names = map ? detected : mergeNames(namesInMessage(v.names, message), detected);
 
@@ -146,8 +153,9 @@ export async function checkMessage(message: string, models: ModelAdapters, opts:
     names,
     result: {
       verdict: v.verdict, confidence: v.confidence, category: v.category, redFlags: v.redFlags, advice: v.advice,
-      language: v.language, source: ranOnDevice ? "on-device" : "cloud", latencyMs: Math.round(now() - t0),
+      language: reconcileLanguage(v.language, h), source: ranOnDevice ? "on-device" : "cloud", latencyMs: Math.round(now() - t0),
       signals: h.signals, stage: 1, sentToCloud: ranOnDevice ? undefined : sentToCloud,
+      ...(v.calibrated ? { calibrated: v.calibrated } : {}),
     },
   };
 }
@@ -175,7 +183,9 @@ export function shouldEscalate(r: CheckResult, opts: CheckOptions = {}): boolean
   // Automatic escalation never happens when the user wants to be asked (userConfirmed is for explicit taps).
   if (opts.cloudEscalationEnabled === false || opts.askBeforeCloud) return false;
   if (r.source !== "on-device") return false;
-  if (r.language === "urdu" || r.language === "other") return true;
+  // Language escalation only for Urdu script (stage 0 decides; see reconcileLanguage). A model's
+  // "other" for plain English text must not send it to the cloud.
+  if (r.language === "urdu") return true;
   return r.verdict !== "safe" && r.confidence < (opts.escalationThreshold ?? 0.6);
 }
 
@@ -197,14 +207,61 @@ export async function secondOpinion(message: string, first: CheckResult, names: 
     verdict: v.verdict,
     confidence: v.confidence,
     category: v.category,
-    title: unmask(raw.title ?? "Here's what we found.", r.map),
-    explanation: unmask(raw.explanation ?? "", r.map),
-    steps: strings(raw.steps).map((s) => unmask(s, r.map)).slice(0, 5),
-    reportTo: strings(raw.reportTo).map((s) => unmask(s, r.map)).slice(0, 3),
+    // Unmask on the client, then drop phone numbers / short codes / URLs / emails the model added
+    // that weren't in the user's message: we can't verify them.
+    title: stripUnverifiedContacts(unmask(raw.title ?? "", r.map), message) || "Here's what we found.",
+    explanation: stripUnverifiedContacts(unmask(raw.explanation ?? "", r.map), message),
+    steps: stripUnverifiedList(strings(raw.steps).map((s) => unmask(s, r.map)), message).slice(0, 5),
+    reportTo: reportToOrGeneric(stripUnverifiedList(strings(raw.reportTo).map((s) => unmask(s, r.map)), message).slice(0, 3), strings(raw.reportTo).length),
     maskedPayload: r.masked,
     stage: 2,
     latencyMs: Math.round(now() - t0),
   };
+}
+
+/** Stage-0 signals that count as real evidence of a scam (money, codes, links, pressure, impersonation of family). */
+export const STRONG_SIGNALS: readonly string[] = ["credential_ask", "cnic_ask", "money_request", "money_to_number", "money_need",
+  "has_link", "short_link", "suspicious_domain", "lookalike_domain", "urgency", "new_number", "dont_call", "fake_payment",
+  "payment_claim", "prize", "threat_block", "fee_to_release", "upfront_fee", "investment", "job_easy_money"];
+/** Below this model confidence, a verdict without any rule evidence is calibrated down one step. */
+export const CALIBRATION_MAX_CONFIDENCE = 0.8;
+
+/**
+ * Combine the model's verdict with stage-0 evidence (small models over-flag ordinary chat, e.g.
+ * "Can you call me when you're free? Need to discuss the plan for Eid." → suspicious).
+ * Only for Latin-script text (our Urdu-script rules are thinner), only when the model is not very sure
+ * (confidence < 0.8) and stage 0 found NO strong signal and scored below the suspicious threshold:
+ *   suspicious → safe;  scam → suspicious.
+ * Never touches a verdict backed by strong signals, and never upgrades.
+ */
+export function calibrateVerdict<T extends { verdict: Verdict; confidence: number; category: ScamCategory; redFlags: RedFlag[]; advice: string }>(
+  v: T, h: Pick<ReturnType<typeof analyzeHeuristics>, "score" | "signals" | "script">,
+): T & { calibrated?: Calibration } {
+  if (v.verdict === "safe" || h.script !== "latin" || v.confidence >= CALIBRATION_MAX_CONFIDENCE) return v;
+  if (h.score >= RULE_THRESHOLDS.suspicious || h.signals.some((s) => STRONG_SIGNALS.includes(s) || s.startsWith("keyword:"))) return v;
+  if (v.verdict === "suspicious") {
+    return { ...v, verdict: "safe", category: "none", redFlags: [], advice: "Looks like a normal message.",
+      calibrated: { from: "suspicious", to: "safe", reason: "no_rule_evidence" } };
+  }
+  return { ...v, verdict: "suspicious", calibrated: { from: "scam", to: "suspicious", reason: "no_rule_evidence" } };
+}
+
+const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, Math.max(0, ms)));
+
+/** If the model suggested places to report but all had to be removed, fall back to generic wording. */
+function reportToOrGeneric(clean: string[], rawCount: number): string[] {
+  return clean.length || rawCount === 0 ? clean : [...GENERIC_REPORT_TO];
+}
+
+/**
+ * Final language: stage 0 (script + Roman Urdu markers) is the authority on the script.
+ * Latin text is never "urdu"/"other" (a small model's "other" for plain English caused needless cloud
+ * escalation); Urdu-script text is "urdu". The model only decides between en and roman_urdu for Latin text.
+ */
+export function reconcileLanguage(model: Language, h: Pick<ReturnType<typeof analyzeHeuristics>, "language" | "script">): Language {
+  if (h.language === "urdu") return "urdu";
+  if (model === "en" || model === "roman_urdu") return model;
+  return h.language;
 }
 
 /** Rules-only result, used when no model may run privately and the cloud is not allowed. */

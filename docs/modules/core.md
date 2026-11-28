@@ -15,14 +15,15 @@ The detection engine. Pure TypeScript: it decides what runs where. The apps supp
 | `src/index.ts` | Re-exports everything below |
 | `src/types.ts` | `Verdict`, `ScamCategory`, `Language`, `Source`, `RedFlag`, `CheckResult`, `RulesReason`, `SecondOpinion`, `ModelAdapters`, `CheckOptions`, `ImageInput`, `ScreenshotArea`, `ScreenshotFinding`, `ScreenshotResult` |
 | `src/heuristics.ts` | Stage 0: `analyzeHeuristics`, `rulesVerdict`, `stage0Verdict`, `guessCategory`, `RULE_THRESHOLDS`, `findLinks`, `domainOf`, `SHORTENERS`, `SUSPICIOUS_TLDS` |
+| `src/sanitize.ts` | `stripUnverifiedContacts`, `stripUnverifiedList`, `GENERIC_REPORT_TO`: remove model-invented phone numbers, short codes, URLs, emails |
 | `src/names.ts` | `detectNames` (local person-name detector, Latin + Urdu script), `mergeNames` |
 | `src/redact.ts` | `redact`, `maskText`, `unmask`, `containsPii`, `looksMaskedForUpload`, `truncateMasked`, `asciiDigits`, `PiiKind`, `Redaction` |
 | `src/schema.ts` | `CATEGORIES`, `verdictSchema`, `secondOpinionSchema`, `screenshotSchema` (plain JSON Schema objects) |
-| `src/prompts.ts` | `PROMPT_VERSION` (`"v2"`), `CATEGORY_GUIDE`, `warmupPrompt`, `verdictPrompt`, `secondOpinionPrompt`, `screenshotPrompt` |
-| `src/router.ts` | `checkMessage`, `secondOpinion`, `shouldEscalate`, `cloudGate`, `rulesOnlyVerdict`, `normalizeVerdict`, `parseJson`, `PrivacyViolation`, `CloudDisabled`, `CheckOutput` |
+| `src/prompts.ts` | `PROMPT_VERSION` (`"v3"`), `CATEGORY_GUIDE`, `warmupPrompt`, `verdictPrompt`, `secondOpinionPrompt`, `screenshotPrompt` |
+| `src/router.ts` | `checkMessage`, `secondOpinion`, `shouldEscalate`, `cloudGate`, `rulesOnlyVerdict`, `normalizeVerdict`, `calibrateVerdict`, `reconcileLanguage`, `STRONG_SIGNALS`, `parseJson`, `PrivacyViolation`, `CloudDisabled`, `CheckOutput` |
 | `test/harness.ts` | Dual-mode `test()` (Vitest global `it` or a Node queue), `assert`/`eq`, `fixtures`, `leaks()`, `messageBlock()`, mock `recorder()` adapters |
 | `test/eval.ts` | `evaluateStage0` (confusion matrix, precision/recall), `evaluateMasking` (PII recall without the model) |
-| `test/*.test.ts` | 13 files (one per module + `privacy`, `accuracy`): 89 tests |
+| `test/*.test.ts` | 14 files (one per module + `privacy`, `accuracy`, `fixes`): 100 tests |
 | `test/run-node.ts` | Imports every test file and runs the queue under plain Node |
 | `test/fixtures/messages.json` | 79 invented, labelled messages |
 | `scripts/accuracy.ts` | Prints the confusion matrix, precision/recall and PII masking recall. Exits 1 below 85% or on any leak |
@@ -45,11 +46,13 @@ type RulesReason = "ordinary" | "on_device_unavailable" | "cloud_not_allowed" | 
 interface RedFlag { quote: string /* exact substring of the ORIGINAL message */; reason: string }
 interface CheckResult { verdict; confidence /*0..1*/; category; redFlags: RedFlag[] /*≤4*/; advice /*one next step*/;
   language; source: Source; latencyMs; signals: string[] /*stage-0 ids*/; stage: 0|1|2;
-  sentToCloud?: string /*masked text that left, if any*/; reason?: RulesReason /*set only when source is "rules"*/ }
+  sentToCloud?: string /*masked text that left, if any*/; reason?: RulesReason /*set only when source is "rules"*/;
+  calibrated?: { from: Verdict; to: Verdict; reason: "no_rule_evidence" } /*core moved the model's verdict down a step*/ }
 interface SecondOpinion { verdict; confidence; category /*the cloud's own judgement*/; title; explanation;
   steps: string[] /*≤5*/; reportTo: string[] /*≤3*/; maskedPayload /*the MASKED text sent*/; stage: 2; latencyMs }
 interface CheckOptions { escalationThreshold?; cloudEscalationEnabled?; extraKeywords?: string[]; askBeforeCloud?;
-  userConfirmed? /*user agreed to THIS cloud call; overrides askBeforeCloud, never cloudEscalationEnabled===false*/; now?: () => number }
+  userConfirmed? /*user agreed to THIS cloud call; overrides askBeforeCloud, never cloudEscalationEnabled===false*/;
+  onDeviceRetryDelayMs? /*default 300*/; now?: () => number }
 interface CheckOutput { result: CheckResult; names: string[] /*client-only, for masking later*/ }
 class PrivacyViolation extends Error {}                      // masking guard failed. Never retry unmasked
 class CloudDisabled extends Error { reason: "disabled" | "needs_confirmation" }
@@ -75,18 +78,20 @@ class ScreenshotUnavailable extends Error { reason: "on_device_unavailable" }
 ## Pipeline, stage by stage (`router.ts`)
 **`checkMessage(message, models, opts)`**
 1. `analyzeHeuristics(message, opts.extraKeywords)`. If `!needsModel`, return `safe`, confidence 0.9, `source:"rules"`, `stage:0`, `reason:"ordinary"`, language from heuristics.
-2. `detected = detectNames(message)`. If `await isOnDeviceAvailable()`: `runOnDevice(verdictPrompt(raw, signals), verdictSchema)`. If it throws, fall through.
+2. `detected = detectNames(message)`. If `await isOnDeviceAvailable()`: `runOnDevice(verdictPrompt(raw, signals), verdictSchema)`. If it throws, wait `onDeviceRetryDelayMs` (300 ms) and retry **once** (still ONLY_ON_DEVICE); if that fails too, fall through.
 3. No on-device text yet: `cloudGate(opts)`.
    - Gate closed → `rulesOnlyVerdict` with `reason`: `model_error` if Nano was available but failed, else `on_device_unavailable` (Remote Config off) or `cloud_not_allowed` (askBeforeCloud without userConfirmed).
    - Gate open → `maskText(message, detected)` → `containsPii` guard (throws `PrivacyViolation`) → `runHybrid(verdictPrompt(masked))`. If it throws → rules-only, `model_error`. `source` = `ranOnDevice ? "on-device" : "cloud"`. `sentToCloud = masked` only if it ran in the cloud.
-4. `parseJson` (failure → rules-only, `model_error`) → `normalizeVerdict(raw, message, map)` → `stage:1`. On the masked path, quotes and advice are unmasked **on the client** before checking quotes against the original.
+4. `parseJson` (failure → rules-only, `model_error`) → `normalizeVerdict(raw, message, map)` → `calibrateVerdict(v, h)` → `stage:1`. On the masked path, quotes and advice are unmasked **on the client** before checking quotes against the original; advice also goes through `stripUnverifiedContacts`.
+   - **Calibration** (small models over-flag ordinary chat): Latin script only, model confidence < 0.8, stage-0 score < 0.2 and no `STRONG_SIGNALS` (money, codes, links, urgency, new number, prize, threats, fees, fake payment, investment, job, Remote Config keywords) → `suspicious` becomes `safe` (flags cleared), `scam` becomes `suspicious`. Sets `calibrated`. Never upgrades, never touches verdicts with rule evidence.
+   - **Language** = `reconcileLanguage(model, h)`: stage 0 decides the script. Urdu-script text is `urdu`; Latin text is `en` or `roman_urdu` (a model's `other`/`urdu` for Latin text falls back to stage 0).
 5. `names`: on-device path = model names that really occur in the message, merged with `detected`. Masked path = `detected` only (the model saw placeholders).
 
 **`cloudGate(opts)`** → `"disabled"` if `cloudEscalationEnabled === false`; `"needs_confirmation"` if `askBeforeCloud && !userConfirmed`; else `"ok"`.
 
-**`shouldEscalate(result, opts)`** (automatic escalation): false if cloud disabled or `askBeforeCloud` (even with `userConfirmed`); false unless `source === "on-device"`; true if language is `urdu`/`other`; else `verdict !== "safe" && confidence < (escalationThreshold ?? 0.6)`.
+**`shouldEscalate(result, opts)`** (automatic escalation): false if cloud disabled or `askBeforeCloud` (even with `userConfirmed`); false unless `source === "on-device"`; true if language is `urdu` (stage-0 decided; `other` never escalates); else `verdict !== "safe" && confidence < (escalationThreshold ?? 0.6)`.
 
-**`secondOpinion(message, first, names, models, opts)`**: throws `CloudDisabled(gate)` unless `cloudGate` is `"ok"` → `maskText(message, names)` → guard → `runCloud(secondOpinionPrompt(masked, first.verdict, first.category), secondOpinionSchema)` → normalize the cloud's verdict/confidence/category like stage 1 → unmask `title`, `explanation`, `steps`, `reportTo` on the client (non-strings dropped). Returns `stage: 2`. It does **not** mutate the first result: the app sets `result.stage = op.stage` when it shows the second opinion.
+**`secondOpinion(message, first, names, models, opts)`**: throws `CloudDisabled(gate)` unless `cloudGate` is `"ok"` → `maskText(message, names)` → guard → `runCloud(secondOpinionPrompt(masked, first.verdict, first.category), secondOpinionSchema)` → normalize the cloud's verdict/confidence/category like stage 1 → unmask `title`, `explanation`, `steps`, `reportTo` on the client (non-strings dropped) → `stripUnverifiedContacts` on every field: phone numbers, short codes (`8866`, `*786#`), URLs and emails that are not in the user's own message are removed with their lead-in ("by dialing"); money (`Rs 500`), percents and years stay. Items left meaningless are dropped; if every `reportTo` item goes, `GENERIC_REPORT_TO` is used. Returns `stage: 2`. It does **not** mutate the first result: the app sets `result.stage = op.stage` when it shows the second opinion.
 
 **`normalizeVerdict`**: unknown verdict → `suspicious`; unknown category → `none` (if safe) or `other`; unknown language → `other`; `clamp01` (values >1 read as percent); red flags kept only if `quote` appears (case-insensitive) in the original message, max 4; empty advice gets a default line.
 **`parseJson`**: strips ```` ``` ```` fences, falls back to the first `{`…last `}`, else throws.
@@ -124,7 +129,7 @@ Each rule fires once (English/Roman Urdu regex **or** its Urdu-script twin) and 
 - `verdictSchema` (stage 1, on-device and cloud): verdict, confidence, category, redFlags[{quote,reason}], advice, names[], language. All required.
 - `secondOpinionSchema`: verdict, confidence, category, title, explanation, steps[], reportTo[]. All required.
 - `screenshotSchema`: verdict, confidence, findings[{finding, why, area, box?}], advice. `screenshotPrompt()` asks for `box` in percent.
-- `verdictPrompt` (v2): about 1,100 characters plus the message. It doesn't restate the schema (responseConstraint enforces it). `CATEGORY_GUIDE` gives one line per category, "pick the first that fits", with fake_prize before account_blocked. The second-opinion prompt includes the guide too. Neither prompt contains real-looking names or numbers (a test checks this).
+- `verdictPrompt` (v3): about 1,200 characters plus the message. It says ordinary requests to talk, meet or plan with family or friends, with no money, codes or links, are safe. It doesn't restate the schema (responseConstraint enforces it). `CATEGORY_GUIDE` gives one line per category, "pick the first that fits", with fake_prize before account_blocked. The second-opinion prompt includes the guide too and forbids phone numbers, short codes, USSD codes, URLs and emails in every field. Neither prompt contains real-looking names or numbers (a test checks this).
 - `warmupPrompt`: tiny, no user data. Send it on-device at start-up to load Nano (cold start is ~35 s on CPU).
 - Bump `PROMPT_VERSION` when you change a prompt (Remote Config `prompt_version` may pin it).
 
@@ -171,7 +176,9 @@ Each rule fires once (English/Roman Urdu regex **or** its Urdu-script twin) and 
 - The 7+ digit catch-all over-masks dash/dot dates (`29-11-2026`) and long order ids. This is on purpose: masking is better than leaking, and the upload rule would reject them anyway. 6-digit codes stay visible.
 - Stage 0 calls messages with one weak signal (score 0.15) safe. The two misses (u03, u05) are of this kind.
 - With `askBeforeCloud`, `checkMessage` returns rules-only (`cloud_not_allowed`) and `shouldEscalate` is always false. The app must offer the explicit masked cloud check.
-- Nano latency (35 s cold / 17 s warm on CPU, new session per call): keep `verdictPrompt` short. The prompt tests cap the template at 1,300 characters.
+- Nano latency (35 s cold / 17 s warm on CPU, new session per call): keep `verdictPrompt` short. The prompt tests cap the template at 1,300 characters. A failed on-device call costs one 300 ms retry before the masked hybrid path (~34 s).
+- Calibration can hide a real scam that stage 0 misses entirely when Nano is unsure (it becomes "Check first" or safe). Acceptable trade-off for false alarms on family chat; revisit with real-world data.
+- `stripUnverifiedContacts` also removes bare 4+ digit amounts without "Rs" ("send 5000") unless they are in the message.
 
 ## Accuracy
 Stage 0 = rules alone (`stage0Verdict`). "Right direction" = scam/suspicious flagged as not-safe; safe as safe or at worst suspicious. Masking = `maskText` with no names from the model (the Nano-unavailable case). **The fixtures were written alongside the rules, so real-world numbers will be lower.**

@@ -1,7 +1,7 @@
 // Prompts. Written for a small on-device model: short, concrete, with examples.
 // Bump PROMPT_VERSION when changing; Remote Config `prompt_version` can pin a version.
 
-export const PROMPT_VERSION = "v2";
+export const PROMPT_VERSION = "v3";
 
 /**
  * Tiny prompt apps send on-device right after start-up to load Gemini Nano before the first real check
@@ -32,6 +32,7 @@ none: normal message`;
 export function verdictPrompt(message: string, signals: string[]): string {
   return `Check this chat message for a scam. Readers are ordinary people in Pakistan.
 verdict: scam = clearly a scam pattern; suspicious = some warning signs; safe = normal chat.
+Ordinary requests to talk, meet or plan with family or friends, with no money, codes or links, are safe.
 category (pick the first that fits):
 ${CATEGORY_GUIDE}
 redFlags: max 4; quote = short phrase copied exactly from the message; reason = one plain sentence.
@@ -59,7 +60,8 @@ Then explain in plain English, for an older parent:
 - title: name the scam in a short sentence, e.g. 'This is a "family emergency" scam.'
 - explanation: 2-3 sentences on how the scam works and the giveaway in this message.
 - steps: 3-4 short, concrete steps to stay safe, in order.
-- reportTo: 1-3 places to report, described generically (e.g. "Report the number to PTA", "Complain to FIA's cybercrime wing", "Tell your bank or wallet using the number on your card"). Never invent phone numbers or URLs.
+- reportTo: 1-3 places to report, described generically (e.g. "Report the number to PTA", "Complain to FIA's cybercrime wing", "Call the helpline printed on your card").
+- In EVERY field: no phone numbers, short codes, USSD codes, website addresses or email addresses (we can't check them). Use generic wording only.
 If it is actually safe, say so clearly and explain why.
 
 Message (masked):

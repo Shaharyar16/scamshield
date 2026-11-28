@@ -50,7 +50,11 @@ export interface CheckResult {
    * - model_error: the model failed or returned unusable output
    */
   reason?: RulesReason;
+  /** Set when core moved the model's verdict down one step because stage 0 found no evidence (Under the hood shows it). */
+  calibrated?: Calibration;
 }
+
+export interface Calibration { from: Verdict; to: Verdict; reason: "no_rule_evidence" }
 
 export type RulesReason = "ordinary" | "on_device_unavailable" | "cloud_not_allowed" | "model_error";
 
@@ -148,6 +152,8 @@ export interface CheckOptions {
    * Overrides askBeforeCloud for this call only. Never overrides cloudEscalationEnabled === false.
    */
   userConfirmed?: boolean;
+  /** Pause before the single on-device retry (default 300 ms). Tests pass 0. */
+  onDeviceRetryDelayMs?: number;
   /** Clock injection for tests. */
   now?: () => number;
 }

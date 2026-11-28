@@ -81,7 +81,8 @@ test("privacy: on-device AVAILABLE — raw text only to runOnDevice; second opin
 test("privacy: Nano crashes mid-call — the hybrid fallback only gets masked text", async () => {
   for (const f of piiFixtures) {
     const rec = recorder({ available: true, onDeviceThrows: true, reply: reply(f, false) });
-    const out = await checkMessage(f.text, rec.models);
+    const out = await checkMessage(f.text, rec.models, { onDeviceRetryDelayMs: 0 });
+    eq(rec.onDevice.length, analyzeHeuristics(f.text).needsModel ? 2 : 0, `${f.id}: one retry, never more`);
     assertNoPii(rec, f, "crash-fallback");
     if (out.result.stage === 1) eq(out.result.source, "cloud", `${f.id}: fallback labelled cloud`);
   }

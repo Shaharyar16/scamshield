@@ -44,7 +44,7 @@ test("rules-only reasons: ordinary, on_device_unavailable, cloud_not_allowed, mo
   eq(off.result.verdict, "scam", "rules verdict still catches it");
   eq(off.result.category, "fake_prize", "rules category");
   eq((await checkMessage(s, recorder({ available: false }).models, { askBeforeCloud: true })).result.reason, "cloud_not_allowed", "ask first");
-  eq((await checkMessage(s, recorder({ available: true, onDeviceThrows: true }).models, { askBeforeCloud: true })).result.reason, "model_error", "nano crashed, no cloud");
+  eq((await checkMessage(s, recorder({ available: true, onDeviceThrows: true }).models, { askBeforeCloud: true, onDeviceRetryDelayMs: 0 })).result.reason, "model_error", "nano crashed, no cloud");
   const bad: ModelAdapters = { ...recorder({ available: true }).models, runOnDevice: async () => ({ text: "I cannot help" }) };
   eq((await checkMessage(s, bad)).result.reason, "model_error", "unparseable output");
   const hybridFails: ModelAdapters = { ...recorder({ available: false }).models, runHybrid: async () => { throw new Error("offline"); } };
