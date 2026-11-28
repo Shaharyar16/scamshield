@@ -16,13 +16,13 @@ The detection engine. Pure TypeScript: it decides what runs where. The apps supp
 | `src/types.ts` | `Verdict`, `ScamCategory`, `Language`, `Source`, `RedFlag`, `CheckResult`, `RulesReason`, `SecondOpinion`, `ModelAdapters`, `CheckOptions` |
 | `src/heuristics.ts` | Stage 0: `analyzeHeuristics`, `rulesVerdict`, `stage0Verdict`, `guessCategory`, `RULE_THRESHOLDS`, `findLinks`, `domainOf` |
 | `src/names.ts` | `detectNames` (local person-name detector, Latin + Urdu script), `mergeNames` |
-| `src/redact.ts` | `redact`, `maskText`, `unmask`, `containsPii`, `asciiDigits`, `PiiKind`, `Redaction` |
+| `src/redact.ts` | `redact`, `maskText`, `unmask`, `containsPii`, `looksMaskedForUpload`, `asciiDigits`, `PiiKind`, `Redaction` |
 | `src/schema.ts` | `CATEGORIES`, `verdictSchema`, `secondOpinionSchema`, `screenshotSchema` (plain JSON Schema objects) |
 | `src/prompts.ts` | `PROMPT_VERSION` (`"v2"`), `CATEGORY_GUIDE`, `warmupPrompt`, `verdictPrompt`, `secondOpinionPrompt`, `screenshotPrompt`, `practicePrompt` |
 | `src/router.ts` | `checkMessage`, `secondOpinion`, `shouldEscalate`, `cloudGate`, `rulesOnlyVerdict`, `normalizeVerdict`, `parseJson`, `PrivacyViolation`, `CloudDisabled`, `CheckOutput` |
 | `test/harness.ts` | Dual-mode `test()` (Vitest global `it` or a Node queue), `assert`/`eq`, `fixtures`, `leaks()`, `messageBlock()`, mock `recorder()` adapters |
 | `test/eval.ts` | `evaluateStage0` (confusion matrix, precision/recall), `evaluateMasking` (PII recall without the model) |
-| `test/*.test.ts` | `heuristics`, `names`, `redact`, `prompts`, `router`, `privacy`, `accuracy`: 45 tests |
+| `test/*.test.ts` | `heuristics`, `names`, `redact`, `prompts`, `router`, `privacy`, `accuracy`: 49 tests |
 | `test/run-node.ts` | Imports every test file and runs the queue under plain Node |
 | `test/fixtures/messages.json` | 79 invented, labelled messages |
 | `scripts/accuracy.ts` | Prints the confusion matrix, precision/recall and PII masking recall. Exits 1 below 85% or on any leak |
@@ -41,7 +41,7 @@ interface CheckResult { verdict; confidence /*0..1*/; category; redFlags: RedFla
   language; source: Source; latencyMs; signals: string[] /*stage-0 ids*/; stage: 0|1|2;
   sentToCloud?: string /*masked text that left, if any*/; reason?: RulesReason /*set only when source is "rules"*/ }
 interface SecondOpinion { verdict; confidence; category /*the cloud's own judgement*/; title; explanation;
-  steps: string[] /*≤5*/; reportTo: string[] /*≤3*/; maskedPayload /*the MASKED text sent*/; latencyMs }
+  steps: string[] /*≤5*/; reportTo: string[] /*≤3*/; maskedPayload /*the MASKED text sent*/; stage: 2; latencyMs }
 interface CheckOptions { escalationThreshold?; cloudEscalationEnabled?; extraKeywords?: string[]; askBeforeCloud?;
   userConfirmed? /*user agreed to THIS cloud call; overrides askBeforeCloud, never cloudEscalationEnabled===false*/; now?: () => number }
 interface CheckOutput { result: CheckResult; names: string[] /*client-only, for masking later*/ }
@@ -74,7 +74,7 @@ class CloudDisabled extends Error { reason: "disabled" | "needs_confirmation" }
 
 **`shouldEscalate(result, opts)`** (automatic escalation): false if cloud disabled or `askBeforeCloud` (even with `userConfirmed`); false unless `source === "on-device"`; true if language is `urdu`/`other`; else `verdict !== "safe" && confidence < (escalationThreshold ?? 0.6)`.
 
-**`secondOpinion(message, first, names, models, opts)`**: throws `CloudDisabled(gate)` unless `cloudGate` is `"ok"` → `maskText(message, names)` → guard → `runCloud(secondOpinionPrompt(masked, first.verdict, first.category), secondOpinionSchema)` → normalize the cloud's verdict/confidence/category like stage 1 → unmask `title`, `explanation`, `steps` on the client (non-strings dropped; `reportTo` is not unmasked). It does **not** set `stage: 2` on the first result; the app does that.
+**`secondOpinion(message, first, names, models, opts)`**: throws `CloudDisabled(gate)` unless `cloudGate` is `"ok"` → `maskText(message, names)` → guard → `runCloud(secondOpinionPrompt(masked, first.verdict, first.category), secondOpinionSchema)` → normalize the cloud's verdict/confidence/category like stage 1 → unmask `title`, `explanation`, `steps`, `reportTo` on the client (non-strings dropped). Returns `stage: 2`. It does **not** mutate the first result: the app sets `result.stage = op.stage` when it shows the second opinion.
 
 **`normalizeVerdict`**: unknown verdict → `suspicious`; unknown category → `none` (if safe) or `other`; unknown language → `other`; `clamp01` (values >1 read as percent); red flags kept only if `quote` appears (case-insensitive) in the original message, max 4; empty advice gets a default line.
 **`parseJson`**: strips ```` ``` ```` fences, falls back to the first `{`…last `}`, else throws.
@@ -98,10 +98,12 @@ Each rule fires once (English/Roman Urdu regex **or** its Urdu-script twin) and 
 
 ## Redaction (`redact.ts`, `names.ts`)
 - Placeholders: `[KIND_n]`, numbered per kind. Kinds: `PERSON, PHONE, CNIC, ACCOUNT, CARD, EMAIL, IBAN`. The same value reuses one placeholder.
-- Order: EMAIL → links protected (`[link: domain]` or `[link: domain/…]`; the domain stays as evidence) → IBAN → CNIC (5-7-1, dashes/spaces or 13 digits) → CARD (Luhn) → PK mobile → international `+cc` → ACCOUNT (4-4-4[-4] or 10–20 digits) → landline (`0[2-9]x…`) → catch-all ≥9 digits as ACCOUNT → names (longest first, whole word, case-insensitive).
+- Order: EMAIL → links protected (`[link: domain]` or `[link: domain/…]`; the domain stays as evidence) → IBAN → CNIC (5-7-1, dashes/spaces or 13 digits) → CARD (Luhn) → PK mobile → international `+cc` → ACCOUNT (4-4-4[-4] or 10–20 digits) → landline (`0[2-9]x…`) → catch-all: any 7+ digit run (any script, spaces/dots/dashes allowed between: `29-11-2026`, `ID0000123`) as ACCOUNT; commas and slashes break runs, so `Rs 25,000` and `29/11/2026` stay → names (longest first, whole word, case-insensitive).
 - Digits include Urdu `۰-۹` and Arabic-Indic `٠-٩`.
 - `maskText(text, knownNames)` = `redact(text, mergeNames(knownNames, detectNames(text)))`. **Use this for anything that leaves the device** (hybrid, cloud, Firestore reports).
 - `detectNames`: greetings ("Dear/Hi/Salam/Assalam o alaikum X"), sign-offs ("Regards, X", "- X" at line end), kinship ("X bhai/baji/sahab", "Uncle/Mr X"), self-intro ("I am / this is / it's me / mera naam X", "main X," / "main X bol raha"), Urdu ("میں X بول رہا", "X بھائی"), plus capitalised common first names (Latin and Urdu lists). Big stopword list for brands, institutions, places, months and forms of address.
+- Link domains with 7+ digits (ignoring `.`/`-`) get those digits shown as `x` (`bisp-xxxxxxx.site`), so masked text always passes the upload rule.
+- `looksMaskedForUpload(text, maxLen = 500)` mirrors the Firestore `looksMasked` rule exactly: 1..maxLen chars; strip `[\t\n\f\r .-]` (RE2's `\s`), then no `\p{Nd}{7,}`; nothing email-shaped. A test checks every fixture passes after `maskText`.
 - `unmask(text, map)`: **client only.** `containsPii(text, map)`: names are checked as whole words; other values by normalized substring (≥4 chars).
 - The UI shows placeholders as friendly chips ("Person 1", "Phone 1"; see 03-explain.html). Core keeps the bracket form.
 
@@ -117,7 +119,8 @@ Each rule fires once (English/Roman Urdu regex **or** its Urdu-script twin) and 
 - Pass `{ ...opts, userConfirmed: true }` to `secondOpinion` (and to a re-run of `checkMessage`) after the user confirms a cloud call. Catch `CloudDisabled` (`reason` `disabled` → hide the button; `needs_confirmation` → ask).
 - Use `SecondOpinion.verdict/confidence/category`: the cloud may correct the on-device verdict.
 - Read `CheckResult.reason` on rules-only results. Model failures no longer throw: they return rules-only with `reason: "model_error"`. Still catch `PrivacyViolation`.
-- Mask Firestore reports with `maskText(text, out.names)`, never with `redact(text)` alone.
+- Mask Firestore reports with `maskText(text, out.names)`, never with `redact(text)` alone. Then call `looksMaskedForUpload(masked)` (500 for reports, 120 for alert snippets and 30 for labels) and don't write if it returns false.
+- When a second opinion is shown, set `result.stage = op.stage` (2).
 - Send `warmupPrompt` through `runOnDevice` once Nano is available.
 - Keep `names` from `CheckOutput` on the client only.
 
@@ -145,10 +148,9 @@ Each rule fires once (English/Roman Urdu regex **or** its Urdu-script twin) and 
 - `containsPii` only knows values that were masked. A name the detector misses (unusual name, lower-case, odd position like "aur danyal ko le aana") is not caught by the guard. Urdu-script coverage is thinner (name list + three patterns).
 - Over-masking is possible: capitalised list names that are also words ("Noor", "Kiran") become `[PERSON_n]`. This is harmless for privacy.
 - Link domains are kept on purpose, so a name inside a domain (`bilal-shop.site`) is not masked.
-- 7–8 digit numbers without an area code stay visible (dates are 8 digits, so the catch-all starts at 9).
+- The 7+ digit catch-all over-masks dash/dot dates (`29-11-2026`) and long order ids. This is on purpose: masking is better than leaking, and the upload rule would reject them anyway. 6-digit codes stay visible.
 - Stage 0 calls messages with one weak signal (score 0.15) safe. The two misses (u03, u05) are of this kind.
 - With `askBeforeCloud`, `checkMessage` returns rules-only (`cloud_not_allowed`) and `shouldEscalate` is always false. The app must offer the explicit masked cloud check.
-- `secondOpinion` doesn't set `stage: 2` on the first result, and doesn't unmask `reportTo`.
 - Nano latency (35 s cold / 17 s warm on CPU, new session per call): keep `verdictPrompt` short. The prompt tests cap the template at 1,300 characters.
 
 ## Accuracy

@@ -200,8 +200,9 @@ export async function secondOpinion(message: string, first: CheckResult, names: 
     title: unmask(raw.title ?? "Here's what we found.", r.map),
     explanation: unmask(raw.explanation ?? "", r.map),
     steps: strings(raw.steps).map((s) => unmask(s, r.map)).slice(0, 5),
-    reportTo: strings(raw.reportTo).slice(0, 3),
+    reportTo: strings(raw.reportTo).map((s) => unmask(s, r.map)).slice(0, 3),
     maskedPayload: r.masked,
+    stage: 2,
     latencyMs: Math.round(now() - t0),
   };
 }

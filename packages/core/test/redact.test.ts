@@ -1,4 +1,4 @@
-import { redact, maskText, unmask, containsPii, asciiDigits } from "../src/redact.ts";
+import { redact, maskText, unmask, containsPii, asciiDigits, looksMaskedForUpload } from "../src/redact.ts";
 import { assert, eq, fixtures, leaks, test } from "./harness.ts";
 
 test("redact: removes all known PII (names supplied), keeps link domains, and unmask restores it", () => {
@@ -54,9 +54,39 @@ test("redact: each number kind gets the right placeholder", () => {
   }
 });
 
-test("redact: amounts, dates, times and short codes are left alone", () => {
-  const t = "Pay Rs 1,450 by 2026-11-30 at 10:42, code 000482, order 7700123";
+test("redact: amounts, slash dates, times and short codes are left alone", () => {
+  const t = "Pay Rs 1,450 or Rs 25,000 or 5000 by 29/11/2026 at 10:42, code 000482, room 204";
   eq(redact(t).masked, t, "nothing to mask");
+});
+
+test("redact: any other 7+ digit run (spaces, dots, dashes, any script) is masked", () => {
+  for (const t of ["order 7700123", "ref 770.0012.3", "date 29-11-2026", "id ID0000123", "num 5000 1234", "٧٧٠٠٠١٢٣", "ip 192.168.0.1"]) {
+    const r = redact(t);
+    assert(r.masked.includes("[ACCOUNT_1]"), `"${t}" -> "${r.masked}"`);
+    assert(looksMaskedForUpload(r.masked), `"${t}" masked output must pass the upload rule: ${r.masked}`);
+  }
+});
+
+test("redact: link domains with 7+ digits have their digits hidden; short ones stay", () => {
+  eq(redact("go to bisp-0000123.site/claim").masked, "go to [link: bisp-xxxxxxx.site/…]", "long digits hidden");
+  eq(redact("go to fbr-verify.click").masked, "go to [link: fbr-verify.click]", "plain domain kept");
+  eq(redact("go to jazz2026.top").masked, "go to [link: jazz2026.top]", "short digits kept");
+});
+
+test("looksMaskedForUpload mirrors the Firestore rule", () => {
+  const ok = ["[PHONE_1]", "Rs 25,000", "Send Rs 1,500 to [PHONE_1] now, [PERSON_1]", "[link: bisp-inaam.site/…]", "code 000482", "29/11/2026", "a"];
+  const bad = ["29-11-2026", "5000 1234", "0321 000-0917", "0110.2233.4455", "۰۳۲۱۰۰۰۰۹۱۷", "mail ali.khan@gmail.com", "x@y.co", "", "a".repeat(501), "0000\n123"];
+  for (const t of ok) assert(looksMaskedForUpload(t), `should pass: ${JSON.stringify(t)}`);
+  for (const t of bad) assert(!looksMaskedForUpload(t), `should fail: ${JSON.stringify(t)}`);
+  assert(!looksMaskedForUpload("a".repeat(121), 120), "alert snippet max 120");
+  assert(looksMaskedForUpload("a".repeat(120), 120), "120 is fine");
+});
+
+test("looksMaskedForUpload: every fixture passes after maskText", () => {
+  for (const f of fixtures) {
+    const masked = maskText(f.text).masked;
+    assert(looksMaskedForUpload(masked), `${f.id}: masked text would be rejected by Firestore: ${masked}`);
+  }
 });
 
 test("redact: Urdu / Arabic-Indic digits are masked too", () => {

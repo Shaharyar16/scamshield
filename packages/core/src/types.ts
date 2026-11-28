@@ -60,6 +60,11 @@ export interface SecondOpinion {
   /** 0..1 */
   confidence: number;
   category: ScamCategory;
+  /**
+   * Always 2. secondOpinion() does not mutate the first CheckResult: the app sets
+   * `result.stage = op.stage` (and may adopt op.verdict) when it shows the second opinion.
+   */
+  stage: 2;
   title: string;
   explanation: string;
   steps: string[];

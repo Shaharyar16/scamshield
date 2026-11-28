@@ -60,9 +60,17 @@ const PATTERNS: Pattern[] = [
   { kind: "ACCOUNT", re: re(`${NB}${D}{4}${SEP}${D}{4}${SEP}${D}{4}(?:${SEP}${D}{1,4})?${NA}|${NB}${D}{10,20}${NA}`) },
   // Landlines with area code (0 then 2-9): 042 3500 0012, 021-30000123. Not followed by another digit group.
   { kind: "PHONE", re: re(`${NB}[0\u06F0\u0660][2-9\u06F2-\u06F9\u0662-\u0669]${D}{1,2}${SEP}?${D}{3,4}${SEP}?${D}{4}${NA}(?!${SEP}${D})`) },
-  // Catch-all: any other run of 9+ digits (spaces/dashes allowed between) is treated as an account number.
-  { kind: "ACCOUNT", re: re(`${NB}${D}(?:${SEP}?${D}){8,}${NA}`) },
+  // Catch-all, mirrors the Firestore "looks masked" rule: any remaining run of 7+ digits in any script,
+  // with spaces, dots or dashes between them ("29-11-2026", "770.0012.3", "ID0000123"), is masked.
+  // When in doubt we mask: a false positive costs a placeholder, a miss leaks a number.
+  // Commas and slashes break runs, so "Rs 25,000" and "29/11/2026" stay.
+  { kind: "ACCOUNT", re: /(?<!\p{Nd})\p{Nd}(?:[\s.\-]*\p{Nd}){6,}(?!\p{Nd})/gu },
 ];
+
+/** A link domain carrying 7+ digits (ignoring . and -) would fail the upload rule: hide its digits. */
+function safeDomain(host: string): string {
+  return /\p{Nd}{7,}/u.test(host.replace(/[.\-]/g, "")) ? host.replace(/\p{Nd}/gu, "x") : host;
+}
 
 const EMAIL_RE = /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi;
 const LINK_RE =/\b((?:https?:\/\/)?(?:[a-z0-9-]+\.)+[a-z]{2,})(\/[^\s]*)?/gi;
@@ -98,7 +106,8 @@ export function redact(text: string, names: string[] = []): Redaction {
   const links: string[] = [];
   out = out.replace(LINK_RE, (m, host: string, path?: string) => {
     if (/^\d+(\.\d+)*$/.test(host) || /^rs\.?$/i.test(host)) return m;
-    const shown = path ? `${host.replace(/^https?:\/\//i, "")}/…` : host.replace(/^https?:\/\//i, "");
+    const domain = safeDomain(host.replace(/^https?:\/\//i, ""));
+    const shown = path ? `${domain}/…` : domain;
     links.push(shown);
     return `\u0000LINK${links.length - 1}\u0000`;
   });
@@ -132,6 +141,23 @@ export function unmask(text: string, map: Record<string, string>): string {
  */
 export function maskText(text: string, knownNames: readonly string[] = []): Redaction {
   return redact(text, mergeNames(knownNames, detectNames(text)));
+}
+
+/**
+ * Mirrors the deployed Firestore rule `looksMasked(t, maxLen)` exactly (firestore.rules):
+ * 1..maxLen characters; after stripping whitespace/dots/dashes no run of 7+ digits (any script);
+ * nothing email-shaped. Call it before writing a report (maxLen 500) or a family alert snippet (120).
+ * If this returns false, Firestore will reject the write: don't send it.
+ */
+export function looksMaskedForUpload(text: string, maxLen = 500): boolean {
+  if (typeof text !== "string") return false;
+  // UTF-16 length >= the rule's character count, so this is never looser than the rule.
+  const size = text.length;
+  if (size < 1 || size > maxLen) return false;
+  // RE2's \s is [\t\n\f\r ]; strip that set (plus . and -) like the rule, then look for 7+ digits.
+  if (/\p{Nd}{7,}/u.test(text.replace(/[\t\n\f\r .\-]/g, ""))) return false;
+  if (/[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/.test(text.replace(/[\r\n]/g, " "))) return false;
+  return true;
 }
 
 /** True if any original PII value still appears in the text. Used by tests and a runtime guard. */

@@ -68,7 +68,7 @@ test("userConfirmed lets one masked cloud call through despite askBeforeCloud", 
 
 test("secondOpinion: carries the cloud's own verdict, unmasks names locally", async () => {
   const f = fixture("s04");
-  const rec = recorder({ available: true, cloudReply: () => ({ verdict: "scam", confidence: 97, category: "family_emergency", title: "This is a scam about [PERSON_1].", explanation: "x", steps: ["Call [PERSON_1] on the old number", 3], reportTo: ["Report the number to PTA"] }) });
+  const rec = recorder({ available: true, cloudReply: () => ({ verdict: "scam", confidence: 97, category: "family_emergency", title: "This is a scam about [PERSON_1].", explanation: "x", steps: ["Call [PERSON_1] on the old number", 3], reportTo: ["Report [PHONE_1] to PTA"] }) });
   const first = (await checkMessage(f.text, rec.models)).result;
   const op = await secondOpinion(f.text, first, ["Bilal"], rec.models);
   eq(op.verdict, "scam", "verdict");
@@ -76,6 +76,9 @@ test("secondOpinion: carries the cloud's own verdict, unmasks names locally", as
   eq(op.category, "family_emergency", "category");
   assert(op.title.includes("Bilal"), "name swapped back on the client");
   eq(op.steps.length, 1, "non-string steps dropped");
+  eq(op.reportTo[0], "Report 0321 0000917 to PTA", "reportTo unmasked on the client");
+  eq(op.stage, 2, "second opinion carries stage 2");
+  eq(first.stage, 1, "first result is not mutated");
   assert(!op.maskedPayload.includes("Bilal") && op.maskedPayload.includes("[PERSON_1]"), "payload is masked");
 });
 
