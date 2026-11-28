@@ -1,5 +1,5 @@
 import { buildReport, toReportFields, reportProblem, validateReportDoc, REPORT_DOC_KEYS } from "../src/report.ts";
-import { aggregateReports, trendFor, sitePercents, sparklinePoints, type ReportLite } from "../src/community.ts";
+import { aggregateReports, trendFor, sitePercents, sparklinePoints, reportLiteFrom, type ReportLite } from "../src/community.ts";
 import type { CheckResult } from "../src/types.ts";
 import { assert, eq, fixture, fixtures, leaks, test } from "./harness.ts";
 
@@ -103,6 +103,18 @@ test("community: site percents and sparkline", () => {
   eq(p.map((x) => x.percent).join(","), "34,33,33", "ties go by site order");
   eq(sitePercents([]).length, 0, "empty");
   eq(sparklinePoints([0, 0, 0, 0, 0, 0, 1]).split(" ").length, 7, "7 points");
+});
+
+test("community: reportLiteFrom tolerates extra fields (seed, uid) and drops malformed docs", () => {
+  const doc = { category: "fake_prize", maskedText: "x [PHONE_1]", site: "sms", language: "en", uid: "seed", seed: true, createdAt: {} };
+  const r = reportLiteFrom(doc, NOW)!;
+  assert(r && r.seed === true && r.category === "fake_prize" && r.createdAtMs === NOW, JSON.stringify(r));
+  eq(reportLiteFrom({ ...doc, seed: undefined }, NOW)!.seed, undefined, "real reports have no seed flag");
+  eq(reportLiteFrom({ ...doc, category: "none" }, NOW), null, "bad category");
+  eq(reportLiteFrom({ ...doc, site: "fax" }, NOW), null, "bad site");
+  eq(reportLiteFrom(doc, null), null, "pending server timestamp");
+  eq(reportLiteFrom({ ...doc, language: "klingon" }, NOW)!.language, "other", "unknown language → other");
+  eq(aggregateReports([r], NOW).seedCount, 1, "aggregation counts seeds");
 });
 
 test("seed validation mirrors the rules and catches fixture pii", () => {

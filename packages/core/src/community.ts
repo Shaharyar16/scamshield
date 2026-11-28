@@ -94,6 +94,26 @@ export function aggregateReports(reports: readonly ReportLite[], now: number, tz
   return { rows, sites: sitePercents(siteCounts), total: recent.length, seedCount: recent.filter((x) => x.r.seed).length };
 }
 
+/**
+ * Map a Firestore report doc to ReportLite. Tolerant of extra fields (seed docs carry `seed: true`,
+ * `uid: "seed"`); returns null for anything malformed so one bad doc can't break the board.
+ * `createdAtMs` comes from the app (`doc.get("createdAt")?.toMillis()`); pending server timestamps → null.
+ */
+export function reportLiteFrom(data: Record<string, unknown>, createdAtMs: number | null | undefined): ReportLite | null {
+  const cat = data.category;
+  const site = data.site;
+  const lang = data.language;
+  if (typeof cat !== "string" || cat === "none" || !(CATEGORIES as readonly string[]).includes(cat)) return null;
+  if (typeof data.maskedText !== "string" || !data.maskedText) return null;
+  if (!["whatsapp", "gmail", "sms", "web", "other"].includes(site as string)) return null;
+  if (typeof createdAtMs !== "number" || !Number.isFinite(createdAtMs)) return null;
+  return {
+    category: cat as ReportCategory, maskedText: data.maskedText, site: site as ReportSite,
+    language: (["en", "roman_urdu", "urdu", "other"].includes(lang as string) ? lang : "other") as Language,
+    createdAtMs, ...(data.seed === true ? { seed: true } : {}),
+  };
+}
+
 /** SVG polyline points for a 96×30 sparkline of `daily` (oldest left). */
 export function sparklinePoints(daily: readonly number[], width = 96, height = 30, pad = 2): string {
   const max = Math.max(1, ...daily);
