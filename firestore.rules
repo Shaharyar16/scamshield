@@ -1,44 +1,318 @@
 rules_version = '2';
-// ScamShield Firestore rules. Only masked, user-approved data is ever stored.
+
+// ===============================================================
+// ScamShield Firestore Security Rules
+// Only masked, user-approved data is ever stored (see CLAUDE.md
+// "PRIVACY INVARIANT"). The client-side redact() + containsPii() is the
+// primary guard; these rules are the second line of defence.
+// ===============================================================
+//
+// Assumed Data Model
+// ---------------------------------------------------------------
+// Collection: reports            (community board; docs/features/report-flow.md)
+// Document ID: auto id
+// Fields (exactly these, all required, immutable: create-only):
+//   - category:   string, one of the 9 scam categories (no "none")
+//   - maskedText: string, 1..500 chars, must "look masked" (no 7+ digit run
+//                 even with spaces/dots/dashes between digits, no email address)
+//   - site:       string, whatsapp | gmail | sms | web | other
+//   - language:   string, en | roman_urdu | urdu | other
+//   - createdAt:  timestamp, == request.time (serverTimestamp())
+//   - uid:        string, == request.auth.uid (anonymous uid allowed)
+// Seed docs (seed: true, uid: "seed") are written with admin credentials,
+// which bypass these rules.
+//
+// Collection: families           (family circle; docs/features/family-circle.md)
+// Document ID: auto id
+// Fields:
+//   - name:          string (required, 1..40)
+//   - ownerUid:      string (required, immutable) - Google-signed-in guardian
+//   - members:       list<string uid> (required, 1..10, no duplicates)
+//   - labels:        map<uid, string 1..30> (required, keys subset of members)
+//   - createdAt:     timestamp (required, immutable, == request.time on create)
+//   - lastJoinCode:  string (optional, 6 chars) - set only by a self-joining device
+//
+// Collection: joinCodes          (family invite codes)
+// Document ID: 6 chars from "ABCDEFGHJKMNPQRSTUVWXYZ23456789" (no dash)
+// Fields (exactly these, all required, immutable):
+//   - familyId:    string - family the code joins
+//   - familyName:  string (1..40) - must equal the family's current name
+//   - createdBy:   string uid - a current member of the family
+//   - expiresAt:   timestamp, request.time < expiresAt <= request.time + 24h
+//
+// Subcollection: families/{familyId}/alerts   (masked scam alerts)
+// Document ID: auto id
+// Fields (exactly these, all required, immutable: create-only):
+//   - category:      string, one of the 9 scam categories
+//   - maskedSnippet: string, 1..120 chars, must "look masked"
+//   - deviceLabel:   string, 1..30 chars, == families.labels[uid]
+//   - site:          string, whatsapp | gmail | web
+//   - action:        string, blocked | flagged
+//   - source:        string, rules | on-device | cloud
+//   - uid:           string, == request.auth.uid
+//   - caughtAt:      timestamp, request.time - 24h < caughtAt <= request.time
+//   - createdAt:     timestamp, == request.time (serverTimestamp())
+//
+// Everything else: denied.
+// ===============================================================
+
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    function signedIn() { return request.auth != null; }
-    function validCategory(c) {
-      return c in ['fake_prize','account_blocked','family_emergency','courier_fee','fake_job','fake_payment','investment','phishing_link','other'];
-    }
-    // Masked text must not contain long digit runs (unmasked phone/account/CNIC numbers).
-    function looksMasked(t) { return t is string && t.size() <= 500 && !t.matches('.*[0-9]{7,}.*'); }
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
 
-    // Community board: masked reports users chose to share. Public read, create-only.
-    match /reports/{id} {
-      allow read: if true;
-      allow create: if signedIn()
-        && request.resource.data.keys().hasOnly(['category','maskedText','site','language','createdAt','uid'])
-        && validCategory(request.resource.data.category)
-        && looksMasked(request.resource.data.maskedText)
-        && request.resource.data.site in ['whatsapp','gmail','sms','web','other']
-        && request.resource.data.uid == request.auth.uid
-        && request.resource.data.createdAt == request.time;
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isGoogleUser() {
+      return isAuthenticated()
+        && request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
+
+    // Verify the uid field equals the caller on create.
+    function uidUnchanged() {
+      return request.resource.data.uid == request.auth.uid;
+    }
+
+    function hasExactFields(fields) {
+      return request.resource.data.keys().hasAll(fields)
+        && request.resource.data.keys().hasOnly(fields);
+    }
+
+    function isStringLen(s, minLen, maxLen) {
+      return s is string && s.size() >= minLen && s.size() <= maxLen;
+    }
+
+    function validCategory(c) {
+      return c in ['fake_prize', 'account_blocked', 'family_emergency',
+                   'courier_fee', 'fake_job', 'fake_payment', 'investment',
+                   'phishing_link', 'other'];
+    }
+
+    function familyPath(familyId) {
+      return /databases/$(database)/documents/families/$(familyId);
+    }
+
+    function joinCodePath(code) {
+      return /databases/$(database)/documents/joinCodes/$(code);
+    }
+
+    function isJoinCodeFormat(code) {
+      return code is string
+        && code.matches('^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{6}$');
+    }
+
+    // "Looks masked": a second line of defence behind the client redactor.
+    // 1. No run of 7+ digits (any script, incl. Urdu/Arabic-Indic digits),
+    //    even when digits are separated by whitespace, dots or dashes
+    //    ("0321 000-0917", "0110.2233.4455"). Whitespace (incl. newlines)
+    //    is stripped first, which also defeats the "." not matching "\n" trap.
+    // 2. No email address (newlines are flattened to spaces first).
+    // Placeholders ([PHONE_1], [PERSON_2], [link: x.tld/…]) and amounts like
+    // "Rs 25,000" pass: commas break digit runs.
+    function noLongDigitRun(t) {
+      return !t.replace('[\\s.-]', '').matches('.*\\p{Nd}{7,}.*');
+    }
+
+    function noEmail(t) {
+      return !t.replace('[\\r\\n]', ' ')
+        .matches('.*[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)*\\.[A-Za-z]{2,}.*');
+    }
+
+    function looksMasked(t, maxLen) {
+      return isStringLen(t, 1, maxLen) && noLongDigitRun(t) && noEmail(t);
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+
+    function isValidReport(data) {
+      return hasExactFields(['category', 'maskedText', 'site', 'language', 'createdAt', 'uid'])
+        && validCategory(data.category)
+        && looksMasked(data.maskedText, 500)
+        && data.site in ['whatsapp', 'gmail', 'sms', 'web', 'other']
+        && data.language in ['en', 'roman_urdu', 'urdu', 'other']
+        && data.createdAt == request.time
+        && uidUnchanged();
+    }
+
+    function isValidLabel(label) {
+      return isStringLen(label, 1, 30) && looksMasked(label, 30);
+    }
+
+    // Shape of a family doc after any write (create or update).
+    function isValidFamily(data) {
+      return data.keys().hasAll(['name', 'ownerUid', 'members', 'labels', 'createdAt'])
+        && data.keys().hasOnly(['name', 'ownerUid', 'members', 'labels', 'createdAt', 'lastJoinCode'])
+        && isStringLen(data.name, 1, 40)
+        && data.ownerUid is string
+        && data.members is list
+        && data.members.size() >= 1
+        && data.members.size() <= 10
+        && data.members.toSet().size() == data.members.size()
+        && data.labels is map
+        && data.labels.keys().hasOnly(data.members)
+        && data.createdAt is timestamp
+        && (!('lastJoinCode' in data) || isJoinCodeFormat(data.lastJoinCode));
+    }
+
+    function familyUnchangedFields(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    // (a) Self-join: a non-member appends only their own uid and their own
+    //     label, citing a valid, unexpired join code for this family that was
+    //     created by someone who is still a member.
+    function isSelfJoin(familyId) {
+      let before = resource.data;
+      let after = request.resource.data;
+      let uid = request.auth.uid;
+      let labelDiff = after.labels.diff(before.labels);
+      let code = get(joinCodePath(after.lastJoinCode)).data;
+      return !(uid in before.members)
+        && after.diff(before).affectedKeys().hasOnly(['members', 'labels', 'lastJoinCode'])
+        && after.members == before.members.concat([uid])
+        && labelDiff.addedKeys() == [uid].toSet()
+        && labelDiff.changedKeys().size() == 0
+        && labelDiff.removedKeys().size() == 0
+        && isValidLabel(after.labels[uid])
+        && isJoinCodeFormat(after.lastJoinCode)
+        && code.familyId == familyId
+        && code.expiresAt > request.time
+        && code.createdBy in before.members;
+    }
+
+    // (b) Member leaves: removes only their own uid and own label.
+    //     The owner cannot leave this way (would orphan the family).
+    function isSelfLeave() {
+      let before = resource.data;
+      let after = request.resource.data;
+      let uid = request.auth.uid;
+      let labelDiff = after.labels.diff(before.labels);
+      return uid in before.members
+        && uid != before.ownerUid
+        && after.diff(before).affectedKeys().hasOnly(['members', 'labels'])
+        && after.members.toSet() == before.members.toSet().difference([uid].toSet())
+        && after.members.size() == before.members.size() - 1
+        && labelDiff.addedKeys().size() == 0
+        && labelDiff.changedKeys().size() == 0
+        && labelDiff.removedKeys().hasOnly([uid]);
+    }
+
+    // (c) Owner renames the family and/or removes other members (and their
+    //     labels). Cannot add members, edit labels, remove self, or touch
+    //     ownerUid / createdAt / lastJoinCode.
+    function isOwnerEdit() {
+      let before = resource.data;
+      let after = request.resource.data;
+      let removed = before.members.removeAll(after.members);
+      let labelDiff = after.labels.diff(before.labels);
+      return request.auth.uid == before.ownerUid
+        && after.diff(before).affectedKeys().hasOnly(['name', 'members', 'labels'])
+        && before.members.hasAll(after.members)
+        && before.ownerUid in after.members
+        && labelDiff.addedKeys().size() == 0
+        && labelDiff.changedKeys().size() == 0
+        && labelDiff.removedKeys().hasOnly(removed);
+    }
+
+    function isValidJoinCode(code, data) {
+      let family = getAfter(familyPath(data.familyId));
+      return isJoinCodeFormat(code)
+        && hasExactFields(['familyId', 'familyName', 'createdBy', 'expiresAt'])
+        && data.familyId is string
+        && data.createdBy == request.auth.uid
+        && family != null
+        && request.auth.uid in family.data.members
+        && data.familyName == family.data.name
+        && data.expiresAt is timestamp
+        && data.expiresAt > request.time
+        && data.expiresAt <= request.time + duration.value(24, 'h');
+    }
+
+    function isValidAlert(data, family) {
+      return hasExactFields(['category', 'maskedSnippet', 'deviceLabel', 'site', 'action',
+                             'source', 'uid', 'caughtAt', 'createdAt'])
+        && uidUnchanged()
+        && validCategory(data.category)
+        && looksMasked(data.maskedSnippet, 120)
+        && isValidLabel(data.deviceLabel)
+        && data.deviceLabel == family.labels.get(request.auth.uid, null)
+        && data.site in ['whatsapp', 'gmail', 'web']
+        && data.action in ['blocked', 'flagged']
+        && data.source in ['rules', 'on-device', 'cloud']
+        && data.createdAt == request.time
+        && data.caughtAt is timestamp
+        && data.caughtAt <= request.time
+        && data.caughtAt > request.time - duration.value(24, 'h');
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    // Community board: masked reports users explicitly chose to share.
+    // Public read (explicit product requirement: /community works signed out).
+    // Lists are capped at the app's query size. Create-only.
+    match /reports/{reportId} {
+      allow get: if true;
+      allow list: if request.query.limit != null && request.query.limit <= 500;
+      allow create: if isAuthenticated() && isValidReport(request.resource.data);
       allow update, delete: if false;
     }
 
-    // Family circle (Tier 3): members see masked alerts from each other's devices.
+    // Family circle (Tier 3).
     match /families/{familyId} {
-      allow read, update: if signedIn() && request.auth.uid in resource.data.members;
-      allow create: if signedIn() && request.auth.uid in request.resource.data.members;
+      // Members only. Supports where('members','array-contains',uid).
+      allow read: if isAuthenticated() && request.auth.uid in resource.data.members;
+
+      // Guardian (Google sign-in) creates a family containing only themself.
+      allow create: if isGoogleUser()
+        && isValidFamily(request.resource.data)
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.members == [request.auth.uid]
+        && request.resource.data.createdAt == request.time
+        && !('lastJoinCode' in request.resource.data)
+        && (request.resource.data.labels.size() == 0
+            || isValidLabel(request.resource.data.labels[request.auth.uid]));
+
+      allow update: if isAuthenticated()
+        && isValidFamily(request.resource.data)
+        && familyUnchangedFields(['ownerUid', 'createdAt'])
+        && (isOwnerEdit() || isSelfLeave() || isSelfJoin(familyId));
+
+      // Not in the spec; stricter default.
+      allow delete: if false;
 
       match /alerts/{alertId} {
-        function member() { return signedIn() && request.auth.uid in get(/databases/$(database)/documents/families/$(familyId)).data.members; }
-        allow read: if member();
-        allow create: if member()
-          && validCategory(request.resource.data.category)
-          && looksMasked(request.resource.data.maskedSnippet)
-          && request.resource.data.createdAt == request.time;
+        function memberFamily() {
+          return get(familyPath(familyId)).data;
+        }
+        function isMember() {
+          return isAuthenticated() && request.auth.uid in memberFamily().members;
+        }
+        allow read: if isMember();
+        allow create: if isMember() && isValidAlert(request.resource.data, memberFamily());
         allow update, delete: if false;
       }
     }
 
-    match /{document=**} { allow read, write: if false; }
+    // Invite codes: fetch by exact id only (no enumeration).
+    match /joinCodes/{code} {
+      allow get: if isAuthenticated();
+      allow list: if false;
+      allow create: if isAuthenticated() && isValidJoinCode(code, request.resource.data);
+      allow update: if false;
+      allow delete: if isAuthenticated() && resource.data.createdBy == request.auth.uid;
+    }
+
+    // Default deny.
+    match /{document=**} {
+      allow read, write: if false;
+    }
   }
 }
