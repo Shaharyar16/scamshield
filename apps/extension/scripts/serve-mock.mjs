@@ -1,4 +1,4 @@
-// Dev-only static server for the WhatsApp mock: http://localhost:5199/whatsapp-mock.html
+// Dev-only static server for the mocks: http://localhost:5199/whatsapp-mock.html and /gmail-mock.html
 // Usage: node apps/extension/scripts/serve-mock.mjs   (or: pnpm --filter @scamshield/extension serve:mock)
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";

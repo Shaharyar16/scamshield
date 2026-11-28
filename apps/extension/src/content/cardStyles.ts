@@ -79,6 +79,10 @@ details .sent{margin-top:6px;padding:10px 12px;border:1px dashed #9DB9DD;border-
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 @container (max-width:420px){.guard{grid-template-columns:1fr}}
+:host([data-variant="email"]){margin:8px 0 16px}
+.wrap.email{width:100%;max-width:640px}
+.email .guard,.email .collapsed{border-radius:12px}
+@container (max-width:560px){.email .guard{grid-template-columns:1fr}}
 .wrap{container-type:inline-size}
 @media (max-width:420px){.guard{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

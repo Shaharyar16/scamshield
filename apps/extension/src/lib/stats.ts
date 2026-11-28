@@ -23,12 +23,27 @@ export interface DailyStats {
 /** Local-only user settings (the Tier 2 privacy page writes these too). */
 export interface Settings {
   askBeforeCloud: boolean;
+  /** Use the masked cloud path while Gemini Nano downloads (privacy-settings.md). */
+  cloudWhileDownloading: boolean;
 }
-export const DEFAULT_SETTINGS: Settings = { askBeforeCloud: false };
+export const DEFAULT_SETTINGS: Settings = { askBeforeCloud: false, cloudWhileDownloading: true };
 export const SETTINGS_KEY = "settings";
 export function settingsFrom(stored: unknown): Settings {
   const t = typeof stored === "object" && stored !== null ? (stored as Partial<Settings>) : {};
-  return { askBeforeCloud: typeof t.askBeforeCloud === "boolean" ? t.askBeforeCloud : DEFAULT_SETTINGS.askBeforeCloud };
+  const bool = (v: unknown, d: boolean) => (typeof v === "boolean" ? v : d);
+  return {
+    askBeforeCloud: bool(t.askBeforeCloud, DEFAULT_SETTINGS.askBeforeCloud),
+    cloudWhileDownloading: bool(t.cloudWhileDownloading, DEFAULT_SETTINGS.cloudWhileDownloading),
+  };
+}
+
+/** Welcome tab progress (onboarding.md). */
+export type OnboardingStep = 1 | 2 | 3 | "done";
+export const ONBOARDING_KEY = "onboarding";
+export function onboardingFrom(stored: unknown): { step: OnboardingStep; completedAt?: number } {
+  const t = typeof stored === "object" && stored !== null ? (stored as { step?: unknown; completedAt?: unknown }) : {};
+  const step = t.step === 1 || t.step === 2 || t.step === 3 || t.step === "done" ? t.step : 1;
+  return typeof t.completedAt === "number" ? { step, completedAt: t.completedAt } : { step };
 }
 
 export type SiteToggles = Record<Site, boolean>;

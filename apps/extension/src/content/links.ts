@@ -2,6 +2,7 @@
 // capture-phase listener on the message swallows clicks, middle-clicks and Enter on the marked links.
 
 const ATTR = "data-ss-disabled";
+const HREF_ATTR = "data-scamshield-href";
 const STYLE = "color:#8A949C;text-decoration:line-through;cursor:not-allowed";
 const TITLE = "ScamShield turned off this link";
 
@@ -21,8 +22,12 @@ function guard(container: Element) {
   for (const type of ["click", "auxclick", "keydown", "mousedown"] as const) container.addEventListener(type, block, true);
 }
 
-/** Disables every link in `links`; `container` gets the capture listener. Returns how many were disabled. */
-export function disableLinks(container: Element, links: HTMLAnchorElement[]): number {
+/**
+ * Disables every link in `links`; `container` gets the capture listener. Returns how many were disabled.
+ * moveHref (Gmail): also moves href to data-scamshield-href so no Gmail handler can follow it. WhatsApp keeps
+ * href because its React tree re-renders links from props.
+ */
+export function disableLinks(container: Element, links: HTMLAnchorElement[], opts: { moveHref?: boolean } = {}): number {
   if (links.length === 0) return 0;
   guard(container);
   for (const a of links) {
@@ -33,6 +38,14 @@ export function disableLinks(container: Element, links: HTMLAnchorElement[]): nu
     a.dataset.ssPrevTitle = a.getAttribute("title") ?? "";
     a.setAttribute("style", `${a.dataset.ssPrevStyle};${STYLE}`.replace(/^;/, ""));
     a.setAttribute("title", TITLE);
+    if (opts.moveHref && a.hasAttribute("href")) {
+      a.setAttribute(HREF_ATTR, a.getAttribute("href") as string);
+      a.removeAttribute("href");
+      a.dataset.ssPrevRole = a.getAttribute("role") ?? "";
+      a.dataset.ssPrevTabindex = a.getAttribute("tabindex") ?? "";
+      a.setAttribute("role", "link");
+      a.setAttribute("tabindex", "-1");
+    }
   }
   return links.length;
 }
@@ -50,6 +63,17 @@ export function restoreLinks(container: Element): void {
     else a.removeAttribute("title");
     delete a.dataset.ssPrevStyle;
     delete a.dataset.ssPrevTitle;
+    const moved = a.getAttribute(HREF_ATTR);
+    if (moved !== null) {
+      a.setAttribute("href", moved);
+      a.removeAttribute(HREF_ATTR);
+      for (const [attr, key] of [["role", "ssPrevRole"], ["tabindex", "ssPrevTabindex"]] as const) {
+        const prev = a.dataset[key] ?? "";
+        if (prev) a.setAttribute(attr, prev);
+        else a.removeAttribute(attr);
+        delete a.dataset[key];
+      }
+    }
   }
 }
 

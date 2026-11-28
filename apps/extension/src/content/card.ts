@@ -12,7 +12,10 @@ export type OpinionState =
   | { status: "ready"; opinion: SecondOpinion }
   | { status: "error"; code: ErrorCode };
 
-export type CardView =
+/** "chat" = WhatsApp bubble card (whatsapp-warning.md); "email" = Gmail card above the body (gmail.md). */
+export type CardVariant = "chat" | "email";
+
+export type CardView = (
   | { kind: "checking" }
   | {
       kind: "verdict";
@@ -26,9 +29,62 @@ export type CardView =
       /** Remote Config cloud_escalation_enabled. */
       cloudEnabled: boolean;
     }
-  | { kind: "not-scam"; linksRestored: boolean; result: CheckResult };
+  | { kind: "not-scam"; linksRestored: boolean; result: CheckResult }
+) & { variant?: CardVariant };
 
 export type CardAction = "explain" | "report" | "not-scam" | "undo" | "less" | "ask" | "retry";
+
+/** Gmail titles (gmail.md section 2). */
+const EMAIL_TITLE: Record<CheckResult["category"], string> = {
+  fake_prize: "Fake prize email", account_blocked: "Fake account warning", courier_fee: "Fake delivery fee",
+  fake_job: "Fake job offer", investment: "Too-good investment", phishing_link: "Fake login link",
+  family_emergency: "Family emergency request", fake_payment: "Fake payment proof", other: "Scam email", none: "Scam email",
+};
+
+interface Copy {
+  checking: string;
+  title(r: CheckResult): string;
+  body(r: CheckResult, linksOff: boolean): string;
+  notScam(linksRestored: boolean): string;
+  loading: string;
+  /** Ask-before-cloud prompt: line + confirm button (+ optional decline button). */
+  ask: { line: string; yes: string; no?: string };
+  /** Shown when second opinions are switched off (Remote Config); "" = show nothing. */
+  paused: string;
+  region(label: string): string;
+}
+
+const COPY: Record<CardVariant, Copy> = {
+  chat: {
+    checking: "ScamShield is checking this message\u2026",
+    title: (r) => CATEGORY_LABEL[r.category === "none" ? "other" : r.category],
+    body: (r, off) => `${r.advice}${r.verdict === "scam" && off ? " We\u2019ve turned off the link." : ""}`,
+    notScam: (restored) => `You marked this as safe.${restored ? " Links are back on." : ""}`,
+    loading: "Asking Gemini in the cloud for more detail. Names and numbers are masked first.",
+    ask: { line: "Names and numbers are masked first.", yes: "Ask Gemini for more detail" },
+    paused: "",
+    region: (label) => `ScamShield warning: ${label}`,
+  },
+  email: {
+    checking: "ScamShield is checking this email on your laptop\u2026",
+    title: (r) => (r.verdict === "scam" ? EMAIL_TITLE[r.category] : "This email has warning signs"),
+    body: (r, off) => {
+      const text = [r.redFlags[0]?.reason, r.advice].filter(Boolean).join(" ");
+      return `${text}${r.verdict === "scam" && off ? " We\u2019ve disabled the links in this email." : ""}`;
+    },
+    notScam: () => "Thanks. We won\u2019t warn you about this email again.",
+    loading: "Asking Gemini for a second opinion, with names and numbers masked\u2026",
+    ask: { line: "Get a second opinion from Gemini with names and numbers masked?", yes: "Get a second opinion", no: "No thanks" },
+    paused: "Second opinions are paused right now. Your laptop\u2019s verdict still stands.",
+    region: () => "ScamShield warning",
+  },
+};
+
+function askBlock(c: Copy): string {
+  if (c.ask.no)
+    return `<div class="opinion"><p class="note">${c.ask.line}</p><div class="acts" style="margin-top:0"><button class="btn ghost" data-action="ask">${c.ask.yes}</button><button class="btn ghost" data-action="less">${c.ask.no}</button></div></div>`;
+  return `<div class="opinion"><div class="acts" style="margin-top:0"><button class="btn ghost" data-action="ask">${c.ask.yes}</button></div><p class="note">${c.ask.line}</p></div>`;
+}
 
 const esc = (s: string) =>
   s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] as string);
@@ -48,21 +104,17 @@ export function maskedHtml(masked: string): string {
   return esc(masked).replace(/\[(PERSON|PHONE|CNIC|ACCOUNT|CARD|EMAIL|IBAN)_(\d+)\]/g, (_m, k: string, n: string) => `<span class="mask">${PH_LABEL[k]} ${n}</span>`);
 }
 
-function opinionBlock(v: Extract<CardView, { kind: "verdict" }>): string {
-  if (!v.cloudEnabled) return "";
+function opinionBlock(v: Extract<CardView, { kind: "verdict" }>, c: Copy): string {
+  const paused = c.paused ? `<p class="note" role="status">${c.paused}</p>` : "";
+  if (!v.cloudEnabled) return paused;
   const o = v.opinion;
-  if (o.status === "idle") {
-    if (!v.askBeforeCloud) return "";
-    return `<div class="opinion"><div class="acts" style="margin-top:0"><button class="btn ghost" data-action="ask">Ask Gemini for more detail</button></div><p class="note">Names and numbers are masked first.</p></div>`;
-  }
-  if (o.status === "loading")
-    return `<div class="loading" role="status"><span class="dot"></span>Asking Gemini in the cloud for more detail. Names and numbers are masked first.</div>`;
+  if (o.status === "idle") return v.askBeforeCloud ? askBlock(c) : "";
+  if (o.status === "loading") return `<div class="loading" role="status"><span class="dot"></span>${c.loading}</div>`;
   if (o.status === "error") {
-    if (o.code === "cloud_disabled") return "";
+    if (o.code === "cloud_disabled") return paused;
     if (o.code === "offline") return `<p class="note" role="status">You’re offline. We’ll get more detail when you’re back online.</p>`;
     if (o.code === "privacy") return `<p class="note" role="status">We didn’t send this message for more detail because we couldn’t hide every name and number.</p>`;
-    if (o.code === "ask_first")
-      return `<div class="opinion"><div class="acts" style="margin-top:0"><button class="btn ghost" data-action="ask">Ask Gemini for more detail</button></div><p class="note">Names and numbers are masked first.</p></div>`;
+    if (o.code === "ask_first") return askBlock(c);
     return `<div class="opinion"><p class="note" role="status">We couldn’t get more detail right now. Only masked text was sent.</p><div class="acts" style="margin-top:0"><button class="btn ghost" data-action="retry">Try again</button></div></div>`;
   }
   const op = o.opinion;
@@ -85,17 +137,20 @@ function reportBlock(v: Extract<CardView, { kind: "verdict" }>): string {
 }
 
 export function cardMarkup(view: CardView): string {
+  const variant = view.variant ?? "chat";
+  const c = COPY[variant];
+  const wrap = `<div class="wrap ${variant}">`;
   if (view.kind === "checking")
-    return `<div class="wrap"><div class="checking" role="status"><span class="dot" aria-hidden="true"></span>ScamShield is checking this message…</div></div>`;
+    return `${wrap}<div class="checking" role="status"><span class="dot" aria-hidden="true"></span>${c.checking}</div></div>`;
 
   if (view.kind === "not-scam")
-    return `<div class="wrap"><div class="collapsed" role="region" aria-label="ScamShield note"><span>You marked this as safe.${view.linksRestored ? " Links are back on." : ""}</span><button class="btn text" data-action="undo">Undo</button></div></div>`;
+    return `${wrap}<div class="collapsed" role="region" aria-label="ScamShield note"><span>${c.notScam(view.linksRestored)}</span><button class="btn text" data-action="undo">Undo</button></div></div>`;
 
   const r = view.result;
   const scam = r.verdict === "scam";
   const label = scam ? "Scam" : "Check first";
-  const title = CATEGORY_LABEL[r.category === "none" ? "other" : r.category];
-  const text = `${r.advice}${scam && view.linksOff ? " We’ve turned off the link." : ""}`;
+  const title = c.title(r);
+  const text = c.body(r, view.linksOff);
   const why = scam ? "Why is this a scam?" : "Why should I be careful?";
   const notScam = scam ? "It’s not a scam" : "It’s safe";
   const secondTag = view.opinion.status === "ready" ? `<span class="tag cloud">${CLOUD}Second opinion, masked</span>` : "";
@@ -103,10 +158,10 @@ export function cardMarkup(view: CardView): string {
     ? `<h4>What gave it away</h4><ol class="flags">${r.redFlags.map((f) => `<li><span>${esc(f.reason)} <span class="quote">“${esc(f.quote)}”</span></span></li>`).join("")}</ol>`
     : "";
   const more = view.expanded
-    ? `<div class="more" id="ss-more">${flags}${opinionBlock(view)}${reportBlock(view)}<div><button class="btn ghost" data-action="less">Show less</button></div></div>`
+    ? `<div class="more" id="ss-more">${flags}${opinionBlock(view, c)}${reportBlock(view)}<div><button class="btn ghost" data-action="less">Show less</button></div></div>`
     : "";
 
-  return `<div class="wrap"><div class="guard${scam ? "" : " amber"}" role="region" aria-label="ScamShield warning: ${label}">
+  return `${wrap}<div class="guard${scam ? "" : " amber"}" role="region" aria-label="${c.region(label)}">
     <span class="stamp mini${scam ? "" : " amber"}"><span class="big">${label}</span></span>
     <div>
       <h3>${esc(title)}</h3>
@@ -130,9 +185,10 @@ export class WarningCard {
   private root: ShadowRoot;
   private view: CardView = { kind: "checking" };
 
-  constructor(doc: Document, id: string, private onAction: (a: CardAction) => void) {
+  constructor(doc: Document, id: string, private onAction: (a: CardAction) => void, variant: CardVariant = "chat") {
     this.host = doc.createElement(CARD_TAG);
     this.host.setAttribute("data-ss-for", id);
+    this.host.setAttribute("data-variant", variant);
     this.root = this.host.attachShadow({ mode: "closed" });
     this.root.addEventListener("click", (e) => {
       const btn = (e.target as Element).closest<HTMLElement>("[data-action]");

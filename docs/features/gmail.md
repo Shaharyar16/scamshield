@@ -90,5 +90,21 @@ Messages: the existing contract in `apps/extension/src/lib/messages.ts` (same as
 - **Manual:** screenshots `gmail-scam-card.png`, `gmail-suspicious-card.png`, `gmail-narrow.png` in `docs/screenshots/`.
 
 ## 8. Status
-Not started.
+**Built; verified on a local Gmail-structure mock with real Gemini Nano, not on live Gmail** (2026-11-29, extension-builder).
+- Files: `apps/extension/src/content/{gmail.ts,gmailController.ts,gmailSelectors.ts}`; card email variant in `src/content/card.ts` (`variant: "email"`: Gmail titles and copy, radius 12, max 640px, single column under 560px); `disableLinks(..., { moveHref: true })` in `src/content/links.ts` (href to `data-scamshield-href`, `role="link"`, `tabindex="-1"`).
+- Mock: `apps/extension/test/fixtures/gmail-mock.html` (account link, `[role="main"]`, `h2[data-thread-perm-id]`, `[data-message-id]`, `span[email][name]`, collapsed message, `.gmail_quote`, `.gmail_signature`; helpers `openEmail(id)`, `showInbox()`, `rerenderThread()`), served by `apps/extension/scripts/serve-mock.mjs`; dev builds add `http://localhost:5199/gmail-mock.html*` to the Gmail matches. Snapshots live in the mock and the tests, not in `test/gmail-fixtures/`.
+- Verified in dev Chrome:
+  - s03 got a "Fake account warning" Scam card above the body about 11 s after opening, with `href` moved out and links disabled.
+  - Re-rendering the thread ran no second check; the inbox list ran 0 checks.
+  - A thread with my own reply ran exactly 1 check (own message skipped); n04 got no card.
+  - s06 in a 760px window gets a stacked card.
+- Tests: `apps/extension/test/gmail.test.ts`:
+  - Selectors: only the expanded message, `Subject:/From: name <domain>` text, quote and signature excluded, inbox not read.
+  - Card copy.
+  - Controller: one check per id, card before the body, href restore, own message skipped, stop() removes cards and restores links, suspicious keeps links.
+  - Privacy: offscreen with Nano unavailable sends no IBAN, name or @address.
+- Deviations: closed shadow root (same as WhatsApp) instead of open; in-memory result cache per page instead of `chrome.storage.session` (content scripts can't read session storage without changing its access level); "Report" expands to "Report it" rows (report flow not built); no "Under the hood" error log.
+- Findings for core: on-device Nano flagged safe n07 ("Your Daraz order has been shipped…") as "Check first" and called u03 safe (expected suspicious), so there's no live suspicious Gmail screenshot; the email suspicious card is covered by unit tests.
+- Screenshots: `docs/screenshots/ext-gmail-{card-scam,safe,checking,narrow}.png`.
+- **Needs human:** verify every selector in `gmailSelectors.ts` on a real signed-in Gmail (message containers, sender span, subject h2, account link, body finder on real HTML and plain-text emails, card placement), with a test inbox receiving s03, u03 and n07 text.
 Notes: selectors are unverified until tested on live Gmail; build after the WhatsApp card so the card component and message contract are shared.

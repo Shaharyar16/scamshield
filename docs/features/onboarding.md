@@ -83,5 +83,13 @@ Button "Next" is always enabled ("Next" while downloading: the download continue
 - **Manual:** fresh Chrome profile, load unpacked → screenshots `onboarding-step1.png`, `onboarding-step2-downloading.png`, `onboarding-step2-unavailable.png`, `onboarding-step3.png`, `onboarding-done.png`; then open WhatsApp Web and confirm fixture `s02` sent from a second phone gets a card.
 
 ## 8. Status
-Not started.
+**Built and verified in dev Chrome** (2026-11-29, extension-builder).
+- Files: `apps/extension/src/welcome/{index.html,welcome.ts,welcome.css,view.ts}` (pure builders + `step2Kind()` in `view.ts`), `src/lib/urls.ts` (hosted `/check` and `/privacy` links), `onboarding` storage helpers in `src/lib/stats.ts` (`ONBOARDING_KEY`, `onboardingFrom`), `Settings.cloudWhileDownloading` (read for the copy only).
+- Verified: a fresh install opens the welcome tab; Next/Next/Finish saves `{step:2}`, `{step:3}`, `{step:"done", completedAt}`; focus moves to each heading and a hidden live region announces "Step 2 of 3. …"; the welcome bundle has no Firebase code; the popup's "Continue" reopens this tab while `onboarding.step !== "done"`.
+- Step 2: real status from `onDeviceStatus()` (polled every 3 s); "Download Gemini Nano" calls `startModelDownload` inside the click, with live % or an indeterminate bar (never a made-up number); download-error and offline copy; "Next" always on.
+- Step 3: toggles write `chrome.storage.sync.sites`; `chrome.permissions.contains` decides Allow / declined states (toggle disabled until granted); `permissions.request` runs inside the Allow click.
+- Tests: `apps/extension/test/welcome.test.ts` (state table, exact copy per state, quick-look line, fake `LanguageModel` progress 10/50/100 then ready, `create()` failure, no `LanguageModel`).
+- Dev emulation (dev builds only): `src/welcome/index.html?step=1|2|3|done&emulate=downloadable|downloading|available|unavailable|error|offline&progress=0.62&perm=withheld|declined`.
+- Screenshots: `docs/screenshots/ext-welcome-{step1,step2,step2-downloadable,step2-downloaded,step2-unavailable,step2-narrow,step3,step3-withheld,done}.png` (names use the `ext-` prefix, not `onboarding-`).
+- **Needs human:** a real first-time Gemini Nano download from a fresh profile (this profile already has the model): confirm the click starts it and progress events arrive; and the withheld site access path with real Chrome "site access" settings.
 Notes: depends on `settings.ts` (privacy-settings.md). The 05-popup "First time setup" line "Sign in later only if you want history on other devices" was dropped: history is local only.

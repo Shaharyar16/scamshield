@@ -89,7 +89,7 @@ Match `docs/design/05-popup.html`: `.pop` (380px wide; no outer shadow inside th
 ## 8. Status
 
 **Built and screenshotted** (2026-11-29, extension-builder).
-Notes: Gmail row disabled until the Gmail script (Tier 2); "Open dashboard" renamed to "Check a message"; Facebook row from the design dropped.
+Notes: Gmail toggle enabled now that the Gmail script ships (2026-11-29); "Open dashboard" renamed to "Check a message"; Facebook row from the design dropped. Setup "Continue" also reopens the welcome tab while onboarding isn't finished.
 - Files: `apps/extension/src/popup/{index.html,popup.ts,popup.css,state.ts}`, shared `src/lib/{base.css,labels.ts}`. `popupState()` / `splitWidths()` / `modelFooter()` are pure and table-tested in `apps/extension/test/popup.test.ts`.
 - All states render with the spec copy: normal, empty, offline (both banner variants), setup downloadable / downloading (real % or indeterminate bar), unavailable, paused, error (**Restart checker** → `{ type: "restart" }` closes and recreates the offscreen doc), cloud disabled ("Second opinions are off").
 - Split bar counts each message once: the offscreen document sends `cloud-used` when a second opinion actually leaves the laptop, and the service worker moves that message from `onDevice`/`rules` to `cloud` (`shiftToCloud`). `DailyStats` gained `errors`. `waiting` is not tracked (no offline queue yet), so the offline key's right side stays hidden.

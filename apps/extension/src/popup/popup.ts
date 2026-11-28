@@ -6,12 +6,11 @@ import "./popup.css";
 import { send, type StatusResponse } from "../lib/messages.ts";
 import { startModelDownload } from "../lib/model.ts";
 import { formatCount, plural } from "../lib/labels.ts";
-import { currentStats, dayKey, siteToggles, SETTINGS_KEY, settingsFrom, SITES_KEY, STATS_KEY, type DailyStats, type SiteToggles } from "../lib/stats.ts";
+import { currentStats, dayKey, ONBOARDING_KEY, onboardingFrom, siteToggles, SETTINGS_KEY, settingsFrom, SITES_KEY, STATS_KEY, type DailyStats, type SiteToggles } from "../lib/stats.ts";
+import { WEB_CHECK_URL, WELCOME_PATH } from "../lib/urls.ts";
 import { modelFooter, popupState, splitWidths, type PopupState } from "./state.ts";
 
 const DEV = import.meta.env.MODE === "development";
-const WEB_CHECK_URL = (import.meta.env.VITE_WEB_URL as string | undefined)?.replace(/\/$/, "").concat("/check")
-  ?? (DEV ? "http://localhost:5173/check" : "https://scamshield-drgth.web.app/check");
 const DISMISS_KEY = "popupSetupDismissed";
 
 const SEAL = `<span class="seal"><svg viewBox="0 0 24 24" fill="none" stroke="#C4162A" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>`;
@@ -123,8 +122,7 @@ function sitesList(x: Model): string {
     return `<div class="site" data-site="${disabled ? "" : site}"><div id="site-${site}">${name}<span>${sub}</span></div>
       <button class="toggle" role="switch" aria-checked="${on}" aria-labelledby="site-${site}" data-switch="${site}"${disabled ? " disabled" : ""}></button></div>`;
   };
-  // Gmail is Tier 2: the toggle stays disabled until its content script ships.
-  return `<div class="sites">${row("whatsapp", "WhatsApp Web", "Watching new messages")}${row("gmail", "Gmail", "Watching your inbox", true)}</div>`;
+  return `<div class="sites">${row("whatsapp", "WhatsApp Web", "Watching new messages")}${row("gmail", "Gmail", "Watching your inbox")}</div>`;
 }
 
 function footer(x: Model, left: string, right: string): string {
@@ -204,7 +202,12 @@ root.addEventListener("click", async (e) => {
   const act = t.closest<HTMLElement>("[data-act]")?.dataset.act;
   if (!act || !m) return;
   if (act === "open-web") void chrome.tabs.create({ url: WEB_CHECK_URL });
-  if (act === "continue") await chrome.storage.local.set({ [DISMISS_KEY]: true });
+  if (act === "continue") {
+    await chrome.storage.local.set({ [DISMISS_KEY]: true });
+    // Setup isn't finished: reopen the welcome tab at the saved step.
+    const ob = onboardingFrom((await chrome.storage.local.get(ONBOARDING_KEY))[ONBOARDING_KEY]);
+    if (ob.step !== "done") void chrome.tabs.create({ url: chrome.runtime.getURL(WELCOME_PATH) });
+  }
   if (act === "restart") {
     await send({ type: "restart" }).catch(() => undefined);
     await refresh();
