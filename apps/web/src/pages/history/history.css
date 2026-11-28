@@ -1,0 +1,84 @@
+/* /history, composed from 07-community (chips, table rows), 02-scan (mini stamps, source tags, numbered flags). */
+.hist > *{max-width:1080px}
+.hist-head h1{font-size:34px;font-weight:800}
+.hist-head h1:focus{outline:none}
+.hist-head .sub{color:var(--ink-2);margin-top:8px;font-size:16.5px;max-width:620px}
+.hist-where{margin-top:12px;color:var(--green)}
+.hist-where svg{color:var(--green)}
+.hist .state-box{margin-top:26px}
+.hist .state-box.plain{margin-top:8px}
+
+/* filters + search */
+.hfilters{display:flex;flex-wrap:wrap;align-items:flex-end;gap:18px 32px;margin-top:26px}
+.hsearch{flex:1 1 220px;min-width:200px;max-width:340px}
+.hsearch label{display:block;font-size:13.5px;color:var(--ink-2);margin-bottom:8px}
+.hsearch input{width:100%;height:40px;border:1px solid var(--line-2);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;font-size:15px;padding:0 14px}
+.hsearch input::placeholder{color:var(--ink-3)}
+.hsearch input:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+
+/* list */
+.hlist-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:28px;padding-bottom:10px;border-bottom:1px solid var(--line-2)}
+.hcount{font-size:14px;font-weight:500;color:var(--ink-2)}
+.hcount:focus{outline:none}
+.hcount:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.hcount-of{font-weight:400}
+.hlist{list-style:none}
+.hrow-item{border-bottom:1px solid var(--line)}
+.hrow{display:grid;grid-template-columns:148px minmax(0,1fr) auto 20px;gap:18px;align-items:center;width:100%;padding:16px 8px 16px 0;background:none;border:0;border-radius:0;text-align:left;color:inherit;font:inherit;cursor:pointer}
+.hrow:hover{background:color-mix(in srgb, var(--surface) 55%, transparent)}
+.hrow:focus-visible{outline:2px solid var(--ink);outline-offset:-2px;border-radius:8px}
+.hrow.skel-row{cursor:default}
+.hrow.skel-row:hover{background:none}
+.hrow-stamp{display:flex;justify-content:center}
+.hrow-body{display:flex;flex-direction:column;gap:3px;min-width:0}
+.hrow-cat{font-family:var(--serif);font-size:17px;font-weight:700;line-height:1.3}
+.hrow-preview{color:var(--ink-2);font-size:14.5px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.hrow-preview .mask{white-space:nowrap}
+.hrow-meta{display:flex;flex-direction:column;align-items:flex-end;gap:4px;font-size:13.5px;color:var(--ink-2);white-space:nowrap}
+.hrow-time{color:var(--ink);font-weight:500}
+.hrow-quick{display:inline-flex;align-items:center;height:26px;font-size:13px;font-weight:500;color:var(--ink-2)}
+.hrow-chev{display:flex;color:var(--ink-3)}
+.hrow-chev svg{width:18px;height:18px;transition:transform .15s}
+.hrow-item.open .hrow-chev svg{transform:rotate(180deg)}
+
+/* expanded row */
+.hpanel{padding:2px 28px 22px 166px}
+.hpanel[hidden]{display:none}
+.hpanel h3{font-family:var(--sans);font-size:15px;font-weight:600;letter-spacing:0}
+.hflags{list-style:none;margin-top:6px;border-top:1px solid var(--line);max-width:680px}
+.hflags li{display:grid;grid-template-columns:28px 1fr;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.hflag-n{font-weight:600;font-size:13px;color:var(--ink-2);padding-top:2px}
+.hpanel-do{margin-top:14px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;max-width:680px}
+.hpanel-do p{font-size:15px;color:var(--ink-2);margin-top:4px}
+.hpanel-op{margin-top:14px;display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;font-size:15px}
+.hpanel-foot{margin-top:16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;max-width:680px}
+
+/* dialog */
+.hist-dialog{margin:auto;max-width:480px;width:calc(100% - 32px);border:1px solid var(--line);border-radius:14px;padding:26px 28px;background:var(--surface);color:var(--ink)}
+.hist-dialog::backdrop{background:rgba(27,42,53,.45)}
+.hist-dialog h2{font-size:24px}
+.hist-dialog p{font-size:15px;color:var(--ink-2);margin-top:8px}
+.hist-dialog-acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.hist-dialog .btn.danger{color:var(--red);border-color:var(--red-line)}
+
+@media (max-width:767px){
+  .hist-head h1{font-size:30px}
+  .hist-head .sub{font-size:16px}
+  .hfilters{flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:16px}
+  .hsearch{flex:none;max-width:none;min-width:0}
+  /* Row stacks: stamp + category on one line, preview, then the meta line. */
+  .hrow{grid-template-columns:auto minmax(0,1fr) 20px;grid-template-areas:"stamp cat chev" "prev prev prev" "meta meta meta";gap:8px 12px;padding:14px 0}
+  .hrow-body{display:contents}
+  .hrow-stamp{grid-area:stamp;justify-content:flex-start;padding-left:4px}
+  .hrow-cat{grid-area:cat;font-size:16.5px}
+  .hrow-preview{grid-area:prev}
+  .hrow-meta{grid-area:meta;flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px 12px;white-space:normal}
+  .hrow-chev{grid-area:chev}
+  .hrow.skel-row{grid-template-columns:auto 1fr;grid-template-areas:none}
+  .hrow.skel-row .hrow-body{display:flex}
+  .hpanel{padding:0 0 18px}
+  .hist-dialog{padding:20px 18px}
+}
+@media (prefers-reduced-motion:reduce){
+  .hrow-chev svg{transition:none}
+}

@@ -1,15 +1,47 @@
-import { ChartIcon } from "../components/Icons";
-import { PlaceholderPage } from "./PlaceholderPage";
+// /community: "Scams going around this week" (docs/features/community-board.md, design 07-community.html).
+import { useState } from "react";
+import { useSearchParams } from "react-router";
+import { getConfig } from "../lib/config";
+import type { CommunityFilter } from "../lib/community";
+import { CommunityBoard, type CommunityBoardProps } from "./community/CommunityBoard";
+import { useCommunityReports } from "./community/useCommunityReports";
 
-// Placeholder. Tier 2: Firestore-backed board of masked reports (docs/design/07-community.html).
+/** Remote Config `community_enabled` (not in AppConfig yet; read defensively so the gate works once it's added). */
+function communityEnabled(): boolean {
+  return (getConfig() as { communityEnabled?: boolean }).communityEnabled !== false;
+}
+
+/** Dev only: `?preview=loading|error|offline|empty|off` forces a state for screenshots and QA. */
+function devPreview(params: URLSearchParams): CommunityBoardProps["status"] | "empty" | null {
+  if (!import.meta.env.DEV) return null;
+  const p = params.get("preview");
+  if (p === "loading" || p === "error" || p === "off" || p === "empty") return p;
+  if (p === "offline") return "offline-empty";
+  return null;
+}
+
 export default function CommunityPage() {
+  const [params] = useSearchParams();
+  const feed = useCommunityReports();
+  const [filter, setFilter] = useState<CommunityFilter>("all");
+  const preview = devPreview(params);
+
+  const status: CommunityBoardProps["status"] = !communityEnabled()
+    ? "off"
+    : preview === "empty"
+      ? "ready"
+      : (preview ?? feed.status);
+
   return (
-    <PlaceholderPage
-      title="Scams going around this week"
-      sub="Shared by ScamShield users with names, numbers and links masked. Show this to your parents."
-      icon={<ChartIcon />}
-      emptyTitle="No reports to show yet"
-      emptyBody="This board lists the scams people report most, with a masked example of each, how often it was reported and where they arrive."
+    <CommunityBoard
+      status={status}
+      mode={feed.mode}
+      reports={preview === "empty" ? [] : feed.reports}
+      offline={params.get("preview") === "offline-banner" && import.meta.env.DEV ? true : feed.offline}
+      now={feed.now}
+      filter={filter}
+      onFilter={setFilter}
+      onRetry={feed.retry}
     />
   );
 }

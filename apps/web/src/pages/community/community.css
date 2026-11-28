@@ -1,0 +1,94 @@
+/* /community, matches docs/design/07-community.html. Tokens only (plus the design's one-off amber banner colours). */
+.cm{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:56px;align-items:start}
+.cm h1{font-size:40px;font-weight:800}
+.cm .sub{color:var(--ink-2);margin-top:8px;font-size:16.5px;max-width:620px}
+.cm-filters{margin-top:22px}
+
+.cm-banner{margin-top:18px;background:var(--amber-wash);border:1px solid #F1DDA8;color:#5E4700;border-radius:10px;padding:10px 14px;font-size:14.5px;max-width:720px}
+
+.cm-recent-head{margin-top:26px}
+.cm-recent-head h2{font-size:22px}
+.cm-recent-head p{font-size:14.5px;color:var(--ink-2);margin-top:4px;max-width:620px}
+
+.cm-table{width:100%;border-collapse:collapse;margin-top:18px}
+.cm-table th{text-align:left;font-weight:500;font-size:13.5px;color:var(--ink-3);padding:10px 12px 10px 0;border-bottom:1px solid var(--line-2)}
+.cm-table td{padding:16px 12px 16px 0;border-bottom:1px solid var(--line);vertical-align:top;font-size:15px}
+.cm-table td.cm-kind b{display:block;font-family:var(--serif);font-size:17px;font-weight:700}
+.cm-table td.cm-kind span{font-size:13px;color:var(--ink-3)}
+.cm-table td.cm-ex{color:var(--ink-2);font-size:14.5px;max-width:420px;line-height:1.55;overflow-wrap:anywhere}
+.cm-table td.cm-ex .mask{white-space:nowrap}
+.cm-table td.cm-n{font-family:var(--serif);font-size:22px;font-weight:700;white-space:nowrap}
+.cm-table td.cm-n small{display:block;font-family:var(--sans);font-size:12.5px;font-weight:500}
+/* "reports" and ", " are read by screen readers on desktop and shown on phones. */
+.cm-table td.cm-n .n-unit,.cm-table td.cm-n .n-sep{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.cm-table td.cm-sp{padding-right:0}
+.cm-table td.cm-site,.cm-table td.cm-date{color:var(--ink-2);font-size:14.5px;white-space:nowrap}
+.cm-table.recent td.cm-kind span{color:var(--ink-2)}
+.cm .t-up{color:var(--red)}
+.cm .t-down{color:var(--green)}
+.cm .t-same{color:var(--ink-2)}
+
+svg.spark{display:block;width:96px;height:30px;overflow:visible}
+svg.spark.up,svg.spark.new{color:var(--red)}
+svg.spark.down{color:var(--green)}
+svg.spark.same{color:var(--ink-3)}
+
+.cm-seed{margin-top:14px;font-size:13px;color:var(--ink-2)}
+.cm-main > .state-box{margin-top:22px}
+
+/* aside */
+.cm-aside .cm-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px}
+.cm-aside .cm-card + .cm-card{margin-top:16px}
+.cm-aside h3{font-size:19px}
+.cm-aside p{font-size:14px;color:var(--ink-2);margin-top:6px}
+.cm-aside .btn{margin-top:14px;width:100%;justify-content:center}
+.cm-hb{margin-top:16px;list-style:none}
+.cm-hb li{display:grid;grid-template-columns:120px 1fr 40px;gap:10px;align-items:center;font-size:13.5px;margin:9px 0;color:var(--ink-2)}
+.cm-hb i{display:block;height:10px;border-radius:5px;background:var(--ink);min-width:4px}
+.cm-hb b{font-weight:600;color:var(--ink);text-align:right}
+
+/* loading skeleton */
+.cm-skel{margin-top:18px}
+.cm-skel-head{display:flex;gap:12%;padding:12px 0;border-bottom:1px solid var(--line-2)}
+.cm-skel-row{display:grid;grid-template-columns:22% minmax(0,1fr) 72px 96px;gap:16px;align-items:start;padding:18px 0;border-bottom:1px solid var(--line)}
+.cm-skel-row > div{display:flex;flex-direction:column;gap:8px}
+.cm-hb-skel{margin-top:18px;display:flex;flex-direction:column;gap:14px}
+.cm-hb-skel > div{display:grid;grid-template-columns:90px 1fr;gap:10px;align-items:center}
+
+@media (max-width:1360px){
+  .cm{grid-template-columns:minmax(0,1fr) 300px;gap:48px}
+  .page.cm{padding-top:32px}
+}
+@media (max-width:1023px){
+  .cm{grid-template-columns:minmax(0,1fr);gap:32px}
+  .cm-aside{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .cm-aside .cm-card + .cm-card{margin-top:0}
+}
+@media (max-width:760px){
+  .cm h1{font-size:30px}
+  .cm .sub{font-size:16px}
+}
+@media (max-width:640px){
+  .cm-aside{grid-template-columns:1fr}
+  .cm-filters{margin-top:18px}
+  /* The table becomes a list of blocks: label + subtitle, example, then "3 reports, up from 1" with the sparkline. */
+  .cm-table{margin-top:8px}
+  .cm-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .cm-table,.cm-table tbody{display:block}
+  .cm-table tr{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;padding:16px 0;border-bottom:1px solid var(--line)}
+  .cm-table td{display:block;padding:0;border:0}
+  .cm-table td.cm-kind,.cm-table td.cm-ex{grid-column:1 / -1}
+  .cm-table td.cm-ex{margin-top:6px;max-width:none}
+  .cm-table td.cm-n{margin-top:12px;align-self:center;font-family:var(--sans);font-size:15px;font-weight:600;white-space:normal}
+  .cm-table td.cm-n .n-unit,.cm-table td.cm-n .n-sep{position:static;width:auto;height:auto;overflow:visible;clip:auto}
+  .cm-table td.cm-n small{display:inline;font-size:15px}
+  .cm-table td.cm-sp{margin-top:12px;align-self:center}
+  .cm-table td.cm-site{margin-top:10px}
+  .cm-table td.cm-date{margin-top:10px;text-align:right}
+  .cm-skel-row{grid-template-columns:1fr 96px}
+  .cm-skel-row > div:nth-child(-n+2){grid-column:1 / -1}
+  .cm-skel-head{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .cm-hb i{transition:none}
+}
