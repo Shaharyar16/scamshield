@@ -37,12 +37,12 @@ export function confidenceLabel(c: number): string {
   return "Not sure";
 }
 
-/** "0.4 s" with one decimal; "under 0.1 s" for instant checks. */
+/** "0.4 s" / "14.2 s" with one decimal; "under 0.1 s" for instant checks. */
 export function formatLatency(ms: number): string {
   if (!Number.isFinite(ms) || ms < 0) return "";
   if (ms < 100) return "under 0.1 s";
   const s = ms / 1000;
-  return `${s < 10 ? s.toFixed(1) : Math.round(s)} s`;
+  return `${s < 100 ? s.toFixed(1) : Math.round(s)} s`;
 }
 
 /** Generic "What to do" line shown under the model's own advice when the page doesn't pass one. */
@@ -52,3 +52,83 @@ export const DEFAULT_NEXT_STEP: Record<Verdict, string | undefined> = {
     "Don’t send money or codes yet. Check with the person or company yourself, on a number you already trust.",
   safe: undefined,
 };
+
+/** Stage-0 signal ids (packages/core heuristics) in plain words. Used for quick-look results. */
+export const SIGNAL_LABEL: Record<string, string> = {
+  credential_ask: "Asks for a code, PIN or password.",
+  cnic_ask: "Asks for your CNIC number.",
+  prize: "Says you won money or a prize.",
+  threat_block: "Threatens to block or close your account.",
+  new_number: "Says they have a new number.",
+  money_to_number: "Asks you to send money to a number.",
+  money_request: "Asks you to send money.",
+  dont_call: "Asks you not to call them.",
+  fee_to_release: "Asks for a fee to release a parcel or payment.",
+  job_easy_money: "Offers easy money for little work.",
+  fake_payment: "Talks about a payment you can’t see in your own account.",
+  investment: "Promises investment profits.",
+  urgency: "Rushes you to act quickly.",
+  money_need: "Says they urgently need money.",
+  upfront_fee: "Asks for a fee before you get anything.",
+  payment_claim: "Says they already sent you money.",
+  too_good: "Sounds too good to be true.",
+  scarcity: "Says there are only a few places left.",
+  impersonate_official: "Claims to be from an official body.",
+  verify_update: "Asks you to verify or update your details.",
+  unknown_contact: "Comes from someone you may not know.",
+  has_link: "Contains a link.",
+  short_link: "Uses a short link that hides where it goes.",
+  suspicious_domain: "The link goes to an unusual website.",
+  lookalike_domain: "The link looks like a fake copy of a real website.",
+};
+
+/** Plain list of what stage 0 noticed, skipping ids with no wording (e.g. safety_notice, keyword:*). */
+export function signalLabels(signals: readonly string[]): string[] {
+  const out: string[] = [];
+  const specificLink = signals.some((s) => s === "short_link" || s === "suspicious_domain" || s === "lookalike_domain");
+  for (const s of signals) {
+    if (s === "has_link" && specificLink) continue;
+    const label = s.startsWith("keyword:") ? `Uses the phrase “${s.slice(8)}”.` : SIGNAL_LABEL[s];
+    if (label && !out.includes(label)) out.push(label);
+  }
+  return out;
+}
+
+const KIND_WORD: Record<string, [string, string]> = {
+  PERSON: ["Person", "name"],
+  PHONE: ["Phone", "phone number"],
+  CNIC: ["CNIC", "CNIC"],
+  ACCOUNT: ["Account", "account number"],
+  CARD: ["Card", "card number"],
+  EMAIL: ["Email", "email address"],
+  IBAN: ["IBAN", "IBAN"],
+};
+
+/** "[PERSON_1]" -> "Person 1". Unknown tokens are returned without brackets. */
+export function placeholderLabel(token: string): string {
+  const m = /^\[([A-Z]+)_(\d+)\]$/.exec(token);
+  if (!m) return token.replace(/^\[|\]$/g, "");
+  return `${KIND_WORD[m[1]]?.[0] ?? m[1].charAt(0) + m[1].slice(1).toLowerCase()} ${m[2]}`;
+}
+
+/** Footer on /check/explain, built only from what was really masked. Null when nothing was masked. */
+export function formatSwapFooter(counts: Partial<Record<string, number>>): string | null {
+  const order = ["PERSON", "PHONE", "CNIC", "ACCOUNT", "CARD", "EMAIL", "IBAN"];
+  const parts: string[] = [];
+  let total = 0;
+  for (const k of order) {
+    const n = counts[k] ?? 0;
+    if (!n) continue;
+    total += n;
+    const word = KIND_WORD[k][1];
+    parts.push(`${n} ${n === 1 ? word : `${word}s`}`);
+  }
+  if (!parts.length) return null;
+  const list = parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}`;
+  return `${list} ${total === 1 ? "was" : "were"} swapped back in on your laptop. Gemini only ever saw placeholders.`;
+}
+
+/** UTF-8 byte length (what "bytes sent" means). */
+export function utf8Bytes(s: string): number {
+  return new TextEncoder().encode(s).length;
+}

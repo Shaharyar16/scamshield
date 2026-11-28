@@ -88,5 +88,17 @@ Match `docs/design/03-explain.html`: `main` grid `560px 1fr`; `.back`, `h1` "Wha
 
 ## 8. Status
 
-Not started.
-Notes: needs `CheckSessionContext` and `labels.ts` from check-message; Share button waits for report-flow (Tier 2).
+**Built (2026-11-29, web-builder). Not committed by the builder.**
+
+Done:
+- `/check/explain` per 03-explain: back link, h1/sub, "Stayed on your laptop" box (original, every masked value highlighted `.pii`), arrow line, "Sent to Gemini" box (exact `maskedPayload` once answered, `maskText(text, names)` preview before; placeholders as chips "Person 1", links shown as the domain), legend, answer card with cloud tag, mini stamp from the **cloud's own verdict**, "Answered in N s", a note when the cloud disagrees with the first verdict, title/explanation/steps (names swapped back locally by core), "Report it" rows as plain text (never links), footer from `redaction.counts` via `formatSwapFooter`.
+- States: no session ("Nothing to explain yet"), still checking, preview/loading with elapsed seconds (+ note after 8 s), ready (scam/suspicious/safe headings), nothing to mask, cloud switched off (shows the first check's flags), offline (retry enabled when back online), error and busy (429), privacy refused ("Nothing was sent" box), ask-before-cloud confirmation card.
+- One in-flight call per check; an automatic escalation started on `/check` is reused (unit-tested, and verified in the browser: reload of `/check/explain` shows the stored answer with zero new requests). Focus moves to the answer heading when it arrives. Mobile order: header, answer, boxes.
+- Verified with real cloud calls (gemini-3.5-flash, ~4.5 s): request body contains only placeholders; answer shows "Bilal" and the real numbers swapped back on the client.
+- Screenshots: `explain-loading`, `explain-result`, `explain-offline`, `explain-empty`, `explain-mobile-390`.
+
+Deviations: the session survives a reload (sessionStorage, orchestrator decision), so "reload shows Nothing to explain yet" only applies once the session is cleared. Ask-before-cloud asks for confirmation before calling.
+
+Remaining: **Share with ScamShield** (hidden until the report flow exists), component tests for `MaskedDiff` (`MaskedText`/`PiiText` here) with Testing Library, 1280/375 screenshots of every error state.
+
+Known issues: report rows are model output and may contain helpline numbers the model believes are right (shown as plain text, as specified). Consider tightening `secondOpinionPrompt` in core to avoid numbers.

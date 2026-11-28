@@ -1,0 +1,330 @@
+// The current check: one shared store for /check and /check/explain.
+// - Memory + sessionStorage (this tab only) so a refresh or "Back to the verdict" keeps the result.
+//   Only the CURRENT check is kept; starting a new one (or "Check another message") replaces/clears it.
+// - Never written to localStorage, the URL or any server.
+// - Stale async results are ignored by comparing the check id (new check, or "Stop waiting").
+import {
+  CloudDisabled,
+  PrivacyViolation,
+  analyzeHeuristics,
+  checkMessage,
+  rulesOnlyVerdict,
+  secondOpinion,
+  shouldEscalate,
+  type CheckOptions,
+  type CheckOutput,
+  type CheckResult,
+  type ModelAdapters,
+  type SecondOpinion,
+} from "@scamshield/core";
+import type { CheckContext } from "./checkOptions";
+import { logCheck } from "./checkLog";
+import { trackAdapters, type CallRecord, type StageName } from "./trackedAdapters";
+
+export type CheckPhase = "checking" | "done" | "error";
+export type CheckErrorKind = "privacy" | "unknown";
+export type OpinionState = "idle" | "loading" | "ready" | "error";
+export type OpinionError = "offline" | "disabled" | "needs_confirmation" | "privacy" | "busy" | "cloud";
+
+export interface CheckSession {
+  id: number;
+  text: string;
+  phase: CheckPhase;
+  /** Date.now() when the check started (for the elapsed-seconds counter). */
+  startedAt: number;
+  /** Stage-0 result shown instantly while the model reads the message (null for ordinary chat). */
+  quick: CheckResult | null;
+  /** Which model call is running now. */
+  running?: StageName;
+  /** Stages that were attempted, in order (to tell on-device from cloud failures). */
+  attempted: StageName[];
+  output?: CheckOutput;
+  /** The user stopped waiting (or asked for the quick check after an error): the quick look is final. */
+  quickOnly?: boolean;
+  error?: CheckErrorKind;
+  context: CheckContext;
+  opts: CheckOptions;
+  opinion?: SecondOpinion;
+  opinionState: OpinionState;
+  opinionError?: OpinionError;
+  opinionStartedAt?: number;
+  /** The second opinion was started automatically (low confidence, Urdu script...). */
+  opinionAuto?: boolean;
+  feedback?: { kind: "not_scam" | "is_scam"; at: number };
+}
+
+export interface CheckDeps {
+  loadAdapters: () => Promise<ModelAdapters>;
+  getOptions: () => { opts: CheckOptions; context: CheckContext };
+  /** Monotonic clock for latencies. */
+  now?: () => number;
+}
+
+const STORAGE_KEY = "scamshield.session.v1";
+const listeners = new Set<() => void>();
+let session: CheckSession | null = restore();
+let deps: CheckDeps | null = null;
+let nextId = (session?.id ?? 0) + 1;
+/** In-flight second opinion per check id, so an automatic escalation is never requested twice. */
+let opinionInFlight: { id: number; promise: Promise<void> } | null = null;
+
+function restore(): CheckSession | null {
+  try {
+    const raw = globalThis.sessionStorage?.getItem(STORAGE_KEY);
+    if (!raw) return null;
+    const s = JSON.parse(raw) as CheckSession;
+    // A check that was still running when the page unloaded can't be resumed: keep the quick look.
+    if (s.phase === "checking") return { ...s, phase: "done", quickOnly: true, running: undefined, output: s.output ?? (s.quick ? { result: s.quick, names: [] } : undefined) };
+    if (s.opinionState === "loading") return { ...s, opinionState: "idle" };
+    return s;
+  } catch {
+    return null;
+  }
+}
+
+function persist() {
+  try {
+    if (session) globalThis.sessionStorage?.setItem(STORAGE_KEY, JSON.stringify(session));
+    else globalThis.sessionStorage?.removeItem(STORAGE_KEY);
+  } catch {
+    /* storage blocked: memory only */
+  }
+}
+
+function set(next: CheckSession | null) {
+  session = next;
+  persist();
+  listeners.forEach((l) => l());
+}
+
+function patch(id: number, p: Partial<CheckSession>) {
+  if (!session || session.id !== id) return; // stale
+  set({ ...session, ...p });
+}
+
+export function configureCheckSession(d: CheckDeps) {
+  deps = d;
+}
+
+export function getSession(): CheckSession | null {
+  return session;
+}
+
+export function subscribeSession(cb: () => void): () => void {
+  listeners.add(cb);
+  return () => listeners.delete(cb);
+}
+
+/** "Check another message": forget the current check everywhere. */
+export function resetSession() {
+  opinionInFlight = null;
+  set(null);
+}
+
+function requireDeps(): CheckDeps {
+  if (!deps) throw new Error("configureCheckSession() was not called");
+  return deps;
+}
+
+/** Instant stage-0 look (no AI). Null when the message is ordinary chat (core answers instantly anyway). */
+export function quickLook(text: string, extraKeywords: string[] = [], latencyMs = 0): CheckResult | null {
+  const h = analyzeHeuristics(text, extraKeywords);
+  return h.needsModel ? rulesOnlyVerdict(h, latencyMs) : null;
+}
+
+/**
+ * Runs stage 0 + stage 1. Shows the quick look immediately, then the model verdict when it arrives.
+ * `userConfirmed` = the user agreed to a masked cloud check for this message.
+ */
+export async function startCheck(text: string, options: { userConfirmed?: boolean } = {}): Promise<void> {
+  const d = requireDeps();
+  const now = d.now ?? (() => performance.now());
+  const { opts: base, context } = d.getOptions();
+  const opts: CheckOptions = { ...base, ...(options.userConfirmed ? { userConfirmed: true } : {}) };
+  const id = nextId++;
+  const t0 = now();
+  opinionInFlight = null;
+  set({
+    id,
+    text,
+    phase: "checking",
+    startedAt: Date.now(),
+    quick: quickLook(text, opts.extraKeywords, 0),
+    attempted: [],
+    context,
+    opts,
+    opinionState: "idle",
+  });
+
+  const calls: CallRecord[] = [];
+  let output: CheckOutput;
+  try {
+    const adapters = trackAdapters(await d.loadAdapters(), {
+      now,
+      onStart: (stage) => patch(id, { running: stage, attempted: [...(session?.id === id ? session.attempted : []), stage] }),
+      onCall: (c) => calls.push(c),
+    });
+    output = await checkMessage(text, adapters, opts);
+  } catch (e) {
+    if (session?.id !== id || session.quickOnly) return;
+    const kind: CheckErrorKind = e instanceof PrivacyViolation ? "privacy" : "unknown";
+    patch(id, { phase: "error", error: kind, running: undefined });
+    logCheck({
+      kind: "check",
+      stage: 0,
+      source: "rules",
+      verdict: session.quick?.verdict ?? "safe",
+      category: session.quick?.category ?? "none",
+      confidence: session.quick?.confidence ?? 0,
+      latencyMs: Math.round(now() - t0),
+      calls,
+      note: kind === "privacy" ? "Stopped: masking guard failed, nothing was sent" : "Check failed",
+    });
+    return;
+  }
+
+  logCheck({
+    kind: "check",
+    stage: output.result.stage,
+    source: output.result.source,
+    verdict: output.result.verdict,
+    category: output.result.category,
+    confidence: output.result.confidence,
+    latencyMs: output.result.latencyMs,
+    calls,
+    maskedPayload: output.result.sentToCloud,
+    note: output.result.reason,
+  });
+
+  if (session?.id !== id || session.quickOnly) return; // replaced, or the user stopped waiting
+  patch(id, { phase: "done", output, running: undefined });
+
+  if (shouldEscalate(output.result, opts)) void startOpinion({ auto: true });
+}
+
+/** "Stop waiting": keep the quick look as the answer. The model call keeps running but is ignored. */
+export function stopWaiting() {
+  if (!session || session.phase !== "checking") return;
+  const quick = session.quick;
+  patch(session.id, {
+    phase: "done",
+    quickOnly: true,
+    running: undefined,
+    output: { result: quick ?? rulesOnlyVerdict(analyzeHeuristics(session.text), 0), names: [] },
+  });
+}
+
+/** After an error: show what stage 0 found. */
+export function showQuickCheck() {
+  if (!session) return;
+  const quick = session.quick ?? rulesOnlyVerdict(analyzeHeuristics(session.text), 0);
+  patch(session.id, { phase: "done", quickOnly: true, error: undefined, output: { result: quick, names: [] } });
+}
+
+/**
+ * Stage 2: masked cloud second opinion for the current check. One in-flight call per check.
+ * `userConfirmed` = the user agreed in the confirmation dialog (needed when "ask before cloud" is on).
+ */
+export function startOpinion(options: { auto?: boolean; userConfirmed?: boolean } = {}): Promise<void> {
+  const s = session;
+  if (!s || !s.output) return Promise.resolve();
+  if (opinionInFlight && opinionInFlight.id === s.id) return opinionInFlight.promise;
+  if (s.opinionState === "ready") return Promise.resolve();
+  const d = requireDeps();
+  const now = d.now ?? (() => performance.now());
+  const id = s.id;
+  const offline = typeof navigator !== "undefined" && navigator.onLine === false;
+  if (offline) {
+    patch(id, { opinionState: "error", opinionError: "offline" });
+    return Promise.resolve();
+  }
+  const opts: CheckOptions = { ...s.opts, ...(options.userConfirmed ? { userConfirmed: true } : {}) };
+  patch(id, { opinionState: "loading", opinionError: undefined, opinionStartedAt: Date.now(), opinionAuto: !!options.auto });
+
+  const calls: CallRecord[] = [];
+  const run = (async () => {
+    try {
+      const adapters = trackAdapters(await d.loadAdapters(), { now, onCall: (c) => calls.push(c) }, "second-opinion");
+      const out = s.output!;
+      const op = await secondOpinion(s.text, out.result, out.names, adapters, opts);
+      logCheck({
+        kind: "second-opinion",
+        stage: 2,
+        source: "cloud",
+        verdict: op.verdict,
+        category: op.category,
+        confidence: op.confidence,
+        latencyMs: op.latencyMs,
+        calls,
+        maskedPayload: op.maskedPayload,
+      });
+      if (session?.id !== id) return;
+      patch(id, { opinion: op, opinionState: "ready", output: { ...out, result: { ...out.result, stage: op.stage } } });
+    } catch (e) {
+      if (session?.id !== id) return;
+      let err: OpinionError = "cloud";
+      if (e instanceof CloudDisabled) err = e.reason === "disabled" ? "disabled" : "needs_confirmation";
+      else if (e instanceof PrivacyViolation) err = "privacy";
+      else if (isBusy(e)) err = "busy";
+      patch(id, { opinionState: "error", opinionError: err });
+      if (err !== "disabled" && err !== "needs_confirmation") {
+        logCheck({
+          kind: "second-opinion",
+          stage: 2,
+          source: "cloud",
+          verdict: s.output!.result.verdict,
+          category: s.output!.result.category,
+          confidence: 0,
+          latencyMs: 0,
+          calls,
+          note: err === "privacy" ? "Stopped: masking guard failed, nothing was sent" : `Second opinion failed (${err})`,
+        });
+      }
+    } finally {
+      if (opinionInFlight?.id === id) opinionInFlight = null;
+    }
+  })();
+  opinionInFlight = { id, promise: run };
+  return run;
+}
+
+function isBusy(e: unknown): boolean {
+  const msg = String((e as { message?: string } | null)?.message ?? e);
+  return /\b429\b|quota|resource[_ ]exhausted|rate.?limit/i.test(msg);
+}
+
+/** Feedback on the verdict ("It's not a scam" / "It's a scam"). The session keeps it for Undo. */
+export function setFeedback(fb: CheckSession["feedback"] | undefined) {
+  if (!session) return;
+  patch(session.id, { feedback: fb });
+}
+
+// ---------- derived view (pure; unit-tested) ----------
+
+export type CheckView =
+  | { kind: "empty" }
+  | { kind: "pending"; quick: CheckResult | null; stage: StageName | undefined }
+  | { kind: "result"; result: CheckResult; quickOnly: boolean }
+  | { kind: "model-error"; failedStage: "on-device" | "cloud" }
+  | { kind: "privacy" }
+  | { kind: "error" };
+
+export function deriveView(s: CheckSession | null): CheckView {
+  if (!s) return { kind: "empty" };
+  if (s.phase === "checking") return { kind: "pending", quick: s.quick, stage: s.running };
+  if (s.phase === "error") return s.error === "privacy" ? { kind: "privacy" } : { kind: "error" };
+  const result = s.output?.result;
+  if (!result) return { kind: "error" };
+  if (!s.quickOnly && result.source === "rules" && result.reason === "model_error") {
+    return { kind: "model-error", failedStage: s.attempted.includes("cloud-verdict") ? "cloud" : "on-device" };
+  }
+  return { kind: "result", result, quickOnly: !!s.quickOnly };
+}
+
+/** For tests only. */
+export function __resetForTests() {
+  session = null;
+  opinionInFlight = null;
+  nextId = 1;
+  listeners.clear();
+}

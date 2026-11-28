@@ -1,23 +1,363 @@
+// /check/explain: masked cloud second opinion, side by side with what stayed on the laptop.
+// Spec: docs/features/second-opinion.md. Design: docs/design/03-explain.html.
+import { useEffect, useMemo, useRef, type RefObject } from "react";
 import { Link } from "react-router";
+import { maskText, type SecondOpinion, type Verdict } from "@scamshield/core";
 import { Button } from "../components/Button";
-import { BackIcon, CloudIcon } from "../components/Icons";
-import { PlaceholderPage } from "./PlaceholderPage";
+import { ArrowDownIcon, BackIcon, CloudIcon, InboxIcon, LaptopIcon } from "../components/Icons";
+import { MaskedText, PiiText } from "../components/MaskedText";
+import { PageHeader } from "../components/PageHeader";
+import { Stamp, variantFor } from "../components/Stamp";
+import { EmptyState, ErrorState, Skeleton } from "../components/States";
+import { useCheckSession, useElapsed, useOnline } from "../hooks/useCheckSession";
+import { startOpinion, type CheckSession } from "../lib/checkSession";
+import { CATEGORY_LABEL, VERDICT_STAMP, formatLatency, formatSwapFooter } from "../lib/verdictLabels";
+import "./explain.css";
 
-// Placeholder. Built in Phase 2 per docs/features/second-opinion.md.
+const STEPS_HEADING: Record<Verdict, string> = {
+  scam: "Before you send anything",
+  suspicious: "Before you reply",
+  safe: "Good to know",
+};
+
+const BackLink = () => (
+  <Link to="/check" className="back-link">
+    <BackIcon width={16} height={16} />
+    Back to the verdict
+  </Link>
+);
+
 export default function ExplainPage() {
+  const session = useCheckSession();
+
+  if (!session || (session.phase !== "checking" && !session.output)) {
+    return (
+      <div className="page">
+        <PageHeader title="What we sent for a second opinion" />
+        <EmptyState
+          icon={<InboxIcon />}
+          title="Nothing to explain yet"
+          actions={
+            <Button to="/check" size="sm">
+              Check a message
+            </Button>
+          }
+        >
+          <p>Check a message first. Then you can ask Gemini for a second opinion.</p>
+        </EmptyState>
+      </div>
+    );
+  }
+  if (session.phase === "checking" || !session.output) {
+    return (
+      <div className="page">
+        <PageHeader title="What we sent for a second opinion" eyebrow={<BackLink />} />
+        <EmptyState icon={<InboxIcon />} title="Your message is still being checked" actions={<Button to="/check" size="sm">Back to the verdict</Button>}>
+          <p>Go back to see the result. Then you can ask for a second opinion.</p>
+        </EmptyState>
+      </div>
+    );
+  }
+  return <Explain session={session} />;
+}
+
+function Explain({ session }: { session: CheckSession }) {
+  const online = useOnline();
+  const out = session.output!;
+  // Same deterministic masking core uses inside secondOpinion(); the cloud box switches to the
+  // exact maskedPayload once the answer is back.
+  const preview = useMemo(() => maskText(session.text, out.names), [session.text, out.names]);
+  const op = session.opinion;
+  const payload = op?.maskedPayload ?? preview.masked;
+  if (import.meta.env.DEV && op && op.maskedPayload !== preview.masked) console.warn("Second opinion payload differs from the preview");
+  const nothingMasked = Object.keys(preview.counts).length === 0;
+  const refused = session.opinionError === "privacy";
+
+  // Start the call when the page opens (unless the user must confirm, or the cloud is off / offline).
+  const asked = useRef(false);
+  useEffect(() => {
+    if (asked.current || session.opinionState !== "idle") return;
+    if (session.context.askBeforeCloud || !session.context.cloudEnabled || !navigator.onLine) return;
+    asked.current = true;
+    void startOpinion();
+  }, [session.opinionState, session.context.askBeforeCloud, session.context.cloudEnabled]);
+
   return (
-    <PlaceholderPage
-      eyebrow={
-        <Link to="/check" className="back-link">
-          <BackIcon width={14} height={14} /> Back to the verdict
-        </Link>
+    <div className="page explain-page">
+      <div className="explain-grid">
+        <div className="explain-head">
+          <div className="page-eyebrow">
+            <BackLink />
+          </div>
+          <h1>What we sent for a second opinion</h1>
+          <p className="sub">
+            Your laptop removed everything that could identify you or the people in the message before asking Gemini in the cloud.
+          </p>
+        </div>
+
+        <section className="explain-boxes" aria-label="What stayed and what was sent">
+          <div className="box local" role="region" aria-label="Stayed on your laptop">
+            <div className="cap">
+              <LaptopIcon />
+              Stayed on your laptop
+            </div>
+            <PiiText text={session.text} values={Object.values(preview.map)} />
+          </div>
+          <div className="arrow">
+            <ArrowDownIcon />
+            {nothingMasked ? "We found no names or numbers to hide" : "Masked on your laptop before sending"}
+          </div>
+          {refused ? (
+            <div className="box nothing" role="region" aria-label="Sent to Gemini, masked">
+              <div className="cap">
+                <CloudIcon />
+                Nothing was sent
+              </div>
+              We stopped before sending, because not every name and number could be hidden.
+            </div>
+          ) : (
+            <div className="box cloud" role="region" aria-label="Sent to Gemini, masked">
+              <div className="cap">
+                <CloudIcon />
+                {op ? "Sent to Gemini" : "Will be sent to Gemini"}
+              </div>
+              <MaskedText text={payload} />
+            </div>
+          )}
+          {!nothingMasked && (
+            <div className="legend">
+              <span>
+                <span className="pii">Yellow</span> never left your laptop
+              </span>
+              <span>
+                <span className="mask">Blue</span> placeholder Gemini saw
+              </span>
+            </div>
+          )}
+        </section>
+
+        <aside className="answer" aria-live="polite" aria-busy={session.opinionState === "loading"}>
+          <AnswerCard session={session} online={online} counts={preview.counts} />
+        </aside>
+      </div>
+    </div>
+  );
+}
+
+function AnswerCard({ session, online, counts }: { session: CheckSession; online: boolean; counts: Record<string, number | undefined> }) {
+  const first = session.output!.result;
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const wasLoading = useRef(session.opinionState === "loading");
+  // Idle + no confirmation needed: the page is starting the call right now, so show loading (no flash).
+  const state =
+    session.opinionState === "idle" && !session.context.askBeforeCloud && online ? "loading" : session.opinionState;
+  const elapsed = useElapsed(session.opinionStartedAt, state === "loading");
+
+  useEffect(() => {
+    if (session.opinionState === "loading") wasLoading.current = true;
+    if (session.opinionState === "ready" && wasLoading.current) {
+      wasLoading.current = false;
+      headingRef.current?.focus();
+    }
+  }, [session.opinionState]);
+
+  const back = (
+    <Button to="/check" variant="ghost" size="sm">
+      Back to the verdict
+    </Button>
+  );
+
+  // Cloud switched off (Remote Config): no call. Show what the on-device check found.
+  if (!session.context.cloudEnabled || session.opinionError === "disabled") {
+    return (
+      <div className="answer-state">
+        <h2>Second opinions are switched off right now</h2>
+        <p>
+          {first.source === "on-device" ? "Your on-device result" : "Your first result"} still stands. Here&rsquo;s what it found:
+        </p>
+        {first.redFlags.length > 0 ? (
+          <ol className="steps">
+            {first.redFlags.map((f) => (
+              <li key={f.quote}>{f.reason}</li>
+            ))}
+          </ol>
+        ) : (
+          <p>{first.advice}</p>
+        )}
+        <div className="report">{back}</div>
+      </div>
+    );
+  }
+
+  // Ask-before-cloud: explicit confirmation on this page too.
+  if (state === "idle" || session.opinionError === "needs_confirmation") {
+    if (!online) return <Offline firstOnDevice={first.source === "on-device"} />;
+    return (
+      <div className="answer-state">
+        <span className="tag cloud">
+          <CloudIcon />
+          Second opinion from Gemini
+        </span>
+        <h2>Send the masked copy to Gemini?</h2>
+        <p>
+          You asked us to check with you before using the cloud. Gemini will only see the blue version on the left: names and
+          numbers stay on this laptop.
+        </p>
+        <div className="report">
+          <Button icon={<CloudIcon />} size="sm" onClick={() => void startOpinion({ userConfirmed: true })}>
+            Send the masked copy
+          </Button>
+          {back}
+        </div>
+      </div>
+    );
+  }
+
+  if (state === "loading") {
+    return (
+      <div className="answer-loading">
+        <div className="head">
+          <span className="tag cloud">
+            <CloudIcon />
+            Second opinion from Gemini
+          </span>
+        </div>
+        <p className="loading-line" role="status">
+          <span className="chip-prog indet" aria-hidden="true">
+            <i />
+          </span>
+          <span>
+            Asking Gemini in the cloud. It only sees the blue placeholders. <b className="elapsed">{elapsed} s</b>
+          </span>
+        </p>
+        {elapsed >= 8 && <p className="loading-note">This can take a little while. Nothing else is sent while you wait.</p>}
+        <Skeleton width="80%" height={30} />
+        <Skeleton width="55%" height={30} />
+        <div className="loading-rows">
+          <Skeleton width="100%" />
+          <Skeleton width="94%" />
+          <Skeleton width="70%" />
+        </div>
+        <Skeleton width="40%" height={18} />
+        <div className="loading-rows">
+          <Skeleton width="100%" height={22} />
+          <Skeleton width="100%" height={22} />
+          <Skeleton width="100%" height={22} />
+        </div>
+      </div>
+    );
+  }
+
+  if (state === "error") {
+    const e = session.opinionError;
+    if (e === "offline" || !online) return <Offline firstOnDevice={first.source === "on-device"} />;
+    if (e === "privacy") {
+      return (
+        <ErrorState tone="plain" title="We stopped to protect your privacy" actions={back}>
+          <p>We couldn&rsquo;t hide every name and number in this message, so nothing was sent.</p>
+        </ErrorState>
+      );
+    }
+    return (
+      <ErrorState
+        tone="plain"
+        title="We couldn’t get a second opinion"
+        onRetry={() => void startOpinion({ userConfirmed: true })}
+        actions={back}
+      >
+        <p>
+          {e === "busy"
+            ? "Gemini is busy right now. Please try again in a minute."
+            : "Only the masked text on the left was sent. Please try again in a moment."}
+        </p>
+      </ErrorState>
+    );
+  }
+
+  const op = session.opinion!;
+  return <Answer op={op} firstVerdict={first.verdict} counts={counts} headingRef={headingRef} />;
+}
+
+function Offline({ firstOnDevice }: { firstOnDevice: boolean }) {
+  const online = useOnline();
+  return (
+    <ErrorState
+      tone="plain"
+      title="You’re offline"
+      onRetry={online ? () => void startOpinion({ userConfirmed: true }) : undefined}
+      actions={
+        !online ? (
+          <Button size="sm" disabled aria-disabled="true">
+            Try again
+          </Button>
+        ) : undefined
       }
-      title="What we sent for a second opinion"
-      sub="Your laptop removes everything that could identify you or the people in the message before asking Gemini in the cloud."
-      icon={<CloudIcon />}
-      emptyTitle="No message checked yet"
-      emptyBody="After you check a message, this page shows what stayed on your laptop, the masked version Gemini saw, and its explanation with the real names put back in."
-      actions={<Button to="/check" size="sm">Check a message</Button>}
-    />
+    >
+      <p>
+        A second opinion needs the internet. Nothing was sent. {firstOnDevice ? "Your on-device result" : "Your first result"} still
+        stands.
+      </p>
+    </ErrorState>
+  );
+}
+
+function Answer({
+  op,
+  firstVerdict,
+  counts,
+  headingRef,
+}: {
+  op: SecondOpinion;
+  firstVerdict: Verdict;
+  counts: Record<string, number | undefined>;
+  headingRef: RefObject<HTMLHeadingElement | null>;
+}) {
+  const footer = formatSwapFooter(counts) ?? "This message had no names or numbers, so it was sent as it is.";
+  const differs = op.verdict !== firstVerdict;
+  return (
+    <article className="answer-ready">
+      <div className="head">
+        <span className="tag cloud" title={`Answered in ${formatLatency(op.latencyMs)}`}>
+          <CloudIcon />
+          Second opinion from Gemini
+        </span>
+        <Stamp variant={variantFor(op.verdict)} size="sm" />
+      </div>
+      <p className="answered">
+        Answered in {formatLatency(op.latencyMs)} &middot; {CATEGORY_LABEL[op.category]}
+      </p>
+      {differs && (
+        <p className="differs">
+          On your laptop this was marked &ldquo;{VERDICT_STAMP[firstVerdict]}&rdquo;. Gemini in the cloud thinks{" "}
+          {op.verdict === "scam" ? "this is a scam" : op.verdict === "suspicious" ? "you should check first" : "this looks safe"}.
+        </p>
+      )}
+      <h2 ref={headingRef} tabIndex={-1}>
+        {op.title}
+      </h2>
+      {op.explanation && <p>{op.explanation}</p>}
+      {op.steps.length > 0 && (
+        <>
+          <h3>{STEPS_HEADING[op.verdict]}</h3>
+          <ol className="steps">
+            {op.steps.map((s, i) => (
+              <li key={i}>{s}</li>
+            ))}
+          </ol>
+        </>
+      )}
+      {op.verdict !== "safe" && op.reportTo.length > 0 && (
+        <>
+          <h3>Report it</h3>
+          {/* Model output: plain text rows only, never links. */}
+          <ul className="report-rows">
+            {op.reportTo.map((r, i) => (
+              <li key={i}>{r}</li>
+            ))}
+          </ul>
+        </>
+      )}
+      <div className="foot">{footer}</div>
+    </article>
   );
 }

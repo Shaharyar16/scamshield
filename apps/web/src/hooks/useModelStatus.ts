@@ -24,12 +24,6 @@ export interface ModelStatusState {
 
 const POLL_MS = 5000;
 
-// Same options as `onDeviceCreate` in lib/firebase.ts (not exported there). Keep in sync so the
-// download we trigger is the model the SDK will use.
-const CREATE_OPTIONS = {
-  expectedInputs: [{ type: "text", languages: ["en"] }],
-  expectedOutputs: [{ type: "text", languages: ["en"] }],
-};
 
 interface DownloadMonitor {
   addEventListener(type: "downloadprogress", cb: (e: { loaded: number; total?: number }) => void): void;
@@ -100,8 +94,12 @@ export async function startDownload(): Promise<void> {
   set({ status: "downloading", progress: 0, error: null });
   pollTimer = setTimeout(refresh, POLL_MS);
   try {
+    // Same create options the SDK uses (lib/firebase.ts), so we download the model it will use.
+    // Imported lazily to keep Firebase out of the landing chunk; it is already loaded by readStatus(),
+    // so this resolves at once and the click's user activation is still valid.
+    const { onDeviceCreate } = await import("../lib/firebase");
     const session = await LM.create({
-      ...CREATE_OPTIONS,
+      ...onDeviceCreate,
       monitor(m) {
         m.addEventListener("downloadprogress", (e) => {
           const total = e.total && e.total > 0 ? e.total : 1;
@@ -132,6 +130,9 @@ export async function startDownload(): Promise<void> {
 export const refreshModelStatus = () => refresh();
 
 const getSnapshot = () => state;
+
+/** Current status outside React (e.g. when building check options). */
+export const getModelStatus = (): ModelStatusState["status"] => state.status;
 
 /** Current Gemini Nano status for this browser, plus `startDownload()` for a click handler. */
 export function useModelStatus(): ModelStatusState & { startDownload: () => Promise<void>; refresh: () => Promise<void> } {

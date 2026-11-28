@@ -101,5 +101,20 @@ Components (Phase 1): `Stamp`, `SourceTag`, `VerdictSlip`, `MessageWithFlags`, `
 
 ## 8. Status
 
-Not started.
-Notes: depends on Phase 1 shell, shared components and `useModelStatus`; `labels.ts` needs `core-engineer`.
+**Built (2026-11-29, web-builder). Not committed by the builder.**
+
+Done:
+- `/check` per this spec and 02-scan: edit mode (textarea, Ctrl+Enter, counter after 3,500, too-long state), "Try an example" (BISP prize s01, Account blocked s03, Family emergency s04, Courier fee s06, an ordinary dinner message), read mode with numbered underlines matching the slip list, where line, `.prov` stats (honest bytes from `sentToCloud` + "See what was sent"), feedback with Undo (metadata only in `scamshield.feedback.v1`).
+- Instant stage-0 **quick look** slip (mini stamp + "Quick look, no AI" tag + plain signal list) while the model runs; pending line with elapsed seconds ("Reading it on this laptop with Gemini Nano… 12 s" / masked-cloud copy), a slow-start note, and **Stop waiting and keep the quick look** (the late model answer is ignored). The final stamp lands once (reduced-motion aware); focus moves to the slip heading; a polite live region announces the result.
+- Rules-only results explained by `reason` + context (offline, still downloading, ask first, cloud switched off); **Check with Gemini in the cloud** opens a confirmation dialog that shows the exact masked text, then re-runs with `userConfirmed`. Model errors (on-device vs cloud copy), PrivacyViolation, generic error, each with **Show the quick check**.
+- Automatic escalation (`shouldEscalate`) starts the second opinion in the background; the slip shows "Getting a second opinion… N s" (copy matches the trigger: low confidence vs language) and then **Read the second opinion**.
+- Warm-up: one `runOnDevice(warmupPrompt)` on first textarea focus per page load, only when Nano is available.
+- State: `src/lib/checkSession.ts` (store, stale-id guard, one in-flight opinion per check) + `hooks/useCheckSession.ts`; options from `lib/checkOptions.ts` (config defaults in `lib/config.ts`, settings in `lib/settings.ts`); `lib/trackedAdapters.ts` records stage + SDK mode + inferenceSource; `lib/checkLog.ts` keeps a masked-only log for Under the hood.
+- Verified: unit tests (`checkSession.test.ts`, 12 cases incl. no PII in hybrid/cloud prompts or the log, ask-first makes no call until confirmed, escalation not duplicated); real masked cloud path in a DevTools tab (Nano reports unavailable there; request bodies contain `[PERSON_1]`/`[PHONE_1]`/`[ACCOUNT_1]` and none of the s04 values); real on-device path in a normal tab via CDP (BISP prize → Scam 15–19 s, `ONLY_ON_DEVICE`/`on_device`, 0 bytes; ordinary dinner message → Looks safe 9 s).
+- Screenshots: `check-empty`, `check-quicklook`, `check-checking-ondevice`, `check-result-scam`, `check-result-safe`, `check-result-cloud`, `check-error`, `check-privacy`, `check-ask-confirm`, `check-mobile-390`.
+
+Deviations (decided by the orchestrator): the current check is kept in **sessionStorage** (`scamshield.session.v1`, this tab only, replaced by the next check, cleared by "Check another message") so a refresh keeps it; router state carries only `{ checkId }`. Ask-before-cloud uses a confirmation dialog for **Explain in detail** too. `labels.ts` lives in `apps/web/src/lib/verdictLabels.ts` until core exports it. Dev-only `?simulate=device-error|cloud-error|busy|privacy|slow` (stripped from production) replaces the `?state=` toggle.
+
+Remaining: Report this scam (report flow, Tier 2: hidden), Check a screenshot (Tier 2: hidden), History hook (`onCheckComplete`), Remote Config values (Tier 2 replaces `getConfig()`), component tests with Testing Library (not installed), 375px screenshots of every state (390 done for the result).
+
+Known issues: rules-only results show no "how sure" meter (heuristic scores are rough). Nano occasionally fails an `ONLY_ON_DEVICE` call right after another prompt; core then retries with masked text on PREFER_ON_DEVICE (still ran on device in testing) and the latency roughly doubles.

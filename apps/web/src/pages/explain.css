@@ -1,0 +1,57 @@
+/* /check/explain, from docs/design/03-explain.html (grid 560px 1fr, gap 56, padding 36 96 at 1440). */
+.explain-page{padding-top:36px}
+.explain-grid{display:grid;grid-template-columns:560px minmax(0,1fr);grid-template-areas:"head answer" "boxes answer";grid-template-rows:auto 1fr;column-gap:56px;align-items:start}
+.explain-head{grid-area:head}
+.explain-boxes{grid-area:boxes}
+.explain-grid > .answer{grid-area:answer}
+.explain-head .page-eyebrow{margin-bottom:18px}
+.explain-head h1{font-size:34px;font-weight:800}
+.explain-head .sub{color:var(--ink-2);margin-top:8px;font-size:16px;max-width:520px}
+.explain-boxes .box{padding:18px 20px;font-size:15.5px;line-height:1.7;margin-top:20px}
+.explain-boxes .box.nothing{background:var(--paper);border:1px dashed var(--line-2);color:var(--ink-2)}
+.explain-boxes .box.nothing .cap{color:var(--ink-2)}
+.arrow{display:flex;align-items:center;gap:10px;font-size:13.5px;color:var(--ink-2);margin:12px 0 -8px 20px}
+.arrow svg{width:18px;height:18px}
+.legend{margin-top:16px;font-size:13.5px;color:var(--ink-2);display:flex;gap:18px;flex-wrap:wrap}
+.legend .pii,.legend .mask{font-size:13px}
+
+.answer{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:30px 34px 26px;position:relative;min-width:0}
+.answer .head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.answer h2{font-size:30px;margin-top:18px;max-width:520px}
+.answer h2:focus{outline:none}
+.answer h2:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.answer p{font-size:16px;color:var(--ink-2);margin-top:10px;max-width:600px}
+.answer h3{font-family:var(--sans);font-size:16px;font-weight:600;letter-spacing:0;margin-top:26px}
+.answer .answered{font-size:13.5px;margin-top:10px}
+.answer .differs{background:var(--cloud-wash);color:#234F84;border-radius:10px;padding:12px 14px;font-size:15px;margin-top:16px}
+ol.steps{list-style:none;margin-top:10px;counter-reset:s}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:34px 1fr;padding:9px 0;font-size:15.5px;border-top:1px solid var(--line)}
+ol.steps li::before{content:counter(s);width:24px;height:24px;border-radius:50%;background:var(--ink);color:#fff;font-size:13px;font-weight:600;display:grid;place-items:center;margin-top:1px}
+.report-rows{list-style:none;margin-top:10px}
+.report-rows li{padding:9px 0;border-top:1px solid var(--line);font-size:15.5px}
+.report{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.foot{margin-top:30px;font-size:13.5px;color:var(--ink-2);border-top:1px solid var(--line);padding-top:14px}
+
+.answer-state h2{margin-top:14px}
+.answer-loading{display:flex;flex-direction:column;gap:12px}
+.answer-loading .head{margin-bottom:6px}
+.loading-line{display:flex;align-items:center;gap:12px;font-size:15px!important;color:var(--ink)!important;margin:0 0 6px!important}
+.loading-line .chip-prog{width:36px}
+.loading-note{font-size:14px!important;margin:-4px 0 6px!important}
+.loading-rows{display:flex;flex-direction:column;gap:10px;padding:8px 0}
+.answer .state-box.plain{padding:0}
+
+@media (max-width:1360px){
+  .explain-grid{grid-template-columns:minmax(0,520px) minmax(0,1fr);column-gap:48px}
+}
+@media (max-width:1000px){
+  .explain-grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "answer" "boxes";row-gap:24px}
+  .explain-grid > .answer{max-width:720px}
+}
+@media (max-width:760px){
+  .explain-page{padding-top:20px}
+  .explain-head h1{font-size:28px}
+  .answer{padding:22px 18px 20px}
+  .answer h2{font-size:24px}
+  .explain-boxes .box{font-size:15px;padding:14px 16px}
+}

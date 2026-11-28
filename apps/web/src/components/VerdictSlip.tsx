@@ -21,6 +21,10 @@ export interface VerdictSlipProps {
   /** Content between the header and the flags, e.g. a "quick check only" banner. */
   notice?: ReactNode;
   animateStamp?: boolean;
+  /** Override the small stamp line, e.g. "Quick check" for rules-only results. */
+  stampLabel?: string;
+  /** Content after the actions (e.g. feedback line). */
+  footer?: ReactNode;
   /** Receives the heading, so pages can move focus to it when a result arrives. */
   headingRef?: Ref<HTMLHeadingElement>;
   className?: string;
@@ -36,24 +40,31 @@ export function VerdictSlip({
   hint,
   notice,
   animateStamp,
+  stampLabel,
+  footer,
   headingRef,
   className,
 }: VerdictSlipProps) {
   const headingId = useId();
   const stamp = stampFor(result.verdict, result.confidence);
-  const numbered = useMemo(() => numberFlags(message ?? "", result.redFlags), [message, result.redFlags]);
+  // A "safe" verdict has no warning signs to number (the model sometimes explains safety as a "flag").
+  const numbered = useMemo(
+    () => (result.verdict === "safe" ? [] : numberFlags(message ?? "", result.redFlags)),
+    [message, result.redFlags, result.verdict],
+  );
   const heading = title ?? result.advice;
   const doText = whatToDo ?? (title ? result.advice : DEFAULT_NEXT_STEP[result.verdict]);
   const isSafe = result.verdict === "safe";
 
   return (
     <article className={`slip ${stamp.tone}${className ? ` ${className}` : ""}`} aria-labelledby={headingId}>
-      <Stamp variant={variantFor(result.verdict)} label={stamp.small} animate={animateStamp} />
+      <Stamp variant={variantFor(result.verdict)} label={stampLabel ?? stamp.small} animate={animateStamp} />
       <div className="kind">{CATEGORY_LABEL[result.category]}</div>
       <h2 id={headingId} ref={headingRef} tabIndex={-1}>
         {heading}
       </h2>
-      {!isSafe && <Meter value={result.confidence} tone={stamp.tone} />}
+      {/* Rules-only scores are rough: no "how sure" meter for them. */}
+      {!isSafe && result.source !== "rules" && <Meter value={result.confidence} tone={stamp.tone} />}
       {notice}
       {numbered.length > 0 ? (
         <ol className="flags" aria-label="Warning signs">
@@ -79,9 +90,10 @@ export function VerdictSlip({
       {(actions || hint) && (
         <div className="acts">
           {actions}
-          {hint && <span className="hint">{hint}</span>}
+          {hint && <div className="hint">{hint}</div>}
         </div>
       )}
+      {footer}
       <div className="slip-meta">
         <span>Where this was checked</span>
         <SourceTag source={result.source} latencyMs={result.latencyMs} />
