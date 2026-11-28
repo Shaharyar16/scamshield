@@ -3,12 +3,18 @@
 Newest entries at the bottom. One line per finished task: `YYYY-MM-DD HH:MM — task — result (commit sha)`.
 
 ## Status
-- Phase: 0
-- Hosted URL: (not deployed yet)
-- On-device model on dev machine: (unknown)
+- Phase: 0 done → starting 0.5 (context docs)
+- Firebase project: `scamshield-drgth` (Firestore `(default)` in asia-south1, web app `1:329928957735:web:92d92ebce9092237c7d302`)
+- Repo: https://github.com/Shaharyar16/scamshield (public, Apache-2.0 detected)
+- Hosted URL: (not deployed yet) — will be https://scamshield-drgth.web.app
+- On-device model on dev machine: Gemini Nano **downloading** in `D:\dev\chrome-mcp-profile` (flags `prompt-api`=Enabled Multilingual, `prompt-api-multimodal-input`=Enabled). Laptop: 15.4 GB RAM, 6 cores, iGPU 0.5 GB → CPU path.
 
 ## Log
 - 2026-11-29 02:45 — Starter created: CLAUDE.md, plan, design references, core engine (heuristics, redaction, router, prompts, schemas) with passing tests, app skeletons, Firebase config.
+- 2026-11-29 03:30 — Phase 0 pre-flight: tools OK, frontend-design plugin installed, DevTools MCP → persistent D: profile, Nano download started, powercfg no-sleep on AC + lid=do nothing.
+- 2026-11-29 03:40 — LICENSE (Apache-2.0), deps upgraded, starter review fixes, repo created + pushed (7974516).
+- 2026-11-29 04:20 — Firebase project `scamshield-drgth`, web app registered, `.env.local` written (web + extension), Firestore asia-south1, rules deployed (fd73cde).
+- 2026-11-29 04:45 — Verified in browser (DevTools MCP, localhost:5173) via `apps/web/src/dev/setupChecks.ts`: anonymous sign-in ✅ (isAnonymous), real cloud call through Firebase AI Logic `ONLY_IN_CLOUD` `gemini-3.5-flash` returned valid schema JSON ✅ (~13 s first call), Firestore rules: masked report create ✅ allowed, report with 11-digit number ✅ rejected. Core tests 8/8, typecheck + build pass. Test doc deleted.
 
 ## Decisions
 (Record every decision made without the human: what, why, alternatives.)
@@ -21,11 +27,13 @@ Newest entries at the bottom. One line per finished task: `YYYY-MM-DD HH:MM — 
   - Cloud model names: SDK default hybrid cloud model is `gemini-3.5-flash-lite` (starter had 2.5 names) → fast path `gemini-3.5-flash-lite`, second opinion `gemini-3.5-flash`. To be confirmed by a real call.
   - Extension `vite.config.ts`: JSON import needs `with { type: "json" }` (Vite 8 native config loader warning).
   - `.firebaserc` placeholder `REPLACE_WITH_PROJECT_ID` broke every `firebase` CLI command (incl. `firebase login`) and the Firebase MCP → emptied until the real project exists.
+  - Firestore: `firebase deploy` auto-created the DB in `nam5`; deleted (empty) and recreated in `asia-south1` (nearest to Pakistan).
+  - App Check debug token generated locally (UUID) and stored only in the gitignored `.env.local` files as `VITE_APPCHECK_DEBUG_TOKEN`; human registered it in the console.
   - Dev Chrome for DevTools MCP is launched by `scripts/dev-chrome.ps1` (persistent profile `D:\dev\chrome-mcp-profile`, port 9222) and the MCP connects via `--browserUrl`, because Chrome launched by the MCP gets automation flags (`--disable-component-update`, `--disable-background-networking`) that can block the Gemini Nano download. Project-local MCP override; user-level config untouched.
 
 ## Needs human
 (Anything that needs a console click, a login, a key, or a physical device. Keep it short and actionable.)
-- [ ] Firebase console → AI Services → AI Logic → Get started (Gemini Developer API), if not done during setup
-- [ ] Register App Check debug tokens (web + extension) in Firebase console → App Check → Apps → Manage debug tokens
-- [ ] (Optional) Create a reCAPTCHA Enterprise key for the hosted domain and put it in `.env.local`
+- [x] Firebase console → AI Services → AI Logic → Get started (Gemini Developer API) — done 2026-11-29
+- [x] Register App Check debug token (shared by web dev + extension) — done 2026-11-29
+- [ ] **Hosted App Check provider:** create a reCAPTCHA key for `scamshield-drgth.web.app` / `.firebaseapp.com` (Enterprise, or v3 at https://www.google.com/recaptcha/admin/create if Enterprise needs billing), register it in App Check, send the site key. Until then the hosted build uses no debug token (never ship it) and App Check stays unenforced.
 - [ ] Record the demo video with a second phone sending fake scam texts to WhatsApp
