@@ -6,7 +6,7 @@ Newest entries at the bottom. One line per finished task: `YYYY-MM-DD HH:MM — 
 - Phase: 0 done → starting 0.5 (context docs)
 - Firebase project: `scamshield-drgth` (Firestore `(default)` in asia-south1, web app `1:329928957735:web:92d92ebce9092237c7d302`)
 - Repo: https://github.com/Shaharyar16/scamshield (public, Apache-2.0 detected)
-- Hosted URL: (not deployed yet) — will be https://scamshield-drgth.web.app
+- Hosted URL: **https://scamshield-drgth.web.app** (live; App Check reCAPTCHA Enterprise, AI Logic enforced)
 - On-device model on dev machine: Gemini Nano **downloading** in `D:\dev\chrome-mcp-profile` (flags `prompt-api`=Enabled Multilingual, `prompt-api-multimodal-input`=Enabled). Laptop: 15.4 GB RAM, 6 cores, iGPU 0.5 GB → CPU path.
 
 ## Log
@@ -15,6 +15,7 @@ Newest entries at the bottom. One line per finished task: `YYYY-MM-DD HH:MM — 
 - 2026-11-29 03:40 — LICENSE (Apache-2.0), deps upgraded, starter review fixes, repo created + pushed (7974516).
 - 2026-11-29 04:20 — Firebase project `scamshield-drgth`, web app registered, `.env.local` written (web + extension), Firestore asia-south1, rules deployed (fd73cde).
 - 2026-11-29 04:45 — Verified in browser (DevTools MCP, localhost:5173) via `apps/web/src/dev/setupChecks.ts`: anonymous sign-in ✅ (isAnonymous), real cloud call through Firebase AI Logic `ONLY_IN_CLOUD` `gemini-3.5-flash` returned valid schema JSON ✅ (~13 s first call), Firestore rules: masked report create ✅ allowed, report with 11-digit number ✅ rejected. Core tests 8/8, typecheck + build pass. Test doc deleted.
+- 2026-11-29 06:00–07:50 — Core 79 fixtures/100 tests + calibration (7422410); web shell (e7e5330); /check + /check/explain real hybrid (b263014); extension foundation (3a9c1be) + WhatsApp card/popup on mock (49ec440); rules hardened (bbcc28b); 12 seed reports; Hosting live with reCAPTCHA Enterprise App Check, AI Logic enforced — hosted masked cloud check verified 2.0 s / 186 bytes.
 
 ## Decisions
 (Record every decision made without the human: what, why, alternatives.)
@@ -31,6 +32,9 @@ Newest entries at the bottom. One line per finished task: `YYYY-MM-DD HH:MM — 
   - Verified (probe extension): Prompt API exposed in extension service worker, offscreen document and extension pages. Web Prompt API exposed without flags in a fresh Chrome 158 profile.
   - **On-device measured (05:30):** Nano `available` in dev profile (weights 4.07 GB). Real `ONLY_ON_DEVICE` call via Firebase AI Logic on this CPU-only laptop: 34.6 s cold, 17.1 s warm; both verdicts correct ("scam"), quotes honest, family-emergency example labelled on-device. Category on the BISP example was wrong (account_blocked vs fake_prize) → prompt tuning. SDK `ChromeAdapter.generateContent` creates a NEW LanguageModel session per call (destroys the old) → can't reuse sessions through the SDK. UX decision: show the stage-0 quick look instantly as a preliminary result, then upgrade it when Nano answers; an honest "Reading it on this laptop…" state with elapsed seconds; warm up the model with a tiny on-device call when the message box gets focus; keep prompts short; consider `generateContentStream` for progress. Helper: `node scripts/dev/tab-eval.mjs <file-with-expression>` runs an expression in a normal (non-MCP) localhost:5173 tab where on-device works.
   - Spec decisions (Phase 0.5): no web↔extension `externally_connectable` bridge for now (web app and extension keep separate local settings/history; large text passes via `?text=large` on links) — simpler, fewer permissions. Seed reports for the community board are inserted with the Firebase MCP (admin path, `seed: true`, backdated `createdAt`) because client rules require `createdAt == request.time`. Screenshots never go to the cloud. Gmail selectors and Remote Config realtime API must be verified live.
+  - **07:45 App Check, hosted:** first hosted deploy failed AI calls with 401 "Firebase App Check token is invalid" — the console had set AI Logic (`firebaseml.googleapis.com`) to ENFORCED during setup (Firestore/Auth unenforced). Instead of un-enforcing, enabled the reCAPTCHA Enterprise API (no billing prompt), created SCORE site key `6LdmijcuAAAAAASNpWghsPc0PSKil-EBIm20bDyv` (public; allowed domains scamshield-drgth.web.app, .firebaseapp.com, localhost) and registered it as the web app's App Check reCAPTCHA Enterprise provider via the App Check REST API using the Firebase CLI login. Hosted build now: reCAPTCHA Enterprise token → App Check exchange 200 → AI Logic 200, enforcement ON. Dev and extension keep the registered debug token.
+  - **Hosting cache:** index.html was served with max-age=3600 so browsers kept old builds after deploys → `**` no-cache + `/assets/**` immutable (RE2 has no lookahead, so two glob rules; verified headers).
+  - Deploys are built from a clean worktree of `origin/main` at `D:\dev\scamshield-deploy` (env files copied in) so other agents' in-progress files never ship.
   - Firestore: `firebase deploy` auto-created the DB in `nam5`; deleted (empty) and recreated in `asia-south1` (nearest to Pakistan).
   - App Check debug token generated locally (UUID) and stored only in the gitignored `.env.local` files as `VITE_APPCHECK_DEBUG_TOKEN`; human registered it in the console.
   - Dev Chrome for DevTools MCP is launched by `scripts/dev-chrome.ps1` (persistent profile `D:\dev\chrome-mcp-profile`, port 9222) and the MCP connects via `--browserUrl`, because Chrome launched by the MCP gets automation flags (`--disable-component-update`, `--disable-background-networking`) that can block the Gemini Nano download. Project-local MCP override; user-level config untouched.
@@ -39,6 +43,6 @@ Newest entries at the bottom. One line per finished task: `YYYY-MM-DD HH:MM — 
 (Anything that needs a console click, a login, a key, or a physical device. Keep it short and actionable.)
 - [x] Firebase console → AI Services → AI Logic → Get started (Gemini Developer API) — done 2026-11-29
 - [x] Register App Check debug token (shared by web dev + extension) — done 2026-11-29
-- [ ] **Hosted App Check provider:** create a reCAPTCHA key for `scamshield-drgth.web.app` / `.firebaseapp.com` (Enterprise, or v3 at https://www.google.com/recaptcha/admin/create if Enterprise needs billing), register it in App Check, send the site key. Until then the hosted build uses no debug token (never ship it) and App Check stays unenforced.
+- [x] ~~Hosted App Check provider~~ — done overnight without billing (see Decisions 07:45).
 - [ ] **Extension release zip + App Check:** a public zip would expose whatever debug token it contains. Before publishing the zip in GitHub Releases for judges, register a *separate* debug token just for it (App Check → ScamShield Web → Manage debug tokens) so it can be revoked after judging. (The overnight build will use a placeholder and document the step.)
 - [ ] Record the demo video with a second phone sending fake scam texts to WhatsApp

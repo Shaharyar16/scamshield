@@ -4,7 +4,7 @@
 
 Built for Google's **#BuildHybridAI 2026** with **Firebase AI Logic hybrid inference** (Web/Chrome).
 
-> Hosted demo: _coming soon_ · Demo video: _coming soon_
+> Hosted demo: **https://scamshield-drgth.web.app** · Demo video: _coming soon_
 
 ## Why
 

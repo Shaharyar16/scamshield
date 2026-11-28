@@ -20,21 +20,21 @@ After every task: `pnpm typecheck && pnpm test && pnpm build`, screenshots to `d
 ## Phase 1 Ã¢â‚¬â€ Core + web app foundation
 - [x] **Verify firebase/ai hybrid API** against current docs; fix `apps/web/src/lib/firebase.ts`; note findings in CLAUDE.md. Done when one real on-device or cloud call returns JSON in the browser.
 - [x] Core: switch tests to Vitest (keep node runner working), add more fixtures (aim for 50), add a test that runs every fixture through mocked adapters
-- [ ] Web app shell: router, top bar, footer, design tokens, fonts self-hosted, focus styles, 404 page, responsive down to 375px
-- [ ] Shared UI components: Stamp (scam / check first / looks safe, sizes), SourceTag (on-device / cloud / rules), Button, Toggle, VerdictSlip, MessageWithFlags (underlines + numbers), Meter, EmptyState, ErrorState, Skeleton
-- [ ] Model status hook: availability (`available / downloadable / downloading / unavailable`), shown in the top bar; download trigger with progress if the API supports it
+- [x] Web app shell: router, top bar, footer, design tokens, fonts self-hosted, focus styles, 404 page, responsive down to 375px
+- [x] Shared UI components: Stamp (scam / check first / looks safe, sizes), SourceTag (on-device / cloud / rules), Button, Toggle, VerdictSlip, MessageWithFlags (underlines + numbers), Meter, EmptyState, ErrorState, Skeleton
+- [x] Model status hook: availability (`available / downloadable / downloading / unavailable`), shown in the top bar; download trigger with progress if the API supports it
 
 ## Phase 2 Ã¢â‚¬â€ Tier 1 features (the demo)
-- [ ] `/check` text flow end-to-end with real hybrid inference; loading/empty/error states; "0 bytes sent" vs masked payload shown honestly
-- [ ] `/check/explain` cloud second opinion with side-by-side masked view and unmasking; report buttons
-- [ ] Automatic escalation (low confidence / Urdu script) using Remote Config values (defaults until RC is wired)
+- [x] `/check` text flow end-to-end with real hybrid inference; loading/empty/error states; "0 bytes sent" vs masked payload shown honestly
+- [x] `/check/explain` cloud second opinion with side-by-side masked view and unmasking; report buttons
+- [x] Automatic escalation (low confidence / Urdu script) using Remote Config values (defaults until RC is wired)
 - [ ] `/` landing page matching docs/design/01-landing.html, with a live "try it" box
 - [x] Extension build pipeline (CRXJS or fallback); loads unpacked without errors
 - [x] **Verify Prompt API availability in the offscreen document** (log result in PROGRESS.md); implement fallback if needed
-- [ ] WhatsApp Web content script: detect incoming messages, check, inject warning card (shadow DOM), disable links in scams, "Why?" opens explanation, "Not a scam" stores feedback locally
-- [ ] Extension popup with three states (normal / offline / downloading) per docs/design/05-popup.html
-- [ ] App Check wired in web + extension (debug provider until a reCAPTCHA Enterprise key exists Ã¢â‚¬â€ log "Needs human")
-- [ ] Deploy web to Firebase Hosting; record the URL in README and PROGRESS.md
+- [x] WhatsApp Web content script: detect incoming messages, check, inject warning card (shadow DOM), disable links in scams, "Why?" opens explanation, "Not a scam" stores feedback locally
+- [x] Extension popup with three states (normal / offline / downloading) per docs/design/05-popup.html
+- [x] App Check wired in web + extension (debug provider until a reCAPTCHA Enterprise key exists Ã¢â‚¬â€ log "Needs human")
+- [x] Deploy web to Firebase Hosting; record the URL in README and PROGRESS.md
 
 ## Phase 3 Ã¢â‚¬â€ Tier 2 features (full product)
 - [ ] Screenshot check on `/check` (image upload/paste, on-device image input, pins on image matching findings)
