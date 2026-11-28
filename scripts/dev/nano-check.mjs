@@ -1,4 +1,4 @@
-﻿// Usage: node nano-check.mjs [trigger]
+// Usage: node nano-check.mjs [trigger]
 // Opens a tab in the dev Chrome (port 9222), checks LanguageModel availability, optionally triggers download.
 const trigger = process.argv[2] === 'trigger';
 const base = process.env.CDP || 'http://127.0.0.1:9222';

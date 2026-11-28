@@ -1,4 +1,4 @@
-﻿// Firebase setup + the model adapters that packages/core uses.
+// Firebase setup + the model adapters that packages/core uses.
 // API names verified against firebase@13.4.0 (@firebase/ai 3.1.0) typings and source on 2026-11-29:
 //   InferenceMode.{PREFER_ON_DEVICE, ONLY_ON_DEVICE, ONLY_IN_CLOUD, PREFER_IN_CLOUD}
 //   HybridParams { mode, onDeviceParams: { createOptions, promptOptions: { responseConstraint } }, inCloudParams }
@@ -74,7 +74,12 @@ function model(kind: keyof typeof caches, schema: object, make: () => Generative
   return m;
 }
 
-/** ONLY_ON_DEVICE: the SDK throws rather than falling back, so raw text is safe here. */
+/**
+ * ONLY_ON_DEVICE. Caveat verified in @firebase/ai 3.1.0 source: if `LanguageModel` is undefined when
+ * getGenerativeModel() runs, the SDK builds NO on-device adapter and sends even ONLY_ON_DEVICE requests
+ * to the cloud. So `runOnDevice` checks availability right before every call, creates this model lazily,
+ * and refuses any response whose inferenceSource isn't on-device.
+ */
 const onDeviceModel = (schema: object) =>
   model("device", schema, () =>
     getGenerativeModel(ai, {
@@ -113,10 +118,22 @@ export async function onDeviceStatus(): Promise<ModelStatus> {
   }
 }
 
+export class OnDeviceUnavailable extends Error {
+  constructor() {
+    super("On-device model is not available right now.");
+  }
+}
+
 export const adapters: ModelAdapters = {
   isOnDeviceAvailable: async () => (await onDeviceStatus()) === "available",
   runOnDevice: async (prompt, schema) => {
+    // Raw text: must never leave the device. Guard BEFORE the SDK sees it.
+    if ((await onDeviceStatus()) !== "available") throw new OnDeviceUnavailable();
     const res = await onDeviceModel(schema).generateContent(prompt);
+    if (res.response.inferenceSource !== InferenceSource.ON_DEVICE) {
+      console.error("Privacy guard: ONLY_ON_DEVICE response did not come from the device; discarded.");
+      throw new OnDeviceUnavailable();
+    }
     return { text: res.response.text() };
   },
   runHybrid: async (prompt, schema) => {

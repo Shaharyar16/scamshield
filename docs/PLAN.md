@@ -1,4 +1,4 @@
-﻿# Build plan
+# Build plan
 
 Work top to bottom. Check a box only when the task's "done when" is true **and** it's committed and pushed.
 After every task: `pnpm typecheck && pnpm test && pnpm build`, screenshots to `docs/screenshots/`, commit, push, one line in PROGRESS.md.

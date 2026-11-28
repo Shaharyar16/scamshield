@@ -1,4 +1,4 @@
-﻿const base = 'http://127.0.0.1:9222';
+const base = 'http://127.0.0.1:9222';
 const expr = (await import('node:fs')).readFileSync(process.argv[2], 'utf8');
 const tab = await (await fetch(`${base}/json/new?http://localhost:5173/`, { method: 'PUT' })).json();
 const ws = new WebSocket(tab.webSocketDebuggerUrl); let id = 0; const pending = new Map();
