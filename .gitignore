@@ -1,0 +1,27 @@
+node_modules/
+dist/
+build/
+.vite/
+coverage/
+*.log
+.DS_Store
+Thumbs.db
+
+# secrets and local config — never commit
+.env
+.env.local
+.env.*.local
+*.pem
+service-account*.json
+*-firebase-adminsdk-*.json
+debug-token*.txt
+
+# firebase
+.firebase/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+
+# extension packaging
+apps/extension/*.zip
+apps/extension/*.crx

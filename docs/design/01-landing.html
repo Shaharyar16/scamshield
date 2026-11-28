@@ -1,0 +1,57 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="base.css">
+<style>
+.hero{display:grid;grid-template-columns:1fr 560px;gap:72px;padding:64px 48px 0 96px;height:560px}
+.hero h1{font-size:68px;font-weight:800;max-width:600px;letter-spacing:-.025em;line-height:1.04}
+.hero p.lede{font-size:19px;color:var(--ink-2);max-width:520px;margin-top:24px;line-height:1.55}
+.hero .ctas{display:flex;gap:12px;margin-top:36px}
+.hero .ctas .btn{height:52px;padding:0 24px;font-size:16px}
+.hero .fine{margin-top:22px;font-size:14px;color:var(--ink-3)}
+.sheet{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:26px 28px;position:relative;height:440px}
+.sheet .who{display:flex;align-items:center;gap:12px;padding-bottom:16px;border-bottom:1px solid var(--line);margin-bottom:22px}
+.av{width:38px;height:38px;border-radius:50%;background:var(--sunk);display:grid;place-items:center;font-weight:600;color:var(--ink-2);font-size:14px}
+.who b{font-weight:500;font-size:15px} .who span{display:block;font-size:13px;color:var(--ink-3)}
+.bub{background:#F3F5F4;border-radius:4px 16px 16px 16px;padding:14px 16px;font-size:15.5px;max-width:420px;line-height:1.5}
+.bub .t{display:block;text-align:right;font-size:12px;color:var(--ink-3);margin-top:4px}
+.sheet .stamp{position:absolute;right:30px;top:188px;transform:rotate(-9deg)}
+.note{position:absolute;left:28px;right:28px;bottom:26px;border-top:2px solid var(--red);padding-top:16px}
+.note h3{font-size:19px;font-weight:700}
+.note p{font-size:14.5px;color:var(--ink-2);margin-top:4px;max-width:440px}
+.note .where{margin-top:12px}
+.how{margin:22px 96px 0;border-top:1px solid var(--line);padding-top:30px;display:grid;grid-template-columns:200px 1fr 1fr 1fr;gap:40px}
+.how h2{font-size:22px}
+.step{position:relative;padding-left:44px}
+.step .n{position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--ink);display:grid;place-items:center;font-family:var(--serif);font-weight:700;font-size:15px}
+.step h3{font-size:17px;font-family:var(--sans);font-weight:600;letter-spacing:0}
+.step p{font-size:14.5px;color:var(--ink-2);margin-top:4px}
+.step .tag{margin-top:10px}
+</style></head><body>
+<div class="bar">
+  <div class="mark"><span class="seal"><svg viewBox="0 0 24 24" fill="none" stroke="#C4162A" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>ScamShield</div>
+  <div class="nav"><a class="on">How it works</a><a>Scams this week</a><a>Privacy</a></div>
+  <div class="end"><a class="nav" style="font-size:15px">Check a message</a><span class="btn sm">Add to Chrome</span></div>
+</div>
+<section class="hero">
+  <div>
+    <h1>Know it’s a scam before you reply.</h1>
+    <p class="lede">ScamShield reads your WhatsApp and Gmail messages on your own laptop and warns you about fake prizes, “account blocked” threats and urgent money requests. Your chats never leave your device.</p>
+    <div class="ctas"><span class="btn">Check a message</span><span class="btn ghost">Add to Chrome, it’s free</span></div>
+    <p class="fine">Works offline. No account needed to start.</p>
+  </div>
+  <div class="sheet">
+    <div class="who"><div class="av">+92</div><div><b>+92 311 0000482</b><span>Not in your contacts</span></div></div>
+    <div class="bub">Congratulations! Your number has won Rs 50,000 in the BISP lucky draw. Send your CNIC number and the 6-digit code we just sent you before 6 PM today to claim it.</div>
+    <span class="stamp"><span class="big">Scam</span><span class="small">Fake prize message</span></span>
+    <div class="note">
+      <h3>BISP never asks for codes or your CNIC over WhatsApp.</h3>
+      <p>Don’t reply and don’t share the code. Anyone with it can take over your accounts.</p>
+      <div class="where"><svg viewBox="0 0 24 24" fill="none" stroke="#1E7A4C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/></svg>Checked on this laptop in 0.3 seconds. Nothing was sent anywhere.</div>
+    </div>
+  </div>
+</section>
+<section class="how">
+  <h2>How each message gets checked</h2>
+  <div class="step"><span class="n">1</span><h3>A quick look</h3><p>Links, money amounts and pressure words are spotted instantly. Ordinary chats stop here.</p></div>
+  <div class="step"><span class="n">2</span><h3>A verdict on your laptop</h3><p>Gemini Nano decides if it’s a scam. Free, private, and it keeps working offline.</p><span class="tag local"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/></svg>On this laptop</span></div>
+  <div class="step"><span class="n">3</span><h3>A second opinion, only if needed</h3><p>Names and numbers are masked first. Then Gemini in the cloud explains what’s going on.</p><span class="tag cloud"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6.1 9.5 4.25 4.25 0 0 0 7 18z"/></svg>Cloud, masked</span></div>
+</section>
+</body></html>

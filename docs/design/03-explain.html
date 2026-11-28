@@ -1,0 +1,62 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="base.css">
+<style>
+main{display:grid;grid-template-columns:560px 1fr;gap:56px;padding:36px 96px 0}
+.back{font-size:14px;color:var(--ink-2);margin-bottom:18px}
+h1{font-size:34px;font-weight:800}
+.sub{color:var(--ink-2);margin-top:8px;font-size:16px;max-width:520px}
+.box{border-radius:12px;padding:18px 20px;font-size:15.5px;line-height:1.7;margin-top:20px}
+.box .cap{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:500;margin-bottom:8px}
+.box .cap svg{width:16px;height:16px}
+.box.local{background:var(--surface);border:1px solid var(--line-2)}
+.box.local .cap{color:var(--green)}
+.box.cloud{background:var(--cloud-wash);border:1px dashed #9DB9DD}
+.box.cloud .cap{color:var(--cloud)}
+.arrow{display:flex;align-items:center;gap:10px;font-size:13.5px;color:var(--ink-3);margin:12px 0 -8px 20px}
+.arrow svg{width:18px;height:18px}
+.legend{margin-top:16px;font-size:13.5px;color:var(--ink-3);display:flex;gap:18px}
+.legend .pii,.legend .mask{font-size:13px}
+.answer{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:30px 34px 26px;position:relative}
+.answer .head{display:flex;align-items:center;justify-content:space-between}
+.answer h2{font-size:30px;margin-top:18px;max-width:520px}
+.answer p{font-size:16px;color:var(--ink-2);margin-top:10px;max-width:600px}
+.answer h3{font-family:var(--sans);font-size:16px;font-weight:600;letter-spacing:0;margin-top:26px}
+ol.steps{list-style:none;margin-top:10px;counter-reset:s}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:34px 1fr;padding:9px 0;font-size:15.5px;border-top:1px solid var(--line)}
+ol.steps li::before{content:counter(s);width:24px;height:24px;border-radius:50%;background:var(--ink);color:#fff;font-size:13px;font-weight:600;display:grid;place-items:center;margin-top:1px}
+.report{display:flex;gap:10px;margin-top:12px}
+.foot{margin-top:30px;font-size:13.5px;color:var(--ink-3);border-top:1px solid var(--line);padding-top:14px}
+</style></head><body>
+<div class="bar">
+  <div class="mark"><span class="seal"><svg viewBox="0 0 24 24" fill="none" stroke="#C4162A" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>ScamShield</div>
+  <div class="nav"><a class="on">Check a message</a><a>History</a><a>Scams this week</a><a>Privacy</a></div>
+  <div class="end"><span class="tag local"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/></svg>Gemini Nano ready</span></div>
+</div>
+<main>
+  <section>
+    <div class="back">Back to the verdict</div>
+    <h1>What we sent for a second opinion</h1>
+    <p class="sub">Your laptop removed everything that could identify you or the people in the message before asking Gemini in the cloud.</p>
+    <div class="box local"><div class="cap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/></svg>Stayed on your laptop</div>
+      Ammi, it’s me <span class="pii">Bilal</span>. My phone fell in water, this is my new number <span class="pii">0321 0000917</span>. I’m at the hospital, please send Rs 35,000 to <span class="pii">0110 2233 4455</span> urgently. Don’t call, I can’t talk right now.</div>
+    <div class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M6 14l6 6 6-6"/></svg>Masked on your laptop before sending</div>
+    <div class="box cloud"><div class="cap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6.1 9.5 4.25 4.25 0 0 0 7 18z"/></svg>Sent to Gemini</div>
+      Ammi, it’s me <span class="mask">Person 1</span>. My phone fell in water, this is my new number <span class="mask">Phone 1</span>. I’m at the hospital, please send Rs 35,000 to <span class="mask">Account 1</span> urgently. Don’t call, I can’t talk right now.</div>
+    <div class="legend"><span><span class="pii">Yellow</span> never left your laptop</span><span><span class="mask">Blue</span> placeholder Gemini saw</span></div>
+  </section>
+  <aside class="answer">
+    <div class="head"><span class="tag cloud"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6.1 9.5 4.25 4.25 0 0 0 7 18z"/></svg>Second opinion from Gemini</span><span class="stamp mini"><span class="big">Scam</span></span></div>
+    <h2>This is a “family emergency” scam.</h2>
+    <p>Someone pretends to be Bilal using a new number, then makes you panic so you send money before checking. Asking you not to call is the giveaway: a real call would expose them.</p>
+    <h3>Before you send anything</h3>
+    <ol class="steps">
+      <li>Call Bilal on his old number, even if they said not to.</li>
+      <li>If he doesn’t answer, call someone who’s with him or a family member.</li>
+      <li>Ask a question only Bilal would know the answer to.</li>
+      <li>Don’t send money until you’ve heard his voice.</li>
+    </ol>
+    <h3>Report it</h3>
+    <div class="report"><span class="btn ghost sm">Report the number to PTA</span><span class="btn ghost sm">Complain to FIA cybercrime</span><span class="btn ghost sm">Share with ScamShield</span></div>
+    <div class="foot">Bilal’s name, both numbers and the account number were swapped back in on your laptop. Gemini only ever saw placeholders.</div>
+  </aside>
+</main>
+</body></html>

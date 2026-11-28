@@ -1,0 +1,70 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="base.css">
+<style>
+main{display:grid;grid-template-columns:520px 1fr;gap:64px;padding:36px 96px 0}
+.drop{background:var(--sunk);border-radius:16px;height:740px;display:grid;place-items:center;position:relative}
+.phone{width:300px;height:620px;background:#fff;border-radius:30px;box-shadow:0 0 0 8px #2A3640,0 18px 40px rgba(0,0,0,.25);overflow:hidden;position:relative;font-family:var(--sans)}
+.sb{display:flex;justify-content:space-between;font-size:12px;font-weight:600;padding:12px 22px 0;color:#222}
+.rc{padding:40px 24px;text-align:center}
+.ok{width:64px;height:64px;border-radius:50%;background:#2DB36A;margin:0 auto;display:grid;place-items:center}
+.ok svg{width:30px;height:30px}
+.rc h4{font-size:19px;margin-top:16px;font-weight:600;color:#222}
+.amt{font-size:38px;font-weight:700;margin-top:14px;color:#111;font-family:'Inter',sans-serif;letter-spacing:-.02em}
+.rows{margin-top:26px;text-align:left;font-size:13px;color:#444;border-top:1px dashed #ccc}
+.rows div{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px dashed #e2e2e2}
+.rows b{font-weight:600;color:#222}
+.brand{margin-top:26px;font-size:13px;color:#7A7A7A}
+.pin{position:absolute;width:26px;height:26px;border-radius:50%;background:var(--amber-ink);color:#fff;font-weight:700;font-size:13px;display:grid;place-items:center;box-shadow:0 0 0 4px rgba(227,162,26,.25)}
+.ring{position:absolute;border:2.5px solid var(--amber-ink);border-radius:8px}
+.side h1{font-size:34px;font-weight:800;max-width:560px}
+.side .sub{color:var(--ink-2);margin-top:8px;max-width:560px}
+.verdict{margin-top:28px;display:flex;align-items:center;gap:28px}
+.verdict h2{font-size:24px;max-width:360px}
+.find{list-style:none;margin-top:26px;border-top:1px solid var(--line);max-width:640px}
+.find li{display:grid;grid-template-columns:40px 1fr;padding:13px 0;border-bottom:1px solid var(--line);font-size:15.5px}
+.find li b{width:24px;height:24px;border-radius:50%;background:var(--amber-ink);color:#fff;font-size:12.5px;display:grid;place-items:center}
+.find li span small{display:block;color:var(--ink-3);font-size:13.5px;margin-top:2px}
+.advice{margin-top:22px;background:var(--amber-wash);border-radius:10px;padding:16px 18px;max-width:640px;font-size:15px;color:#5E4700}
+.advice b{color:#4A3800;font-weight:600}
+.side .where{margin-top:18px}
+</style></head><body>
+<div class="bar">
+  <div class="mark"><span class="seal"><svg viewBox="0 0 24 24" fill="none" stroke="#C4162A" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>ScamShield</div>
+  <div class="nav"><a class="on">Check a message</a><a>History</a><a>Scams this week</a><a>Privacy</a></div>
+  <div class="end"><span class="tag local"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/></svg>Gemini Nano ready</span></div>
+</div>
+<main>
+  <div class="drop">
+    <div class="phone">
+      <div class="sb"><span>9:41</span><span>4G 82%</span></div>
+      <div class="rc">
+        <div class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+        <h4>Transfer successful</h4>
+        <div class="amt">Rs 25,000</div>
+        <div class="rows">
+          <div><span>To</span><b>Ahmed Mobiles</b></div>
+          <div><span>From</span><b>Account ending 7719</b></div>
+          <div><span>Date</span><b>29 Nov 2026</b></div>
+          <div><span>Time</span><b>14:72</b></div>
+          <div><span>Reference</span><b>TX-88213</b></div>
+        </div>
+        <div class="brand">RupeeGo Wallet</div>
+      </div>
+    </div>
+    <span class="ring" style="left:146px;top:262px;width:228px;height:56px"></span><span class="pin" style="left:384px;top:276px">1</span>
+    <span class="ring" style="left:146px;top:446px;width:228px;height:36px"></span><span class="pin" style="left:384px;top:451px">2</span>
+    <span class="ring" style="left:124px;top:66px;width:52px;height:28px"></span><span class="pin" style="left:184px;top:67px">3</span>
+  </div>
+  <div class="side">
+    <h1>Check a payment screenshot</h1>
+    <p class="sub">Someone sent you proof of payment before you hand over a phone? Drop the screenshot here. It’s checked on this laptop and never uploaded.</p>
+    <div class="verdict"><span class="stamp amber"><span class="big">Check first</span><span class="small">Looks edited</span></span><h2>Don’t hand anything over until the money shows in your own account.</h2></div>
+    <ul class="find">
+      <li><b>1</b><span>The amount is in a different font from the rest of the receipt.<small>Edited numbers often don’t match the app’s own typeface.</small></span></li>
+      <li><b>2</b><span>The time says 14:72, which doesn’t exist.<small>A real receipt is generated by the app, not typed in.</small></span></li>
+      <li><b>3</b><span>The phone clock says 9:41, but the payment is stamped in the afternoon.<small>The screenshot was taken before the payment supposedly happened.</small></span></li>
+    </ul>
+    <div class="advice"><b>Do this instead:</b> open your own wallet or bank app and check your balance. A screenshot is never proof of payment.</div>
+    <div class="where"><svg viewBox="0 0 24 24" fill="none" stroke="#1E7A4C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/></svg>Image checked on this laptop by Gemini Nano. It never left your device.</div>
+  </div>
+</main>
+</body></html>

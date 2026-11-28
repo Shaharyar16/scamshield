@@ -1,0 +1,64 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="base.css">
+<style>
+main{display:grid;grid-template-columns:1fr 340px;gap:56px;padding:36px 96px 0}
+h1{font-size:40px;font-weight:800}
+.sub{color:var(--ink-2);margin-top:8px;font-size:16.5px;max-width:620px}
+.filters{display:flex;gap:8px;margin-top:22px}
+.chip{height:32px;padding:0 14px;border-radius:16px;border:1px solid var(--line-2);font-size:14px;display:flex;align-items:center;color:var(--ink-2)}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+table{width:100%;border-collapse:collapse;margin-top:18px}
+th{text-align:left;font-weight:500;font-size:13.5px;color:var(--ink-3);padding:10px 12px 10px 0;border-bottom:1px solid var(--line-2)}
+td{padding:16px 12px 16px 0;border-bottom:1px solid var(--line);vertical-align:top;font-size:15px}
+td.kind b{display:block;font-family:var(--serif);font-size:17px;font-weight:700}
+td.kind span{font-size:13px;color:var(--ink-3)}
+td.ex{color:var(--ink-2);font-size:14.5px;max-width:420px;line-height:1.55}
+td.n{font-family:var(--serif);font-size:22px;font-weight:700;white-space:nowrap}
+td.n small{display:block;font-family:var(--sans);font-size:12.5px;font-weight:500}
+.up{color:var(--red)} .down{color:var(--green)}
+svg.spark{width:96px;height:30px}
+aside .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px 22px}
+aside h3{font-size:19px}
+.hb{margin-top:16px}
+.hb div{display:grid;grid-template-columns:120px 1fr 34px;gap:10px;align-items:center;font-size:13.5px;margin:9px 0;color:var(--ink-2)}
+.hb i{display:block;height:10px;border-radius:5px;background:var(--ink)}
+.hb b{font-weight:600;color:var(--ink);text-align:right}
+aside .card + .card{margin-top:16px}
+aside p{font-size:14px;color:var(--ink-2);margin-top:6px}
+aside .btn{margin-top:14px;width:100%;justify-content:center}
+</style></head><body>
+<div class="bar">
+  <div class="mark"><span class="seal"><svg viewBox="0 0 24 24" fill="none" stroke="#C4162A" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>ScamShield</div>
+  <div class="nav"><a>Check a message</a><a>History</a><a class="on">Scams this week</a><a>Privacy</a></div>
+  <div class="end"><span class="tag local"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/></svg>Gemini Nano ready</span></div>
+</div>
+<main>
+  <section>
+    <h1>Scams going around this week</h1>
+    <p class="sub">Shared by ScamShield users with names, numbers and links masked. Show this to your parents.</p>
+    <div class="filters"><span class="chip on">All</span><span class="chip">WhatsApp</span><span class="chip">SMS</span><span class="chip">Email</span><span class="chip">Roman Urdu</span></div>
+    <table>
+      <tr><th>Scam</th><th>What it looks like</th><th>Reports</th><th>This week</th></tr>
+      <tr><td class="kind"><b>Fake prize draw</b><span>Asks for CNIC and a code</span></td><td class="ex">“Mubarak ho! Aap ka number BISP qurandazi mein Rs 50,000 jeet gaya hai. CNIC aur 6-digit code bhejein…”</td><td class="n">312<small class="up">up 48%</small></td>
+        <td><svg class="spark" viewBox="0 0 96 30"><polyline fill="none" stroke="#C4162A" stroke-width="2" points="0,24 16,22 32,23 48,17 64,14 80,9 96,4"/></svg></td></tr>
+      <tr><td class="kind"><b>Account blocked</b><span>Fake link, asks for PIN</span></td><td class="ex">“Dear customer, your mobile wallet account will be BLOCKED in 2 hours. Update now: <span class="mask">Link 1</span>…”</td><td class="n">241<small class="up">up 12%</small></td>
+        <td><svg class="spark" viewBox="0 0 96 30"><polyline fill="none" stroke="#C4162A" stroke-width="2" points="0,18 16,16 32,19 48,15 64,15 80,12 96,11"/></svg></td></tr>
+      <tr><td class="kind"><b>Family emergency</b><span>New number, urgent money</span></td><td class="ex">“Ammi, it’s me <span class="mask">Person 1</span>. My phone fell in water, this is my new number…”</td><td class="n">96<small class="down">down 9%</small></td>
+        <td><svg class="spark" viewBox="0 0 96 30"><polyline fill="none" stroke="#1E7A4C" stroke-width="2" points="0,10 16,12 32,11 48,14 64,15 80,17 96,18"/></svg></td></tr>
+      <tr><td class="kind"><b>Courier fee</b><span>Pay to release a parcel</span></td><td class="ex">“Your parcel is held at customs. Pay Rs 1,450 within 24 hours to <span class="mask">Account 1</span> or it will be returned.”</td><td class="n">74<small class="up">up 31%</small></td>
+        <td><svg class="spark" viewBox="0 0 96 30"><polyline fill="none" stroke="#C4162A" stroke-width="2" points="0,25 16,24 32,22 48,21 64,18 80,16 96,13"/></svg></td></tr>
+      <tr><td class="kind"><b>Fake job offer</b><span>Asks for a joining fee</span></td><td class="ex">“Work from home, earn Rs 3,000 daily liking videos. Registration fee only Rs 500…”</td><td class="n">58<small class="down">down 4%</small></td>
+        <td><svg class="spark" viewBox="0 0 96 30"><polyline fill="none" stroke="#1E7A4C" stroke-width="2" points="0,14 16,13 32,15 48,15 64,16 80,16 96,17"/></svg></td></tr>
+    </table>
+  </section>
+  <aside>
+    <div class="card"><h3>Where they arrive</h3>
+      <div class="hb">
+        <div><span>WhatsApp</span><i style="width:100%"></i><b>61%</b></div>
+        <div><span>SMS</span><i style="width:43%"></i><b>26%</b></div>
+        <div><span>Email</span><i style="width:18%"></i><b>11%</b></div>
+        <div><span>Facebook</span><i style="width:4%"></i><b>2%</b></div>
+      </div></div>
+    <div class="card"><h3>Got one we haven’t seen?</h3><p>Share it and ScamShield masks names, numbers and links on your laptop first. Nobody can see who reported it.</p><span class="btn">Report a scam</span></div>
+  </aside>
+</main>
+</body></html>

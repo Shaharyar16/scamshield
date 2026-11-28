@@ -1,0 +1,9 @@
+{
+  "parameters": {
+    "escalation_threshold": { "defaultValue": { "value": "0.6" }, "description": "Below this on-device confidence, ask the cloud for a masked second opinion", "valueType": "NUMBER" },
+    "cloud_escalation_enabled": { "defaultValue": { "value": "true" }, "description": "Master switch for cloud second opinions", "valueType": "BOOLEAN" },
+    "scam_keywords_extra": { "defaultValue": { "value": "[]" }, "description": "JSON array of extra stage-0 keywords for new scam waves", "valueType": "JSON" },
+    "prompt_version": { "defaultValue": { "value": "v1" }, "description": "Prompt set in use", "valueType": "STRING" },
+    "community_enabled": { "defaultValue": { "value": "true" }, "description": "Show the Scams this week board", "valueType": "BOOLEAN" }
+  }
+}

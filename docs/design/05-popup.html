@@ -1,0 +1,79 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="base.css">
+<style>
+body{display:flex;gap:40px;justify-content:center;align-items:flex-start;padding-top:150px;background:var(--sunk)}
+.col{display:flex;flex-direction:column;gap:14px;align-items:flex-start}
+.state{font-size:14px;color:var(--ink-2);font-weight:500;padding-left:4px}
+.pop{width:380px;background:var(--surface);border-radius:14px;box-shadow:0 20px 50px rgba(27,42,53,.18),0 0 0 1px rgba(27,42,53,.06);overflow:hidden}
+.ph{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--line)}
+.ph .mark{font-size:18px}.ph .mark .seal{width:26px;height:26px}
+.pb{padding:18px 20px}
+.big{display:block;font-family:var(--serif);font-weight:800;font-size:40px;line-height:1}
+.today{display:flex;gap:28px;align-items:flex-end}
+.today div span:not(.big){display:block;font-size:13.5px;color:var(--ink-2);margin-top:4px}
+.red{color:var(--red)}
+.split{margin-top:20px}
+.split .barx{height:10px;border-radius:5px;display:flex;overflow:hidden;background:var(--sunk)}
+.split .barx i{background:var(--green)} .split .barx u{background:var(--cloud)}
+.split .key{display:flex;justify-content:space-between;font-size:13px;color:var(--ink-2);margin-top:8px}
+.split .key b{font-weight:600}
+.sites{border-top:1px solid var(--line);margin-top:18px}
+.site{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line);font-size:15px}
+.site span{font-size:13px;color:var(--ink-3);display:block}
+.pf{padding:14px 20px;background:var(--paper);display:flex;align-items:center;justify-content:space-between;font-size:13.5px;color:var(--ink-2)}
+.banner{background:var(--amber-wash);border-bottom:1px solid #F1DDA8;padding:14px 20px;font-size:14px;color:#5E4700}
+.banner b{display:block;font-weight:600;margin-bottom:2px;color:#4A3800}
+.dl h3{font-size:22px}
+.dl p{font-size:14.5px;color:var(--ink-2);margin-top:6px}
+.prog{height:8px;border-radius:4px;background:var(--sunk);margin-top:20px;overflow:hidden}.prog i{display:block;height:100%;width:62%;background:var(--ink)}
+.dl .pk{display:flex;justify-content:space-between;font-size:13px;color:var(--ink-2);margin-top:8px}
+.dl ul{list-style:none;margin-top:20px;border-top:1px solid var(--line)}
+.dl li{padding:10px 0;border-bottom:1px solid var(--line);font-size:14px;display:flex;gap:10px;align-items:flex-start}
+.dl li svg{width:16px;height:16px;flex:none;margin-top:3px}
+</style></head><body>
+<div class="col"><div class="state">Normal day</div>
+<div class="pop">
+  <div class="ph"><div class="mark"><span class="seal"><svg viewBox="0 0 24 24" fill="none" stroke="#C4162A" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>ScamShield</div><span class="tag local">Protected</span></div>
+  <div class="pb">
+    <div class="today"><div><span class="big">214</span><span>messages checked today</span></div><div><span class="big red">3</span><span>scams caught</span></div></div>
+    <div class="split"><div class="barx"><i style="width:98.6%"></i><u style="width:1.4%"></u></div>
+      <div class="key"><span><b>211</b> checked on this laptop</span><span><b>3</b> second opinions</span></div></div>
+    <div class="sites">
+      <div class="site"><div>WhatsApp Web<span>Watching new messages</span></div><span class="toggle on"></span></div>
+      <div class="site"><div>Gmail<span>Watching your inbox</span></div><span class="toggle on"></span></div>
+      <div class="site"><div>Facebook Messages<span>Off</span></div><span class="toggle"></span></div>
+    </div>
+  </div>
+  <div class="pf"><span>Gemini Nano ready</span><span style="color:var(--ink);font-weight:500">Open dashboard</span></div>
+</div></div>
+
+<div class="col"><div class="state">No internet</div>
+<div class="pop">
+  <div class="ph"><div class="mark"><span class="seal"><svg viewBox="0 0 24 24" fill="none" stroke="#C4162A" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>ScamShield</div><span class="tag local">Protected</span></div>
+  <div class="banner"><b>You’re offline. Checking still works.</b>Every message is checked on this laptop. Second opinions will be sent when you’re back online.</div>
+  <div class="pb">
+    <div class="today"><div><span class="big">37</span><span>checked while offline</span></div><div><span class="big red">1</span><span>scam caught</span></div></div>
+    <div class="split"><div class="barx"><i style="width:100%"></i></div>
+      <div class="key"><span><b>37</b> checked on this laptop</span><span><b>1</b> waiting for internet</span></div></div>
+    <div class="sites">
+      <div class="site"><div>WhatsApp Web<span>Watching new messages</span></div><span class="toggle on"></span></div>
+      <div class="site"><div>Gmail<span>Watching your inbox</span></div><span class="toggle on"></span></div>
+    </div>
+  </div>
+  <div class="pf"><span>Gemini Nano ready</span><span style="color:var(--ink);font-weight:500">Open dashboard</span></div>
+</div></div>
+
+<div class="col"><div class="state">First time setup</div>
+<div class="pop">
+  <div class="ph"><div class="mark"><span class="seal"><svg viewBox="0 0 24 24" fill="none" stroke="#C4162A" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>ScamShield</div></div>
+  <div class="pb dl">
+    <h3>Getting your private checker ready</h3>
+    <p>Chrome is downloading Gemini Nano so messages can be checked on this laptop. This happens once.</p>
+    <div class="prog"><i></i></div><div class="pk"><span>Downloading</span><span>62%</span></div>
+    <ul>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="#1E7A4C" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>You’re protected already. Until it finishes, checks use the cloud with names and numbers masked.</li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="#1E7A4C" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>No account needed. Sign in later only if you want history on other devices.</li>
+    </ul>
+  </div>
+  <div class="pf"><span>Usually takes a few minutes</span><span style="color:var(--ink);font-weight:500">Continue</span></div>
+</div></div>
+</body></html>

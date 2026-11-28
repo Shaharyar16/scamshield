@@ -1,0 +1,61 @@
+:root{
+  --paper:#EEF1EC; --surface:#FFFFFF; --sunk:#E4E8E2;
+  --ink:#1B2A35; --ink-2:#4A5A66; --ink-3:#7F8C97; --line:#D3D9D3; --line-2:#C2CAC3;
+  --red:#C4162A; --red-wash:#FBEAEC; --red-line:#F0C3C9;
+  --amber:#A86F00; --amber-ink:#E3A21A; --amber-wash:#FDF3DC;
+  --green:#1E7A4C; --green-wash:#E3F1E8;
+  --cloud:#2F6DB5; --cloud-wash:#E7EFF9;
+  --serif:'Bitter',Georgia,serif; --sans:'Fira Sans',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1440px;height:900px;overflow:hidden}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--serif);font-weight:700;line-height:1.15;letter-spacing:-.01em}
+button{font-family:var(--sans)}
+
+/* top bar */
+.bar{height:68px;display:flex;align-items:center;padding:0 48px;gap:40px;border-bottom:1px solid var(--line);background:var(--paper)}
+.mark{display:flex;align-items:center;gap:10px;font-family:var(--serif);font-weight:800;font-size:21px;letter-spacing:-.01em}
+.mark .seal{width:30px;height:30px;border-radius:50%;border:2.5px solid var(--red);display:grid;place-items:center;position:relative}
+.mark .seal::after{content:"";position:absolute;inset:3px;border-radius:50%;border:1px solid var(--red)}
+.mark .seal svg{width:14px;height:14px}
+.nav{display:flex;gap:28px;font-size:15px;color:var(--ink-2)}
+.nav a{color:inherit;text-decoration:none}
+.nav a.on{color:var(--ink);font-weight:500;box-shadow:0 2px 0 var(--ink);padding-bottom:4px}
+.bar .end{margin-left:auto;display:flex;align-items:center;gap:16px}
+
+.btn{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 20px;border-radius:8px;font-size:15px;font-weight:500;border:1px solid var(--ink);background:var(--ink);color:#fff;white-space:nowrap}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line-2)}
+.btn.sm{height:36px;padding:0 14px;font-size:14px;border-radius:7px}
+.btn svg{width:16px;height:16px}
+
+/* stamp: the one loud element */
+.stamp{display:inline-flex;flex-direction:column;align-items:center;font-family:var(--serif);font-weight:900;color:var(--red);
+  border:4px solid currentColor;border-radius:12px;padding:8px 22px 9px;outline:2px solid currentColor;outline-offset:5px;
+  transform:rotate(-7deg);letter-spacing:.08em;line-height:1;text-transform:uppercase;mix-blend-mode:multiply;
+  -webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 1.75'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E");
+  -webkit-mask-size:300px 300px}
+.stamp .big{font-size:44px}
+.stamp .small{font-family:var(--sans);font-weight:600;font-size:13px;letter-spacing:.02em;text-transform:none;margin-top:6px}
+.stamp.amber{color:var(--amber-ink)} .stamp.green{color:var(--green)}
+.stamp.mini{border-width:2.5px;outline-width:1.5px;outline-offset:3px;border-radius:7px;padding:4px 10px 5px}
+.stamp.mini .big{font-size:17px}
+
+/* where-checked line */
+.where{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--ink-2)}
+.where svg{width:16px;height:16px;flex:none}
+.tag{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:13px;font-size:13px;font-weight:500;white-space:nowrap}
+.tag svg{width:14px;height:14px}
+.tag.local{background:var(--green-wash);color:var(--green)}
+.tag.cloud{background:var(--cloud-wash);color:var(--cloud)}
+.tag.red{background:var(--red-wash);color:var(--red)}
+
+/* highlighted red flag inside message text */
+mark.flag{background:linear-gradient(transparent 62%, var(--red-line) 62%);color:inherit;padding:0 1px}
+mark.flag sup{font-family:var(--sans);font-weight:600;font-size:11px;color:var(--red);margin-left:2px}
+.mask{font-family:var(--sans);font-weight:600;font-size:.85em;background:var(--cloud-wash);color:var(--cloud);border-radius:4px;padding:1px 6px}
+.pii{background:#FFF0C2;border-radius:3px;padding:0 3px}
+
+.toggle{width:38px;height:22px;border-radius:11px;background:var(--line-2);position:relative;flex:none}
+.toggle::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.toggle.on{background:var(--ink)} .toggle.on::after{left:19px}
