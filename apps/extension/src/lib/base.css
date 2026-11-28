@@ -1,0 +1,31 @@
+/* Shared tokens for extension pages. Fonts are bundled (MV3 forbids remote fonts). */
+@import "@fontsource/fira-sans/400.css";
+@import "@fontsource/fira-sans/500.css";
+@import "@fontsource/bitter/600.css";
+
+:root {
+  --paper: #eef1ec;
+  --surface: #ffffff;
+  --sunk: #e4e8e2;
+  --ink: #1b2a35;
+  --ink-2: #4a5a66;
+  --ink-3: #7f8c97;
+  --line: #d3d9d3;
+  --stamp: #c4162a;
+  --amber: #e3a21a;
+  --green: #1e7a4c;
+  --blue: #2f6db5;
+  --serif: "Bitter", Georgia, serif;
+  --sans: "Fira Sans", system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 14px/1.45 var(--sans); }
+h1, h2 { font-family: var(--serif); font-weight: 600; margin: 0; }
+button {
+  font: 500 14px var(--sans); color: var(--surface); background: var(--ink); border: 0; border-radius: 6px;
+  padding: 8px 14px; cursor: pointer;
+}
+button:disabled { opacity: 0.6; cursor: default; }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

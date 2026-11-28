@@ -12,5 +12,5 @@
     { "matches": ["https://web.whatsapp.com/*"], "js": ["src/content/whatsapp.ts"], "run_at": "document_idle" },
     { "matches": ["https://mail.google.com/*"], "js": ["src/content/gmail.ts"], "run_at": "document_idle" }
   ],
-  "web_accessible_resources": [{ "resources": ["assets/*"], "matches": ["https://web.whatsapp.com/*", "https://mail.google.com/*"] }]
+  "web_accessible_resources": [{ "resources": ["assets/*.woff2", "assets/*.woff"], "matches": ["https://web.whatsapp.com/*", "https://mail.google.com/*"] }]
 }

@@ -1,0 +1,174 @@
+import { describe, expect, it } from "vitest";
+import type { CheckResult, ModelAdapters } from "@scamshield/core";
+import { handleRequest, type HandlerDeps } from "../src/background/handler.ts";
+import { createOffscreenHandler } from "../src/offscreen/handler.ts";
+import { parseRequest, type OffscreenRequest, type OffscreenResponseFor } from "../src/lib/messages.ts";
+import { addResult, currentStats, emptyStats, siteToggles, StatsStore, STATS_KEY, type KV } from "../src/lib/stats.ts";
+
+const SCAM =
+  "Congratulations! Your BISP payment of Rs 25,000 is approved. Pay Rs 500 fee to 0311 0000482 via JazzCash to receive it.";
+const PHONE = "0311 0000482";
+
+function memKV(init: Record<string, unknown> = {}): KV & { data: Record<string, unknown> } {
+  const data = { ...init };
+  return {
+    data,
+    // Yield between get and set like the real async storage, so lost updates would show up.
+    get: async (k) => {
+      await new Promise((r) => setTimeout(r, 1));
+      return k in data ? { [k]: structuredClone(data[k]) } : {};
+    },
+    set: async (items) => {
+      await new Promise((r) => setTimeout(r, 1));
+      Object.assign(data, structuredClone(items));
+    },
+  };
+}
+
+const result = (verdict: CheckResult["verdict"], source: CheckResult["source"]): CheckResult => ({
+  verdict, source, confidence: 0.9, category: verdict === "safe" ? "none" : "fake_prize", redFlags: [], advice: "x",
+  language: "en", latencyMs: 1, signals: [], stage: 1,
+});
+
+/** Cloud-capable adapters that record every prompt they receive. On-device is unavailable (Nano downloading). */
+function cloudOnlyAdapters(seen: string[]): ModelAdapters {
+  return {
+    isOnDeviceAvailable: async () => false,
+    runOnDevice: async () => { throw new Error("on-device must not be called when unavailable"); },
+    runHybrid: async (p) => {
+      seen.push(p);
+      return {
+        text: JSON.stringify({ verdict: "scam", confidence: 0.95, category: "fake_prize", redFlags: [{ quote: "Pay Rs 500 fee", reason: "Real BISP payments never ask for a fee." }], advice: "Don't pay. Delete the message.", names: [], language: "en" }),
+        ranOnDevice: false,
+      };
+    },
+    runCloud: async (p) => {
+      seen.push(p);
+      return { text: JSON.stringify({ title: "This is a fake BISP message.", explanation: "BISP never charges a fee.", steps: ["Don't pay"], reportTo: ["Report the number to PTA"] }) };
+    },
+  };
+}
+
+describe("parseRequest", () => {
+  it("accepts valid requests and rejects malformed or offscreen-targeted ones", () => {
+    expect(parseRequest({ type: "check", id: "a", text: "hi", site: "whatsapp" })).toEqual({ type: "check", id: "a", text: "hi", site: "whatsapp" });
+    expect(parseRequest({ type: "check", id: "a", text: "hi", site: "facebook" })).toBeNull();
+    expect(parseRequest({ type: "check", id: "", text: "hi", site: "gmail" })).toBeNull();
+    expect(parseRequest({ type: "feedback", id: "a", notScam: "yes" })).toBeNull();
+    expect(parseRequest({ target: "offscreen", type: "offscreen:status" })).toBeNull();
+    expect(parseRequest("check")).toBeNull();
+    expect(parseRequest({ type: "status" })).toEqual({ type: "status" });
+  });
+});
+
+describe("daily stats", () => {
+  it("resets on a new day and counts verdicts and sources", () => {
+    const old = { ...emptyStats("2026-11-28"), checkedToday: 9 };
+    expect(currentStats(old, "2026-11-29")).toEqual(emptyStats("2026-11-29"));
+    expect(currentStats(undefined, "2026-11-29")).toEqual(emptyStats("2026-11-29"));
+    let s = emptyStats("2026-11-29");
+    s = addResult(s, result("scam", "cloud"));
+    s = addResult(s, result("safe", "rules"));
+    s = addResult(s, result("suspicious", "on-device"));
+    expect(s).toMatchObject({ checkedToday: 3, scamsToday: 1, suspiciousToday: 1, cloud: 1, rules: 1, onDevice: 1 });
+  });
+
+  it("does not lose updates when checks finish at the same time", async () => {
+    const kv = memKV();
+    const store = new StatsStore(kv, () => "2026-11-29");
+    await Promise.all(Array.from({ length: 20 }, () => store.update((s) => addResult(s, result("scam", "cloud")))));
+    expect((kv.data[STATS_KEY] as { checkedToday: number }).checkedToday).toBe(20);
+  });
+
+  it("site toggles default to on and keep stored values", () => {
+    expect(siteToggles(undefined)).toEqual({ whatsapp: true, gmail: true });
+    expect(siteToggles({ gmail: false })).toEqual({ whatsapp: true, gmail: false });
+  });
+});
+
+describe("service worker routing", () => {
+  function deps(over: Partial<HandlerDeps> = {}) {
+    const sent: OffscreenRequest[] = [];
+    const kv = memKV();
+    const d: HandlerDeps = {
+      toOffscreen: (async (req: OffscreenRequest) => {
+        sent.push(req);
+        if (req.type === "offscreen:check") return { ok: true, result: result("scam", "cloud") };
+        if (req.type === "offscreen:status") return { ok: true, model: "downloading", cloud: { auth: true, appCheck: true } };
+        return { ok: true };
+      }) as HandlerDeps["toOffscreen"],
+      stats: new StatsStore(kv, () => "2026-11-29"),
+      sites: async () => ({ whatsapp: true, gmail: false }),
+      downloadProgress: async () => 0.4,
+      ...over,
+    };
+    return { d, sent, kv };
+  }
+
+  it("forwards checks to the offscreen document and counts them", async () => {
+    const { d, sent, kv } = deps();
+    const res = await handleRequest({ type: "check", id: "whatsapp:1", text: SCAM, site: "whatsapp" }, d);
+    expect(res.ok && res.result.verdict).toBe("scam");
+    expect(sent).toEqual([{ target: "offscreen", type: "offscreen:check", id: "whatsapp:1", text: SCAM, site: "whatsapp" }]);
+    expect(kv.data[STATS_KEY]).toMatchObject({ checkedToday: 1, scamsToday: 1, cloud: 1 });
+  });
+
+  it("refuses checks for disabled sites without touching the offscreen document", async () => {
+    const { d, sent } = deps();
+    expect(await handleRequest({ type: "check", id: "gmail:1", text: SCAM, site: "gmail" }, d)).toEqual({ ok: false, error: "site_disabled" });
+    expect(sent).toHaveLength(0);
+  });
+
+  it("does not count failed checks and turns thrown errors into {ok:false}", async () => {
+    const { d, kv } = deps({ toOffscreen: (async () => { throw new Error("boom"); }) as HandlerDeps["toOffscreen"] });
+    expect(await handleRequest({ type: "check", id: "whatsapp:2", text: SCAM, site: "whatsapp" }, d)).toEqual({ ok: false, error: "boom" });
+    expect(kv.data[STATS_KEY]).toBeUndefined();
+  });
+
+  it("'It's not a scam' is counted and makes the offscreen document forget the message", async () => {
+    const { d, sent, kv } = deps();
+    expect(await handleRequest({ type: "feedback", id: "whatsapp:1", notScam: true }, d)).toEqual({ ok: true });
+    expect(sent).toEqual([{ target: "offscreen", type: "offscreen:forget", id: "whatsapp:1" }]);
+    expect(kv.data[STATS_KEY]).toMatchObject({ markedNotScam: 1 });
+  });
+
+  it("status merges offscreen model status with stored download progress", async () => {
+    const { d } = deps();
+    expect(await handleRequest({ type: "status" }, d)).toEqual({ ok: true, model: "downloading", downloadProgress: 0.4, cloud: { auth: true, appCheck: true } });
+  });
+});
+
+describe("offscreen handler", () => {
+  const status = { modelStatus: async () => "downloading" as const, cloudStatus: async () => ({ auth: true, appCheck: true }) };
+
+  it("while Nano is downloading, checks go to the cloud masked and explain reuses the stored names", async () => {
+    const seen: string[] = [];
+    const h = createOffscreenHandler({ adapters: cloudOnlyAdapters(seen), ...status });
+    const res = await h.handle({ target: "offscreen", type: "offscreen:check", id: "whatsapp:1", text: SCAM, site: "whatsapp" });
+    if (!res.ok) throw new Error(res.error);
+    expect(res.result.source).toBe("cloud");
+    expect(res.result.sentToCloud).toBeDefined();
+    expect(res.result.sentToCloud).not.toContain(PHONE);
+    expect(JSON.stringify(res)).not.toContain("names");
+
+    const ex = await h.handle({ target: "offscreen", type: "offscreen:explain", id: "whatsapp:1" });
+    expect(ex.ok && ex.opinion.title).toBe("This is a fake BISP message.");
+    expect(seen.length).toBe(2);
+    for (const p of seen) expect(p).not.toContain(PHONE);
+  });
+
+  it("explain for an unknown or forgotten message fails cleanly", async () => {
+    const h = createOffscreenHandler({ adapters: cloudOnlyAdapters([]), ...status });
+    await h.handle({ target: "offscreen", type: "offscreen:check", id: "m", text: SCAM, site: "gmail" });
+    await h.handle({ target: "offscreen", type: "offscreen:forget", id: "m" });
+    expect(await h.handle({ target: "offscreen", type: "offscreen:explain", id: "m" })).toEqual({ ok: false, error: "unknown_message" });
+  });
+
+  it("keeps at most `capacity` messages in memory", async () => {
+    const h = createOffscreenHandler({ adapters: cloudOnlyAdapters([]), ...status, capacity: 3 });
+    for (let i = 0; i < 5; i++) await h.handle({ target: "offscreen", type: "offscreen:check", id: `m${i}`, text: SCAM, site: "whatsapp" });
+    expect(h._memorySize()).toBe(3);
+    const first: OffscreenResponseFor["offscreen:explain"] = await h.handle({ target: "offscreen", type: "offscreen:explain", id: "m0" });
+    expect(first.ok).toBe(false);
+  });
+});

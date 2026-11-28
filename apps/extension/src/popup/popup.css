@@ -1,0 +1,13 @@
+body { width: 340px; }
+.popup { padding: 14px; display: grid; gap: 10px; }
+header h1 { font-size: 20px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px; display: grid; gap: 8px; }
+.card h2 { font-size: 15px; }
+.card p { margin: 0; }
+.muted { color: var(--ink-2); font-size: 13px; }
+.counts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0; }
+.counts dt { color: var(--ink-2); font-size: 13px; }
+.counts dd { margin: 0; font: 600 24px var(--serif); }
+.bar { height: 6px; background: var(--sunk); border-radius: 3px; overflow: hidden; }
+.bar span { display: block; height: 100%; width: 0; background: var(--green); }
+label { display: flex; gap: 8px; align-items: center; }

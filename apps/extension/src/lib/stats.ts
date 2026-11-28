@@ -1,0 +1,98 @@
+// Daily counters for the popup (chrome.storage.local) and per-site toggles (chrome.storage.sync).
+// Pure functions + a tiny storage interface so the logic is unit-testable without Chrome.
+
+import type { CheckResult } from "@scamshield/core";
+import type { Site } from "./messages.ts";
+
+export interface DailyStats {
+  /** Local calendar day, YYYY-MM-DD. Counters reset when it changes. */
+  day: string;
+  checkedToday: number;
+  scamsToday: number;
+  suspiciousToday: number;
+  /** Where the checks ran. */
+  rules: number;
+  onDevice: number;
+  cloud: number;
+  /** "It's not a scam" taps. */
+  markedNotScam: number;
+}
+
+export type SiteToggles = Record<Site, boolean>;
+export const DEFAULT_SITES: SiteToggles = { whatsapp: true, gmail: true };
+
+export const STATS_KEY = "stats";
+export const SITES_KEY = "sites";
+export const DOWNLOAD_KEY = "modelDownload";
+
+export function dayKey(d: Date = new Date()): string {
+  const p = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+
+export function emptyStats(day: string): DailyStats {
+  return { day, checkedToday: 0, scamsToday: 0, suspiciousToday: 0, rules: 0, onDevice: 0, cloud: 0, markedNotScam: 0 };
+}
+
+/** Returns today's stats, starting fresh if the stored ones are from another day (or missing/corrupt). */
+export function currentStats(stored: unknown, today: string): DailyStats {
+  if (typeof stored !== "object" || stored === null || (stored as DailyStats).day !== today) return emptyStats(today);
+  return { ...emptyStats(today), ...(stored as DailyStats) };
+}
+
+export function addResult(s: DailyStats, r: Pick<CheckResult, "verdict" | "source">): DailyStats {
+  return {
+    ...s,
+    checkedToday: s.checkedToday + 1,
+    scamsToday: s.scamsToday + (r.verdict === "scam" ? 1 : 0),
+    suspiciousToday: s.suspiciousToday + (r.verdict === "suspicious" ? 1 : 0),
+    rules: s.rules + (r.source === "rules" ? 1 : 0),
+    onDevice: s.onDevice + (r.source === "on-device" ? 1 : 0),
+    cloud: s.cloud + (r.source === "cloud" ? 1 : 0),
+  };
+}
+
+export function addNotScam(s: DailyStats): DailyStats {
+  return { ...s, markedNotScam: s.markedNotScam + 1 };
+}
+
+export function siteToggles(stored: unknown): SiteToggles {
+  const t = typeof stored === "object" && stored !== null ? (stored as Partial<SiteToggles>) : {};
+  return {
+    whatsapp: typeof t.whatsapp === "boolean" ? t.whatsapp : DEFAULT_SITES.whatsapp,
+    gmail: typeof t.gmail === "boolean" ? t.gmail : DEFAULT_SITES.gmail,
+  };
+}
+
+/** The slice of chrome.storage.StorageArea we use (so tests can pass an in-memory fake). */
+export interface KV {
+  get(key: string): Promise<Record<string, unknown>>;
+  set(items: Record<string, unknown>): Promise<void>;
+}
+
+/**
+ * Serialised read-modify-write of the daily counters. Checks finish concurrently; without the queue two
+ * updates could read the same old value and one count would be lost.
+ */
+export class StatsStore {
+  private queue: Promise<unknown> = Promise.resolve();
+  constructor(private kv: KV, private today: () => string = () => dayKey()) {}
+
+  read(): Promise<DailyStats> {
+    return this.enqueue(async () => currentStats((await this.kv.get(STATS_KEY))[STATS_KEY], this.today()));
+  }
+
+  update(fn: (s: DailyStats) => DailyStats): Promise<DailyStats> {
+    return this.enqueue(async () => {
+      const next = fn(currentStats((await this.kv.get(STATS_KEY))[STATS_KEY], this.today()));
+      await this.kv.set({ [STATS_KEY]: next });
+      return next;
+    });
+  }
+
+  private enqueue<T>(job: () => Promise<T>): Promise<T> {
+    const p = this.queue.then(job, job);
+    this.queue = p.catch(() => undefined);
+    return p;
+  }
+}
