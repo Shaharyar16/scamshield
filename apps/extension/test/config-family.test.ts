@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { CheckResult, ModelAdapters } from "@scamshield/core";
+import { PROMPT_VERSION, type CheckResult, type ModelAdapters } from "@scamshield/core";
 import TEMPLATE from "../../../remoteconfig.template.json?raw";
 import { handleRequest, RC_KEY, type HandlerDeps } from "../src/background/handler.ts";
 import { ALERT_LOG_KEY, ALERT_QUEUE_KEY, FAMILY_KEY, mayAlert, pruneQueue } from "../src/lib/family.ts";
@@ -37,7 +37,7 @@ describe("Remote Config values", () => {
     expect(parse({ scam_keywords_extra: "not json" }).scamKeywordsExtra).toEqual([]);
     expect(parse({ cloud_escalation_enabled: "FALSE" }).cloudEscalationEnabled).toBe(false);
     expect(parse({ prompt_version: "v2" }).promptVersion).toBe("v2");
-    expect(parse({ prompt_version: "latest" }).promptVersion).toBe("v4");
+    expect(parse({ prompt_version: "latest" }).promptVersion).toBe(PROMPT_VERSION);
     expect(checkOptionsFrom(parse({ scam_keywords_extra: '["sim block"]', escalation_threshold: "0.95" }))).toEqual({ escalationThreshold: 0.95, cloudEscalationEnabled: true, extraKeywords: ["sim block"] });
   });
 

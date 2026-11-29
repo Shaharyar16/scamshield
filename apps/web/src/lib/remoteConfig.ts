@@ -27,7 +27,7 @@ export const REMOTE_DEFAULTS: Record<RemoteKey, string> = {
   escalation_threshold: "0.6",
   cloud_escalation_enabled: "true",
   scam_keywords_extra: "[]",
-  prompt_version: "v4",
+  prompt_version: PROMPT_VERSION,
   community_enabled: "true",
   cloud_model_fast: LITE_MODEL,
   cloud_model_deep: LITE_MODEL,

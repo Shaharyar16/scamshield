@@ -1,3 +1,4 @@
+import { PROMPT_VERSION } from "@scamshield/core";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
@@ -25,7 +26,7 @@ describe("Remote Config", () => {
 
   it("falls back to defaults on invalid values and never throws", () => {
     const v = parse({ escalation_threshold: "abc", scam_keywords_extra: "not json", prompt_version: "latest", cloud_escalation_enabled: "maybe" });
-    expect(v).toMatchObject({ escalationThreshold: 0.6, cloudEscalationEnabled: true, scamKeywordsExtra: [], promptVersion: "v4", communityEnabled: true });
+    expect(v).toMatchObject({ escalationThreshold: 0.6, cloudEscalationEnabled: true, scamKeywordsExtra: [], promptVersion: PROMPT_VERSION, communityEnabled: true });
     expect(parse({ cloud_model_deep: "not a model" }).cloudModelDeep).toBe("gemini-3.5-flash-lite");
     expect(parse({ cloud_model_deep: "gemini-3.5-flash" }).cloudModelDeep).toBe("gemini-3.5-flash");
     expect(parse({ escalation_threshold: "1.5" }).escalationThreshold).toBe(0.6);

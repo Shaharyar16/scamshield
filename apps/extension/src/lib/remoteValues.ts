@@ -1,7 +1,7 @@
 // Remote Config parsing (remote-config.md section 4). Pure. Core has no config.ts yet, so the extension keeps
 // this copy of the spec's rules; swap to core's parseRemoteValues when it lands.
 
-import type { CheckOptions } from "@scamshield/core";
+import { PROMPT_VERSION as CORE_PROMPT_VERSION, type CheckOptions } from "@scamshield/core";
 import { DEFAULT_CLOUD_MODEL, type CloudModels } from "./cloudModels.ts";
 import { REMOTE_KEYS, type RemoteKey, type RemoteSnapshot, type RemoteValues } from "./messages.ts";
 
@@ -12,14 +12,14 @@ export const REMOTE_DEFAULTS: Record<RemoteKey, string> = {
   escalation_threshold: "0.6",
   cloud_escalation_enabled: "true",
   scam_keywords_extra: "[]",
-  prompt_version: "v4",
+  prompt_version: CORE_PROMPT_VERSION,
   community_enabled: "true",
   cloud_model_fast: DEFAULT_CLOUD_MODEL,
   cloud_model_deep: DEFAULT_CLOUD_MODEL,
 };
 
 /** The only prompt set this build has. */
-export const PROMPT_VERSION = "v4";
+export const PROMPT_VERSION = CORE_PROMPT_VERSION;
 
 /** A Gemini model id such as gemini-3.5-flash-lite; anything else falls back to the default. */
 const modelName = (x: string) => (/^gemini-[a-z0-9][a-z0-9.-]{0,58}$/.test(x.trim()) ? x.trim() : DEFAULT_CLOUD_MODEL);
@@ -43,7 +43,7 @@ export function parseRemoteValues(get: (key: RemoteKey) => string): RemoteValues
     escalationThreshold: Number.isFinite(t) && t >= 0 && t <= 1 && get("escalation_threshold").trim() !== "" ? t : 0.6,
     cloudEscalationEnabled: bool(get("cloud_escalation_enabled"), true),
     scamKeywordsExtra: keywords,
-    promptVersion: /^v\d+$/.test(pv) ? pv : "v4",
+    promptVersion: /^v\d+$/.test(pv) ? pv : CORE_PROMPT_VERSION,
     communityEnabled: bool(get("community_enabled"), true),
     cloudModelFast: modelName(get("cloud_model_fast")),
     cloudModelDeep: modelName(get("cloud_model_deep")),
