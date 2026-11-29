@@ -19,7 +19,6 @@
 .answer .head{display:flex;align-items:center;justify-content:space-between;gap:0.75rem}
 .answer h2{font-size:1.875rem;margin-top:1.125rem;max-width:32.5rem}
 .answer h2:focus{outline:none}
-.answer h2:focus-visible{outline:2px solid var(--ink);outline-offset:4px;border-radius:0.25rem}
 .answer p{font-size:1rem;color:var(--ink-2);margin-top:0.625rem;max-width:37.5rem}
 .answer h3{font-family:var(--sans);font-size:1rem;font-weight:600;letter-spacing:0;margin-top:1.625rem}
 .answer .answered{font-size:0.8438rem;margin-top:0.625rem}
@@ -27,8 +26,9 @@
 ol.steps{list-style:none;margin-top:0.625rem;counter-reset:s}
 ol.steps li{counter-increment:s;display:grid;grid-template-columns:2.125rem 1fr;padding:0.5625rem 0;font-size:0.9688rem;border-top:1px solid var(--line)}
 ol.steps li::before{content:counter(s);width:1.5rem;height:1.5rem;border-radius:50%;background:var(--ink);color:#fff;font-size:0.8125rem;font-weight:600;display:grid;place-items:center;margin-top:1px}
-.report-rows{list-style:none;margin-top:0.625rem}
-.report-rows li{padding:0.5625rem 0;border-top:1px solid var(--line);font-size:0.9688rem}
+.report-rows{list-style:disc;margin-top:0.5rem;padding-left:1.25rem}
+.report-rows li{padding:0.25rem 0;font-size:0.9688rem;color:var(--ink-2)}
+.report-rows li::marker{color:var(--ink-3)}
 .report{display:flex;gap:0.625rem;margin-top:1rem;flex-wrap:wrap}
 .foot{margin-top:1.875rem;font-size:0.8438rem;color:var(--ink-2);border-top:1px solid var(--line);padding-top:0.875rem}
 
@@ -45,7 +45,8 @@ ol.steps li::before{content:counter(s);width:1.5rem;height:1.5rem;border-radius:
   .explain-grid{grid-template-columns:minmax(0,32.5rem) minmax(0,1fr);column-gap:3rem}
 }
 @media (max-width:1000px){
-  .explain-grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "answer" "boxes";row-gap:1.5rem}
+  /* Stacked: the h1 says "What we sent…", so the two boxes come straight after it, then the answer (QA4-P2-06). */
+  .explain-grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "boxes" "answer";row-gap:1.5rem}
   .explain-grid > .answer{max-width:45rem}
 }
 @media (max-width:760px){

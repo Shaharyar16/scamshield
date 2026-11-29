@@ -19,7 +19,16 @@ import {
   screenshotLogEntry,
   type ImageModelStatus,
 } from "../../lib/screenshotCheck";
-import { onDeviceImageStatus } from "../../lib/onDevice";
+import { onDeviceImageStatus, onDeviceStatus } from "../../lib/onDevice";
+
+/**
+ * Image status without a needless Prompt API call: every availability() call on a browser without Gemini Nano logs
+ * "Unable to create a text session…" (QA4-P2-10). onDeviceStatus() is cached once "unavailable", so ask it first.
+ */
+async function imageModelStatus(): Promise<ImageModelStatus> {
+  if ((await onDeviceStatus()) === "unavailable") return "unavailable";
+  return onDeviceImageStatus();
+}
 import { formatLatency } from "../../lib/verdictLabels";
 import "./screenshot.css";
 
@@ -30,7 +39,7 @@ const PROBLEM_COPY: Record<FileProblem | "paste_blocked" | "decode", string> = {
   decode: "We couldn’t open that picture. Try another screenshot.",
 };
 
-type Phase = "empty" | "preparing" | "checking" | "result" | "not-ready" | "error";
+type Phase = "empty" | "preparing" | "checking" | "result" | "not-ready" | "timeout" | "error";
 
 export interface ScreenshotCheckProps {
   /** A file dropped or pasted on the text view, to check right away. */
@@ -94,7 +103,7 @@ export function ScreenshotCheck({ initialFile, onTypeInstead }: ScreenshotCheckP
   useEffect(() => {
     let live = true;
     const forced = simulatedStatus();
-    void (forced ? Promise.resolve(forced) : onDeviceImageStatus()).then((st) => live && setImageModel(st));
+    void (forced ? Promise.resolve(forced) : imageModelStatus()).then((st) => live && setImageModel(st));
     return () => {
       live = false;
     };
@@ -114,7 +123,7 @@ export function ScreenshotCheck({ initialFile, onTypeInstead }: ScreenshotCheckP
     const fb = await import("../../lib/firebase");
     const forced = simulatedStatus();
     const out = await runScreenshotCheck(img, {
-      imageStatus: forced ? async () => forced : fb.onDeviceImageStatus,
+      imageStatus: forced ? async () => forced : imageModelStatus,
       check: (i) => {
         const fake = simulatedResult();
         const adapters = fake ? { ...fb.adapters, isOnDeviceImageAvailable: async () => true, runOnDeviceImage: async () => ({ text: fake }) } : fb.adapters;
@@ -130,6 +139,8 @@ export function ScreenshotCheck({ initialFile, onTypeInstead }: ScreenshotCheckP
         .then((h) => h.saveCheck(screenshotHistoryRecord(out.result)))
         .catch((e) => console.warn("Could not save to history", e));
       requestAnimationFrame(() => headingRef.current?.focus());
+    } else if (out.kind === "timeout") {
+      setPhase("timeout");
     } else if (out.kind === "not-ready") {
       setNotReady(out.status);
       setPhase("not-ready");
@@ -209,7 +220,7 @@ export function ScreenshotCheck({ initialFile, onTypeInstead }: ScreenshotCheckP
     // The status may still be loading when the button is pressed: ask first, so a browser without Gemini Nano gets
     // the recorded example rather than "this laptop can't check screenshots".
     const forced = simulatedStatus();
-    const st = imageModel ?? (forced ? forced : await onDeviceImageStatus());
+    const st = imageModel ?? (forced ? forced : await imageModelStatus());
     if (st === "unavailable") {
       setLoadingExample(false);
       showExample();
@@ -423,12 +434,36 @@ export function ScreenshotCheck({ initialFile, onTypeInstead }: ScreenshotCheckP
             />
           )}
 
-          {phase === "error" && (
-            <div className="shot-error">
-              <p>We couldn&rsquo;t read this screenshot. Try a clearer screenshot, or type what it says instead.</p>
+          {phase === "timeout" && (
+            <div className="shot-state" role="status">
+              {/* Gemini Nano is on this laptop; it was just slow. Not "this laptop can't check screenshots". */}
+              <h2>Gemini Nano took too long on this laptop</h2>
+              <p>Nothing was sent anywhere. The first check after Chrome starts is often the slowest, so trying again may be quicker.</p>
               <div className="shot-acts">
                 <Button size="sm" icon={<RetryIcon />} onClick={() => image && void run(image)}>
                   Try again
+                </Button>
+                <Button variant="ghost" size="sm" onClick={onTypeInstead}>
+                  Type it instead
+                </Button>
+              </div>
+              <Advice />
+            </div>
+          )}
+
+          {phase === "error" && (
+            <div className="shot-error">
+              {/* The check failed, not the picture (bad pictures get their own message): don't blame the image (QA4-P0-01). */}
+              <p>
+                We couldn&rsquo;t check this screenshot on this laptop. Nothing was sent anywhere. Try again, see the example
+                result, or type what the screenshot says instead.
+              </p>
+              <div className="shot-acts">
+                <Button size="sm" icon={<RetryIcon />} onClick={() => image && void run(image)}>
+                  Try again
+                </Button>
+                <Button variant="ghost" size="sm" onClick={showExample}>
+                  See the example result
                 </Button>
                 <Button variant="ghost" size="sm" onClick={onTypeInstead}>
                   Type it instead

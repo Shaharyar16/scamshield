@@ -18,10 +18,20 @@ export default defineConfig({
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
   },
-  webServer: {
-    command: "pnpm dev:web",
-    url: "http://localhost:5173",
-    reuseExistingServer: true,
-    timeout: 120_000,
-  },
+  webServer: [
+    {
+      command: "pnpm dev:web",
+      url: "http://localhost:5173",
+      reuseExistingServer: true,
+      timeout: 120_000,
+    },
+    {
+      // Production build for e2e/prod-csp.spec.ts (the production CSP is injected there). Builds fresh each run
+      // unless a preview is already listening on 4173.
+      command: "pnpm --filter @scamshield/web exec vite build && pnpm --filter @scamshield/web exec vite preview --port 4173 --strictPort",
+      url: "http://localhost:4173",
+      reuseExistingServer: true,
+      timeout: 180_000,
+    },
+  ],
 });

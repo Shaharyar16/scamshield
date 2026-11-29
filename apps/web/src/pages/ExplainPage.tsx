@@ -15,7 +15,7 @@ import { useCheckSession, useElapsed, useOnline } from "../hooks/useCheckSession
 import { startOpinion, type CheckSession } from "../lib/checkSession";
 import { useConfig } from "../lib/config";
 import { markHistoryReported } from "../lib/reports";
-import { CATEGORY_LABEL, VERDICT_STAMP, formatLatency, formatSwapFooter, nextStepFor } from "../lib/verdictLabels";
+import { CATEGORY_LABEL, VERDICT_STAMP, formatLatency, formatSwapFooter, nextStepFor, reportStepsFor } from "../lib/verdictLabels";
 import { curly } from "../components/VerdictSlip";
 import "./explain.css";
 
@@ -26,14 +26,6 @@ const STEPS_HEADING: Record<Verdict, string> = {
   safe: "Good to know",
 };
 
-/**
- * Model "report it" rows are generic (from the prompt's examples). Drop ones about "the number" when the message
- * had no phone or account number (QA3-P2-04).
- */
-function relevantReportRows(rows: readonly string[], counts: Record<string, number | undefined>): string[] {
-  const hasNumber = !!(counts.PHONE || counts.ACCOUNT || counts.IBAN || counts.CARD);
-  return rows.filter((r) => hasNumber || !/\bnumber\b/i.test(r));
-}
 
 const BackLink = () => (
   <Link to="/check" className="back-link">
@@ -267,7 +259,7 @@ function AnswerCard({
         <h2>Send the masked copy to Gemini?</h2>
         <p>
           We check with you before using the cloud (<Link to="/privacy">change this in Privacy</Link>). Gemini will only see the
-          blue version on the left: names and numbers stay on this laptop.
+          blue, masked version: names and numbers stay on this laptop.
         </p>
         {residual.length > 0 && <ResidualNames words={residual} hidden={hidden} onToggle={onToggleHide} />}
         <div className="report">
@@ -337,7 +329,7 @@ function AnswerCard({
             ? "Gemini in the cloud has hit its daily limit. The check on this laptop still works."
             : e === "busy"
             ? "Gemini in the cloud is busy right now. The check on this laptop still works. Please try again in a minute."
-            : "Only the masked text on the left was sent. Please try again in a moment."}
+            : "Only the masked text in the blue box was sent. Please try again in a moment."}
         </p>
         {/* QA1-P0-04: never end on the error alone. The laptop's verdict and its next step still stand. */}
         {first.verdict !== "safe" && (
@@ -424,7 +416,8 @@ function Answer({
     (linkOnly
       ? "Only the link was shortened to its website name. The message had no names or numbers to hide."
       : "This message had no names or numbers, so it was sent as it is.");
-  const reportRows = relevantReportRows(op.reportTo, counts);
+  // Hand-written, generic rows by kind of scam; the model's reportTo list is ignored (QA4-P2-05).
+  const reportRows = reportStepsFor(op.category);
   const differs = op.verdict !== firstVerdict;
   return (
     <article className="answer-ready">
@@ -461,7 +454,7 @@ function Answer({
       {op.verdict !== "safe" && (reportRows.length > 0 || onShare) && (
         <>
           <h3>Report it</h3>
-          {/* Model output: plain text rows only, never links. */}
+          {/* Our own generic wording, plain text, never links. */}
           {reportRows.length > 0 && (
             <ul className="report-rows">
               {reportRows.map((r, i) => (

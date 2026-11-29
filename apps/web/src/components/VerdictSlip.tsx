@@ -74,7 +74,10 @@ export function VerdictSlip({
         {heading}
       </h2>
       {/* Rules-only scores are rough: no "how sure" meter for them. */}
-      {!isSafe && result.source !== "rules" && <Meter value={result.confidence} tone={stamp.tone} />}
+      {!isSafe && result.source !== "rules" && (
+        // A "Check first" result never reads "Very sure": that sounds like a sure scam (QA4-P1-01).
+        <Meter value={result.confidence} tone={stamp.tone} valueLabel={result.verdict === "suspicious" ? "Not sure, check first" : undefined} />
+      )}
       {notice}
       {numbered.length > 0 ? (
         <ol className="flags" aria-label="Warning signs">

@@ -87,5 +87,66 @@ export async function startS04FromLanding(page: Page) {
   await tryBox.fill(S04.text);
   await page.getByRole("button", { name: "Check this message" }).click();
   await expect(page).toHaveURL(/\/check$/);
-  await expect(page.getByRole("img", { name: /Verdict: Scam\. Quick look/ })).toBeVisible();
+  await expect(page.getByRole("img", { name: /Verdict: Scam\. Quick check/ })).toBeVisible();
+}
+
+/**
+ * A fake Gemini Nano (Prompt API) that is "available" and answers every prompt with `answer`. It records what each
+ * prompt received, including whether image parts arrived decoded: the Firebase AI Logic SDK turns inlineData into an
+ * ImageBitmap via fetch("data:…"), which the production CSP must allow (QA4-P0-01). Never talks to any network.
+ */
+export async function fakeNano(page: Page, answer: unknown) {
+  await page.addInitScript((text: string) => {
+    const w = window as unknown as { __nano: { prompts: number; images: number }; LanguageModel: unknown };
+    w.__nano = { prompts: 0, images: 0 };
+    const session = {
+      async prompt(messages: Array<{ content: Array<{ type: string; value: unknown }> }>) {
+        w.__nano.prompts++;
+        for (const m of Array.isArray(messages) ? messages : []) {
+          for (const c of Array.isArray(m?.content) ? m.content : []) if (c?.type === "image" && (c.value instanceof ImageBitmap || c.value instanceof Blob)) w.__nano.images++;
+        }
+        return text;
+      },
+      promptStreaming() {
+        return new ReadableStream({ start: (c) => (c.enqueue(text), c.close()) });
+      },
+      append: async () => undefined,
+      destroy() {},
+    };
+    const LanguageModel = {
+      availability: async () => "available",
+      create: async () => session,
+      params: async () => ({ defaultTopK: 3, maxTopK: 8, defaultTemperature: 1, maxTemperature: 2 }),
+    };
+    Object.defineProperty(window, "LanguageModel", { value: LanguageModel, configurable: true, writable: true });
+  }, JSON.stringify(answer));
+}
+
+/** The production Content-Security-Policy, read from firebase.json (so a CSP change is tested as it ships). */
+export function productionCsp(): string {
+  const cfg = JSON.parse(readFileSync(resolve(process.cwd(), "firebase.json"), "utf8")) as {
+    hosting: { headers: Array<{ source: string; headers: Array<{ key: string; value: string }> }> };
+  };
+  const all = cfg.hosting.headers.find((h) => h.source === "**")?.headers ?? [];
+  const csp = all.find((h) => h.key.toLowerCase() === "content-security-policy")?.value;
+  if (!csp) throw new Error("No Content-Security-Policy in firebase.json");
+  return csp;
+}
+
+/** Serve every HTML document with the production CSP header, and collect CSP violations reported by the page. */
+export async function enforceProductionCsp(page: Page): Promise<string[]> {
+  const csp = productionCsp();
+  const violations: string[] = [];
+  page.on("console", (m) => {
+    if (/Content Security Policy|violates the following/i.test(m.text())) violations.push(m.text());
+  });
+  await page.addInitScript(() => {
+    document.addEventListener("securitypolicyviolation", (e) => console.error(`Content Security Policy violation: ${e.violatedDirective} ${e.blockedURI}`));
+  });
+  await page.route("**/*", async (route) => {
+    if (route.request().resourceType() !== "document") return route.fallback();
+    const res = await route.fetch();
+    await route.fulfill({ response: res, headers: { ...res.headers(), "content-security-policy": csp } });
+  });
+  return violations;
 }

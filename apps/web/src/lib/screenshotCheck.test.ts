@@ -88,4 +88,14 @@ describe("image preparation (pure parts)", () => {
     expect(fileProblem({ type: "image/gif", size: 10 })).toBe("wrong_type");
     expect(fileProblem({ type: "image/png", size: MAX_BYTES + 1 })).toBe("too_large");
   });
+
+  it("reports a Gemini Nano timeout as a timeout, not as 'this laptop can't'", async () => {
+    const out = await runScreenshotCheck(IMAGE, {
+      imageStatus: async () => "available",
+      check: async () => {
+        throw new ScreenshotUnavailable("timeout");
+      },
+    });
+    expect(out).toEqual({ kind: "timeout" });
+  });
 });

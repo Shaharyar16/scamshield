@@ -823,7 +823,7 @@ None found in this part. The privacy invariant held everywhere I could observe:
     3. For a suspicious verdict, use a softer title ("Check this link first").
   - **Files:** `packages/core/src/router.ts` (`calibrateVerdict`), `packages/core/src/heuristics.ts` (link signals), `apps/extension/src/lib/labels.ts:13`.
   - **Evidence:** `qa4-ext-chat-share-ordinary-1280.png`, `qa4-ext-chat-links-75s-1280.png`.
-- [ ] **QA4-P1-04: No-Nano tour, step 2 copy points at a button that isn't there** (web-pages)
+- [x] **QA4-P1-04: No-Nano tour, step 2 copy points at a button that isn't there** (web-pages)
   - **Repro:**
     1. In the MCP (no-Nano) context, open `/judges`.
     2. Click "Check the example message".
@@ -837,7 +837,7 @@ None found in this part. The privacy invariant held everywhere I could observe:
 
 ### P2: polish
 
-- [ ] **QA4-P2-01 (web): heading focus rings are back on keyboard activation.**
+- [x] **QA4-P2-01 (web): heading focus rings are back on keyboard activation.**
   - The global `:is(h1,h2,h3)[tabindex="-1"]:focus{outline:none}` (app.css:14) is overridden by later rules that reinstate the ring:
     - `.slip h2:focus-visible` (components.css:81);
     - `.answer h2:focus-visible` (explain.css:22);
@@ -845,7 +845,7 @@ None found in this part. The privacy invariant held everywhere I could observe:
   - After Enter on "Send it and explain", or on "Try it with our example screenshot", a 2px box hugs the explain title and the screenshot verdict. This repeats the QA3-P2-01 judgement.
   - **Fix:** delete those three `:focus-visible` rules.
   - **Evidence:** `qa4-judges-s2-explain-1280.png`, `qa4-judges-s2-explain-390.png`, `qa4-screenshot-nonano-example-390.png`.
-- [ ] **QA4-P2-02 (web): "It's not a scam" drops to its own line at 1280 on Check-first results.**
+- [x] **QA4-P2-02 (web): "It's not a scam" drops to its own line at 1280 on Check-first results.**
   - With the longer "Report this message" label, the third action wraps under the first two and sits indented and alone.
   - **Fix:** let the row wrap with `gap` and `justify-content: flex-start`, or put the text button at the end of the row.
   - **Evidence:** `qa4-check-nano-s03-1280.png`. File: `VerdictSlip.tsx` / components.css.
@@ -858,13 +858,13 @@ None found in this part. The privacy invariant held everywhere I could observe:
   - Flag 1 "Asks for a fee to release a parcel." underlines "parcel is held".
   - Flag 2 "Asks you to send money." underlines "Pay Rs 1,450".
   - **Fix:** take the `fee_to_release` quote from the pay phrase ("Pay Rs 1,450 … to release it"). File: `packages/core/src/heuristics.ts`.
-- [ ] **QA4-P2-05 (web, core): the cloud answer's "Report it" list is model-written.**
+- [x] **QA4-P2-05 (web, core): the cloud answer's "Report it" list is model-written.**
   - It shows "Complain to FIA cybercrime wing", "Notify local authorities…" and "Report the number to your mobile network operator".
   - CLAUDE.md says not to invent facts in UI copy. Agency names and remits change, and a wrong one is the kind of detail a judge from Pakistan will notice.
   - The rows also look like plain text, not actions.
   - **Fix:** map `reportTo` to a fixed, generic client-side list per category (for example "Report the number to PTA", "Tell your bank or wallet using the number on your card"). Show it as a plain list with no row lines, or drop it.
   - Files: `apps/web/src/pages/ExplainPage.tsx`, `packages/core/src/prompts.ts`.
-- [ ] **QA4-P2-06 (web): explain-page copy at phone width.**
+- [x] **QA4-P2-06 (web): explain-page copy at phone width.**
   - The ask panel says "Gemini will only see the blue version **on the left**". At 390 the boxes are stacked.
   - Also at 390, the h1 "What we sent for a second opinion" sits above Gemini's answer, and the "what was sent" boxes come only after it.
   - **Fix:** say "the blue version" (or "below" or "beside", depending on the breakpoint). At 390, show the two boxes first, or retitle the h1 "Second opinion". File: `ExplainPage.tsx:270`.
@@ -882,7 +882,7 @@ None found in this part. The privacy invariant held everywhere I could observe:
   - "Check first" rows carry an extra small "Check first" eyebrow above the title, and "Warning signs found" is a generic title. Scam rows have neither.
   - **Fix:** drop the eyebrow (the stamp already says it), and use the category label as the title.
   - **Evidence:** `qa4-history-1280.png`.
-- [ ] **QA4-P2-09 (web): small wording mismatches.**
+- [x] **QA4-P2-09 (web): small wording mismatches.**
   - The quick-look stamp says "Quick look" on scams but "Quick check" on the safe result; the source tag says "Quick check, no AI". Pick one term.
   - /judges step 3 renders "( `ONLY_ON_DEVICE` , `PREFER_ON_DEVICE` or `ONLY_IN_CLOUD` )" with spaces inside the parentheses, from the code-chip padding (`qa4-judges-nano-1280.png`).
 - [ ] **QA4-P2-10 (web, no Nano): console warning on the no-Nano path.**

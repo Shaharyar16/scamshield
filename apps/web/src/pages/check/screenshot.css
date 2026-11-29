@@ -34,7 +34,6 @@
 .shot-side .verdict .stamp .big{white-space:normal;width:min-content;text-align:center;line-height:1.05} /* 06-screenshot: "Check first" sets on two lines */
 .shot-side .verdict h2{font-size:1.5rem;max-width:22.5rem}
 .shot-side .verdict h2:focus{outline:none}
-.shot-side .verdict h2:focus-visible{outline:2px solid var(--ink);outline-offset:4px;border-radius:0.25rem}
 .shot-side .find{list-style:none;margin-top:1.625rem;border-top:1px solid var(--line);max-width:40rem}
 .shot-side .find li{display:grid;grid-template-columns:2.5rem 1fr;padding:0.8125rem 0;border-bottom:1px solid var(--line);font-size:0.9688rem}
 .shot-side .find li>b{width:1.5rem;height:1.5rem;border-radius:50%;background:var(--amber-ink);color:#fff;font-size:0.7812rem;display:grid;place-items:center}

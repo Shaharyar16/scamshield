@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { curly } from "../components/VerdictSlip";
-import { DEFAULT_NEXT_STEP, NEXT_STEP_BY_CATEGORY, headlineFor, reportLabel } from "./verdictLabels";
+import { DEFAULT_NEXT_STEP, NEXT_STEP_BY_CATEGORY, SIGNAL_LABEL, headlineFor, reportLabel, signalLabels } from "./verdictLabels";
 
 describe("one plain next step (QA3-P1-03)", () => {
   it("heads a scam with the hand-written step for its category, not the model's advice", () => {
@@ -28,5 +28,10 @@ describe("one plain next step (QA3-P1-03)", () => {
 
   it("curls apostrophes inside words only", () => {
     expect(curly("Don't call, I can't talk 'now'")).toBe("Don’t call, I can’t talk 'now'");
+  });
+
+  it("never labels a low-risk link as a warning sign", () => {
+    expect(signalLabels(["low_risk_link"])).toEqual([]);
+    expect(signalLabels(["low_risk_link", "urgency"])).toEqual([SIGNAL_LABEL.urgency]);
   });
 });

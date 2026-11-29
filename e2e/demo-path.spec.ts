@@ -33,9 +33,9 @@ test("demo path: landing → check → second opinion → history → community 
 
   // ---- /check: the instant quick look (no AI, nothing sent) ----
   await expect(page).toHaveURL(/\/check$/);
-  const quickStamp = page.getByRole("img", { name: /Verdict: Scam\. Quick look/ });
+  const quickStamp = page.getByRole("img", { name: /Verdict: Scam\. Quick check/ });
   await expect(quickStamp).toBeVisible();
-  await expect(page.getByText("Quick look, no AI").first()).toBeVisible();
+  await expect(page.getByText("Quick check, no AI").first()).toBeVisible();
   await expect(page.getByText(/0 bytes/).first()).toBeVisible();
   expect(calls.length, "the quick look must not call the cloud").toBe(0);
 
@@ -153,7 +153,7 @@ test("the judges tour starts the example check without sending anything", async 
   await page.getByRole("button", { name: "Check the example message" }).click();
   await expect(page).toHaveURL(/\/check$/);
   // Without Nano, "ask before cloud" is on by default: the quick look, with numbered red flags, and nothing sent.
-  await expect(page.getByRole("img", { name: /Verdict: Scam\. Quick look/ })).toBeVisible();
+  await expect(page.getByRole("img", { name: /Verdict: Scam\. Quick check/ })).toBeVisible();
   await expect(page.locator("mark.flag").first()).toBeVisible();
   await page.waitForTimeout(1000);
   expect(calls).toEqual([]);

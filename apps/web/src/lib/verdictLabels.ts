@@ -160,7 +160,7 @@ export function utf8Bytes(s: string): number {
   return new TextEncoder().encode(s).length;
 }
 
-const LINK_SIGNALS = new Set(["has_link", "short_link", "suspicious_domain", "lookalike_domain"]);
+const LINK_SIGNALS = new Set(["has_link", "low_risk_link", "short_link", "suspicious_domain", "lookalike_domain"]);
 
 /**
  * The slip's headline: exactly one plain, hand-written next step for scam / check-first results (QA3-P1-03),
@@ -178,4 +178,25 @@ export function headlineFor(r: Pick<CheckResult, "verdict" | "category" | "advic
 /** Report button label: a "Check first" result isn't called a scam (QA3-P2-06). */
 export function reportLabel(verdict: Verdict): string {
   return verdict === "scam" ? "Report this scam" : "Report this message";
+}
+
+const REPORT_PTA = "Report the sender’s number to PTA if it came by SMS or WhatsApp.";
+const REPORT_BANK = "Call your bank or wallet on the helpline printed on your card.";
+const REPORT_BLOCK = "Block the sender.";
+
+/**
+ * "Report it" rows on the second opinion (QA4-P2-05): hand-written and generic per category. The model's own
+ * `reportTo` list is ignored, because it names agencies and remits we can't check (no invented facts in UI copy).
+ */
+export const REPORT_STEPS_BY_CATEGORY: Partial<Record<ScamCategory, string[]>> = {
+  account_blocked: [REPORT_BANK, REPORT_PTA],
+  phishing_link: [REPORT_BANK, REPORT_PTA],
+  fake_prize: [REPORT_PTA, "If you shared a code or your CNIC, call your bank or wallet on the number printed on your card."],
+  family_emergency: [REPORT_PTA, "Tell your family about the message, so they don’t fall for it either."],
+  fake_payment: ["Tell the marketplace or app where you listed the item.", REPORT_PTA],
+  fake_job: ["Report the advert on the site or app where you saw it.", REPORT_PTA],
+};
+
+export function reportStepsFor(category: ScamCategory): string[] {
+  return REPORT_STEPS_BY_CATEGORY[category] ?? [REPORT_PTA, REPORT_BLOCK];
 }

@@ -15,6 +15,8 @@ export type ImageModelStatus = "available" | "downloadable" | "downloading" | "u
 export type ScreenshotOutcome =
   | { kind: "result"; result: ScreenshotResult }
   | { kind: "not-ready"; status: Exclude<ImageModelStatus, "available"> }
+  /** Gemini Nano is there but didn't answer in time. Not "this laptop can't" (QA4 follow-up). */
+  | { kind: "timeout" }
   | { kind: "error"; message: string };
 
 export interface ScreenshotDeps {
@@ -30,6 +32,7 @@ export async function runScreenshotCheck(image: ImageInput, deps: ScreenshotDeps
     return { kind: "result", result: await deps.check(image) };
   } catch (e) {
     if (e instanceof ScreenshotUnavailable) {
+      if (e.reason === "timeout") return { kind: "timeout" };
       const again = await deps.imageStatus().catch(() => "unavailable" as const);
       return { kind: "not-ready", status: again === "available" ? "unavailable" : again };
     }

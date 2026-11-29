@@ -27,3 +27,8 @@ The page itself sends nothing. Step 1 runs the normal check, so ask-before-cloud
 - Screenshots: `docs/screenshots/judges-1440.png` and `judges-390.png`.
 - Tests: an axe case in `e2e/a11y.spec.ts` (at 1280 and 390), and a demo-path test that goes landing link → /judges → "Check the example message" → quick look with numbered flags and 0 cloud calls.
 - QA round 3 (2026-11-29): the tour example is now s04 "Family emergency" (a name, a phone and an account to mask), so step 2 shows yellow and blue. Step 1 is titled "Check a scam". The status line uses the chip's words ("Gemini Nano is not on this laptop…"). At 390 a one-line Nano status sits under the header. The h1 uses a non-breaking hyphen ("2‑minute"). The family example "shows made-up alerts".
+- QA round 4 (2026-11-29):
+  - Step 2 depends on Nano status. Without Nano it says to press "Open the second opinion" (or "Check with Gemini in the cloud", then "Explain in detail").
+  - Step 3 has no stray spaces inside the parentheses.
+  - "Quick check" wording.
+  - e2e/prod-csp.spec.ts loads /judges and runs the example check under the production CSP.

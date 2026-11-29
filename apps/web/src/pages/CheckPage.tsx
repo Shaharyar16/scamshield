@@ -1,4 +1,4 @@
-// /check: paste a message, get an instant quick look, then the Gemini Nano verdict (or a masked cloud check).
+// /check: paste a message, get an instant quick check, then the Gemini Nano verdict (or a masked cloud check).
 // Spec: docs/features/check-message.md. Design: docs/design/02-scan.html.
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode, type Ref } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
@@ -442,8 +442,8 @@ function LiveSummary({ view }: { view: ReturnType<typeof deriveView> }) {
     const r = view.result;
     const st = stampFor(r.verdict, r.confidence);
     const quick = r.source === "rules" || view.quickOnly;
-    if (notCheckedYet(r, view.quickOnly)) text = "Not checked yet. The quick look found no obvious warning signs.";
-    else text = `Result: ${st.big}, ${quick ? "quick look" : st.small.toLowerCase()}. ${headlineFor(r)}`;
+    if (notCheckedYet(r, view.quickOnly)) text = "Not checked yet. The quick check found no obvious warning signs.";
+    else text = `Result: ${st.big}, ${quick ? "quick check" : st.small.toLowerCase()}. ${headlineFor(r)}`;
   } else if (view.kind === "model-error" || view.kind === "error") text = "The check didn’t finish.";
   else if (view.kind === "privacy") text = "We stopped this check to protect your privacy.";
   return (
@@ -464,9 +464,9 @@ function EmptySlip({ noNano }: { noNano: boolean }) {
             1
           </span>
           <div>
-            <b>A quick look</b>
+            <b>A quick check</b>
             <span>Links, money and pressure words, spotted instantly.</span>
-            <SourceTag source="rules" label="Quick look, no AI" />
+            <SourceTag source="rules" label="Quick check, no AI" />
           </div>
         </li>
         <li>
@@ -552,7 +552,7 @@ function PendingSlip({
         {cloud ? <SourceTag source="cloud" /> : onDevice ? <SourceTag source="on-device" label="On this laptop" /> : <span />}
         {quick && (
           <Button variant="text" size="sm" onClick={stopWaiting}>
-            Stop waiting and keep the quick look
+            Stop waiting and keep the quick check
           </Button>
         )}
       </div>
@@ -563,19 +563,19 @@ function PendingSlip({
   const st = stampFor(quick.verdict, quick.confidence);
   const labels = signalLabels(quick.signals);
   return (
-    <article className={`slip ${quick.verdict === "safe" ? "neutral" : st.tone} slip-quick`} aria-busy="true" aria-label="Quick look, still checking">
+    <article className={`slip ${quick.verdict === "safe" ? "neutral" : st.tone} slip-quick`} aria-busy="true" aria-label="Quick check, still checking">
       <div className="quick-head">
         {/* No green stamp before a model has read it (QA2W-P1-01). */}
         {quick.verdict !== "safe" && <Stamp variant={variantFor(quick.verdict)} size="sm" />}
-        <SourceTag source="rules" label="Quick look, no AI" />
+        <SourceTag source="rules" label="Quick check, no AI" />
       </div>
       <h2>{QUICK_TITLE[quick.verdict]}</h2>
       <p className="quick-sub">
         {cloud
-          ? "This is a quick look for warning signs. Gemini in the cloud is reading the masked message now."
+          ? "This is a quick check for warning signs. Gemini in the cloud is reading the masked message now."
           : onDevice
-            ? "This is a quick look for warning signs. Gemini Nano is reading the whole message now."
-            : "This is a quick look for warning signs. The full check is starting."}
+            ? "This is a quick check for warning signs. Gemini Nano is reading the whole message now."
+            : "This is a quick check for warning signs. The full check is starting."}
       </p>
       {labels.length > 0 && (
         <ul className="signals" aria-label="Warning signs spotted">
@@ -635,7 +635,7 @@ function ResultSlip({
   const notices: ReactNode[] = [];
   if (quickOnly) {
     notices.push(
-      <Notice key="q" tone="amber" title="This is the quick look only.">
+      <Notice key="q" tone="amber" title="This is the quick check only.">
         The full check didn&rsquo;t finish, so this is based on the warning signs we spotted.
       </Notice>,
     );
@@ -770,7 +770,7 @@ function ResultSlip({
       result={result}
       message={session.text}
       animateStamp={animate}
-      stampLabel={ordinary ? "Quick check" : quickOnly || isRules ? "Quick look" : undefined}
+      stampLabel={ordinary || quickOnly || isRules ? "Quick check" : undefined}
       headingRef={headingRef}
       notice={notices.length ? <div className="notices">{notices}</div> : undefined}
       afterFlags={extraList && result.redFlags.length ? extraList : undefined}
@@ -816,7 +816,7 @@ function NotCheckedSlip({
         We haven&rsquo;t checked this with Gemini yet
       </h2>
       <p className="unchecked-lead">
-        The quick look didn&rsquo;t spot the usual warning signs, but it doesn&rsquo;t read the message the way Gemini does.
+        The quick check didn&rsquo;t spot the usual warning signs, but it doesn&rsquo;t read the message the way Gemini does.
       </p>
       {why && (
         <div className="notices">
@@ -913,7 +913,7 @@ function Provenance({ result, quickOnly }: { result: CheckResult; quickOnly: boo
       </div>
       <div>
         <b>{isRules ? "Instant" : formatLatency(result.latencyMs)}</b>
-        <span>{isRules ? "quick look, no AI" : result.source === "cloud" ? "to check, in the cloud" : "to check, on this laptop"}</span>
+        <span>{isRules ? "quick check, no AI" : result.source === "cloud" ? "to check, in the cloud" : "to check, on this laptop"}</span>
       </div>
       <p className="every-step">
         <Link to="/under-the-hood">See every step of this check</Link>

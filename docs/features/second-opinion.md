@@ -104,3 +104,8 @@ Remaining: **Share with ScamShield** (hidden until the report flow exists), comp
 Known issues: report rows are model output and may contain helpline numbers the model believes are right (shown as plain text, as specified). Consider tightening `secondOpinionPrompt` in core to avoid numbers.
 - QA round 2 (2026-11-29): heading is "What we'd send…" until something is actually sent; ask-first copy no longer says "You asked us"; the box caption reads "Would be sent to Gemini" before sending.
 - QA round 3 (2026-11-29): "Only the link was shortened to its website name" when that was the only change. The steps heading is "What to do now". The model's title, explanation, steps and report rows get curly quotes. Report rows about "the number" are dropped when the message had no phone or account number.
+- QA round 4 (2026-11-29):
+  - "Report it" is a hand-written, generic list per category (`reportStepsFor()` in `lib/verdictLabels.ts`). The model's `reportTo` is ignored.
+  - The ask copy says "the blue, masked version" (it worked "on the left" only at desktop width).
+  - When stacked, the boxes come before the answer.
+  - Heading focus ring removed.

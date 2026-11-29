@@ -82,7 +82,7 @@ export default function JudgesPage() {
                     with <code>ONLY_ON_DEVICE</code>.
                   </li>
                   <li>
-                    Without Gemini Nano: an instant quick look, then we ask before anything leaves, then a masked check marked{" "}
+                    Without Gemini Nano: an instant quick check, then we ask before anything leaves, then a masked check marked{" "}
                     <SourceTag source="cloud" />.
                   </li>
                 </ul>
@@ -101,9 +101,20 @@ export default function JudgesPage() {
             <div className="tour-body">
               <h2>See exactly what was sent</h2>
               <p>
-                On the result, press <b>Explain in detail</b>. Gemini in the cloud gives a second opinion, and the page shows the
-                message side by side: the name and numbers in yellow stayed on this laptop, the blue placeholders are all Gemini
-                saw. The real name is put back into the answer on this laptop.
+                {nano ? (
+                  <>
+                    On the result, press <b>Explain in detail</b>.
+                  </>
+                ) : (
+                  // QA4-P1-04: without Nano the quick-check result offers "Check with Gemini in the cloud", not "Explain in detail".
+                  <>
+                    Press <b>Open the second opinion</b> below, or <b>Check with Gemini in the cloud</b> on the result and then{" "}
+                    <b>Explain in detail</b>.
+                  </>
+                )}{" "}
+                Gemini in the cloud gives a second opinion, and the page shows the message side by side: the name and numbers in
+                yellow stayed on this laptop, the blue placeholders are all Gemini saw. The real name is put back into the answer
+                on this laptop.
               </p>
               <div className="tour-acts">
                 <Button variant="ghost" to="/check/explain">
@@ -121,8 +132,8 @@ export default function JudgesPage() {
             <div className="tour-body">
               <h2>Watch every step</h2>
               <p>
-                Under the hood lists every check from this session: the stage it reached, the Firebase AI Logic mode (
-                <code>ONLY_ON_DEVICE</code>, <code>PREFER_ON_DEVICE</code> or <code>ONLY_IN_CLOUD</code>), the{" "}
+                Under the hood lists every check from this session: the stage it reached, the Firebase AI Logic mode used for it
+                (<code>ONLY_ON_DEVICE</code>, <code>PREFER_ON_DEVICE</code> or <code>ONLY_IN_CLOUD</code>), the{" "}
                 <code>inferenceSource</code> the SDK reported, the time taken and the masked text that left. It also shows live
                 Remote Config values and the App Check provider.
               </p>
