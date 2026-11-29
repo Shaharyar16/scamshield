@@ -1,38 +1,51 @@
-# Morning notes (Mon 30 Nov, draft; final version at 08:00 PKT)
+# Morning notes (Mon 30 Nov)
 
-## Shipped
-- **v1.0.9** (released and deployed): https://github.com/Shaharyar16/scamshield/releases/tag/v1.0.9. Lite APK, full APK, extension 1.0.9. Web: https://scamshield-drgth.web.app
-- Since v1.0.9, on `main` (not released yet): see "Overnight" below.
-
-## Overnight
-- (filled in at 08:00)
+## Shipped overnight: v1.0.10 (released 04:20 PKT, web deployed)
+- Release: https://github.com/Shaharyar16/scamshield/releases/tag/v1.0.10. Web: https://scamshield-drgth.web.app
+- **WhatsApp Web, before you open the chat:** unread chats whose preview looks like a scam get a small "Looks like a scam" marker in the chat list.
+  - Checked on the laptop only.
+  - Built without your probe, using ordered fallbacks. If the real layout doesn't match, it does nothing and the popup says "chat list not recognised".
+- **Ask family before you pay** (web, extension card, Android): a masked summary with names and numbers hidden and no links. Phone: share sheet. Laptop: copy + WhatsApp share link. Extension: copy.
+- **Scam waves:** "Going around this week" banner (web Check page, extension popup, Android home).
+  - Computed from masked community reports.
+  - Remote Config `scam_wave_enabled` / `scam_wave_min_reports` / `scam_wave_category` (template v12 is live).
+- **Learned check:** evaluation only. It did not beat the rules on our Pakistani sets, so it never changes a verdict; shown on Under the hood. Honest write-up: docs/eval/LEARNED.md.
+- **Video script:** now on the Galaxy J7 Prime (Android 8.1). Use the full APK via adb for the SMS shot.
+- **Checks:**
+  - Gates: core 247, web 151, extension 272, e2e 60/60, Android parity + JVM tests green.
+  - Android 1.0.10 installs over 1.0.9 and keeps history (tested on the emulator).
+  - 0 real cloud calls tonight.
 
 ## REAL-WORLD TEST CHECKLIST
 
-### WhatsApp Web (extension)
-1. Install the newest extension zip (link below), then click **Reload** on ScamShield in `chrome://extensions` and reload the WhatsApp Web tab.
-2. **Popup line:** it should say "WhatsApp Web: chat found · …" and "chat list found · N rows" (or "chat list not recognised"; if so, run probe 1 below and paste me the result).
-3. **Open chat:** a friend sends an invented scam. A card appears under it.
-4. **2nd / 3rd bubble:** the friend sends two more in a row. Each gets checked (follow-on bubbles have no tail icon).
-5. **Background tab:** switch to another tab; the friend sends a scam. A Chrome notification appears, and clicking it brings WhatsApp back.
-6. **Unread on open:** close the chat; the friend sends 2 scams; open the chat. Both unread ones get cards.
-7. **Chat-row marker:** with that chat NOT open, the friend (ideally from a number you have not saved) sends a scam. The chat row shows a small "Looks like a scam — open to see why" marker, and "Checked from the preview".
-8. **Console (F12):** tell me about any "ScamShield" warning.
+### WhatsApp Web (extension 1.0.10)
+1. Download https://github.com/Shaharyar16/scamshield/releases/latest/download/scamshield-extension.zip and unzip it over the old folder. In `chrome://extensions`, click **Reload** on ScamShield, then reload the WhatsApp Web tab.
+2. **Popup:** check two lines:
+   - "WhatsApp Web: chat found · …";
+   - "chat list found · N rows" or "chat list not recognised". If not recognised, run probe 1 below and send me the output.
+3. **Open chat:** your friend sends an invented scam. A card appears under it.
+4. **2nd / 3rd bubble:** two more in a row. Each one gets checked.
+5. **Background tab:** switch tabs; your friend sends a scam. A Chrome notification appears, and clicking it brings WhatsApp back.
+6. **Unread on open:** close the chat; your friend sends 2 scams; open the chat. Both get cards.
+7. **Chat-row marker:** with the chat NOT open (ideally from a number you haven't saved), your friend sends a scam. The row shows "Looks like a scam" before you open it.
+8. **Ask family:** on a card, tap **Ask family before you pay**, then paste into any chat. It should be 3 lines with [Person 1] / [Phone 1] and no link.
+9. **Popup banner:** "Going around this week: …" shows at the top (from live reports).
+10. **Console (F12):** tell me about any "[ScamShield]" warning.
 
 ### Lite APK from the phone browser
-1. Open https://github.com/Shaharyar16/scamshield/releases/latest/download/scamshield-android-lite.apk on the phone and allow the install.
-2. **Try it with a sample scam.**
-3. Paste: `you just won 10000rs!` / `to collect them tell us the code that has been sent to your whatsapp`. It must say **Scam** from the quick check.
-4. Share a WhatsApp message to ScamShield (long-press, then Share).
+1. On the phone, open https://github.com/Shaharyar16/scamshield/releases/latest/download/scamshield-android-lite.apk and allow the install. It is a separate app from the full one.
+2. Paste: `you just won 10000rs!` / `to collect them tell us the code that has been sent to your whatsapp`. It must say **Scam** (quick check).
+3. Tap **Ask family before you pay**. The share sheet opens with the masked summary.
+4. Check the home screen banner "Going around this week", then **Try it with a sample scam**, then share a WhatsApp message to ScamShield.
 
 ### Full APK via adb (SMS warnings)
-- Plug the phone in over USB (USB debugging on) and tell me; I run `adb install -r` with the newest full APK.
-- Or yourself: `adb install -r scamshield-android.apk`. Then Privacy → "Check incoming text messages" on, and text the phone an invented scam.
+- Plug in over USB with USB debugging on and tell me; I run `adb install -r` (it keeps your 1.0.9 history).
+- Or yourself: `adb install -r scamshield-android.apk`. Then turn on Privacy → "Check incoming text messages" and text the phone an invented scam.
 
 ### Gmail probe
-Open one email thread in Gmail, then paste probe 2 into the DevTools console and send me the output.
+Open one email thread in Gmail and paste probe 2 into the DevTools console. Send me the output.
 
-## Probes (structure only: no names, numbers or message text)
+## Probes (structure only: they return no names, numbers or message text)
 
 **1. WhatsApp Web chat list.** Paste into the DevTools console on WhatsApp Web, with some chats visible and at least one unread one:
 ```js
@@ -80,7 +93,13 @@ Open one email thread in Gmail, then paste probe 2 into the DevTools console and
 })()
 ```
 
-## Needs you
-- The real-world checklist above (WhatsApp Web with your friend, phone).
-- The Urdu review: docs/URDU_REVIEW.md, the PRIORITY section first.
-- Video: recorded on the Galaxy J7 Prime (script updated in docs/SUBMISSION.md). Install the **full** APK via adb for the SMS shot.
+## What needs you
+1. The checklist above (WhatsApp Web with your friend; the phone).
+2. The Urdu review: docs/URDU_REVIEW.md. The PRIORITY section first; it now includes "Ask family" and the scam-wave banner.
+3. **Video:** record on the J7 Prime with the full APK; the new shot 6b is the chat-row marker. No real cloud calls from 12:00 PKT unless you ask, so the free quota is fresh.
+4. **Revoke after judging:** the App Check debug tokens (README / PROGRESS "Needs human").
+
+## What's left before the freeze (16:00)
+- 9.1c Nastaliq clipping audit (web 390 px + Android, normal + large text).
+- 9.5 PWA only if everything is done by 12:00.
+- Nothing new after 14:00. 14:00–16:00: fixes, screenshots, docs accuracy, final release + deploy, full gates.
