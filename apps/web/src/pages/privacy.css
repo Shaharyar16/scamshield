@@ -17,3 +17,5 @@
   .privacy-page h1{font-size:1.875rem}
   .privacy-page > .sub{font-size:1rem}
 }
+/* 08-privacy: the second sentence starts its own line */
+.privacy-page h1 .h1-line{display:block}

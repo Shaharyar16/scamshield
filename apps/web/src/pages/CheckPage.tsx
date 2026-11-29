@@ -198,9 +198,15 @@ export default function CheckPage() {
       <div className={`check-grid${editing ? "" : " has-result"}`}>
         <section className="check-main" aria-labelledby={labelId}>
           <div className="lbl">
-            <label id={labelId} htmlFor="check-text">
-              The message you got
-            </label>
+            {editing ? (
+              <label id={labelId} htmlFor="check-text">
+                The message you got
+              </label>
+            ) : (
+              <span id={labelId} className="lbl-name">
+                The message you got
+              </span>
+            )}
             <span id={hintId}>{editing
                 ? params.get("report") === "1"
                   ? "Paste it here. We check it first, then show you what would be shared."

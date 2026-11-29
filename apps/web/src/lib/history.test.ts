@@ -124,6 +124,12 @@ describe("filters and search", () => {
     expect(both[0].preview).toContain("quiz");
   });
 
+  it("files a screenshot under Check first, the stamp it showed", () => {
+    const shot = { ...rows[0], kind: "screenshot" as const, verdict: "scam" as const };
+    expect(filterChecks([shot], { verdict: "scam" })).toHaveLength(0);
+    expect(filterChecks([shot], { verdict: "suspicious" })).toHaveLength(1);
+  });
+
   it("lists newest first", () => {
     expect(rows[0].preview).toContain("quiz");
     expect(rows[5].preview).toContain("BISP");

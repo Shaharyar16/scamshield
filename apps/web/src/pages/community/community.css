@@ -71,6 +71,8 @@ svg.spark.same{color:var(--ink-3)}
 @media (max-width:640px){
   .cm-aside{grid-template-columns:1fr}
   .cm-filters{margin-top:1.125rem}
+  /* Like /history: chips wrap instead of scrolling sideways, so no source is hidden off-screen. */
+  .cm .cm-filters .chips{flex-wrap:wrap;overflow:visible;margin:0;padding:0}
   /* The table becomes a list of blocks: label + subtitle, example, then "3 reports, up from 1" with the sparkline. */
   .cm-table{margin-top:0.5rem}
   .cm-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}

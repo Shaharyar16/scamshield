@@ -19,7 +19,7 @@
 .answer .head{display:flex;align-items:center;justify-content:space-between;gap:0.75rem}
 .answer h2{font-size:1.875rem;margin-top:1.125rem;max-width:32.5rem}
 .answer h2:focus{outline:none}
-.answer h2:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.answer h2:focus-visible{outline:2px solid var(--ink);outline-offset:4px;border-radius:0.25rem}
 .answer p{font-size:1rem;color:var(--ink-2);margin-top:0.625rem;max-width:37.5rem}
 .answer h3{font-family:var(--sans);font-size:1rem;font-weight:600;letter-spacing:0;margin-top:1.625rem}
 .answer .answered{font-size:0.8438rem;margin-top:0.625rem}

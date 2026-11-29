@@ -54,7 +54,7 @@ export function PrivacyColumns({ headingLevel = 2 }: { headingLevel?: 2 | 3 }) {
       </div>
       <p className="pcols-note">
         Numbers are always masked. Names are found on this laptop, by rules and by Gemini Nano, and an unusual name can be
-        missed. That&rsquo;s why &ldquo;Ask me before using the cloud&rdquo; is on by default: you see exactly what Gemini will see
+        missed. That&rsquo;s why &ldquo;Ask me before getting a second opinion&rdquo; is on by default: you see exactly what Gemini will see
         before anything is sent.
       </p>
     </>

@@ -7,6 +7,7 @@ import { Stamp, variantFor } from "../../components/Stamp";
 import { CloudIcon } from "../../components/Icons";
 import type { HistoryRecord } from "../../lib/history";
 import { HISTORY_SITE_LABEL, formatCheckTime } from "./format";
+import { shownVerdict } from "../../lib/verdictLabels";
 
 export interface HistoryRowProps {
   record: HistoryRecord;
@@ -37,7 +38,7 @@ export function HistoryRow({ record: r, now, open, onToggle, onDelete }: History
         onClick={onToggle}
       >
         <span className="hrow-stamp">
-          <Stamp variant={variantFor(r.verdict)} size="sm" />
+          <Stamp variant={variantFor(shownVerdict(r.verdict, r.kind === "screenshot"))} size="sm" />
           <span className="vh">. </span>
         </span>
         <span className="hrow-body">

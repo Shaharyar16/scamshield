@@ -116,3 +116,10 @@ Notes: `db.ts` is shared with under-the-hood; build it first. Extension bridge i
 - Dev only: `/history?demo=1` seeds 7 invented checks (masked through `toHistoryRecord`) when the list is empty; not in the production bundle.
 - Remaining: **/check does not call `saveCheck` yet** (owned by the /check agent): after a check, `saveCheck(toHistoryRecord(out.result, text, out.names, "web", "text"))`; after a second opinion, `updateCheck(id, { secondOpinionTitle: maskText(op.title, out.names).masked, stage: 2 })`. Extension bridge not started (optional). Not screenshotted: filtered-empty, delete-confirm, storage-unavailable.
 - Deviations: stamp column is 148px (the "Check first" mini stamp is wider than the spec's 96px). Dialog title for one record reads "Delete your 1 check?".
+
+**Integration done 2026-11-29 (web-builder, /check owner):**
+- `/check` now saves every finished check (model result, quick look kept after "Stop waiting", and "Show the quick check") with `saveCheck(toHistoryRecord(out.result, text, out.names, "web", "text"))`, once per check, without blocking the UI (`lib/checkSession.ts` `persistHistory`, wired in `hooks/useCheckSession.ts`). After a second opinion it calls `updateCheck(id, { secondOpinionTitle: maskText(op.title, out.names).masked, stage: 2 })`. Unit test in `checkSession.test.ts` ("history hooks").
+- Verified in Chrome: s04 + "Explain in detail" produced one record with preview `Ammi, it's me [PERSON_1]… [PHONE_1]… [ACCOUNT_1]…`, `stage: 2`, the opinion title, and none of the s04 PII anywhere in IndexedDB.
+- `ChipGroup` moved to `components/ChipGroup.tsx` + `components/chips.css` (imports in `/community` and `/history` updated).
+- `/history?confirm=delete-all` opens the delete-all dialog (when there is something to delete) and removes the param; "Delete my history" on `/privacy` links there. Screenshot `history-confirm-from-privacy.png`.
+- Visual QA 2026-11-29: screenshot rows show the amber "Check first" stamp they showed on /check (never "Scam"/"Looks safe"), and the verdict filter files them under "Check first" (test in `history.test.ts`).

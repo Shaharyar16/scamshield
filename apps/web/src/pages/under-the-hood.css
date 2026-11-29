@@ -91,7 +91,7 @@
   .uth-table tr.detail-row td{padding:0 0 0.75rem}
   .pipe{grid-template-columns:minmax(0,1fr)}
 }
-@media (prefers-reduced-motion:reduce){ .row-toggle svg{transition:none} }
+@media (prefers-reduced-motion:reduce){ .row-toggle svg{transition:none} .uth-prog i.indet{animation:none;width:100%;opacity:.5} }
 /* identifiers never break mid-word */
 .uth-table th{white-space:nowrap}
 .uth-table .col-mode code,.kv code,.calls code{white-space:nowrap;overflow-wrap:normal}

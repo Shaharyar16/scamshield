@@ -1,8 +1,10 @@
 /* /check, from docs/design/02-scan.html (main grid 1fr 500px, gap 48, padding 40 48 0 96 at 1440). */
 .check-page{padding-top:2.5rem}
+@media (min-width:1361px){ .check-page{padding-right:3rem} } /* 02-scan: main padding 40px 48px 0 96px */
 .check-grid{display:grid;grid-template-columns:minmax(0,1fr) 31.25rem;gap:3rem;align-items:start}
 .lbl{font-size:0.9375rem;font-weight:500;margin-bottom:0.625rem;display:flex;justify-content:space-between;align-items:baseline;gap:0.75rem}
 .lbl span{font-weight:400;color:var(--ink-2);font-size:0.875rem}
+.lbl .lbl-name{font-weight:inherit;color:inherit;font-size:inherit}
 
 /* edit mode: textarea styled as .msg, grows with content up to 480px */
 .msg-edit{display:block;width:100%;resize:vertical;font-family:var(--sans);color:var(--ink);min-height:14.75rem;max-height:30rem;field-sizing:content}

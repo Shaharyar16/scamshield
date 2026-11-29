@@ -23,6 +23,12 @@ export const VERDICT_TONE: Record<Verdict, Tone> = { scam: "red", suspicious: "a
 /** The big word inside the stamp (rendered uppercase by CSS). */
 export const VERDICT_STAMP: Record<Verdict, string> = { scam: "Scam", suspicious: "Check first", safe: "Looks safe" };
 
+/** What the stamp shows. A screenshot is always "Check first", never "Scam" or "Looks safe" (screenshot-check.md),
+ *  so history and Under the hood show the same stamp the user saw on /check. */
+export function shownVerdict(verdict: Verdict, isScreenshot: boolean): Verdict {
+  return isScreenshot ? "suspicious" : verdict;
+}
+
 export function stampFor(verdict: Verdict, confidence: number): { tone: Tone; big: string; small: string } {
   const tone = VERDICT_TONE[verdict];
   const big = VERDICT_STAMP[verdict];

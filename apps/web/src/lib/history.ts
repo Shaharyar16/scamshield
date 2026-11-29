@@ -19,6 +19,7 @@ import {
   type Verdict,
 } from "@scamshield/core";
 import { getDb, type HistoryRecord, type Site } from "./db";
+import { shownVerdict } from "./verdictLabels";
 
 export type { HistoryRecord, Site } from "./db";
 
@@ -92,7 +93,7 @@ export function matchesSearch(r: HistoryRecord, q: string): boolean {
 export function filterChecks(records: readonly HistoryRecord[], f: HistoryFilter = {}): HistoryRecord[] {
   return records.filter(
     (r) =>
-      (!f.verdict || f.verdict === "all" || r.verdict === f.verdict) &&
+      (!f.verdict || f.verdict === "all" || shownVerdict(r.verdict, r.kind === "screenshot") === f.verdict) &&
       (!f.source || f.source === "any" || r.source === f.source) &&
       (!f.site || f.site === "anywhere" || r.site === f.site) &&
       (!f.q || matchesSearch(r, f.q)),

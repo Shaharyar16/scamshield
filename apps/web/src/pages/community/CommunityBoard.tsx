@@ -29,7 +29,7 @@ export const COMMUNITY_COPY = {
   empty: "No scams reported in the last two weeks",
   emptyBody: "That’s good news, but stay careful.",
   offlineBanner: "You’re offline. Showing the reports we loaded earlier.",
-  offlineEmpty: "You’re offline. The scams board needs the internet. Checking messages still works on this laptop.",
+  offlineEmpty: "The scams board needs the internet. Checking messages still works on this laptop.",
   error: "We couldn’t load the scams board. Try again in a minute.",
   off: "The scams board is turned off for now. Checking messages still works.",
   reportTitle: "Got one we haven’t seen?",

@@ -31,11 +31,33 @@ async function devSimulate(adapters: ModelAdapters): Promise<ModelAdapters> {
   };
 }
 
+/** No models at all (offline and Firebase not loaded yet). Every model call fails; nothing can be sent. */
+const OFFLINE_ADAPTERS: ModelAdapters = {
+  isOnDeviceAvailable: async () => false,
+  runOnDevice: async () => {
+    throw new Error("offline: model not loaded");
+  },
+  runHybrid: async () => {
+    throw new Error("offline: model not loaded");
+  },
+  runCloud: async () => {
+    throw new Error("offline: model not loaded");
+  },
+};
+
 // Real dependencies for the browser. Firebase is loaded lazily on the first check.
 let fbNames: (() => { fast: string; deep: string }) | null = null;
 configureCheckSession({
   loadAdapters: async () => {
-    const fb = await import("../lib/firebase");
+    let fb: typeof import("../lib/firebase");
+    try {
+      fb = await import("../lib/firebase");
+    } catch (e) {
+      // Offline before the first check: the Firebase chunk can't be fetched. Fall back to the quick look
+      // (the router stops there because no model is available) instead of a generic error.
+      if (typeof navigator !== "undefined" && navigator.onLine === false) return OFFLINE_ADAPTERS;
+      throw e;
+    }
     fbNames = fb.cloudModelNames;
     return devSimulate(fb.adapters);
   },

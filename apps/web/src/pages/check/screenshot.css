@@ -31,6 +31,7 @@
 
 .shot-side .verdict{margin-top:1.75rem;display:flex;align-items:center;gap:1.75rem}
 .shot-side .verdict .stamp{flex:none;margin-left:0.375rem}
+.shot-side .verdict .stamp .big{white-space:normal;width:min-content;text-align:center;line-height:1.05} /* 06-screenshot: "Check first" sets on two lines */
 .shot-side .verdict h2{font-size:1.5rem;max-width:22.5rem}
 .shot-side .verdict h2:focus{outline:none}
 .shot-side .verdict h2:focus-visible{outline:2px solid var(--ink);outline-offset:4px;border-radius:0.25rem}

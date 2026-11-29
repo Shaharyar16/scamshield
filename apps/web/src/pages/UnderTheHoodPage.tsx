@@ -18,7 +18,7 @@ import { startCheck, startOpinion, getSession } from "../lib/checkSession";
 import { refreshRemoteConfig, useRemoteConfig, type RemoteKey, type RemoteSnapshot } from "../lib/remoteConfig";
 import { EXAMPLES } from "../lib/examples";
 import { readSettings } from "../lib/settings";
-import { VERDICT_STAMP, formatLatency, utf8Bytes } from "../lib/verdictLabels";
+import { VERDICT_STAMP, formatLatency, shownVerdict, utf8Bytes } from "../lib/verdictLabels";
 import "./under-the-hood.css";
 
 const SAMPLES = {
@@ -44,6 +44,11 @@ const FAILED_LABEL: Record<string, string> = {
 function fmtBytes(n: number) {
   if (n === 0) return "Nothing sent";
   return n < 1000 ? `${n} bytes, masked` : `${(n / 1000).toFixed(1)} KB, masked`;
+}
+
+/** Screenshot checks are logged as ordinary checks; the image adapter gives them away. */
+function isScreenshotEntry(e: CheckLogEntry): boolean {
+  return e.calls.some((c) => c.adapter === "runOnDeviceImage");
 }
 
 function sentBytes(e: CheckLogEntry): number {
@@ -78,7 +83,7 @@ export default function UnderTheHoodPage() {
     if (Date.now() - lastAt.current < 3000) return;
     lastAt.current = Date.now();
     const where = top.source === "on-device" ? "checked on this laptop" : top.source === "cloud" ? "checked in the cloud, masked" : "quick look only";
-    setAnnounce(`New ${top.kind === "second-opinion" ? "second opinion" : "check"}: ${VERDICT_STAMP[top.verdict]}, ${where}, ${formatLatency(top.latencyMs)}.`);
+    setAnnounce(`New ${top.kind === "second-opinion" ? "second opinion" : "check"}: ${VERDICT_STAMP[shownVerdict(top.verdict, isScreenshotEntry(top))]}, ${where}, ${formatLatency(top.latencyMs)}.`);
   }, [log]);
 
   return (
@@ -493,7 +498,7 @@ function LogTable({ entries }: { entries: readonly CheckLogEntry[] }) {
                     {e.failed ? (
                       <span className="failed-pill">{FAILED_LABEL[e.failed] ?? "Failed"}</span>
                     ) : (
-                      <Stamp variant={variantFor(e.verdict)} size="sm" />
+                      <Stamp variant={variantFor(shownVerdict(e.verdict, isScreenshotEntry(e)))} size="sm" />
                     )}
                     {STEP_NAME[e.stage]}
                   </span>
