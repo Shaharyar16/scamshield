@@ -28,6 +28,15 @@ import com.scamshield.app.ui.NavState
 import com.scamshield.app.ui.PrefsUi
 import com.scamshield.app.ui.Tab
 import com.scamshield.core.PROMPT_VERSION
+import com.scamshield.app.community.BoardCopy
+import com.scamshield.app.community.CommunityController
+import com.scamshield.app.community.ReportFlow
+import com.scamshield.app.community.ReportSource
+import com.scamshield.app.family.FamilyController
+import com.scamshield.app.history.originValue
+import com.scamshield.app.history.verdictValue
+import com.scamshield.app.remote.RemoteSnapshot
+import com.scamshield.app.remote.toCheckConfig
 import com.scamshield.core.screenshotStamp
 import java.util.UUID
 import kotlinx.coroutines.CancellationException
@@ -60,8 +69,27 @@ class CheckViewModel(app: Application) : AndroidViewModel(app) {
         scope = viewModelScope,
         fakeCloudNote = DebugTools.fakeCloudNote(app),
         history = ss.history,
-        cloudModel = FirebaseModels.CLOUD_MODEL,
+        cloudModel = { ss.remoteConfig.snapshot.value.values.cloudModelFast },
+        onScamCaught = { ss.familyAlerts.onScam(it) },
     )
+
+    // ---- Remote Config, Scams this week, the report flow, the family circle (7f part 2) ----
+
+    val remote: StateFlow<RemoteSnapshot> = ss.remoteConfig.snapshot
+
+    val board = CommunityController(ss.communitySource, viewModelScope, ss.environment.online)
+
+    private var shareReportsNow = true
+    val report = ReportFlow(
+        writer = ss.reportWriter, hashes = ss.reportedHashes, scope = viewModelScope,
+        online = { ss.environment.online.value }, shareReports = { shareReportsNow },
+        communityEnabled = { remote.value.values.communityEnabled },
+    )
+
+    val family = FamilyController(ss.familyStore, ss.familyBackend, viewModelScope)
+
+    /** "Report a scam" on the board: check the message first, then the preview opens by itself (like the web's ?report=1). */
+    private var reportAfterCheck = false
 
     private val reader = MlKitTextReader()
 
@@ -95,7 +123,57 @@ class CheckViewModel(app: Application) : AndroidViewModel(app) {
         PrefsUi(largeText = large, shareReports = share, download = d, appVersion = BuildConfig.VERSION_NAME)
     }.stateIn(viewModelScope, SharingStarted.Eagerly, PrefsUi(appVersion = BuildConfig.VERSION_NAME))
 
-    fun selectTab(tab: Tab) = _nav.update { NavState(tab = tab) }
+    fun selectTab(tab: Tab) {
+        if (_nav.value.community) board.stop()
+        _nav.update { NavState(tab = tab) }
+    }
+
+    fun openCommunity() {
+        _nav.update { it.copy(tab = Tab.MORE, community = true, hood = false, family = false) }
+        board.open()
+    }
+
+    fun closeCommunity() {
+        board.stop()
+        _nav.update { it.copy(community = false) }
+    }
+
+    fun openFamily() = _nav.update { it.copy(tab = Tab.MORE, family = true, hood = false, community = false) }
+    fun closeFamily() = _nav.update { it.copy(family = false) }
+
+    /** "Report this scam" on the check slip: masked on the phone from the text still in memory. */
+    fun reportCurrent() {
+        val s = controller.state.value
+        val r = s.result ?: return
+        if (r.verdict == com.scamshield.core.Verdict.SAFE) return
+        report.open(ReportSource.Live(s.text, s.names, s.hidden, r.category, r.language, s.origin))
+    }
+
+    /** "Report this scam" on a past check: its masked text (History never kept the raw message). */
+    fun reportRecord(id: String) {
+        val rec = history.value.records.firstOrNull { it.id == id } ?: return
+        if (rec.verdictValue == com.scamshield.core.Verdict.SAFE || rec.maskedText.isBlank()) return
+        report.open(ReportSource.Past(rec.id, rec.maskedText, com.scamshield.core.ScamCategory.of(rec.category) ?: com.scamshield.core.ScamCategory.OTHER, rec.originValue))
+    }
+
+    /** "Report a scam" on the board: go to Check; the preview opens after the next non-safe result. */
+    fun reportFromBoard() {
+        board.stop()
+        selectTab(Tab.CHECK)
+        controller.checkAnother()
+        controller.showNotice(BoardCopy.REPORT_HINT)
+        reportAfterCheck = true
+    }
+
+    fun reportOpenPrivacy() {
+        report.close()
+        selectTab(Tab.PRIVACY)
+    }
+
+    fun reportSeeBoard() {
+        report.close()
+        openCommunity()
+    }
 
     /** Share, SMS and notification taps land on Check, whatever tab was open. */
     fun goCheck() = selectTab(Tab.CHECK)
@@ -169,6 +247,25 @@ class CheckViewModel(app: Application) : AndroidViewModel(app) {
     init {
         refreshSms()
         refreshNotif()
+        viewModelScope.launch { ss.settings.shareReports.collect { shareReportsNow = it } }
+        viewModelScope.launch { ss.environment.online.collect { report.setOnline(it) } }
+        // Remote Config changes apply from the next check on, without a release.
+        viewModelScope.launch {
+            remote.collect { snap ->
+                controller.applyConfig(snap.values.toCheckConfig(controller.currentConfig))
+                board.setEnabled(snap.values.communityEnabled)
+                controller.setCommunityEnabled(snap.values.communityEnabled)
+                if (!snap.values.communityEnabled) report.close()
+            }
+        }
+        viewModelScope.launch {
+            controller.state.collect { s ->
+                val r = s.result
+                if (!reportAfterCheck || s.phase != Phase.RESULT || r == null || s.consent != null) return@collect
+                reportAfterCheck = false
+                if (r.verdict != com.scamshield.core.Verdict.SAFE) reportCurrent()
+            }
+        }
         // A Gemini Nano screenshot check is a check too: keep its masked findings (never the picture) in History.
         viewModelScope.launch {
             screenshot.state.map { it.result }.distinctUntilChanged().collect { r ->

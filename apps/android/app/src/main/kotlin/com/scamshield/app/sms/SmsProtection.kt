@@ -14,6 +14,10 @@ import androidx.core.app.NotificationManagerCompat
 import com.scamshield.app.MainActivity
 import com.scamshield.app.ScamShieldApp
 import com.scamshield.app.history.backgroundRecord
+import com.scamshield.app.history.CheckOrigin
+import com.scamshield.app.family.ScamCaught
+import com.scamshield.app.family.alertSiteFor
+import com.scamshield.core.Source
 import com.scamshield.app.R
 import com.scamshield.app.notif.RecentMessages
 import com.scamshield.core.Verdict
@@ -75,6 +79,19 @@ object SmsProtection {
         return posted
     }
 
+    /**
+     * A scam caught in the background (stage 0): the family circle gets a MASKED alert (built by core on the phone;
+     * paused or not linked = nothing). A WhatsApp notification is site "whatsapp"; anything else "web" (see alertSiteFor).
+     */
+    private fun familyAlert(context: Context, text: String, warning: SmsWarning, subText: String?, origin: String) {
+        if (warning.verdict != Verdict.SCAM) return
+        val app = context.applicationContext as? ScamShieldApp ?: return
+        val o = if (origin == ORIGIN_NOTIFICATION) CheckOrigin.NOTIFICATION else CheckOrigin.SMS
+        runCatching {
+            app.familyAlerts.onScam(ScamCaught(text, warning.verdict, warning.category, Source.RULES, emptyList(), alertSiteFor(o, subText?.removePrefix("From "))))
+        }.onFailure { Log.w("SmsProtection", "Family alert failed", it) }
+    }
+
     fun ensureChannel(context: Context) {
         val nm = context.getSystemService(NotificationManager::class.java) ?: return
         if (nm.getNotificationChannel(CHANNEL_ID) != null) return
@@ -134,6 +151,7 @@ object SmsProtection {
             nm.notify(tag, id.hashCode(), build(context, id, warning, subText, origin))
             // History: the warning's quick check, masked (the same row is updated when the user opens the warning).
             (context.applicationContext as? ScamShieldApp)?.history?.save(backgroundRecord(id, text, origin, System.currentTimeMillis()))
+            familyAlert(context, text, warning, subText, origin)
             true
         } catch (e: SecurityException) {
             Log.w("SmsProtection", "POST_NOTIFICATIONS was revoked", e)

@@ -96,6 +96,10 @@ dependencies {
     implementation(libs.firebase.ai)
     implementation(libs.firebase.ai.ondevice)
     implementation(libs.firebase.appcheck.debug)
+    // Community board, masked reports and family alerts (Firestore, anonymous Auth) and Remote Config (BoM versions).
+    implementation(libs.firebase.auth)
+    implementation(libs.firebase.firestore)
+    implementation(libs.firebase.config)
     ksp(libs.firebase.ai.ksp)
     // Screenshot words, read on the phone when Gemini Nano is not available (bundled model, no download, no network).
     implementation(libs.mlkit.text.recognition)
@@ -116,13 +120,17 @@ dependencies {
 
 // The shared fixtures stay in packages/core (one source of truth for TS and Kotlin).
 val fixturesFile = rootProject.layout.projectDirectory.file("../../packages/core/test/fixtures/messages.json")
+// The Remote Config template: the in-app defaults must equal it (RemoteConfigDefaultsTest).
+val rcTemplateFile = rootProject.layout.projectDirectory.file("../../remoteconfig.template.json")
 // `gradlew :app:testDebugUnitTest -Pscreenshots` renders docs/screenshots/android/*.png with Roborazzi.
 val screenshots = providers.gradleProperty("screenshots").isPresent
 val screenshotDir = rootProject.layout.projectDirectory.dir("../../docs/screenshots/android").asFile.absolutePath
 
 tasks.withType<Test>().configureEach {
     inputs.file(fixturesFile)
+    inputs.file(rcTemplateFile)
     systemProperty("scamshield.fixtures", fixturesFile.asFile.absolutePath)
+    systemProperty("scamshield.rcTemplate", rcTemplateFile.asFile.absolutePath)
     systemProperty("scamshield.screenshots", screenshots.toString())
     systemProperty("scamshield.screenshotDir", screenshotDir)
     if (screenshots) {

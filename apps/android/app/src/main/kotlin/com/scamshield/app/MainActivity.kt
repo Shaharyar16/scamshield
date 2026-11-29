@@ -30,6 +30,8 @@ import com.scamshield.app.ui.Tab
 import com.scamshield.app.history.CheckOrigin
 import com.scamshield.app.history.HistoryFilter
 import com.scamshield.app.ui.theme.ScamShieldTheme
+import com.scamshield.app.community.BoardFilter
+import com.scamshield.core.ReportSite
 
 class MainActivity : ComponentActivity() {
     private val vm: CheckViewModel by viewModels()
@@ -67,6 +69,8 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         DebugTools.onIntent(this, intent)
         vm.refreshDebugNote()
+        // Remote Config: defaults = remoteconfig.template.json, then fetch and activate (values only come down).
+        (application as ScamShieldApp).remoteConfig.start()
         val actions = Actions()
         setContent {
             val state by vm.controller.state.collectAsState()
@@ -77,8 +81,15 @@ class MainActivity : ComponentActivity() {
             val nav by vm.nav.collectAsState()
             val history by vm.history.collectAsState()
             val prefs by vm.prefs.collectAsState()
+            val board by vm.board.ui.collectAsState()
+            val report by vm.report.ui.collectAsState()
+            val family by vm.family.ui.collectAsState()
+            val remote by vm.remote.collectAsState()
             ScamShieldTheme(largeText = prefs.largeText) {
-                CheckApp(state, actions, sms = sms, notif = notif, shot = shot, thumbnail = thumb, nav = nav, history = history, prefs = prefs)
+                CheckApp(
+                    state, actions, sms = sms, notif = notif, shot = shot, thumbnail = thumb, nav = nav, history = history, prefs = prefs,
+                    board = board, report = report, family = family, remote = remote,
+                )
             }
         }
         // A fresh launch from the share sheet or a warning; not again after a rotation (the ViewModel already has it).
@@ -180,5 +191,31 @@ class MainActivity : ComponentActivity() {
         override fun onLargeText(value: Boolean) = vm.setLargeText(value)
         override fun onShareReports(value: Boolean) = vm.setShareReports(value)
         override fun onDownloadNano() = vm.downloadNano()
+
+        override fun onOpenCommunity() = vm.openCommunity()
+        override fun onCloseCommunity() = vm.closeCommunity()
+        override fun onCommunityFilter(filter: BoardFilter) = vm.board.setFilter(filter)
+        override fun onCommunityRetry() = vm.board.retry()
+        override fun onCommunityReport() = vm.reportFromBoard()
+        override fun onReportCurrent() = vm.reportCurrent()
+        override fun onReportRecord(id: String) = vm.reportRecord(id)
+        override fun onReportSite(site: ReportSite) = vm.report.setSite(site)
+        override fun onReportHideField(text: String) = vm.report.setHideField(text)
+        override fun onReportHide() = vm.report.hide()
+        override fun onReportConfirm() = vm.report.confirm()
+        override fun onReportClose() = vm.report.close()
+        override fun onReportOpenPrivacy() = vm.reportOpenPrivacy()
+        override fun onReportSeeBoard() = vm.reportSeeBoard()
+        override fun onOpenFamily() = vm.openFamily()
+        override fun onCloseFamily() = vm.closeFamily()
+        override fun onFamilyCode(text: String) = vm.family.setCode(text)
+        override fun onFamilyContinue() = vm.family.continueWithCode()
+        override fun onFamilyLabel(text: String) = vm.family.setLabel(text)
+        override fun onFamilyJoin() = vm.family.join()
+        override fun onFamilyNotNow() = vm.family.notNow()
+        override fun onFamilyAlerts(on: Boolean) = vm.family.setAlerts(on)
+        override fun onFamilyLeave() = vm.family.askLeave()
+        override fun onFamilyLeaveConfirm() = vm.family.leave()
+        override fun onFamilyLeaveCancel() = vm.family.cancelLeave()
     }
 }

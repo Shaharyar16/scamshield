@@ -43,7 +43,10 @@ class OnDeviceUnavailable(message: String) : Exception(message)
  * method accepts an image at all (ScreenshotTripwireTest checks this by reflection).
  */
 class FirebaseModels(
-    private val cloudModelName: String = CLOUD_MODEL,
+    /** Remote Config cloud_model_fast: masked verdicts (PREFER_ON_DEVICE fallback). */
+    private val fastModel: () -> String = { CLOUD_MODEL },
+    /** Remote Config cloud_model_deep: masked second opinions (ONLY_IN_CLOUD); falls back to [fastModel] on a 429. */
+    private val deepModel: () -> String = { CLOUD_MODEL },
 ) : ModelAdapters, OnDeviceImageAdapter<Bitmap> {
 
     private val ai by lazy { Firebase.ai(backend = GenerativeBackend.googleAI()) }
@@ -51,27 +54,34 @@ class FirebaseModels(
     /** ONLY_ON_DEVICE: throws instead of falling back. The only model that may see raw text. */
     private val onDeviceModel: GenerativeModel by lazy {
         ai.generativeModel(
-            modelName = cloudModelName,
+            modelName = fastModel(),
             onDeviceConfig = OnDeviceConfig(mode = InferenceMode.ONLY_ON_DEVICE, maxOutputTokens = 256, temperature = 0.2f, topK = 3, seed = 7),
         )
     }
 
-    /** PREFER_ON_DEVICE: may silently run in the cloud. Masked text only. */
-    private val hybridModel: GenerativeModel by lazy {
+    /** PREFER_ON_DEVICE: may silently run in the cloud. Masked text only. Re-created when Remote Config names another model. */
+    private val hybridModels = ModelCache { name ->
         ai.generativeModel(
-            modelName = cloudModelName,
+            modelName = name,
             generationConfig = generationConfig { temperature = 0.2f; maxOutputTokens = 512 },
             onDeviceConfig = OnDeviceConfig(mode = InferenceMode.PREFER_ON_DEVICE, maxOutputTokens = 256, temperature = 0.2f, topK = 3, seed = 7),
         )
     }
 
     /** ONLY_IN_CLOUD: second opinions. Masked text only. */
-    private val cloudModel: GenerativeModel by lazy {
+    private val cloudModels = ModelCache { name ->
         ai.generativeModel(
-            modelName = cloudModelName,
+            modelName = name,
             generationConfig = generationConfig { temperature = 0.3f; maxOutputTokens = 1024 },
             onDeviceConfig = OnDeviceConfig(mode = InferenceMode.ONLY_IN_CLOUD),
         )
+    }
+
+    /** One GenerativeModel per model name (a model's config is fixed for its lifetime). */
+    private class ModelCache(private val make: (String) -> GenerativeModel) {
+        private var name: String? = null
+        private var model: GenerativeModel? = null
+        @Synchronized fun get(n: String): GenerativeModel = model?.takeIf { name == n } ?: make(n).also { name = n; model = it }
     }
 
     /** The app is visible (Nano is foreground-only). */
@@ -102,11 +112,22 @@ class FirebaseModels(
     }
 
     override suspend fun runHybrid(prompt: String, schema: SchemaRef): HybridText {
-        val (text, source) = generate(hybridModel, schema, prompt)
+        val (text, source) = generate(hybridModels.get(fastModel()), schema, prompt)
         return HybridText(text, ranOnDevice = source == InferenceSourceTag.ON_DEVICE, source = source)
     }
 
-    override suspend fun runCloud(prompt: String, schema: SchemaRef): ModelText = ModelText(generate(cloudModel, schema, prompt).first)
+    override suspend fun runCloud(prompt: String, schema: SchemaRef): ModelText {
+        val deep = deepModel()
+        val fast = fastModel()
+        return try {
+            ModelText(generate(cloudModels.get(deep), schema, prompt).first)
+        } catch (e: Exception) {
+            // Same as the web: a deeper model over its quota falls back to the fast one (the same masked prompt).
+            if (deep == fast || com.scamshield.app.check.classifyCloudError(e) == com.scamshield.app.check.CloudFailure.OTHER) throw e
+            Log.w(TAG, "$deep is over its limit; asking $fast", e)
+            ModelText(generate(cloudModels.get(fast), schema, prompt).first)
+        }
+    }
 
     override suspend fun isOnDeviceImageAvailable(): Boolean = isOnDeviceAvailable()
 

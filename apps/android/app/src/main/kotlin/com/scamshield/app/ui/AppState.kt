@@ -13,6 +13,10 @@ data class NavState(
     val recordId: String? = null,
     /** "Under the hood", opened from More. */
     val hood: Boolean = false,
+    /** "Scams this week", opened from More. */
+    val community: Boolean = false,
+    /** "Family circle", opened from More. */
+    val family: Boolean = false,
     /** The "Delete all checks?" dialog. */
     val confirmDeleteAll: Boolean = false,
 )

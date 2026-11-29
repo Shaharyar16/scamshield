@@ -1,5 +1,7 @@
 package com.scamshield.app.check
 
+import com.scamshield.app.family.ScamCaught
+import com.scamshield.app.family.alertSiteFor
 import com.scamshield.app.history.CheckOrigin
 import com.scamshield.app.history.HistoryInput
 import com.scamshield.app.history.HistorySink
@@ -49,7 +51,7 @@ interface DeviceEnvironment {
     val online: StateFlow<Boolean>
 }
 
-/** Remote Config values (template defaults until Remote Config is wired on Android). */
+/** Remote Config values for the check pipeline (defaults = remoteconfig.template.json; see remote/RemoteValues.kt). */
 data class CheckConfig(
     val escalationThreshold: Double = 0.6,
     val cloudEnabled: Boolean = true,
@@ -74,14 +76,22 @@ class CheckController(
     private val settings: SettingsStore,
     private val scope: CoroutineScope,
     private val clock: () -> Long = { System.currentTimeMillis() },
-    private val config: CheckConfig = CheckConfig(),
+    config: CheckConfig = CheckConfig(),
     fakeCloudNote: String? = null,
     /** History on this phone (masked rows only). Null = not kept (tests, previews). */
     private val history: HistorySink? = null,
-    /** Cloud model name, shown in History / Under the hood. */
-    private val cloudModel: String = "gemini-3.5-flash-lite",
+    /** Cloud model name (Remote Config cloud_model_fast), shown in History / Under the hood. */
+    private val cloudModel: () -> String = { "gemini-3.5-flash-lite" },
     private val newId: () -> String = { UUID.randomUUID().toString() },
+    /**
+     * A scam was caught (any origin): the family circle builds its MASKED alert from this on the phone (core
+     * buildFamilyAlert). Called for every finished scam answer; the sender dedupes by message hash.
+     */
+    private val onScamCaught: ((ScamCaught) -> Unit)? = null,
 ) {
+    /** Remote Config can change this while the app runs (applyConfig). */
+    @Volatile private var config: CheckConfig = config
+
     private val _state = MutableStateFlow(CheckUiState(fakeCloudNote = fakeCloudNote, cloudEnabled = config.cloudEnabled))
     val state: StateFlow<CheckUiState> = _state.asStateFlow()
 
@@ -127,6 +137,17 @@ class CheckController(
     }
 
     fun setFakeCloudNote(note: String?) = _state.update { it.copy(fakeCloudNote = note) }
+
+    /** New Remote Config values (escalation threshold, cloud switch, extra keywords): used from the next check on. */
+    fun applyConfig(c: CheckConfig) {
+        config = c
+        _state.update { it.copy(cloudEnabled = c.cloudEnabled) }
+    }
+
+    /** Remote Config community_enabled (report buttons). */
+    fun setCommunityEnabled(on: Boolean) = _state.update { it.copy(communityEnabled = on) }
+
+    val currentConfig: CheckConfig get() = config
 
     fun setText(text: String) =_state.update { if (it.phase == Phase.EDITING) it.copy(text = text) else it }
 
@@ -225,6 +246,7 @@ class CheckController(
             if (r.sentToCloud != null && opts.userConfirmed) approvedMasked = r.sentToCloud
             _state.update { it.copy(phase = Phase.RESULT, result = r, quickReason = null, names = names, stage = null, payment = payment) }
             saveHistory()
+            notifyScam()
             if (shouldEscalate(r, opts) && s.online) startOpinion(confirmed = false, auto = true)
             return
         }
@@ -244,6 +266,7 @@ class CheckController(
         val consent = if (reason == QuickReason.ASK_FIRST && s.cloudEnabled) checkConsent(text, s.hidden) else null
         _state.update { it.copy(phase = Phase.RESULT, result = r, quickReason = reason, names = names, stage = null, consent = consent, payment = payment) }
         saveHistory()
+        notifyScam()
     }
 
     /**
@@ -260,7 +283,7 @@ class CheckController(
                 HistoryInput(
                     id = id, createdAt = recordCreatedAt, origin = s.origin, text = s.text, result = r, names = s.names, hidden = s.hidden,
                     quickReason = s.quickReason, calls = tracked.calls, opinion = (s.opinion as? OpinionUi.Ready)?.opinion, nano = s.nano,
-                    cloudModel = cloudModel, promptVersion = PROMPT_VERSION, stampSmall = s.payment?.let { screenshotStamp(it.edit).small },
+                    cloudModel = cloudModel(), promptVersion = PROMPT_VERSION, stampSmall = s.payment?.let { screenshotStamp(it.edit).small },
                 ),
             )
         } catch (e: Exception) {
@@ -268,6 +291,19 @@ class CheckController(
             return
         }
         sink.save(record)
+    }
+
+    /** Hand a caught scam to the family circle (it masks, throttles and sends; paused / not linked = nothing). */
+    private fun notifyScam() {
+        val hook = onScamCaught ?: return
+        val s = _state.value
+        val r = s.result ?: return
+        if (r.verdict != com.scamshield.core.Verdict.SCAM) return
+        try {
+            hook(ScamCaught(s.text, r.verdict, r.category, r.source, s.names, alertSiteFor(s.origin)))
+        } catch (e: Exception) {
+            ErrorLog.w(TAG, "Family alert hook failed", e)
+        }
     }
 
     /** Preview for the stage-1 masked check: core calls maskText(message, detectNames(message), extraNames). */
@@ -328,6 +364,7 @@ class CheckController(
         checkJob?.cancel()
         _state.update { it.copy(phase = Phase.RESULT, result = it.quick, quickReason = QuickReason.STOPPED, stage = null, payment = it.quick?.let { q -> floor(it.text, q).second }) }
         saveHistory()
+        notifyScam()
     }
 
     fun retry() {
@@ -342,6 +379,7 @@ class CheckController(
         val (r, payment) = floor(s.text, rulesOnlyVerdict(analyzeHeuristics(s.text, config.extraKeywords), 0))
         _state.update { it.copy(phase = Phase.RESULT, result = r, quickReason = QuickReason.STOPPED, error = null, payment = payment) }
         saveHistory()
+        notifyScam()
     }
 
     fun checkAnother() {

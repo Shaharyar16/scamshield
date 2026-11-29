@@ -35,7 +35,15 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.scamshield.app.check.CallTrace
-import com.scamshield.app.check.CheckConfig
+import com.scamshield.app.community.BoardCopy
+import com.scamshield.app.family.FamilyCopy
+import com.scamshield.app.family.FamilyStage
+import com.scamshield.app.family.FamilyUi
+import com.scamshield.app.remote.REMOTE_KEYS
+import com.scamshield.app.remote.RcSource
+import com.scamshield.app.remote.RemoteSnapshot
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import com.scamshield.app.check.CheckUiState
 import com.scamshield.app.check.ModeTag
 import com.scamshield.app.check.NanoStatus
@@ -75,12 +83,23 @@ private const val HOOD_ROWS = 25
 private val Code = SsType.meta.copy(fontFamily = FontFamily.Monospace, fontSize = 13.5.sp, lineHeight = 19.sp)
 
 @Composable
-fun MoreScreen(nano: NanoStatus, prefs: PrefsUi, actions: CheckActions) {
+fun MoreScreen(nano: NanoStatus, prefs: PrefsUi, actions: CheckActions, communityEnabled: Boolean = true, family: FamilyUi = FamilyUi()) {
     val c = LocalScamShieldColors.current
     Column(Modifier.fillMaxSize().safeDrawingPadding()) {
         TopBar(nano)
-        Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             PageTitle("More")
+            // Hidden when Remote Config community_enabled is false.
+            if (communityEnabled) LinkRow(BoardCopy.ROW_TITLE, BoardCopy.ROW_BODY, actions::onOpenCommunity)
+            LinkRow(
+                FamilyCopy.TITLE,
+                when {
+                    family.stage != FamilyStage.JOINED -> FamilyCopy.ROW_BODY_OFF
+                    family.alertsEnabled -> "Sending alerts to ${family.familyName}."
+                    else -> "Paused. Nothing is sent to ${family.familyName}."
+                },
+                actions::onOpenFamily,
+            )
             LinkRow("Under the hood", "See how each check ran: on this phone or in the cloud, and exactly what was sent.", actions::onOpenHood)
             VSpace(4.dp)
             Text("ScamShield ${prefs.appVersion}".trim(), style = SsType.bodyMedium, color = c.ink)
@@ -91,7 +110,7 @@ fun MoreScreen(nano: NanoStatus, prefs: PrefsUi, actions: CheckActions) {
 }
 
 @Composable
-fun HoodScreen(records: List<CheckRecord>, s: CheckUiState, prefs: PrefsUi, actions: CheckActions) {
+fun HoodScreen(records: List<CheckRecord>, s: CheckUiState, prefs: PrefsUi, actions: CheckActions, remote: RemoteSnapshot = RemoteSnapshot()) {
     val c = LocalScamShieldColors.current
     val recent = records.take(HOOD_ROWS)
     val nowMs = LocalFixedNow.current ?: System.currentTimeMillis()
@@ -111,7 +130,8 @@ fun HoodScreen(records: List<CheckRecord>, s: CheckUiState, prefs: PrefsUi, acti
             }
             if (s.fakeCloudNote != null) item { Text(s.fakeCloudNote, style = SsType.meta, color = c.ink2) }
             item { Legend() }
-            item { StatusCard(s, prefs) }
+            item { StatusCard(s, prefs, remote) }
+            item { RemoteCard(remote) }
             item { SplitCard(records) }
             item { Text("Recent checks", style = SsType.h2, color = c.ink, modifier = Modifier.semantics { heading() }) }
             if (recent.isEmpty()) {
@@ -153,19 +173,45 @@ private fun LegendLine(mode: ModeTag?, word: String?, body: String, dot: Color) 
 }
 
 @Composable
-private fun StatusCard(s: CheckUiState, prefs: PrefsUi) {
+private fun StatusCard(s: CheckUiState, prefs: PrefsUi, remote: RemoteSnapshot) {
     val c = LocalScamShieldColors.current
     Card {
         Text("This phone", style = SsType.h3, color = c.ink, modifier = Modifier.semantics { heading() })
         VSpace(6.dp)
         KeyValue("Gemini Nano", nanoWords(s.nano, prefs.download))
-        KeyValue("Cloud model", com.scamshield.app.ai.FirebaseModels.CLOUD_MODEL, code = true)
+        KeyValue("Cloud model", remote.values.cloudModelFast, code = true)
+        KeyValue("Second-opinion model", remote.values.cloudModelDeep, code = true)
         KeyValue("Backend", "Gemini Developer API (Firebase AI Logic)")
         KeyValue("Ask before the cloud", if (s.askBeforeCloud) "On" else "Off")
-        KeyValue("Escalation threshold", "${CheckConfig().escalationThreshold}", code = true)
+        KeyValue("Escalation threshold", "${remote.values.escalationThreshold}", code = true)
         KeyValue("Prompt version", PROMPT_VERSION, code = true)
         KeyValue("App version", prefs.appVersion.ifBlank { "unknown" }, code = true)
         KeyValue("Internet", if (s.online) "Connected" else "Offline: cloud steps are skipped")
+    }
+}
+
+/** Remote Config: the live values, where each came from, and the fetch status. Values only come down. */
+@Composable
+private fun RemoteCard(r: RemoteSnapshot) {
+    val c = LocalScamShieldColors.current
+    val now = LocalFixedNow.current ?: System.currentTimeMillis()
+    Card {
+        Text("Remote Config", style = SsType.h3, color = c.ink, modifier = Modifier.semantics { heading() })
+        VSpace(4.dp)
+        val fetched = r.fetchedAt?.let { " · last fetched " + formatWhen(it, now).replaceFirstChar { ch -> ch.lowercase() } } ?: ""
+        Text("Fetch: ${r.status.wire}$fetched" + if (r.realtime) " · real-time updates on" else "", style = SsType.meta, color = c.ink2)
+        VSpace(6.dp)
+        for (k in REMOTE_KEYS) {
+            val src = when (r.sources[k]) { RcSource.REMOTE -> "remote"; RcSource.DEFAULT -> "default"; else -> "static" }
+            KeyValue(k, "${r.raw[k] ?: ""} ($src)", code = true)
+        }
+        VSpace(4.dp)
+        Text(
+            if (r.values.promptVersion == r.activePromptVersion) "Prompts in use: ${r.activePromptVersion}."
+            else "Remote Config asks for ${r.values.promptVersion}; this build sends ${r.activePromptVersion} (the app's own prompts always win).",
+            style = SsType.meta, color = c.ink2,
+        )
+        Text("Changes apply from the next check, without an app update.", style = SsType.meta, color = c.ink2)
     }
 }
 

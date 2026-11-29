@@ -256,7 +256,7 @@ private fun HistoryRow(r: CheckRecord, nowMs: Long, onOpen: () -> Unit) {
 
 /** A past check, read-only: the slip as it was, with the masked message. */
 @Composable
-fun HistoryDetail(r: CheckRecord, nano: NanoStatus, actions: CheckActions) {
+fun HistoryDetail(r: CheckRecord, nano: NanoStatus, actions: CheckActions, communityEnabled: Boolean = true) {
     val c = LocalScamShieldColors.current
     val result = r.toResult()
     val unchecked = unchecked(r)
@@ -322,6 +322,10 @@ fun HistoryDetail(r: CheckRecord, nano: NanoStatus, actions: CheckActions) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
                 SsIcon(SsIcons.Phone, tint = c.green, size = 18.dp, modifier = Modifier.padding(top = 2.dp))
                 Text("Saved only on this phone. Names and numbers were hidden before it was saved.", style = SsType.meta, color = c.ink2)
+            }
+            // Report a past scam: its masked copy (History never kept the raw message). Hidden while the board is off.
+            if (communityEnabled && r.verdictValue != Verdict.SAFE && r.maskedText.isNotEmpty() && !unchecked) {
+                GhostButton(com.scamshield.app.community.ReportCopy.BUTTON, onClick = { actions.onReportRecord(r.id) }, modifier = Modifier.fillMaxWidth())
             }
             GhostButton("Delete this check", onClick = { actions.onDeleteRecord(r.id) }, modifier = Modifier.fillMaxWidth())
         }

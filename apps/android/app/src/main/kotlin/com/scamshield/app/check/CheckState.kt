@@ -59,7 +59,7 @@ data class CheckUiState(
     val online: Boolean = true,
     /** Effective setting: stored value, or ON by default when Nano isn't available. */
     val askBeforeCloud: Boolean = true,
-    /** Remote Config master switch (template default true until RC is wired on Android). */
+    /** Remote Config cloud_escalation_enabled (master switch for cloud calls). */
     val cloudEnabled: Boolean = true,
     val screen: Screen = Screen.CHECK,
     val opinion: OpinionUi = OpinionUi.Idle,
@@ -75,6 +75,8 @@ data class CheckUiState(
     val notice: String? = null,
     /** Where the message came from (kept in History). */
     val origin: CheckOrigin = CheckOrigin.TYPED,
+    /** Remote Config community_enabled: report buttons are hidden when the board is off. */
+    val communityEnabled: Boolean = true,
 ) {
     val tooLong: Boolean get() = text.length > Copy.MAX_CHARS
     val canCheck: Boolean get() = text.isNotBlank() && !tooLong && phase != Phase.CHECKING

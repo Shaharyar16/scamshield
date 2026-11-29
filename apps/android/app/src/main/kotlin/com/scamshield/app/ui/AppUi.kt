@@ -138,6 +138,32 @@ interface CheckActions {
     fun onLargeText(value: Boolean) {}
     fun onShareReports(value: Boolean) {}
     fun onDownloadNano() {}
+    // Scams this week, the report flow, the family circle (7f part 2)
+    fun onOpenCommunity() {}
+    fun onCloseCommunity() {}
+    fun onCommunityFilter(filter: com.scamshield.app.community.BoardFilter) {}
+    fun onCommunityRetry() {}
+    fun onCommunityReport() {}
+    fun onReportCurrent() {}
+    fun onReportRecord(id: String) {}
+    fun onReportSite(site: com.scamshield.core.ReportSite) {}
+    fun onReportHideField(text: String) {}
+    fun onReportHide() {}
+    fun onReportConfirm() {}
+    fun onReportClose() {}
+    fun onReportOpenPrivacy() {}
+    fun onReportSeeBoard() {}
+    fun onOpenFamily() {}
+    fun onCloseFamily() {}
+    fun onFamilyCode(text: String) {}
+    fun onFamilyContinue() {}
+    fun onFamilyLabel(text: String) {}
+    fun onFamilyJoin() {}
+    fun onFamilyNotNow() {}
+    fun onFamilyAlerts(on: Boolean) {}
+    fun onFamilyLeave() {}
+    fun onFamilyLeaveConfirm() {}
+    fun onFamilyLeaveCancel() {}
 }
 
 /** Fixed "now" for screenshot tests (elapsed seconds); null = the real clock. */
@@ -168,19 +194,25 @@ fun CheckApp(
     nav: NavState = NavState(),
     history: HistoryUi = HistoryUi(),
     prefs: PrefsUi = PrefsUi(),
+    board: com.scamshield.app.community.BoardUi = com.scamshield.app.community.BoardUi(),
+    report: com.scamshield.app.community.ReportUi = com.scamshield.app.community.ReportUi(),
+    family: com.scamshield.app.family.FamilyUi = com.scamshield.app.family.FamilyUi(),
+    remote: com.scamshield.app.remote.RemoteSnapshot = com.scamshield.app.remote.RemoteSnapshot(),
 ) {
     val c = LocalScamShieldColors.current
     CompositionLocalProvider(LocalFixedNow provides fixedNow) {
-        val sheetOpen = state.consent != null
+        val sheetOpen = state.consent != null || report.open
         val shotOpen = shot.phase != ShotPhase.IDLE
         val onCheck = nav.tab == Tab.CHECK
         val dialogOpen = nav.confirmDeleteAll
-        BackHandler(enabled = sheetOpen) { actions.onDeclineConsent() }
+        BackHandler(enabled = sheetOpen) { if (state.consent == null) actions.onReportClose() else actions.onDeclineConsent() }
         BackHandler(enabled = !sheetOpen && onCheck && shotOpen) { actions.onShotClose() }
         BackHandler(enabled = !sheetOpen && onCheck && !shotOpen && state.screen == Screen.EXPLAIN) { actions.onBack() }
         BackHandler(enabled = !sheetOpen && nav.tab == Tab.HISTORY && nav.recordId != null) { actions.onCloseRecord() }
         BackHandler(enabled = !sheetOpen && nav.tab == Tab.MORE && nav.hood) { actions.onCloseHood() }
-        BackHandler(enabled = !sheetOpen && !onCheck && nav.recordId == null && !nav.hood) { actions.onTab(Tab.CHECK) }
+        BackHandler(enabled = !sheetOpen && nav.tab == Tab.MORE && nav.community) { actions.onCloseCommunity() }
+        BackHandler(enabled = !sheetOpen && nav.tab == Tab.MORE && nav.family) { actions.onCloseFamily() }
+        BackHandler(enabled = !sheetOpen && !onCheck && nav.recordId == null && !nav.hood && !nav.community && !nav.family) { actions.onTab(Tab.CHECK) }
         Box(Modifier.fillMaxSize().background(c.paper)) {
             // While the sheet is open, TalkBack only sees the sheet.
             Column(Modifier.fillMaxSize().then(if (sheetOpen || dialogOpen) Modifier.clearAndSetSemantics {} else Modifier)) {
@@ -194,15 +226,21 @@ fun CheckApp(
                         }
                         Tab.HISTORY -> {
                             val open = nav.recordId?.let { id -> history.records.firstOrNull { it.id == id } }
-                            if (open != null) HistoryDetail(open, state.nano, actions) else HistoryScreen(history, state.nano, actions)
+                            if (open != null) HistoryDetail(open, state.nano, actions, communityEnabled = remote.values.communityEnabled) else HistoryScreen(history, state.nano, actions)
                         }
                         Tab.PRIVACY -> PrivacyScreen(state, sms, notif, prefs, history.records.size, actions)
-                        Tab.MORE -> if (nav.hood) HoodScreen(history.records, state, prefs, actions) else MoreScreen(state.nano, prefs, actions)
+                        Tab.MORE -> when {
+                            nav.hood -> HoodScreen(history.records, state, prefs, actions, remote)
+                            nav.community -> CommunityScreen(board, state.nano, actions)
+                            nav.family -> FamilyScreen(family, state.nano, actions)
+                            else -> MoreScreen(state.nano, prefs, actions, communityEnabled = remote.values.communityEnabled, family = family)
+                        }
                     }
                 }
                 if (showBar) BottomBar(nav.tab, actions::onTab)
             }
             state.consent?.let { ConsentSheet(it, state.hidden, actions) }
+            if (report.open && state.consent == null) ReportSheet(report, actions)
             if (dialogOpen) DeleteAllDialog(history.records.size, actions)
         }
     }

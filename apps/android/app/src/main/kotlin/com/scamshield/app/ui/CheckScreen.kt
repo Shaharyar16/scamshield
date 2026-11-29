@@ -345,6 +345,10 @@ private fun Result(s: CheckUiState, actions: CheckActions) {
                     enabled = ready || (s.online && s.cloudEnabled && s.quickReason != QuickReason.CLOUD_LIMIT), modifier = Modifier.fillMaxWidth(),
                 )
             }
+            // "Report this scam": scam / check-first text results only; hidden when Remote Config turns the board off.
+            if (r.verdict != Verdict.SAFE && !unchecked && s.communityEnabled) {
+                GhostButton(com.scamshield.app.community.ReportCopy.BUTTON, onClick = actions::onReportCurrent, modifier = Modifier.fillMaxWidth())
+            }
             GhostButton(Copy.CHECK_ANOTHER, onClick = actions::onCheckAnother, modifier = Modifier.fillMaxWidth())
         }
         if (r.verdict != Verdict.SAFE && !unchecked) {
