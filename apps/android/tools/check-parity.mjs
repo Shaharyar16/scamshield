@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 let status = 0;
-for (const script of ["parity-golden.ts", "screenshot-golden.ts", "community-golden.ts", "i18n-golden.ts", "spoken-golden.ts"]) {
+for (const script of ["parity-golden.ts", "screenshot-golden.ts", "community-golden.ts", "i18n-golden.ts", "spoken-golden.ts", "askfamily-golden.ts"]) {
   const r = spawnSync(process.execPath, ["--experimental-strip-types", "--no-warnings", resolve(here, script), "--check"], { stdio: "inherit" });
   if (r.status !== 0) status = r.status ?? 1;
 }
