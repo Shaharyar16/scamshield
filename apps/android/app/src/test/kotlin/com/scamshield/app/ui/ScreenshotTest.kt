@@ -150,7 +150,7 @@ class ScreenshotTest {
     }
 
     @Test fun consentSheet() {
-        val s = drive(ask = true) { c -> c.go(fx("s04").text); advanceUntilIdle() }
+        val s = drive(ask = true) { c -> c.go(fx("s04").text); advanceUntilIdle(); c.askCloud() }
         check(s.consent != null)
         shot("consent-sheet", s)
     }

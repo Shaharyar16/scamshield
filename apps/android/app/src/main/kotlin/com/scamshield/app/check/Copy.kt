@@ -27,6 +27,9 @@ object Copy {
     const val READ_OPINION = "Read the second opinion"
     const val EXPLAIN_HINT = "“Explain in detail” asks Gemini in the cloud. Numbers and the names we recognise are masked first."
     const val ASK_CLOUD = "Check with Gemini in the cloud (masked)"
+    /** QA7-P1-02: the quick check stands, and Gemini's masked second opinion is in. */
+    const val OPINION_DONE_TITLE = "Gemini in the cloud has read the masked copy."
+    const val OPINION_READY_HINT = "The second opinion came from Gemini in the cloud, masked."
     const val STOP_WAITING = "Stop waiting and keep the quick check"
     const val NEEDS_INTERNET = "Needs the internet"
 

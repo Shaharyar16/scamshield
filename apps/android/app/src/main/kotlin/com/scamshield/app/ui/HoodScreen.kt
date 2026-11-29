@@ -200,7 +200,7 @@ private fun RemoteCard(r: RemoteSnapshot) {
     Card {
         Text("Remote Config", style = SsType.h3, color = c.ink, modifier = Modifier.semantics { heading() })
         VSpace(4.dp)
-        val fetched = r.fetchedAt?.let { " · last fetched " + formatWhen(it, now).replaceFirstChar { ch -> ch.lowercase() } } ?: ""
+        val fetched = r.fetchedAt?.let { " · last fetched " + formatWhen(it, now, use24Hour = use24Hour()).replaceFirstChar { ch -> ch.lowercase() } } ?: ""
         Text("Fetch: ${r.status.wire}$fetched" + if (r.realtime) " · real-time updates on" else "", style = SsType.meta, color = c.ink2)
         VSpace(6.dp)
         for (k in REMOTE_KEYS) {
@@ -283,7 +283,7 @@ private fun HoodRow(r: CheckRecord, nowMs: Long) {
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("${formatWhen(r.createdAt, nowMs)} · ${r.originValue.label}", style = SsType.meta, color = c.ink2, modifier = Modifier.weight(1f))
+            Text("${formatWhen(r.createdAt, nowMs, use24Hour = use24Hour())} · ${r.originValue.label}", style = SsType.meta, color = c.ink2, modifier = Modifier.weight(1f))
             RouteTag(route)
         }
         Text(

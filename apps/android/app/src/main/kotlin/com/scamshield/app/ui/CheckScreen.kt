@@ -27,6 +27,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -97,12 +98,16 @@ import kotlinx.coroutines.launch
 @Composable
 fun CheckScreen(s: CheckUiState, actions: CheckActions, sms: SmsSettingUi = SmsSettingUi(), thumbnail: ImageBitmap? = null, notif: NotifSettingUi = NotifSettingUi()) {
     val c = LocalScamShieldColors.current
+    // QA7-P1-01: a new result, "Check another message" or an opened warning starts at the top (stamp and heading in
+    // view). Keyed on the phase and the result, so typing or a second opinion arriving never moves the page.
+    val scroll = rememberScrollState()
+    LaunchedEffect(s.phase, s.result) { scroll.scrollTo(0) }
     Column(Modifier.fillMaxSize().safeDrawingPadding()) {
         TopBar(s.nano)
         Column(
             Modifier
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(scroll)
                 .imePadding()
                 .padding(horizontal = 16.dp, vertical = 20.dp),
             verticalArrangement = Arrangement.spacedBy(18.dp),
@@ -313,19 +318,22 @@ private fun QuickSigns(q: CheckResult) {
 private fun Result(s: CheckUiState, actions: CheckActions) {
     val c = LocalScamShieldColors.current
     val r = s.result ?: return
-    val quickOnly = s.quickReason != null
-    val unchecked = notCheckedYet(r, quickOnly)
+    // QA7-P1-02: once Gemini's second opinion is in, the slip no longer says "quick check only / Gemini hasn't read this".
+    val opinion = (s.opinion as? OpinionUi.Ready)
+    val quickOnly = s.quickReason != null && opinion == null
+    val unchecked = notCheckedYet(r, s.quickReason != null) && opinion == null
     val flags = placedFlags(s.text, r.redFlags)
     val accent = if (unchecked) c.line2 else toneColor(VERDICT_TONE.getValue(r.verdict))
-    val canAskCloud = s.quickReason in setOf(QuickReason.ASK_FIRST, QuickReason.TIMEOUT, QuickReason.CLOUD_ERROR, QuickReason.DEVICE_ERROR, QuickReason.STOPPED, QuickReason.CLOUD_BUSY) &&
+    // QA7-P1-03 (web canAskCloud): while the quick check is the only answer, the one primary action is the masked cloud check.
+    val canAskCloud = quickOnly && s.quickReason in setOf(QuickReason.ASK_FIRST, QuickReason.TIMEOUT, QuickReason.CLOUD_ERROR, QuickReason.DEVICE_ERROR, QuickReason.STOPPED, QuickReason.CLOUD_BUSY) &&
         s.cloudEnabled && s.online
+    val showExplain = !canAskCloud && r.verdict != Verdict.SAFE && !unchecked
     Slip(accent) {
         if (unchecked) {
             Tag("Not checked yet", TagKind.NEUTRAL, icon = SsIcons.Quick)
         } else {
-            val ordinary = r.source == Source.RULES && !quickOnly && r.verdict == Verdict.SAFE
             VerdictStamp(
-                r.verdict, r.confidence, small = s.payment?.let { screenshotStamp(it.edit).small } ?: if (ordinary || quickOnly) "Quick check" else null, landKey = r,
+                r.verdict, r.confidence, small = s.payment?.let { screenshotStamp(it.edit).small } ?: if (r.source == Source.RULES) "Quick check" else null, landKey = r,
                 modifier = Modifier.padding(start = 10.dp, top = 8.dp, bottom = 10.dp),
             )
         }
@@ -341,6 +349,8 @@ private fun Result(s: CheckUiState, actions: CheckActions) {
                     PrimaryButton(Copy.ASK_CLOUD, onClick = actions::onAskCloud, icon = SsIcons.Cloud, modifier = Modifier.fillMaxWidth())
                 }
             }
+        } else if (opinion != null && r.source == Source.RULES) {
+            Notice(Copy.OPINION_DONE_TITLE, tone = NoticeTone.CLOUD, body = curly(opinion.opinion.title))
         }
         if (r.source != Source.RULES && r.verdict != Verdict.SAFE) {
             Meter(r.confidence, accent, if (r.verdict == Verdict.SUSPICIOUS) "Not sure, check first" else confidenceLabel(r.confidence))
@@ -357,24 +367,26 @@ private fun Result(s: CheckUiState, actions: CheckActions) {
             Text(Copy.SAFE_LINE, style = SsType.body, color = c.ink2)
         }
         if (s.payment != null) DoThisInstead()
-        ProvenanceTag(r, quickOnly)
+        ProvenanceTag(r, quickOnly, opinion != null)
         OpinionLine(s)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            if (r.verdict != Verdict.SAFE && !unchecked) {
-                val ready = s.opinion is OpinionUi.Ready
+            if (showExplain) {
+                val ready = opinion != null
                 PrimaryButton(
                     if (ready) Copy.READ_OPINION else Copy.EXPLAIN, onClick = actions::onExplain, icon = SsIcons.Cloud,
                     enabled = ready || (s.online && s.cloudEnabled && s.quickReason != QuickReason.CLOUD_LIMIT), modifier = Modifier.fillMaxWidth(),
                 )
             }
-            // "Report this scam": scam / check-first text results only; hidden when Remote Config turns the board off.
+            // Report: not on a safe or unread result, a sample, or while Remote Config turns the board off. The words follow
+            // the verdict as on the web: "Report this scam" for a scam only, "Report this message" for check first.
             if (r.verdict != Verdict.SAFE && !unchecked && s.communityEnabled && s.origin != CheckOrigin.SAMPLE) {
-                GhostButton(com.scamshield.app.community.ReportCopy.BUTTON, onClick = actions::onReportCurrent, modifier = Modifier.fillMaxWidth())
+                GhostButton(com.scamshield.app.community.ReportCopy.buttonFor(r.verdict), onClick = actions::onReportCurrent, modifier = Modifier.fillMaxWidth())
             }
             GhostButton(Copy.CHECK_ANOTHER, onClick = actions::onCheckAnother, modifier = Modifier.fillMaxWidth())
         }
-        if (r.verdict != Verdict.SAFE && !unchecked) {
+        if (showExplain) {
             val hint = when {
+                opinion != null -> Copy.OPINION_READY_HINT
                 !s.online -> Copy.NEEDS_INTERNET
                 s.quickReason == QuickReason.CLOUD_LIMIT -> "Second opinions are back when the daily limit resets."
                 else -> Copy.EXPLAIN_HINT
@@ -383,8 +395,8 @@ private fun Result(s: CheckUiState, actions: CheckActions) {
         }
     }
     MessageCard(s.text, flags, if (s.fromScreenshot) Copy.SHOT_OCR_LABEL else Copy.LABEL)
-    WhereLine(r, s.quickReason)
-    Provenance(r, flags.size, s.quickReason)
+    WhereLine(r, s.quickReason, opinion)
+    Provenance(r, flags.size, s.quickReason, opinion)
 }
 
 private fun reasonCopy(r: QuickReason): String = when (r) {
@@ -403,15 +415,19 @@ private fun reasonCopy(r: QuickReason): String = when (r) {
 private fun cloudTried(q: QuickReason?) = q == QuickReason.CLOUD_LIMIT || q == QuickReason.CLOUD_BUSY || q == QuickReason.CLOUD_ERROR
 
 @Composable
-private fun ProvenanceTag(r: CheckResult, quickOnly: Boolean) {
+private fun ProvenanceTag(r: CheckResult, quickOnly: Boolean, opinionReady: Boolean) {
     val c = LocalScamShieldColors.current
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
         when {
             r.source == Source.ON_DEVICE -> Tag("Checked on this phone", TagKind.LOCAL, icon = SsIcons.Phone)
             r.source == Source.CLOUD -> Tag("Cloud, masked", TagKind.CLOUD, icon = SsIcons.Cloud)
+            // The quick verdict, then Gemini's masked second opinion (QA7-P1-02).
+            opinionReady -> Tag("Quick check, then Gemini (masked)", TagKind.CLOUD, icon = SsIcons.Cloud)
             else -> Tag(if (quickOnly) "Quick check only" else "Quick check", TagKind.NEUTRAL, icon = SsIcons.Quick)
         }
-        Text(if (r.source == Source.RULES) "instantly" else "in ${formatLatency(r.latencyMs.toDouble())}", style = SsType.meta, color = c.ink2)
+        if (!(opinionReady && r.source == Source.RULES)) {
+            Text(if (r.source == Source.RULES) "instantly" else "in ${formatLatency(r.latencyMs.toDouble())}", style = SsType.meta, color = c.ink2)
+        }
     }
 }
 
@@ -450,10 +466,15 @@ private fun MessageCard(text: String, flags: List<com.scamshield.core.PlacedFlag
 }
 
 @Composable
-private fun WhereLine(r: CheckResult, q: QuickReason?) {
+private fun WhereLine(r: CheckResult, q: QuickReason?, opinion: OpinionUi.Ready? = null) {
     val c = LocalScamShieldColors.current
     val s = formatLatency(r.latencyMs.toDouble())
     val (icon, tint, text) = when {
+        opinion != null && r.source != Source.CLOUD -> Triple(
+            SsIcons.Cloud, c.cloud,
+            (if (r.source == Source.ON_DEVICE) "Checked on this phone in $s" else "Quick check on this phone") +
+                ", then a second opinion from Gemini in the cloud. Numbers and the names we recognised were masked first.",
+        )
         r.source == Source.CLOUD -> Triple(SsIcons.Cloud, c.cloud, "Checked in the cloud in $s. Numbers and the names we recognised were masked first.")
         r.source == Source.ON_DEVICE -> Triple(SsIcons.Phone, c.green, "Checked on this phone in $s. Nothing was sent.")
         cloudTried(q) -> Triple(SsIcons.Quick, c.ink2, "This is the quick check from this phone. Only a masked copy went to the cloud, and no answer came back.")
@@ -466,15 +487,16 @@ private fun WhereLine(r: CheckResult, q: QuickReason?) {
 }
 
 @Composable
-private fun Provenance(r: CheckResult, flagCount: Int, q: QuickReason?) {
+private fun Provenance(r: CheckResult, flagCount: Int, q: QuickReason?, opinion: OpinionUi.Ready? = null) {
     val c = LocalScamShieldColors.current
-    var showSent by rememberSaveable(r.sentToCloud) { mutableStateOf(false) }
-    val sent = r.sentToCloud
+    // After a second opinion, what left the phone is the opinion's masked payload (never claim "0 bytes").
+    val sent = if (r.source == Source.CLOUD) r.sentToCloud else opinion?.opinion?.maskedPayload ?: r.sentToCloud
+    var showSent by rememberSaveable(sent) { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth()) {
         Divider()
         Stat("$flagCount", if (flagCount == 1) "warning sign found in the message" else "warning signs found in the message")
         Divider()
-        if (r.source == Source.CLOUD && sent != null) {
+        if ((r.source == Source.CLOUD || opinion != null) && sent != null) {
             val n = utf8Bytes(sent)
             Stat("$n bytes", "of masked text sent to Gemini")
             QuietButton(if (showSent) "Hide what was sent" else "See what was sent", onClick = { showSent = !showSent }, color = c.cloud)

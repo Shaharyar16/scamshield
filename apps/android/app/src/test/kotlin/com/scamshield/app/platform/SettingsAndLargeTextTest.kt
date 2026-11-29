@@ -43,10 +43,10 @@ class SettingsAndLargeTextTest {
         val first = open(scope1)
         assertNull("never set: the check screen picks the default", first.askBeforeCloud.first())
         assertFalse("larger text is off by default", first.largeText.first())
-        assertTrue("sharing masked reports is on by default", first.shareReports.first())
+        assertFalse("sharing masked reports is off by default (opt-in)", first.shareReports.first())
         first.setAskBeforeCloud(false)
         first.setLargeText(true)
-        first.setShareReports(false)
+        first.setShareReports(true)
         scope1.cancel() // "app restart": a second DataStore on the same file
         kotlinx.coroutines.delay(50)
 
@@ -54,7 +54,7 @@ class SettingsAndLargeTextTest {
         val second = open(scope2)
         assertEquals(false, second.askBeforeCloud.first())
         assertTrue(second.largeText.first())
-        assertFalse(second.shareReports.first())
+        assertTrue(second.shareReports.first())
         scope2.cancel()
     }
 

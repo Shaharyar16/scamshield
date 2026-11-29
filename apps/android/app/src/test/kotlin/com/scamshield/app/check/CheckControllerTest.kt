@@ -105,8 +105,11 @@ class CheckControllerTest {
         val s = c.state.value
         assertEquals(Phase.RESULT, s.phase)
         assertEquals(QuickReason.ASK_FIRST, s.quickReason)
-        assertNotNull(s.consent)
-        val consent = s.consent!!
+        // QA7-P1-04: the quick verdict comes first; the sheet opens only from "Check with Gemini in the cloud (masked)".
+        assertNull("the sheet never opens by itself", s.consent)
+        assertTrue(spy.hybridPrompts.isEmpty())
+        c.askCloud()
+        val consent = c.state.value.consent!!
         assertEquals(ConsentPurpose.CHECK, consent.purpose)
         assertEquals("the sheet shows exactly what core would send", maskText(s04.text, detectNames(s04.text)).masked, consent.masked)
         for (p in s04.pii) assertFalse(leaks(consent.masked, p))
@@ -132,6 +135,7 @@ class CheckControllerTest {
         val s04 = fx("s04")
         c.typeAndCheck(s04.text)
         advanceUntilIdle()
+        c.askCloud()
         val preview = c.state.value.consent!!.masked
         c.confirmConsent()
         advanceUntilIdle()
@@ -155,6 +159,7 @@ class CheckControllerTest {
         val text = "Salam, this is Kamran from the Jazz office. Your SIM will be blocked today. Send your CNIC and the code we sent to keep it."
         c.typeAndCheck(text)
         advanceUntilIdle()
+        c.askCloud()
         val word = "Kamran"
         c.toggleHide(word)
         val consent = c.state.value.consent!!
@@ -273,6 +278,25 @@ class CheckControllerTest {
         runCurrent()
         assertEquals(false, settings.flow.value)
         assertFalse(c.state.value.askBeforeCloud)
+    }
+
+    /** QA7-P1-04: an opened warning, a share or a sample shows the quick verdict first; the sheet waits for the tap. */
+    @Test fun openedWarningsSharesAndSamplesShowTheVerdictBeforeAnyCloudQuestion() = runTest {
+        for (origin in listOf(com.scamshield.app.history.CheckOrigin.SMS, com.scamshield.app.history.CheckOrigin.SHARED, com.scamshield.app.history.CheckOrigin.SAMPLE)) {
+            val spy = SpyAdapters(available = false)
+            val c = controller(spy, ask = null)
+            c.checkShared(fx("s03").text, origin)
+            advanceUntilIdle()
+            val s = c.state.value
+            assertEquals(Phase.RESULT, s.phase)
+            assertTrue("the quick verdict is on screen", s.result!!.verdict != Verdict.SAFE)
+            assertEquals(QuickReason.ASK_FIRST, s.quickReason)
+            assertNull("$origin: no sheet in front of the verdict", s.consent)
+            assertTrue(spy.hybridPrompts.isEmpty() && spy.cloudPrompts.isEmpty())
+            c.askCloud()
+            assertEquals(ConsentPurpose.CHECK, c.state.value.consent?.purpose)
+            assertTrue("still nothing sent before Send", spy.hybridPrompts.isEmpty())
+        }
     }
 
     @Test fun sharedTextStartsAFreshCheck() = runTest {

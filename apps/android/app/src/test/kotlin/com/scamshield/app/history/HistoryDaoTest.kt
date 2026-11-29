@@ -63,6 +63,25 @@ class HistoryDaoTest {
         assertEquals(emptyList<CheckRecord>(), dao.observeAll().first())
     }
 
+    /** QA7-P2-03: "Delete this check", then Undo puts the very same masked row back (same id and time). */
+    @Test fun deleteOneThenUndoRestoresTheSameRow() = runBlocking {
+        val repo = HistoryRepository(dao, this)
+        val rows = listOf(record("a", 1_000), record("b", 2_000))
+        for (r in rows) dao.save(r)
+        val undo = DeleteWithUndo(delete = repo::delete, restore = repo::save)
+        undo.delete(rows[1])
+        waitFor { dao.get("b") == null }
+        undo.undo()
+        waitFor { dao.get("b") != null }
+        assertEquals(rows[1], dao.get("b"))
+        assertEquals(listOf("b", "a"), dao.all().map { it.id })
+        // Dismissed: nothing to undo any more.
+        undo.delete(rows[0]); waitFor { dao.get("a") == null }
+        undo.dismiss()
+        assertEquals(false, undo.undo())
+        assertNull(dao.get("a"))
+    }
+
     @Test fun repositoryWritesAndDeletes() = runBlocking {
         val repo = HistoryRepository(dao, this)
         repo.save(record("x", 5_000))

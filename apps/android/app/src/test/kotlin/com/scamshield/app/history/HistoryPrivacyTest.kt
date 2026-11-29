@@ -90,6 +90,7 @@ class HistoryPrivacyTest {
                 val c = controller(spy, sink, nano = if (path == 2) NanoStatus.AVAILABLE else NanoStatus.UNAVAILABLE, ask = path == 3)
                 c.setText(f.text); c.check()
                 advanceUntilIdle()
+                if (path == 3 && c.state.value.quickReason == com.scamshield.app.check.QuickReason.ASK_FIRST) c.askCloud()
                 if (path == 3 && c.state.value.consent != null) { c.confirmConsent(); advanceUntilIdle() }
                 val s = c.state.value
                 if (s.phase == Phase.RESULT && s.result!!.verdict != Verdict.SAFE) { c.explain(); advanceUntilIdle() }
@@ -164,6 +165,7 @@ class HistoryPrivacyTest {
         assertEquals("ASK_FIRST", quick.quickReason)
         assertEquals(CheckOrigin.SHARED.wire, quick.origin)
         assertEquals(Route.RULES, quick.route())
+        c.askCloud()
         c.confirmConsent()
         advanceUntilIdle()
         val sent = sink.rows.values.single()

@@ -264,15 +264,19 @@ fun List<CheckRecord>.filtered(f: HistoryFilter): List<CheckRecord> = filter { r
 // ---- time ----
 
 private val TIME = DateTimeFormatter.ofPattern("HH:mm", Locale.ENGLISH)
+private val TIME_12 = DateTimeFormatter.ofPattern("h:mm a", Locale.ENGLISH)
 private val DAY = DateTimeFormatter.ofPattern("d MMM", Locale.ENGLISH)
 private val DAY_YEAR = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.ENGLISH)
 
-/** "Today, 10:42", "Yesterday, 18:05", "12 Nov, 09:10" (with the year when it is not this year). */
-fun formatWhen(atMs: Long, nowMs: Long, zone: ZoneId = ZoneId.systemDefault()): String {
+/**
+ * "Today, 10:42", "Yesterday, 18:05", "12 Nov, 09:10" (with the year when it is not this year). [use24Hour] follows the
+ * phone's 12/24-hour setting (QA7-P2-05): "Today, 6:24 PM" when it is off.
+ */
+fun formatWhen(atMs: Long, nowMs: Long, zone: ZoneId = ZoneId.systemDefault(), use24Hour: Boolean = true): String {
     val at = Instant.ofEpochMilli(atMs).atZone(zone)
     val today = Instant.ofEpochMilli(nowMs).atZone(zone).toLocalDate()
     val d: LocalDate = at.toLocalDate()
-    val t = at.format(TIME)
+    val t = at.format(if (use24Hour) TIME else TIME_12)
     return when {
         d == today -> "Today, $t"
         d == today.minusDays(1) -> "Yesterday, $t"

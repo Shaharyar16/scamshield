@@ -20,6 +20,8 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import kotlinx.coroutines.delay
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
@@ -93,6 +95,7 @@ fun HistoryScreen(h: HistoryUi, nano: NanoStatus, actions: CheckActions) {
     val shown = h.records.filtered(h.filter)
     Column(Modifier.fillMaxSize().safeDrawingPadding()) {
         TopBar(nano)
+        Box(Modifier.fillMaxSize()) {
         LazyColumn(
             Modifier.fillMaxSize(),
             contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp, vertical = 20.dp),
@@ -155,7 +158,35 @@ fun HistoryScreen(h: HistoryUi, nano: NanoStatus, actions: CheckActions) {
                     Divider()
                 }
             }
+            // Room for the undo bar, so it never covers the last row.
+            if (h.undoDeleted) item { VSpace(72.dp) }
         }
+        if (h.undoDeleted) UndoBar(actions, Modifier.align(Alignment.BottomCenter))
+        }
+    }
+}
+
+/** "Check deleted. Undo" (QA7-P2-03): quiet, at the bottom of the list, gone after 10 s or when the user moves on. */
+@Composable
+private fun UndoBar(actions: CheckActions, modifier: Modifier = Modifier) {
+    val c = LocalScamShieldColors.current
+    LaunchedEffect(Unit) {
+        delay(10_000)
+        actions.onDismissUndo()
+    }
+    Row(
+        modifier
+            .padding(horizontal = 16.dp, vertical = 12.dp)
+            .fillMaxWidth()
+            .background(c.ink, RoundedCornerShape(10.dp))
+            .padding(start = 16.dp, end = 4.dp)
+            .heightIn(min = 52.dp)
+            .semantics(mergeDescendants = false) { liveRegion = LiveRegionMode.Polite },
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text("Check deleted.", style = SsType.bodyMedium, color = c.surface, modifier = Modifier.weight(1f))
+        QuietButton("Undo", onClick = actions::onUndoDelete, color = c.surface)
     }
 }
 
@@ -230,7 +261,7 @@ private fun RowStamp(r: CheckRecord) {
 @Composable
 private fun HistoryRow(r: CheckRecord, nowMs: Long, onOpen: () -> Unit) {
     val c = LocalScamShieldColors.current
-    val whenText = formatWhen(r.createdAt, nowMs)
+    val whenText = formatWhen(r.createdAt, nowMs, use24Hour = use24Hour())
     val verdictWord = if (unchecked(r)) "Not checked yet" else VERDICT_STAMP.getValue(r.verdictValue)
     val a11y = "$verdictWord. ${r.categoryLabel}. $whenText, ${r.originValue.label.lowercase()}, ${sourceWords(r)}."
     Column(
@@ -270,7 +301,7 @@ fun HistoryDetail(r: CheckRecord, nano: NanoStatus, actions: CheckActions, commu
         ) {
             QuietButton("Back to history", onClick = actions::onCloseRecord, icon = SsIcons.Back)
             Text(
-                "Checked ${formatWhen(r.createdAt, now()).replaceFirstChar { it.lowercase() }} · ${r.originValue.label}",
+                "Checked ${formatWhen(r.createdAt, now(), use24Hour = use24Hour()).replaceFirstChar { it.lowercase() }} · ${r.originValue.label}",
                 style = SsType.meta, color = c.ink2,
             )
             Slip(accent) {
@@ -325,7 +356,7 @@ fun HistoryDetail(r: CheckRecord, nano: NanoStatus, actions: CheckActions, commu
             }
             // Report a past scam: its masked copy (History never kept the raw message). Hidden while the board is off.
             if (communityEnabled && r.verdictValue != Verdict.SAFE && r.maskedText.isNotEmpty() && !unchecked && r.originValue != CheckOrigin.SAMPLE) {
-                GhostButton(com.scamshield.app.community.ReportCopy.BUTTON, onClick = { actions.onReportRecord(r.id) }, modifier = Modifier.fillMaxWidth())
+                GhostButton(com.scamshield.app.community.ReportCopy.buttonFor(r.verdictValue), onClick = { actions.onReportRecord(r.id) }, modifier = Modifier.fillMaxWidth())
             }
             GhostButton("Delete this check", onClick = { actions.onDeleteRecord(r.id) }, modifier = Modifier.fillMaxWidth())
         }

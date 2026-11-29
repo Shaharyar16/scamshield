@@ -42,8 +42,8 @@ class DataStoreSettings(private val store: DataStore<Preferences>) : SettingsSto
     /** "Larger text": the app's type at 1.2x on top of the phone's own font size. Default off. */
     val largeText: Flow<Boolean> = store.data.map { it[largeTextKey] ?: false }
 
-    /** "Share masked scam reports with the community" (used by the report flow). Default on. */
-    val shareReports: Flow<Boolean> = store.data.map { it[shareReportsKey] ?: true }
+    /** "Share masked scam reports with the community" (used by the report flow). Default off (QA7-P2-08): an opt-in, like the other "ask first" defaults. */
+    val shareReports: Flow<Boolean> = store.data.map { it[shareReportsKey] ?: false }
 
     /** First-run onboarding finished or skipped (7g). Default false: shown on the first normal launch. */
     override val onboardingDone: Flow<Boolean> = store.data.map { it[onboardingDoneKey] ?: false }

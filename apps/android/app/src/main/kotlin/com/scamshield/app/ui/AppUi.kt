@@ -46,6 +46,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -129,6 +130,8 @@ interface CheckActions {
     fun onOpenRecord(id: String) {}
     fun onCloseRecord() {}
     fun onDeleteRecord(id: String) {}
+    fun onUndoDelete() {}
+    fun onDismissUndo() {}
     fun onAskDeleteAll() {}
     fun onConfirmDeleteAll() {}
     fun onCancelDeleteAll() {}
@@ -178,6 +181,10 @@ interface CheckActions {
     fun onTrySample() {}
     fun onOnbTrySample() {}
 }
+
+/** The phone's 12/24-hour setting, for times in History and Under the hood (QA7-P2-05). */
+@Composable
+fun use24Hour(): Boolean = android.text.format.DateFormat.is24HourFormat(androidx.compose.ui.platform.LocalContext.current)
 
 /** Fixed "now" for screenshot tests (elapsed seconds); null = the real clock. */
 val LocalFixedNow = compositionLocalOf<Long?> { null }
@@ -419,12 +426,29 @@ fun SettingSwitchRow(title: String, hint: String, checked: Boolean, onChange: (B
             Text(title, style = SsType.bodyMedium, color = c.ink)
             Text(hint, style = SsType.meta, color = c.ink2)
         }
+        SsSwitch(checked)
+    }
+}
+
+/**
+ * The switch inside a toggleable row (the row owns the click and the TalkBack state), plus a visible "On" / "Off" word
+ * (QA7-P1-05). Off: a sunk track with a dark outline and a dark thumb, so it clears 3:1 against the white surface
+ * (ink-2 on white is about 7:1); on: the ink track with a white thumb.
+ */
+@Composable
+fun SsSwitch(checked: Boolean) {
+    val c = LocalScamShieldColors.current
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(
+            if (checked) "On" else "Off", style = SsType.label, color = if (checked) c.ink else c.ink2,
+            modifier = Modifier.semantics { hideFromAccessibility() },
+        )
         Switch(
             checked = checked,
             onCheckedChange = null,
             colors = SwitchDefaults.colors(
                 checkedThumbColor = c.surface, checkedTrackColor = c.ink, checkedBorderColor = c.ink,
-                uncheckedThumbColor = c.surface, uncheckedTrackColor = c.line2, uncheckedBorderColor = c.line2,
+                uncheckedThumbColor = c.ink2, uncheckedTrackColor = c.sunk, uncheckedBorderColor = c.ink2,
             ),
         )
     }
@@ -452,14 +476,7 @@ fun SmsSettingRow(sms: SmsSettingUi, actions: CheckActions, modifier: Modifier =
                 Text(Copy.SMS_SETTING, style = SsType.bodyMedium, color = c.ink)
                 Text(Copy.SMS_SETTING_HINT, style = SsType.meta, color = c.ink2)
             }
-            Switch(
-                checked = sms.on,
-                onCheckedChange = null,
-                colors = SwitchDefaults.colors(
-                    checkedThumbColor = c.surface, checkedTrackColor = c.ink, checkedBorderColor = c.ink,
-                    uncheckedThumbColor = c.surface, uncheckedTrackColor = c.line2, uncheckedBorderColor = c.line2,
-                ),
-            )
+            SsSwitch(sms.on)
         }
         if (sms.on && sms.checkedToday > 0) {
             val warned = if (sms.warnedToday == 1) "1 warning" else "${sms.warnedToday} warnings"
@@ -504,14 +521,7 @@ fun NotifSettingRow(n: NotifSettingUi, actions: CheckActions, modifier: Modifier
                 Text(Copy.NOTIF_SETTING, style = SsType.bodyMedium, color = c.ink)
                 Text(Copy.NOTIF_SETTING_HINT, style = SsType.meta, color = c.ink2)
             }
-            Switch(
-                checked = n.on,
-                onCheckedChange = null,
-                colors = SwitchDefaults.colors(
-                    checkedThumbColor = c.surface, checkedTrackColor = c.ink, checkedBorderColor = c.ink,
-                    uncheckedThumbColor = c.surface, uncheckedTrackColor = c.line2, uncheckedBorderColor = c.line2,
-                ),
-            )
+            SsSwitch(n.on)
         }
         if (n.on && n.checkedToday > 0) {
             val warned = if (n.warnedToday == 1) "1 warning" else "${n.warnedToday} warnings"

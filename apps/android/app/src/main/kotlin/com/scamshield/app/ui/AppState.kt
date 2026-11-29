@@ -28,6 +28,8 @@ data class HistoryUi(
     val filtersOpen: Boolean = false,
     /** "Your history was deleted." after Delete all. */
     val deleted: Boolean = false,
+    /** "Check deleted. Undo" after deleting one row (QA7-P2-03). */
+    val undoDeleted: Boolean = false,
 )
 
 /** "Download Gemini Nano" progress (AICore owns the model; the SDK never starts a download by itself). */
@@ -43,7 +45,7 @@ data class NanoDownloadUi(
 
 data class PrefsUi(
     val largeText: Boolean = false,
-    val shareReports: Boolean = true,
+    val shareReports: Boolean = false,
     val download: NanoDownloadUi = NanoDownloadUi(),
     /** "0.1.0" */
     val appVersion: String = "",

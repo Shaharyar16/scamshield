@@ -49,8 +49,8 @@ import com.scamshield.app.ui.theme.SsType
 // then "Your choices". Copy follows the web page with "laptop" -> "phone".
 
 object PrivacyCopy {
-    const val TITLE = "Your messages stay on your phone. Here’s exactly what doesn’t."
-    const val SUB = "ScamShield is built so the private part happens on your phone. The cloud only sees what you allow, and never anything that identifies a person."
+    const val TITLE = "What stays on your phone, and what doesn’t"
+    const val SUB = "ScamShield is built so the private part happens on your phone. The cloud only sees a masked copy, and only when you allow it."
     const val STAY = "Stays on this phone"
     const val STAY_LEAD = "Checked on this phone first"
     val STAY_ITEMS = listOf(
@@ -67,14 +67,21 @@ object PrivacyCopy {
         "Scam reports you choose to share",
     )
     const val NEVER = "Never sent"
-    const val NEVER_LEAD = "Removed before anything leaves"
-    val NEVER_ITEMS = listOf("Names", "Phone numbers and CNICs", "Bank, wallet and card numbers", "Your contact list or whole chats")
+    const val NEVER_LEAD = "Masked or kept back before anything leaves"
+    // QA7-P1-06: honest, like the web's PrivacyColumns and the consent sheet: numbers always, names only when recognised.
+    val NEVER_ITEMS = listOf(
+        "Phone numbers and CNICs",
+        "Bank, wallet and card numbers",
+        "Names it recognises (you see the masked copy first and can hide any it missed)",
+        "Your contact list or whole chats",
+    )
+    const val NOTE = "Every number is always masked. Names are found on this phone, and an unusual name can be missed. With “Ask before sending to the cloud” on, you see exactly what Gemini will see before anything is sent."
     const val CHOICES = "Your choices"
     const val CHOICES_SUB = "Change these any time. They’re saved on this phone."
     const val LARGE = "Larger text"
     const val LARGE_HINT = "Makes words and buttons bigger across ScamShield, on top of your phone’s own text size"
     const val SHARE = "Share masked scam reports with the community"
-    const val SHARE_HINT = "Helps others spot the same scam. Nobody sees who reported it"
+    const val SHARE_HINT = "Off until you turn it on. Each report still shows you the masked copy first. Nobody sees who reported it"
     const val NANO = "Gemini Nano on this phone"
     const val HISTORY = "Your history"
     const val DELETE_HISTORY = "Delete my history"
@@ -93,6 +100,7 @@ fun PrivacyScreen(s: CheckUiState, sms: SmsSettingUi, notif: NotifSettingUi, pre
             PrivacyBlock(PrivacyCopy.STAY, PrivacyCopy.STAY_LEAD, PrivacyCopy.STAY_ITEMS, SsIcons.Phone, c.green, c.greenWash, Color(0xFFC4E1CF), border = null)
             PrivacyBlock(PrivacyCopy.ASK, PrivacyCopy.ASK_LEAD, PrivacyCopy.ASK_ITEMS, SsIcons.Cloud, c.cloud, c.cloudWash, Color(0xFFC8D8EE), border = null)
             PrivacyBlock(PrivacyCopy.NEVER, PrivacyCopy.NEVER_LEAD, PrivacyCopy.NEVER_ITEMS, SsIcons.Never, c.red, c.surface, c.line, border = c.line)
+            Text(PrivacyCopy.NOTE, style = SsType.meta, color = c.ink2)
 
             VSpace(4.dp)
             Divider()

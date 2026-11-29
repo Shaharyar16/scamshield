@@ -232,6 +232,8 @@ class MainActivity : ComponentActivity() {
         override fun onOpenRecord(id: String) = vm.openRecord(id)
         override fun onCloseRecord() = vm.closeRecord()
         override fun onDeleteRecord(id: String) = vm.deleteRecord(id)
+        override fun onUndoDelete() = vm.undoDelete()
+        override fun onDismissUndo() = vm.dismissUndo()
         override fun onAskDeleteAll() = vm.askDeleteAll()
         override fun onConfirmDeleteAll() = vm.confirmDeleteAll()
         override fun onCancelDeleteAll() = vm.cancelDeleteAll()

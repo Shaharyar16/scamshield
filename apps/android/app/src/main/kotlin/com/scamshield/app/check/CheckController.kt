@@ -151,7 +151,10 @@ class CheckController(
 
     fun setText(text: String) =_state.update { if (it.phase == Phase.EDITING) it.copy(text = text) else it }
 
-    /** Text shared into the app (ACTION_SEND), or a warned SMS opened from its notification: check it straight away. */
+    /**
+     * Text shared into the app (ACTION_SEND), or a warned SMS / sample opened from its notification: check it straight
+     * away. With "Ask before sending" on, this shows the quick verdict; the cloud waits for the user's tap.
+     */
     fun checkShared(text: String, origin: CheckOrigin = CheckOrigin.SHARED, recordId: String? = null) {
         checkAnother()
         setText(text.take(Copy.MAX_CHARS * 2))
@@ -264,9 +267,9 @@ class CheckController(
                 null -> if (tracked.hybridCalls > 0) QuickReason.CLOUD_ERROR else QuickReason.DEVICE_ERROR
             }
         }
-        // Ask first: open the sheet straight away with exactly what core would send (same maskText inputs).
-        val consent = if (reason == QuickReason.ASK_FIRST && s.cloudEnabled) checkConsent(text, s.hidden) else null
-        _state.update { it.copy(phase = Phase.RESULT, result = r, quickReason = reason, names = names, stage = null, consent = consent, payment = payment) }
+        // Ask first (QA7-P1-04, as on the web): the quick verdict comes first, never the sheet. The sheet opens only from
+        // "Check with Gemini in the cloud (masked)" (askCloud), with exactly what core would send.
+        _state.update { it.copy(phase = Phase.RESULT, result = r, quickReason = reason, names = names, stage = null, consent = null, payment = payment) }
         saveHistory()
         notifyScam()
     }

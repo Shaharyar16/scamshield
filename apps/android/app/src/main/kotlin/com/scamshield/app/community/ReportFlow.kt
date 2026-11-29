@@ -78,8 +78,11 @@ data class ReportUi(
 
 object ReportCopy {
     const val BUTTON = "Report this scam"
+    const val BUTTON_MESSAGE = "Report this message"
+    /** As on the web (reportLabel): "Report this scam" for a scam only; a "check first" message is "Report this message". */
+    fun buttonFor(verdict: com.scamshield.core.Verdict) = if (verdict == com.scamshield.core.Verdict.SCAM) BUTTON else BUTTON_MESSAGE
     const val OFF_TITLE = "Sharing reports is turned off."
-    const val OFF_BODY = "You can turn it on in Privacy settings. Nothing has been shared."
+    const val OFF_BODY = "To share it, open Privacy and turn on “Share masked scam reports with the community”. You’ll still see the masked copy before anything is shared. Nothing has been shared."
     const val OPEN_PRIVACY = "Open privacy settings"
     const val CLOSE = "Close"
     const val TITLE = "Check what will be shared"

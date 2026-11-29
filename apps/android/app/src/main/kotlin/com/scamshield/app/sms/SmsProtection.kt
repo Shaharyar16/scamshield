@@ -2,6 +2,8 @@ package com.scamshield.app.sms
 
 import android.app.Notification
 import android.app.NotificationChannel
+import android.media.AudioAttributes
+import android.media.RingtoneManager
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
@@ -54,7 +56,12 @@ class SmsReceiver : BroadcastReceiver() {
 }
 
 object SmsProtection {
-    const val CHANNEL_ID = "scam_warnings"
+    /**
+     * QA7-P2-06: v2 makes a sound and pops up (IMPORTANCE_HIGH with the default notification sound). A channel's sound
+     * and importance can't be changed after it is created, so the first, silent "scam_warnings" channel is deleted.
+     */
+    const val CHANNEL_ID = "scam_warnings_v2"
+    const val OLD_CHANNEL_ID = "scam_warnings"
     const val ACTION_CHECK_SMS = "com.scamshield.app.action.CHECK_SMS"
     const val EXTRA_SMS_ID = "com.scamshield.app.extra.SMS_ID"
     const val EXTRA_ORIGIN = "com.scamshield.app.extra.ORIGIN"
@@ -125,10 +132,16 @@ object SmsProtection {
 
     fun ensureChannel(context: Context) {
         val nm = context.getSystemService(NotificationManager::class.java) ?: return
+        if (nm.getNotificationChannel(OLD_CHANNEL_ID) != null) nm.deleteNotificationChannel(OLD_CHANNEL_ID)
         if (nm.getNotificationChannel(CHANNEL_ID) != null) return
         val ch = NotificationChannel(CHANNEL_ID, SMS_CHANNEL_NAME, NotificationManager.IMPORTANCE_HIGH).apply {
             description = SMS_CHANNEL_DESCRIPTION
             lockscreenVisibility = Notification.VISIBILITY_PRIVATE
+            setSound(
+                RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION),
+                AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build(),
+            )
+            enableVibration(true)
         }
         nm.createNotificationChannel(ch)
     }
@@ -163,7 +176,8 @@ object SmsProtection {
             .setStyle(NotificationCompat.BigTextStyle().bigText(warning.text))
             .apply { if (sample) setSubText(SampleCopy.LABEL) else if (senderLabel != null) setSubText(senderLabel) }
             .setPriority(NotificationCompat.PRIORITY_HIGH)
-            .setCategory(NotificationCompat.CATEGORY_RECOMMENDATION)
+            .setDefaults(NotificationCompat.DEFAULT_ALL)
+            .setCategory(NotificationCompat.CATEGORY_MESSAGE)
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
             .setPublicVersion(public)
             .setContentIntent(contentIntent(context, id, origin))

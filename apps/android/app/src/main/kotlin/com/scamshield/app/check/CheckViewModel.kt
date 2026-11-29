@@ -80,7 +80,7 @@ class CheckViewModel(app: Application) : AndroidViewModel(app) {
 
     val board = CommunityController(ss.communitySource, viewModelScope, ss.environment.online)
 
-    private var shareReportsNow = true
+    private var shareReportsNow = false
     val report = ReportFlow(
         writer = ss.reportWriter, hashes = ss.reportedHashes, scope = viewModelScope,
         online = { ss.environment.online.value }, shareReports = { shareReportsNow },
@@ -137,6 +137,7 @@ class CheckViewModel(app: Application) : AndroidViewModel(app) {
 
     fun selectTab(tab: Tab) {
         if (_nav.value.community) board.stop()
+        if (tab != Tab.HISTORY) dismissUndo()
         _nav.update { NavState(tab = tab) }
     }
 
@@ -195,9 +196,24 @@ class CheckViewModel(app: Application) : AndroidViewModel(app) {
     fun openHood() = _nav.update { it.copy(tab = Tab.MORE, hood = true) }
     fun closeHood() = _nav.update { it.copy(hood = false) }
 
+    private val undo = com.scamshield.app.history.DeleteWithUndo(delete = { ss.history.delete(it) }, restore = { ss.history.save(it) })
+
+    /** One row: deleted at once, with "Check deleted. Undo" on the list (QA7-P2-03). */
     fun deleteRecord(id: String) {
-        ss.history.delete(id)
+        val rec = history.value.records.firstOrNull { it.id == id }
+        if (rec != null) undo.delete(rec) else ss.history.delete(id)
         closeRecord()
+        _historyView.update { it.copy(undoDeleted = rec != null) }
+    }
+
+    fun undoDelete() {
+        undo.undo()
+        _historyView.update { it.copy(undoDeleted = false) }
+    }
+
+    fun dismissUndo() {
+        undo.dismiss()
+        _historyView.update { it.copy(undoDeleted = false) }
     }
 
     fun askDeleteAll() {
@@ -207,6 +223,7 @@ class CheckViewModel(app: Application) : AndroidViewModel(app) {
     fun cancelDeleteAll() = _nav.update { it.copy(confirmDeleteAll = false) }
 
     fun confirmDeleteAll() {
+        undo.dismiss()
         ss.history.deleteAll()
         _nav.update { it.copy(confirmDeleteAll = false, recordId = null) }
         _historyView.update { HistoryUi(deleted = true) }

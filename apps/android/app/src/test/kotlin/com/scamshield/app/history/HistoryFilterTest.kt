@@ -46,6 +46,9 @@ class HistoryFilterTest {
         assertEquals("Yesterday, 18:05", formatWhen(ms(2026, 11, 28, 18, 5), now, zone))
         assertEquals("12 Nov, 09:10", formatWhen(ms(2026, 11, 12, 9, 10), now, zone))
         assertEquals("3 Dec 2025, 07:00", formatWhen(ms(2025, 12, 3, 7, 0), now, zone))
+        // QA7-P2-05: the phone's 12-hour setting.
+        assertEquals("Today, 6:24 PM", formatWhen(ms(2026, 11, 29, 18, 24), now, zone, use24Hour = false))
+        assertEquals("Yesterday, 9:05 AM", formatWhen(ms(2026, 11, 28, 9, 5), now, zone, use24Hour = false))
         assertEquals("412 bytes", formatBytes(412))
         assertEquals("1.2 KB", formatBytes(1234))
     }
