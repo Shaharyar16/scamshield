@@ -216,10 +216,12 @@ import { maskText } from "../src/redact.ts";
 import { residualNameRisk } from "../src/names.ts";
 import * as core from "../src/index.ts";
 
-test("screenshotPrompt: short and asks for the edit checks and normalized boxes", () => {
+test("screenshotPrompt: short, asks for the edit checks in the abstract, no example values to parrot, no boxes", () => {
   const p = screenshotPrompt();
   assert(p.length < 700, `screenshot prompt is ${p.length} chars`);
-  for (const k of ["14:72", "status-bar clock", "font", "cropped", "fractions 0 to 1"]) assert(p.includes(k), `prompt mentions ${k}`);
+  for (const k of ["cannot exist", "clock at the very top", "font", "reference number", "max 3", "max 12 words", "Quote the exact value"]) assert(p.includes(k), `prompt mentions ${k}`);
+  assert(!/\d:\d\d|\b\d{1,2} (jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/i.test(p), "no literal times or dates (Nano echoed '31 Feb')");
+  assert(!/box|advice/.test(p), "no boxes or advice asked for (each costs seconds on CPU)");
 });
 
 test("screenshot: a mocked Nano answer with fractional boxes and an impossible time maps to percent pins", async () => {

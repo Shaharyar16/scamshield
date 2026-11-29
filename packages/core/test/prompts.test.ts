@@ -5,7 +5,7 @@ import { assert, test } from "./harness.ts";
 test("prompts: verdict prompt is short (Nano re-reads it every call)", () => {
   const p = verdictPrompt("", []);
   assert(p.length < 1300, `verdict prompt template is ${p.length} chars`);
-  assert(PROMPT_VERSION === "v6", "bump PROMPT_VERSION when prompts change");
+  assert(PROMPT_VERSION === "v7", "bump PROMPT_VERSION when prompts change");
 });
 
 test("prompts: every category has a one-line definition; prize comes before account_blocked", () => {

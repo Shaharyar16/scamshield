@@ -107,7 +107,7 @@ test("QA3-P1-03: model advice and reasons become one plain sentence", () => {
 });
 
 test("QA3-P1-03: prompt v6 asks for short plain reasons and one calm step, and stays short", () => {
-  eq(PROMPT_VERSION, "v6", "version bumped");
+  assert(/^v([6-9]|\d{2,})$/.test(PROMPT_VERSION), "version bumped past v5");
   const p = verdictPrompt("", []);
   assert(p.length < 1300, `template is ${p.length} chars`);
   assert(/no semicolons/.test(p) && /one sentence/.test(p), "advice rule");

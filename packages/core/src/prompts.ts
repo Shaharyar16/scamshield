@@ -1,7 +1,7 @@
 // Prompts. Written for a small on-device model: short, concrete, with examples.
 // Bump PROMPT_VERSION when changing; Remote Config `prompt_version` can pin a version.
 
-export const PROMPT_VERSION = "v6";
+export const PROMPT_VERSION = "v7";
 
 /**
  * Tiny prompt apps send on-device right after start-up to load Gemini Nano before the first real check
@@ -75,12 +75,12 @@ ${maskedMessage}
  * Boxes are asked for as fractions (0..1); normalizeBox also accepts percent.
  */
 export function screenshotPrompt(): string {
-  return `Is this "payment sent" screenshot edited or fake? Check:
-- impossible times or dates (14:72, 31 Feb)
-- the phone's top status-bar clock vs the payment time
-- amounts or names in a different font, size or alignment, or amounts that don't match each other
-- a cropped or missing header, logo or reference number
-verdict: scam = clear signs of editing; suspicious = something looks off; safe = none found.
-findings: max 4; area = amount, time, date, name, reference, status_bar, logo, layout or other; box = [x, y, w, h] as fractions 0 to 1 of the image, only if sure.
-advice: one plain step, max 20 words.`;
+  return `Was this "payment sent" screenshot edited or faked? Look for:
+- a time or date that cannot exist on a real clock or calendar
+- the phone's clock at the very top vs the payment time
+- an amount or name in a different font, size or alignment from the rest
+- a missing logo, header or reference number
+Report only what you can see. Quote the exact value you read.
+verdict: scam = clear signs of editing; suspicious = something looks off; safe = nothing found.
+findings: max 3; finding and why: max 12 words each; area = amount, time, date, name, reference, status_bar, logo, layout or other.`;
 }

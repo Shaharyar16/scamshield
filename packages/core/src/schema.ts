@@ -46,7 +46,11 @@ export const secondOpinionSchema = {
   required: ["verdict", "confidence", "category", "title", "explanation", "steps", "reportTo"],
 } as const;
 
-/** Screenshot check (image input, on-device). */
+/**
+ * Screenshot check (image input, on-device). Kept small on purpose: Nano writes ~5 tokens/s on CPU, so every
+ * field costs seconds. No boxes (Nano guessed them; the app shows findings in its pin rail) and no advice
+ * (the app uses the fixed SCREENSHOT_FALLBACK_ADVICE).
+ */
 export const screenshotSchema = {
   type: "object",
   properties: {
@@ -54,19 +58,17 @@ export const screenshotSchema = {
     confidence: { type: "number" },
     findings: {
       type: "array",
+      maxItems: 3,
       items: {
         type: "object",
         properties: {
           finding: { type: "string" },
           why: { type: "string" },
           area: { type: "string", enum: ["amount", "time", "date", "name", "reference", "status_bar", "logo", "layout", "other"] },
-          // Optional: where on the image, as [x, y, w, h] in percent (0..100). Not required: Nano may omit it.
-          box: { type: "array", items: { type: "number" } },
         },
         required: ["finding", "why", "area"],
       },
     },
-    advice: { type: "string" },
   },
-  required: ["verdict", "confidence", "findings", "advice"],
+  required: ["verdict", "confidence", "findings"],
 } as const;

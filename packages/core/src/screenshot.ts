@@ -38,19 +38,73 @@ export function normalizeBox(raw: unknown): [number, number, number, number] | u
 
 interface RawScreenshot { verdict?: unknown; confidence?: unknown; findings?: unknown; advice?: unknown }
 
+/** At most 3 findings (each one costs Nano seconds, and three is all a worried parent needs). */
+export const MAX_SCREENSHOT_FINDINGS = 3;
+
+const MONTHS: Record<string, number> = { jan: 31, feb: 29, mar: 31, apr: 30, may: 31, jun: 30, jul: 31, aug: 31, sep: 30, oct: 31, nov: 30, dec: 31 };
+
+/** An HH:MM that no clock shows (minutes >= 60 or hours >= 24), e.g. "14:72". */
+export function hasImpossibleTime(text: string): boolean {
+  for (const m of text.matchAll(/(?<![\d:])(\d{1,2}):(\d{2})(?![\d:])/g)) if (Number(m[2]) >= 60 || Number(m[1]) >= 24) return true;
+  return false;
+}
+
+/** A day that no calendar has: "31 Feb", "Feb 30", "32 Mar", "0 Jan". */
+export function hasImpossibleDate(text: string): boolean {
+  const mon = "(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\\.?";
+  const re = new RegExp(String.raw`\b(\d{1,2})(?:st|nd|rd|th)?\s+${mon}|\b${mon}\s+(\d{1,2})\b`, "gi");
+  for (const m of text.matchAll(re)) {
+    const day = Number(m[1] ?? m[4]);
+    const month = (m[2] ?? m[3]).slice(0, 3).toLowerCase();
+    if (day < 1 || day > MONTHS[month]) return true;
+  }
+  return false;
+}
+
+/**
+ * Drop findings a small model invents (QA: Nano echoed the prompt's own examples, called the current year
+ * "the future" and reported times that weren't there). Deterministic checks on the model's own words:
+ * - a "time" finding stays only if it quotes an impossible HH:MM, or compares with the phone's clock;
+ * - a "date" finding stays only if it quotes an impossible day;
+ * - "future" reasoning is always dropped (the model doesn't know today's date);
+ * - any finding that claims an impossible time/date must quote one.
+ */
+export function plausibleFinding(f: Pick<ScreenshotFinding, "finding" | "why" | "area">): boolean {
+  const text = `${f.finding} ${f.why}`;
+  if (/\bfuture\b|not (happened|occurred) yet|hasn['’]t happened/i.test(text)) return false;
+  const claimsImpossible = /\b(impossible|invalid|doesn['’]t exist|does not exist|can['’]?not exist|not a real|not real|no such)\b/i.test(text);
+  const clock = /\b(status[- ]?bar|phone['’]?s? (clock|time)|clock at the top|top clock)\b/i.test(text);
+  const timeWords = /\b(time|minute|hour|clock)s?\b|\d:\d\d/i.test(text);
+  const dateWords = /\b(date|day|month|calendar)s?\b|\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b/i.test(text);
+  if (f.area === "time" && !hasImpossibleTime(text) && !clock) return false;
+  if (f.area === "date" && !hasImpossibleDate(text)) return false;
+  if (claimsImpossible && timeWords && !dateWords && !hasImpossibleTime(text) && !clock) return false;
+  if (claimsImpossible && dateWords && !timeWords && !hasImpossibleDate(text)) return false;
+  return true;
+}
+
+/** At most `max` words (a model that ignores "max 12 words" is cut at a word boundary, with no dangling comma). */
+function clipWords(text: string, max = 20): string {
+  const words = text.trim().split(/\s+/);
+  return words.length <= max ? text.trim() : `${words.slice(0, max).join(" ").replace(/[,;:\-–—]+$/u, "")}…`;
+}
+
 export function normalizeScreenshot(raw: RawScreenshot): Omit<ScreenshotResult, "latencyMs"> {
-  const verdict: Verdict = raw.verdict === "scam" || raw.verdict === "suspicious" || raw.verdict === "safe" ? raw.verdict : "suspicious";
+  let verdict: Verdict = raw.verdict === "scam" || raw.verdict === "suspicious" || raw.verdict === "safe" ? raw.verdict : "suspicious";
   const c = typeof raw.confidence === "number" && Number.isFinite(raw.confidence) ? raw.confidence : 0.5;
   const confidence = Math.max(0, Math.min(1, c > 1 ? c / 100 : c));
   const findings: ScreenshotFinding[] = (Array.isArray(raw.findings) ? raw.findings : [])
     .filter((f): f is Record<string, unknown> => !!f && typeof f === "object")
     .filter((f) => typeof f.finding === "string" && f.finding.trim() !== "")
-    .slice(0, 4)
     .map((f) => {
       const area = AREAS.includes(f.area as ScreenshotArea) ? (f.area as ScreenshotArea) : "other";
-      const box = normalizeBox(f.box);
-      return { finding: String(f.finding).trim(), why: typeof f.why === "string" ? f.why.trim() : "", area, ...(box ? { box } : {}) };
-    });
+      const box = normalizeBox(f.box); // older prompts asked for boxes; v7 doesn't (findings go in the pin rail)
+      return { finding: clipWords(String(f.finding)), why: typeof f.why === "string" ? clipWords(f.why) : "", area, ...(box ? { box } : {}) };
+    })
+    .filter(plausibleFinding)
+    .slice(0, MAX_SCREENSHOT_FINDINGS);
+  // A "looks edited" with nothing believable left to show is only "can't confirm".
+  if (verdict === "scam" && findings.length === 0) verdict = "suspicious";
   const advice = typeof raw.advice === "string" && raw.advice.trim() ? raw.advice.trim() : SCREENSHOT_FALLBACK_ADVICE;
   const editSignal = verdict === "scam" ? "looks_edited" : verdict === "suspicious" ? "cant_confirm" : "no_edits_found";
   return { verdict, editSignal, stamp: "check_first", confidence, findings, advice, source: "on-device", stage: 1 };
