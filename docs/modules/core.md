@@ -19,8 +19,8 @@ The detection engine. Pure TypeScript: it decides what runs where. The apps supp
 | `src/names.ts` | `detectNames` (local person-name detector, Latin + Urdu script), `mergeNames`, `residualNameRisk` |
 | `src/redact.ts` | `redact`, `maskText`, `unmask`, `containsPii`, `looksMaskedForUpload`, `truncateMasked`, `asciiDigits`, `PiiKind`, `Redaction` |
 | `src/schema.ts` | `CATEGORIES`, `verdictSchema`, `secondOpinionSchema`, `screenshotSchema` (plain JSON Schema objects) |
-| `src/prompts.ts` | `PROMPT_VERSION` (`"v5"`), `CATEGORY_GUIDE`, `warmupPrompt`, `verdictPrompt`, `secondOpinionPrompt`, `screenshotPrompt` |
-| `src/router.ts` | `checkMessage`, `secondOpinion`, `shouldEscalate`, `cloudGate`, `rulesOnlyVerdict`, `normalizeVerdict`, `calibrateVerdict`, `reconcileLanguage`, `STRONG_SIGNALS`, `HARD_EVIDENCE`, `parseJson`, `PrivacyViolation`, `CloudDisabled`, `CheckOutput` |
+| `src/prompts.ts` | `PROMPT_VERSION` (`"v6"`; must match `prompt_version` in `remoteconfig.template.json`), `CATEGORY_GUIDE`, `warmupPrompt`, `verdictPrompt`, `secondOpinionPrompt`, `screenshotPrompt` |
+| `src/router.ts` | `checkMessage`, `secondOpinion`, `shouldEscalate`, `cloudGate`, `rulesOnlyVerdict`, `normalizeVerdict`, `calibrateVerdict`, `hasRuleFloor`, `addMissingRuleFlags`, `MUST_SHOW_SIGNALS`, `tidySentence`, `reconcileLanguage`, `parseJson`, `PrivacyViolation`, `CloudDisabled`, `CheckOutput` |
 | `test/harness.ts` | Dual-mode `test()` (Vitest global `it` or a Node queue), `assert`/`eq`, `fixtures`, `leaks()`, `messageBlock()`, mock `recorder()` adapters |
 | `test/eval.ts` | `evaluateStage0` (confusion matrix, precision/recall), `evaluateMasking` (PII recall without the model) |
 | `test/*.test.ts` | 15 files (one per module + `privacy`, `accuracy`, `fixes`, `qa2`): 133 tests |
@@ -53,7 +53,7 @@ interface SecondOpinion { verdict; confidence; category /*the cloud's own judgem
   steps: string[] /*≤5*/; reportTo: string[] /*≤3*/; maskedPayload /*the MASKED text sent*/; stage: 2; latencyMs }
 interface CheckOptions { escalationThreshold?; cloudEscalationEnabled?; extraKeywords?: string[]; askBeforeCloud?;
   userConfirmed? /*user agreed to THIS cloud call; overrides askBeforeCloud, never cloudEscalationEnabled===false*/;
-  onDeviceRetryDelayMs? /*default 300*/; onDeviceTimeoutMs? /*default 60000*/; cloudAfterTimeout? /*default false*/; extraNames?: string[] /*words the user chose to hide; always masked on cloud-capable paths*/;
+  onDeviceRetryDelayMs? /*default 300*/; onDeviceTimeoutMs? /*default 90000*/; cloudAfterTimeout? /*default false*/; extraNames?: string[] /*words the user chose to hide; always masked on cloud-capable paths*/;
   now?: () => number }
 interface CheckOutput { result: CheckResult; names: string[] /*client-only, for masking later*/ }
 class PrivacyViolation extends Error {}                      // masking guard failed. Never retry unmasked
@@ -80,16 +80,18 @@ class ScreenshotUnavailable extends Error { reason: "on_device_unavailable" | "t
 ## Pipeline, stage by stage (`router.ts`)
 **`checkMessage(message, models, opts)`**
 1. `analyzeHeuristics(message, opts.extraKeywords)`. If `!needsModel`, return `safe`, confidence 0.9, `source:"rules"`, `stage:0`, `reason:"ordinary"`, language from heuristics.
-2. `detected = detectNames(message)`. If `await isOnDeviceAvailable()`: `runOnDevice(verdictPrompt(raw, signals), verdictSchema)`. If it throws, wait `onDeviceRetryDelayMs` (300 ms) and retry **once** (still ONLY_ON_DEVICE); if that fails too, fall through. Each attempt races `onDeviceTimeoutMs` (60 s): a timeout is **not** retried and returns rules-only `model_timeout` (with stage-0 red flags) unless `cloudAfterTimeout: true`, in which case the masked path below runs (still gated). `checkScreenshot` throws `ScreenshotUnavailable("timeout")`.
+2. `detected = detectNames(message)`. If `await isOnDeviceAvailable()`: `runOnDevice(verdictPrompt(raw, signals), verdictSchema)`. If it throws, wait `onDeviceRetryDelayMs` (300 ms) and retry **once** (still ONLY_ON_DEVICE); if that fails too, fall through. Each attempt races `onDeviceTimeoutMs` (`DEFAULT_ON_DEVICE_TIMEOUT_MS` = 90 s; long emails took ~50 s on CPU): a timeout is **not** retried and returns rules-only `model_timeout` (with stage-0 red flags) unless `cloudAfterTimeout: true`, in which case the masked path below runs (still gated). `checkScreenshot` throws `ScreenshotUnavailable("timeout")`.
 3. No on-device text yet: `cloudGate(opts)`.
    - Gate closed → `rulesOnlyVerdict` with `reason`: `model_error` if Nano was available but failed, else `on_device_unavailable` (Remote Config off) or `cloud_not_allowed` (askBeforeCloud without userConfirmed).
    - Gate open → `maskText(message, detected)` → `containsPii` guard (throws `PrivacyViolation`) → `runHybrid(verdictPrompt(masked))`. If it throws → rules-only, `model_error`. `source` = `ranOnDevice ? "on-device" : "cloud"`. `sentToCloud = masked` only if it ran in the cloud.
-4. `parseJson` (failure → rules-only, `model_error`) → `normalizeVerdict(raw, message, map)` → `calibrateVerdict(v, h)` → `stage:1`. On the masked path, quotes and advice are unmasked **on the client** before checking quotes against the original; advice also goes through `stripUnverifiedContacts`.
-   - **Calibration** (`calibrateVerdict`; small models over-flag). Never upgrades; sets `calibrated: { from, to, reason }`. In order:
+4. `parseJson` (failure → rules-only, `model_error`) → `normalizeVerdict(raw, message, map)` → `calibrateVerdict(v, h)` → `addMissingRuleFlags` (non-safe only) → `stage:1`. On the masked path, quotes and advice are unmasked **on the client** before checking quotes against the original; advice also goes through `stripUnverifiedContacts`.
+   - **Calibration** (`calibrateVerdict`; small models over-flag). Sets `calibrated: { from, to, reason }`. In order:
+     0. **Floor** (`hasRuleFloor`, QA3-P1-01): a money demand (`upfront_fee` / `fee_to_release` / `money_request`) **and** a scam-looking link (`suspicious_domain` / `lookalike_domain`) → a model `suspicious` becomes `scam` (`rule_floor`; category `other`/`none` replaced by `guessCategory`). The only upgrade; a `safe` is never touched. Fires on scam fixtures only (s06, s19, s29, s52).
      A. `reassurance` (stage 0: money already moved / nothing to pay — "paid you back", "No payment is due", "card was used for Rs …", "جمع ہو گئے" — and no link, ask or code request): no other warning sign → `safe`; otherwise a `scam` becomes `suspicious`.
      B. `safety_notice` (genuine "never share this code" notice): `scam` → `suspicious` in any script and at any confidence; `suspicious` → `safe` when the only other signals are the code/verify/urgency/bank words such notices contain.
      C. **A `scam` needs hard evidence** (`HARD_EVIDENCE`: an ask for money, a code, an ID, a fee, a link, a fake-payment claim, a new number, a loan/job/investment pitch). Without one → `suspicious` (`weak_evidence`). Every scam fixture has one.
      D. No rule evidence at all (score < 0.2, no `STRONG_SIGNALS`, no Remote Config keyword) and model confidence ≤ 0.8: one step down. Latin script, or any script when stage 0 found nothing at all.
+   - **Missing strong signs** (`addMissingRuleFlags`, QA3-P1-03): a stage-0 `credential_ask`, `cnic_ask` or `money_to_number` match (`MUST_SHOW_SIGNALS`) that no model quote overlaps is appended as a red flag with the rules' quote and `signalLabel` reason. Max 4: when full, the model's last flags make room.
    - **Language** = `reconcileLanguage(model, h)`: stage 0 decides the script. Urdu-script text is `urdu`; Latin text is `en` or `roman_urdu` (a model's `other`/`urdu` for Latin text falls back to stage 0).
 5. `names`: on-device path = model names that really occur in the message, merged with `detected`. Masked path = `detected` only (the model saw placeholders).
 
@@ -99,7 +101,7 @@ class ScreenshotUnavailable extends Error { reason: "on_device_unavailable" | "t
 
 **`secondOpinion(message, first, names, models, opts)`**: throws `CloudDisabled(gate)` unless `cloudGate` is `"ok"` → `maskText(message, names)` → guard → `runCloud(secondOpinionPrompt(masked, first.verdict, first.category), secondOpinionSchema)` → normalize the cloud's verdict/confidence/category like stage 1 → unmask `title`, `explanation`, `steps`, `reportTo` on the client (non-strings dropped) → `stripUnverifiedContacts` on every field: phone numbers, short codes (`8866`, `*786#`), URLs and emails that are not in the user's own message are removed with their lead-in ("by dialing"); money (`Rs 500`), percents and years stay. Items left meaningless are dropped; if every `reportTo` item goes, `GENERIC_REPORT_TO` is used. Returns `stage: 2`. It does **not** mutate the first result: the app sets `result.stage = op.stage` when it shows the second opinion.
 
-**`normalizeVerdict`**: unknown verdict → `suspicious`; unknown category → `none` (if safe) or `other`; unknown language → `other`; `clamp01` (values >1 read as percent); red flags kept only if `quote` appears (case-insensitive) in the original message, max 4; empty advice gets a default line.
+**`normalizeVerdict`**: unknown verdict → `suspicious`; unknown category → `none` (if safe) or `other`; unknown language → `other`; `clamp01` (values >1 read as percent); red flags kept only if `quote` appears (case-insensitive) in the original message, max 4; reasons and advice go through `tidySentence` (first clause of a semicolon chain, capital letter, full stop); empty advice gets a default line.
 **`parseJson`**: strips ```` ``` ```` fences, falls back to the first `{`…last `}`, else throws.
 
 ## Heuristics (`heuristics.ts`)
@@ -115,13 +117,13 @@ Each rule fires once (English/Roman Urdu regex **or** its Urdu-script twin) and 
 | impersonate_official | .15 | verify_update | .15 | unknown_contact | .15 |
 | details_ask ("send me your bank details", CNIC copy, اکاؤنٹ کی تفصیل) | .30 | loan_offer ("loan approved", قرض منظور) | .30 | stranger_friendly ("hi dear") | .10 |
 | account_alert ("unusual activity") | .10 | | | | |
-- Links: `has_link` +.1; per link `short_link` +.2, `suspicious_domain` +.25 (TLD list), `lookalike_domain` +.2. Emails are not links. Remote Config keywords: `keyword:<k>` +.15 each.
+- Links: +.1 for any link; per link `short_link` +.2, `suspicious_domain` +.25 (TLD list), `lookalike_domain` +.2. **One link = one sign** in `signals` (QA3-P2-05): the first specific one that fired (short → scam-site ending → lookalike); `has_link` only when none did. The score still counts them all. Emails are not links. Remote Config keywords: `keyword:<k>` +.15 each.
 - `safety_notice` −.35: "never share / never ask" (also "kisi ko na batayein", "کسی کو مت بتائیں", "…نہیں مانگتا") with no link and no money ask (genuine OTP and wallet notices).
 - `money_to_number` needs a phone- or account-shaped number (0xxx xxxxxxx, +92…, 4-4-4 groups, 10+ digits) or "this/is number/account"; amounts ("Rs 1,450") and years never count. Advance payments ("pay advance", "Rs 50,000 advance", ایڈوانس) are an `upfront_fee`.
 - Wallet transfers count as a pay verb ("JazzCash karein 0312…"); Urdu-script twins exist for investment (منافع، سرمایہ کاری), fake payment (اسکرین شاٹ) and "آج ہی" urgency.
 - `language`: `urdu` if Urdu script dominates, `roman_urdu` if ≥2 Roman Urdu function words, else `en`. `script`: `latin`/`arabic`/`mixed`.
 - `needsModel`: longer non-Latin text always goes to a model. Otherwise false when there are no risk signals and the text is under 40 characters or starts with an ordinary phrase.
-- `matches`: first match per signal (a rule may name a more specific phrase to prefer, e.g. "new number" over "phone fell") as an exact substring of the message (ordered by position, overlaps dropped, max 4; never `safety_notice`/`reassurance`). `rulesOnlyVerdict` turns them into `redFlags` with `signalLabel` reasons (none for a safe verdict), so rules-only results underline and number warning signs like model verdicts.
+- `matches`: first match per signal (a rule may name a more specific phrase to prefer: "new number" over "phone fell", "4-digit PIN", "pay Rs 500", "verification"/"Update now" over "biometric") as an exact substring of the message. **Max 4, chosen by priority** (QA3-P1-04): `HARD_EVIDENCE`, then `STRONG_SIGNALS`/keywords, then the rest; heavier first, then earlier; skip any overlapping one already chosen; then ordered by position for numbering. Never `safety_notice`/`reassurance`. The link is quoted once, under its link sign. `HARD_EVIDENCE` and `STRONG_SIGNALS` live in `heuristics.ts` (still exported from the package). `rulesOnlyVerdict` turns them into `redFlags` with `signalLabel` reasons (none for a safe verdict), so rules-only results underline and number warning signs like model verdicts.
 - `rulesVerdict`: score ≥0.6 scam, ≥0.2 suspicious, else safe; confidence `min(0.85, 0.4+score/2)`; category from `guessCategory(signals)`. `rulesOnlyVerdict` advice = `nextStepFor({ verdict, category })` (the category's one next step, same copy as the web's "What to do"), never a generic line.
 - The stage-0 "ordinary" result happens only when no warning signal fired (`safety_notice` / `reassurance` are not warning signals); a test checks every fixture.
 
@@ -201,6 +203,7 @@ Stage 0 = rules alone (`stage0Verdict`). "Right direction" = scam/suspicious fla
 | 2026-11-29 | 79 | 77/79 = 97.5% | 75/79 = 94.9% | 100% / 95.9% | 49/49 = 100% | Misses: u03, u05 (suspicious → safe). 0 safe → scam |
 | 2026-11-29 (6a) | 120 | 120/120 = 100% | 111/120 = 92.5% | 100% / 100% | 60/60 = 100% | 41 new fixtures; rules retuned for them (loan, SIM/PTA, Urdu investment, bank-caller, stranger openers). 9 scams read as suspicious. 0 safe → scam |
 | 2026-11-29 (QA2) | 120 | 120/120 = 100% | 113/120 = 94.2% | 100% / 100% | 60/60 = 100% | `money_to_number` no longer matches amounts/years; `details_ask`, advance-fee and seat-scarcity rules added. 7 scams read as suspicious |
+| 2026-11-29 (QA3) | 120 | 120/120 = 100% | 113/120 = 94.2% | 100% / 100% | 60/60 = 100% | Unchanged: match priority, link folding and the floor don't change stage-0 scores. Prompt v6 not yet run on real Nano |
 
 Confusion matrix, 2026-11-29 (QA2, 120 fixtures; rows are the real label, columns the stage-0 verdict):
 | | scam | suspicious | safe |

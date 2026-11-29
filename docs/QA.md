@@ -519,7 +519,7 @@ None found in this part. The privacy invariant held everywhere I could observe:
     2. Append strong stage-0 signals the model omitted (`credential_ask`, `cnic_ask`, `money_to_number`) as extra numbered flags with their quotes.
     3. Optionally, tighten the prompt for red-flag reasons: one short, plain sentence each.
   - **Files:** `apps/web/src/components/VerdictSlip.tsx:63-64`, `apps/web/src/lib/verdictLabels.ts`, `packages/core/src/router.ts`, `packages/core/src/prompts.ts`.
-- [ ] **QA3-P1-04: The quick look underlines the first 4 signs by position, not the 4 that matter, so the PIN request on the tour example isn't underlined** (core)
+- [x] **QA3-P1-04: The quick look underlines the first 4 signs by position, not the 4 that matter, so the PIN request on the tour example isn't underlined** (core)
   - **Repro:** use an MCP or no-Nano browser. Go to `/judges`, then "Check the example message".
   - **Actual:**
     - Underlined: "BLOCKED", "in 2 hours", "biometric" (labelled "Asks you to verify or update your details") and the link.
@@ -568,7 +568,7 @@ None found in this part. The privacy invariant held everywhere I could observe:
   - "Before you send anything" heads the steps for every scam, including "account blocked", where nothing is being sent. Use a per-category heading, or "What to do now". File: `ExplainPage.tsx:22`.
   - The model's title keeps straight quotes ("This is a "family emergency" scam."). Apply `curly()` there too.
   - "Report the number to PTA" appears for a link-only message (`qa3-explain-result-1280.png`).
-- [ ] **QA3-P2-05 (core, web-check-side): the quick-look counts disagree on one screen.**
+- [x] **QA3-P2-05 (core, web-check-side): the quick-look counts disagree on one screen.**
   - The pending view lists 6 bullets.
   - The result says "7 warning signs" (4 numbered plus 3 bullets).
   - Under the hood says "7 signals".

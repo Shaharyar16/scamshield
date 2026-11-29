@@ -147,7 +147,7 @@ test("the judges tour starts the example check without sending anything", async 
   await hideNano(page);
   await stubCloud(page, calls, 0);
   await page.goto("/");
-  await page.getByRole("link", { name: "For judges: a 2-minute tour" }).click();
+  await page.getByRole("link", { name: /For judges: a 2.minute tour/ }).click();
   await expect(page).toHaveURL(/\/judges$/);
   await expect(page.getByRole("heading", { level: 1, name: /For judges/ })).toBeVisible();
   await page.getByRole("button", { name: "Check the example message" }).click();

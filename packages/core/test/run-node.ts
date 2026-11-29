@@ -16,6 +16,7 @@ import "./family.test.ts";
 import "./report.test.ts";
 import "./fixes.test.ts";
 import "./qa2.test.ts";
+import "./qa3.test.ts";
 
 const failed = await runQueued();
 if (failed) process.exitCode = 1;

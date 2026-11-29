@@ -94,7 +94,7 @@ test("matches: quotes point at the actual warning words", () => {
   eq(q.new_number, "new number", "the most specific phrase wins over 'phone fell'");
   assert(/urgently/.test(q.urgency ?? ""), `urgency quote: ${q.urgency}`);
   const link = analyzeHeuristics("Update now: wallet-verify-pk.top/update and enter your PIN");
-  assert(link.matches.some((m) => m.signal === "has_link" && m.quote === "wallet-verify-pk.top/update"), JSON.stringify(link.matches));
+  assert(link.matches.some((m) => m.signal === "suspicious_domain" && m.quote === "wallet-verify-pk.top/update"), JSON.stringify(link.matches));
   const kw = analyzeHeuristics("You are a LUCKY winner", ["lucky"]);
   assert(kw.matches.some((m) => m.signal === "keyword:lucky" && m.quote === "LUCKY"), "keyword quote keeps the original casing");
   const urdu = analyzeHeuristics(fixture("s18").text);

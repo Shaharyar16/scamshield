@@ -1,7 +1,7 @@
 // The hybrid pipeline. Core decides WHAT runs WHERE; apps provide the Firebase adapters.
 
 import type { Calibration, CheckOptions, CheckResult, ModelAdapters, RedFlag, RulesReason, SecondOpinion, ScamCategory, Verdict, Language } from "./types.ts";
-import { analyzeHeuristics, rulesVerdict, RULE_THRESHOLDS } from "./heuristics.ts";
+import { analyzeHeuristics, rulesVerdict, guessCategory, RULE_THRESHOLDS, HARD_EVIDENCE, STRONG_SIGNALS } from "./heuristics.ts";
 import { maskText, unmask, containsPii } from "./redact.ts";
 import { detectNames, mergeNames } from "./names.ts";
 import { signalLabel, nextStepFor } from "./labels.ts";
@@ -42,8 +42,51 @@ function cleanFlags(flags: RawVerdict["redFlags"], message: string, map?: Record
   return (flags ?? [])
     .filter((f): f is RedFlag => typeof f?.quote === "string" && typeof f?.reason === "string" && !!f.quote && !!f.reason)
     .map((f) => (map ? { quote: unmask(f.quote, map), reason: unmask(f.reason, map) } : { quote: f.quote, reason: f.reason }))
+    .map((f) => ({ quote: f.quote, reason: tidySentence(f.reason) }))
     .filter((f) => lower.includes(f.quote.toLowerCase()))
     .slice(0, 4);
+}
+
+/**
+ * One plain sentence from a model's reason or advice (QA3-P1-03): "Do not click the link; your wallet will
+ * likely be compromised" -> "Do not click the link." Keeps the first clause of a semicolon chain, starts with a
+ * capital letter and ends with a full stop. Empty in, empty out.
+ */
+export function tidySentence(text: string): string {
+  let t = text.replace(/\s+/g, " ").trim();
+  const semi = t.search(/\s*[;؛]\s*/u);
+  if (semi > 0) t = t.slice(0, semi).trim();
+  t = t.replace(/[,:\-–—\s]+$/u, "");
+  if (!t) return "";
+  t = t.charAt(0).toUpperCase() + t.slice(1);
+  return /[.!?۔]["”’)]?$/u.test(t) ? t : `${t}.`;
+}
+
+/** Strong stage-0 signs a model result must never leave out (QA3-P1-03: Nano dropped "enter your 4-digit PIN"). */
+export const MUST_SHOW_SIGNALS: readonly string[] = ["credential_ask", "cnic_ask", "money_to_number"];
+
+/**
+ * Adds the strong stage-0 signs (MUST_SHOW_SIGNALS) the model left out, as extra red flags with the rules' exact
+ * quote and plain reason. A sign counts as covered when a model flag's quote overlaps it in the message.
+ * Keeps at most `max` flags: when full, the model's last flags make room. Client-side only (quotes are raw text).
+ */
+export function addMissingRuleFlags(flags: readonly RedFlag[], matches: readonly { signal: string; quote: string }[], message: string, max = 4): RedFlag[] {
+  const lower = message.toLowerCase();
+  const span = (q: string): [number, number] => { const i = lower.indexOf(q.toLowerCase()); return [i, i + q.length]; };
+  const out: (RedFlag & { added?: boolean })[] = [...flags];
+  for (const m of matches) {
+    if (!MUST_SHOW_SIGNALS.includes(m.signal)) continue;
+    const [a, b] = span(m.quote);
+    if (a < 0) continue;
+    const covered = out.some((f) => { const [c, d] = span(f.quote); return c >= 0 && c < b && a < d; });
+    if (covered) continue;
+    const flag = { quote: m.quote, reason: signalLabel(m.signal), added: true };
+    if (out.length < max) { out.push(flag); continue; }
+    let i = out.length - 1;
+    while (i >= 0 && out[i].added) i--;
+    if (i >= 0) out[i] = flag;
+  }
+  return out.slice(0, max).map(({ quote, reason }) => ({ quote, reason }));
 }
 
 /** Names that really appear in the message (drops placeholders and anything the model made up). */
@@ -64,7 +107,7 @@ export function normalizeVerdict(raw: RawVerdict, message: string, map?: Record<
     confidence: clamp01(raw.confidence),
     category,
     redFlags: cleanFlags(raw.redFlags, message, map),
-    advice: stripUnverifiedContacts(map ? unmask(raw.advice ?? "", map) : raw.advice ?? "", message) || (verdict === "safe" ? "No action needed." : "Don’t reply or share any codes until you’ve checked another way."),
+    advice: tidySentence(stripUnverifiedContacts(map ? unmask(raw.advice ?? "", map) : raw.advice ?? "", message)) || (verdict === "safe" ? "No action needed." : "Don’t reply or share any codes until you’ve checked another way."),
     names: Array.isArray(raw.names) ? raw.names.filter((n) => typeof n === "string") : [],
     language,
   };
@@ -152,7 +195,8 @@ export async function checkMessage(message: string, models: ModelAdapters, opts:
 
   let raw: RawVerdict;
   try { raw = parseJson<RawVerdict>(text); } catch { return rulesOnly("model_error"); }
-  const v = calibrateVerdict(normalizeVerdict(raw, message, map), h);
+  const c = calibrateVerdict(normalizeVerdict(raw, message, map), h);
+  const v = c.verdict === "safe" ? c : { ...c, redFlags: addMissingRuleFlags(c.redFlags, h.matches, message) };
   // On the masked path the model never saw real names (only placeholders), so don't trust its list.
   const names = map ? detected : mergeNames(namesInMessage(v.names, message), detected);
 
@@ -226,10 +270,6 @@ export async function secondOpinion(message: string, first: CheckResult, names: 
   };
 }
 
-/** Stage-0 signals that count as real evidence of a scam (money, codes, links, pressure, impersonation of family). */
-export const STRONG_SIGNALS: readonly string[] = ["credential_ask", "cnic_ask", "details_ask", "money_request", "money_to_number", "money_need",
-  "has_link", "short_link", "suspicious_domain", "lookalike_domain", "urgency", "new_number", "dont_call", "fake_payment",
-  "payment_claim", "prize", "threat_block", "fee_to_release", "upfront_fee", "investment", "job_easy_money", "loan_offer"];
 /** Below this model confidence, a verdict without any rule evidence is calibrated down one step. */
 export const CALIBRATION_MAX_CONFIDENCE = 0.8; // inclusive: Nano often answers exactly 0.8 on ordinary chat
 
@@ -239,17 +279,26 @@ export const CALIBRATION_MAX_CONFIDENCE = 0.8; // inclusive: Nano often answers 
  * Only for Latin-script text (our Urdu-script rules are thinner), only when the model is not very sure
  * (confidence < 0.8) and stage 0 found NO strong signal and scored below the suspicious threshold:
  *   suspicious → safe;  scam → suspicious.
- * Never touches a verdict backed by strong signals, and never upgrades.
+ * Never touches a verdict backed by strong signals. It never upgrades, with one exception (the floor below):
+ * a fee or money demand plus a scam-looking link is a "scam" even when the model says "suspicious".
  */
 export function calibrateVerdict<T extends { verdict: Verdict; confidence: number; category: ScamCategory; redFlags: RedFlag[]; advice: string }>(
   v: T, h: Pick<ReturnType<typeof analyzeHeuristics>, "score" | "signals" | "script">,
 ): T & { calibrated?: Calibration } {
-  if (v.verdict === "safe") return v; // never upgrade
+  if (v.verdict === "safe") return v; // never upgrade a "safe"
   const toSafe = (reason: Calibration["reason"]) => ({ ...v, verdict: "safe" as const, category: "none" as const, redFlags: [],
     advice: "Looks like a normal message.", calibrated: { from: v.verdict, to: "safe" as const, reason } });
   const toSuspicious = (reason: Calibration["reason"]) => ({ ...v, verdict: "suspicious" as const, calibrated: { from: v.verdict, to: "suspicious" as const, reason } });
   const risky = h.signals.filter((s) => s !== "safety_notice" && s !== "reassurance");
   const keyword = h.signals.some((s) => s.startsWith("keyword:"));
+
+  // Floor. A fee / money demand AND a scam-looking link (".online", "-pk", "verify-") is a scam pattern on its
+  // own. Nano turned the "parcel held at customs, pay here: parcel-delivery-pk.online/pay" email into "Check
+  // first", and the extension then switched the fake payment link back on (QA3-P1-01).
+  if (v.verdict === "suspicious" && hasRuleFloor(h.signals)) {
+    const category = v.category === "none" || v.category === "other" ? guessCategory(h.signals) : v.category;
+    return { ...v, verdict: "scam" as const, category, calibrated: { from: "suspicious" as const, to: "scam" as const, reason: "rule_floor" as const } };
+  }
 
   // A. Reassurance ("paid you back", "No payment is due", "card was used for Rs …"): money already moved and
   //    nothing is asked. With no other warning sign it's safe; otherwise never more than "suspicious".
@@ -280,18 +329,21 @@ export function calibrateVerdict<T extends { verdict: Verdict; confidence: numbe
   return v.verdict === "suspicious" ? toSafe("no_rule_evidence") : toSuspicious("no_rule_evidence");
 }
 
+/** Stage-0 money demands that, together with a scam-looking link, make a "scam" whatever the model says. */
+export const FLOOR_MONEY_SIGNALS: readonly string[] = ["upfront_fee", "fee_to_release", "money_request"];
+/** Link signs that count for the floor (a plain link doesn't). */
+export const FLOOR_LINK_SIGNALS: readonly string[] = ["suspicious_domain", "lookalike_domain"];
+
+/** True when stage 0 alone has enough hard evidence that a model "suspicious" stays "scam". */
+export function hasRuleFloor(signals: readonly string[]): boolean {
+  return signals.some((s) => FLOOR_MONEY_SIGNALS.includes(s)) && signals.some((s) => FLOOR_LINK_SIGNALS.includes(s));
+}
+
 /** Signals a genuine code notice always carries (asks nothing of you). */
 const NOTICE_WORDS: readonly string[] = ["credential_ask", "verify_update", "urgency", "impersonate_official"];
 
-/**
- * Stage-0 signals that show the message actually ASKS for something risky. A model "scam" without one of these
- * is capped at "suspicious". Every scam fixture has at least one; only suspicious fixtures lack them.
- */
-export const HARD_EVIDENCE: readonly string[] = ["credential_ask", "cnic_ask", "details_ask", "money_request", "money_to_number", "money_need",
-  "has_link", "short_link", "suspicious_domain", "lookalike_domain", "fee_to_release", "upfront_fee", "fake_payment",
-  "payment_claim", "new_number", "dont_call", "investment", "job_easy_money", "loan_offer"];
-
-export const DEFAULT_ON_DEVICE_TIMEOUT_MS = 60_000;
+/** Default stage-1 budget. Nano on CPU took up to ~50 s on long emails (QA3), so 60 s was too tight. */
+export const DEFAULT_ON_DEVICE_TIMEOUT_MS = 90_000;
 
 /** An on-device call took longer than onDeviceTimeoutMs. */
 export class OnDeviceTimeout extends Error {

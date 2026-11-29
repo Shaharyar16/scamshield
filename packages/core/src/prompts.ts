@@ -1,7 +1,7 @@
 // Prompts. Written for a small on-device model: short, concrete, with examples.
 // Bump PROMPT_VERSION when changing; Remote Config `prompt_version` can pin a version.
 
-export const PROMPT_VERSION = "v5";
+export const PROMPT_VERSION = "v6";
 
 /**
  * Tiny prompt apps send on-device right after start-up to load Gemini Nano before the first real check
@@ -35,8 +35,8 @@ verdict: scam = clearly a scam pattern; suspicious = some warning signs; safe = 
 Ordinary requests to talk, meet or plan with family or friends, with no money, codes or links, are safe.
 category (pick the first that fits):
 ${CATEGORY_GUIDE}
-redFlags: max 4; quote = short phrase copied exactly from the message; reason = one plain sentence.
-advice: one plain next step, max 20 words, no phone numbers.
+redFlags: max 4, always incl. any ask for a PIN, code, CNIC or money; quote = short phrase copied exactly; reason = one short plain sentence, e.g. "It asks for your PIN."
+advice: one calm step, one sentence, max 15 words, no semicolons or phone numbers.
 names: person names in the message, else [].
 language: en, roman_urdu, urdu or other.
 Rule hints: ${signals.length ? signals.join(", ") : "none"}

@@ -94,7 +94,7 @@ export default function LandingPage() {
           </div>
           <p className="fine">Free. No account needed to start.</p>
           <p className="judges-link">
-            <Link to="/judges">For judges: a 2-minute tour</Link>
+            <Link to="/judges">For judges: a 2‑minute tour</Link>
           </p>
           <ModelLine />
         </div>

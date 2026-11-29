@@ -13,7 +13,8 @@ test("on-device path: raw text allowed, labelled on-device, hallucinated quotes 
   };
   const out = await checkMessage(fixture("s03").text, models);
   eq(out.result.source, "on-device", "source");
-  eq(out.result.redFlags.length, 1, "hallucinated quote dropped");
+  eq(out.result.redFlags.length, 2, "hallucinated quote dropped; the PIN ask Nano left out is added");
+  eq(out.result.redFlags[1].quote, "4-digit PIN", "omitted PIN ask added with the rules' exact quote");
   eq(out.result.sentToCloud, undefined, "nothing sent to cloud");
   eq(out.result.reason, undefined, "no rules reason when a model ran");
 });
@@ -23,8 +24,9 @@ test("masked path: red-flag quotes with placeholders are unmasked locally and ke
   const rec = recorder({ available: false, reply: () => verdict({ redFlags: [{ quote: "my new number [PHONE_1]", reason: "A new number asking for money." }], advice: "Call [PERSON_1] on the old number.", names: ["[PERSON_1]"] }) });
   const out = await checkMessage(f.text, rec.models);
   eq(out.result.source, "cloud", "source");
-  eq(out.result.redFlags.length, 1, "quote kept after unmasking");
+  eq(out.result.redFlags.length, 2, "quote kept after unmasking; omitted money-to-number ask added");
   eq(out.result.redFlags[0].quote, "my new number 0321 0000917", "quote unmasked on the client");
+  assert(out.result.redFlags[1].quote.includes("0110 0000 4455"), `added flag quotes the raw account on the client: ${out.result.redFlags[1].quote}`);
   eq(out.result.advice, "Call Bilal on the old number.", "advice unmasked on the client");
   assert(out.names.includes("Bilal") && !out.names.some((n) => n.startsWith("[")), `names are local, not placeholders: ${out.names}`);
 });

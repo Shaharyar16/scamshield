@@ -14,8 +14,9 @@ export interface HeuristicResult {
   /** Cheap language guess: Urdu script, Roman Urdu (common function words) or English. */
   language: Language;
   /**
-   * Where each warning sign is: the first match per signal, as an exact substring of the message, ordered by
-   * position, overlaps dropped, max 4. Lets a rules-only result underline and number its warning signs.
+   * Where each warning sign is: the first match per signal, as an exact substring of the message. Max 4, chosen
+   * by priority (hard evidence first, then weight), overlaps dropped, then ordered by position. Lets a rules-only
+   * result underline and number its warning signs. A link is quoted once, under its most specific link signal.
    * (safety_notice / reassurance are not warning signs and never appear here.)
    */
   matches: { signal: string; quote: string }[];
@@ -44,12 +45,13 @@ const PAY_VERB = String.raw`(?:send|transfer|pay|deposit|bhej(?:o|ein|dein|en|do
 const NUMBER_TARGET = String.raw`(?<![\d,.])(?:\+92[\s-]?\d{2,3}[\s-]?\d{3}[\s-]?\d{4}|0\d{2,3}[\s-]?\d{6,8}|\d{4}[\s-]\d{4}[\s-]\d{4}(?:[\s-]\d{1,4})?|\d{10,})(?![\d,])|\b(?:this|is|yeh|ye) (?:number|account|wallet)\b`;
 
 const RULES: Rule[] = [
-  { id: "credential_ask", weight: 0.35, re: /\b(otp|pin|password|passcode|verification code|6[- ]?digit code|4[- ]?digit|cvv|code (we )?(just )?sent|code you (receive|get)|login code)\b/i, ur: /پن کوڈ|(?<!\p{L})پن(?!\p{L})|پاس ورڈ|او ٹی پی|(?<!\p{L})کوڈ(?!\p{L})/u },
+  { id: "credential_ask", weight: 0.35, quote: /\b\d[- ]?digit (?:pin|code|otp|password)\b/i, re: /\b(otp|pin|password|passcode|verification code|6[- ]?digit code|4[- ]?digit|cvv|code (we )?(just )?sent|code you (receive|get)|login code)\b/i, ur: /پن کوڈ|(?<!\p{L})پن(?!\p{L})|پاس ورڈ|او ٹی پی|(?<!\p{L})کوڈ(?!\p{L})/u },
   { id: "cnic_ask", weight: 0.3, re: /\b(cnic|id card|shanakhti)\b/i, ur: /شناختی کارڈ/u },
   { id: "prize", weight: 0.3, re: /\b(congratulations|you have won|has won|winner|lucky draw|jackpot|prize|lottery|inaam|inam|qurandazi|qura andazi|jeet gaya|jeet gaye|mubarak ho|(payment|amount|rs\.? ?[\d,]+) (has been |is )?approved|approved for your family)\b/i, ur: /انعام|قرعہ اندازی|مبارک ہو|جیت گی|جیت گئ|منتخب/u },
   { id: "threat_block", weight: 0.3, re: /\b(blocked|block|locked|suspended|suspension|deactivated|will be closed|band ho|legal action|fir will|police case)\b/i, ur: /بند کر دیا|بند ہو جائے|بلاک|معطل/u },
   { id: "urgency", weight: 0.2, re: /\b(urgent(ly)?|immediately|right now|within \d+ ?(hours?|minutes?|hrs?)|in \d+ ?(hours?|minutes?)|today before|before \d+ ?(pm|am)|abhi|jaldi|foran|fori|aaj \d+ baje|warna)\b/i, ur: /فوری|فوراً|فورا|ابھی|جلدی|گھنٹے میں|آج ہی/u },
-  { id: "money_request", weight: 0.25, re: new RegExp(String.raw`\b${PAY_VERB}\b[^.!?\n]{0,40}${AMOUNT}|${AMOUNT}[^.!?\n]{0,40}\b${PAY_VERB}\b`, "i"), ur: /(بھیج|جمع کر|ٹرانسفر)[^۔.!?\n]{0,40}(روپے|\d)|روپے[^۔.!?\n]{0,40}(بھیج|جمع کر|ٹرانسفر)/u },
+  // Underline just "pay Rs 500" when the verb is right before the amount (a long span would hide other signs).
+  { id: "money_request", weight: 0.25, quote: new RegExp(String.raw`\b${PAY_VERB}\s+(?:me\s+|us\s+|the\s+)?${AMOUNT}[\d,]*`, "i"), re: new RegExp(String.raw`\b${PAY_VERB}\b[^.!?\n]{0,40}${AMOUNT}|${AMOUNT}[^.!?\n]{0,40}\b${PAY_VERB}\b`, "i"), ur: /(بھیج|جمع کر|ٹرانسفر)[^۔.!?\n]{0,40}(روپے|\d)|روپے[^۔.!?\n]{0,40}(بھیج|جمع کر|ٹرانسفر)/u },
   // Short, bare money asks: "send 5000 to this number", "is number par 3000 bhej do"
   // Bare money asks to a number or account: "send 5000 to this number", "JazzCash karein 0312 0000473".
   // The number must be phone- or account-shaped (never an amount like "Rs 1,450"), or "this/is number/account".
@@ -81,7 +83,7 @@ const RULES: Rule[] = [
   { id: "investment", weight: 0.25, re: /\b(double your money|guaranteed (profit|return)|guaranteed|crypto|forex|investment plan|\d+% (daily|weekly) (profit|return)|\d+% profit|double pao|investment club)\b/i, ur: /منافع|سرمایہ کاری|ڈبل/u },
   { id: "scarcity", weight: 0.15, re: /\b(limited (seats|slots|offer|time)|only \d+ (slots|seats|spots) left|\d+ slots left|last chance|offer ends|seats (khatam|left)|seats are filling)\b/i, ur: /سیٹیں ختم/u },
   { id: "impersonate_official", weight: 0.15, re: /\b(bisp|ehsaas|fbr|nadra|pta|state bank|sbp|bank manager|customer care|helpline|bank se bol raha|bank ki taraf se|calling from (your |the )?bank|our officer)\b/i, ur: /بی آئی ایس پی|احساس|نادرا|ایف بی آر|جاز کیش|ایزی پیسہ/u },
-  { id: "verify_update", weight: 0.15, re: /\b(verify|verification|update (now|your)|kyc|biometric|unlock|reactivate|details confirm|confirm (your )?(details|account))\b/i, ur: /تصدیق|دوبارہ چالو/u },
+  { id: "verify_update", weight: 0.15, quote: /\bupdate now\b|\bverification\b|\bverify\b(?![-.\w]*\.[a-z]{2,})/i, re: /\b(verify|verification|update (now|your)|kyc|biometric|unlock|reactivate|details confirm|confirm (your )?(details|account))\b/i, ur: /تصدیق|دوبارہ چالو/u },
   { id: "unknown_contact", weight: 0.15, re: /\b(got your number|saw your profile|wrong number|who is this)\b/i, ur: /رابطہ کریں/u },
 ];
 
@@ -116,6 +118,46 @@ export function domainOf(link: string): string {
   return link.replace(/^https?:\/\//i, "").split(/[/?#]/)[0].toLowerCase();
 }
 
+/**
+ * Stage-0 signals that show the message actually ASKS for something risky (money, a code, an ID, a fee, a link,
+ * a fake payment, a new number...). A model "scam" without one of these is capped at "suspicious".
+ * Every scam fixture has at least one; only suspicious fixtures lack them.
+ */
+export const HARD_EVIDENCE: readonly string[] = ["credential_ask", "cnic_ask", "details_ask", "money_request", "money_to_number", "money_need",
+  "has_link", "short_link", "suspicious_domain", "lookalike_domain", "fee_to_release", "upfront_fee", "fake_payment",
+  "payment_claim", "new_number", "dont_call", "investment", "job_easy_money", "loan_offer"];
+
+/** Stage-0 signals that count as real evidence of a scam (money, codes, links, pressure, impersonation of family). */
+export const STRONG_SIGNALS: readonly string[] = ["credential_ask", "cnic_ask", "details_ask", "money_request", "money_to_number", "money_need",
+  "has_link", "short_link", "suspicious_domain", "lookalike_domain", "urgency", "new_number", "dont_call", "fake_payment",
+  "payment_claim", "prize", "threat_block", "fee_to_release", "upfront_fee", "investment", "job_easy_money", "loan_offer"];
+
+const LINK_WEIGHT: Record<string, number> = { has_link: 0.1, short_link: 0.2, suspicious_domain: 0.25, lookalike_domain: 0.2 };
+const weightOf = (signal: string): number =>
+  signal.startsWith("keyword:") ? 0.15 : LINK_WEIGHT[signal] ?? RULES.find((r) => r.id === signal)?.weight ?? 0;
+const tierOf = (signal: string): number =>
+  HARD_EVIDENCE.includes(signal) ? 0 : STRONG_SIGNALS.includes(signal) || signal.startsWith("keyword:") ? 1 : 2;
+
+/**
+ * The (at most 4) warning signs to underline: the ones that matter most, not the first ones (QA3-P1-04).
+ * First match per signal; chosen by priority (hard evidence, then strong signals, then the rest; heavier
+ * first, then earlier), skipping any that overlap one already chosen; then ordered by position for numbering.
+ */
+function pickMatches(found: readonly { signal: string; quote: string; index: number }[]): HeuristicResult["matches"] {
+  const first = new Map<string, { signal: string; quote: string; index: number }>();
+  for (const f of [...found].sort((a, b) => a.index - b.index)) if (!first.has(f.signal)) first.set(f.signal, f);
+  const ranked = [...first.values()].sort((a, b) =>
+    tierOf(a.signal) - tierOf(b.signal) || weightOf(b.signal) - weightOf(a.signal) || a.index - b.index);
+  const chosen: typeof ranked = [];
+  for (const f of ranked) {
+    const overlaps = chosen.some((c) => f.index < c.index + c.quote.length && c.index < f.index + f.quote.length);
+    if (overlaps) continue;
+    chosen.push(f);
+    if (chosen.length === 4) break;
+  }
+  return chosen.sort((a, b) => a.index - b.index).map(({ signal, quote }) => ({ signal, quote }));
+}
+
 export function analyzeHeuristics(text: string, extraKeywords: string[] = []): HeuristicResult {
   const signals: string[] = [];
   let score = 0;
@@ -140,16 +182,22 @@ export function analyzeHeuristics(text: string, extraKeywords: string[] = []): H
 
   const links = findLinks(text);
   if (links.length) {
-    signals.push("has_link");
     score += 0.1;
-    const at = text.indexOf(links[0]);
-    if (at >= 0) found.push({ signal: "has_link", quote: links[0], index: at });
+    // One link is one warning sign (QA3-P2-05): "contains a link" and the other link signs are folded into the
+    // first specific one (short link, then scam-site ending, then lookalike name). The score still counts them all.
+    let shown: { signal: string; link: string } | undefined;
     for (const l of links) {
       const d = domainOf(l);
-      if (SHORTENERS.includes(d)) { signals.push("short_link"); score += 0.2; }
-      if (SUSPICIOUS_TLDS.some((t) => d.endsWith(t))) { signals.push("suspicious_domain"); score += 0.25; }
-      if (/\d{2,}|-(verify|secure|update|login|claim|pk|redelivery)|(verify|secure|update|login|claim)-/.test(d)) { signals.push("lookalike_domain"); score += 0.2; }
+      const own: string[] = [];
+      if (SHORTENERS.includes(d)) { own.push("short_link"); score += 0.2; }
+      if (SUSPICIOUS_TLDS.some((t) => d.endsWith(t))) { own.push("suspicious_domain"); score += 0.25; }
+      if (/\d{2,}|-(verify|secure|update|login|claim|pk|redelivery)|(verify|secure|update|login|claim)-/.test(d)) { own.push("lookalike_domain"); score += 0.2; }
+      if (own.length) signals.push(own[0]); // one link, one sign: the most specific (the score counts them all)
+      if (own.length && !shown) shown = { signal: own[0], link: l };
     }
+    if (!shown) { signals.push("has_link"); shown = { signal: "has_link", link: links[0] }; }
+    const at = text.indexOf(shown.link);
+    if (at >= 0) found.push({ signal: shown.signal, quote: shown.link, index: at });
   }
 
   const lower = text.toLowerCase();
@@ -186,16 +234,7 @@ export function analyzeHeuristics(text: string, extraKeywords: string[] = []): H
   // Longer Urdu-script text is always sent to a model: our Urdu rules are thinner than the English ones.
   const needsModel = script !== "latin" && !short ? true : !ordinary && (risky.length > 0 || text.trim().length >= 40);
 
-  // first match per signal, by position, no overlaps, max 4
-  const matches: HeuristicResult["matches"] = [];
-  let end = -1;
-  for (const f of found.sort((a, b) => a.index - b.index)) {
-    if (f.index < end || matches.some((x) => x.signal === f.signal)) continue;
-    matches.push({ signal: f.signal, quote: f.quote });
-    end = f.index + f.quote.length;
-    if (matches.length === 4) break;
-  }
-
+  const matches = pickMatches(found);
   return { score, signals: [...new Set(signals)], needsModel, script, language, matches };
 }
 
