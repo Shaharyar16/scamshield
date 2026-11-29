@@ -40,6 +40,12 @@ export function splitWidths(s: Pick<DailyStats, "rules" | "onDevice" | "cloud">)
   return [n, Math.round((100 - n - c) * 10) / 10, c];
 }
 
+/** No checks yet (QA5): where checking starts, and somewhere safe to see it work, in a new tab. */
+export function emptyLines(practiceUrl: string): string {
+  return `<p class="line">Open WhatsApp Web or Gmail and ScamShield will start checking new messages.</p>
+    <p class="line try"><a class="link" href="${practiceUrl}" target="_blank" rel="noopener">Try it on the practice chat</a> (invented messages, opens in a new tab)</p>`;
+}
+
 export function modelFooter(model: ModelStatus, progress?: number): string {
   if (model === "available") return "Gemini Nano ready";
   if (model === "downloading") return progress !== undefined && progress < 1 ? `Gemini Nano downloading, ${Math.round(progress * 100)}%` : "Gemini Nano downloading";

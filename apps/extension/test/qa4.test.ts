@@ -87,7 +87,9 @@ describe("QA4-P2-07: the cloud waits for a yes", () => {
 
   it("asking off: one line next to the button says a masked copy goes to the cloud", () => {
     const html = cardMarkup(view(result("scam", { category: "fake_prize" }), { askBeforeCloud: false }));
-    expect(html).toContain("Gets a second opinion from Gemini in the cloud. Names and numbers are masked first.");
+    // QA5-P2-03: the line names the button it describes, and the button points at it.
+    expect(html).toContain("<b>Why is this a scam?</b> sends a masked copy to Gemini in the cloud for a second opinion. Names and numbers are hidden first.");
+    expect(cardMarkup(view(result("suspicious"), { askBeforeCloud: false }))).toContain("<b>Why should I be careful?</b> sends a masked copy");
     expect(html).toContain('aria-describedby="ss-cloud-hint"');
     expect(html).toMatch(/<p class="note hint" id="ss-cloud-hint"><svg class="ic"/); // sized by .note.hint .ic
     // No hint once the cloud can't be used, or once the opinion is on screen.

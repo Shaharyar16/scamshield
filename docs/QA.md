@@ -1087,7 +1087,7 @@ Console: the Nano tabs had **0** errors or warnings. The no-Nano tab shows only 
     3. **Label each chip with the finding's value, not just the area.** For example "1 Time 14:72", "2 Clock 9:41". Merge findings that share an area.
   - **Related (core):** today's second finding, "Reference: TX-00213 — Reference number seems inconsistent with a typical payment transaction", is vague and unsupported. The real second giveaway, the 9:41 clock against 14:72, was missed. Consider dropping findings whose reason has no concrete value or contradiction (no digit, time or amount in the quote), the way prompt v7 already filters invented ones.
   - **Files:** `apps/web/src/pages/check/ScreenshotCheck.tsx:272,516–523`, `apps/web/src/pages/check/screenshot.css:21–23`, `packages/core/src/screenshot.ts`.
-- [ ] **QA5-P2-03 (extension): the "Never ask" hint line, re-shot live. It works but reads detached.**
+- [x] **QA5-P2-03 (extension): the "Never ask" hint line, re-shot live. It works but reads detached.**
   - **Setup:** v1.0.2 release, popup Settings > "Never ask" (`settings.askBeforeCloud: false`), /try/email.html in a normal tab, "Parcel held at customs".
   - **What happened:**
     - The quick card appeared in about 3 s, with "Quick check, still checking on this laptop".
@@ -1101,6 +1101,10 @@ Console: the Nano tabs had **0** errors or warnings. The no-Nano tab shows only 
     - Tie it to the button with `aria-describedby`.
     - Optionally put it on one line at 12–13 px, aligned with the button's left edge.
   - **File:** `apps/extension/src/content/card.ts:317`.
+  - **Fixed:**
+    - The line reads "**Why is this a scam?** sends a masked copy to Gemini in the cloud for a second opinion. Names and numbers are hidden first." On "Check first" cards it names "Why should I be careful?" instead.
+    - The button points at the line with `aria-describedby="ss-cloud-hint"`.
+    - The button name is in ink, semibold (`test/qa4.test.ts`).
 - [ ] **QA5-P2-04 (web-pages): Under the hood's top row is unbalanced at 1280.**
   - The Remote Config card is about 590 px tall (7 keys stacked, each with a "From Remote Config" line). Gemini Nano, App Check and This session are about 230 px, leaving a large empty area under three of the four cards (`qa5-uth-1280.png`).
   - **Fix:** keep three status cards in the row. Move Remote Config to a full-width card below, laid out as a 2–3 column key/value grid with one "All values from Remote Config, fetched just now" line instead of seven.
@@ -1115,11 +1119,12 @@ Console: the Nano tabs had **0** errors or warnings. The no-Nano tab shows only 
   - The prize claim itself ("has won Rs 50,000 in the BISP lucky draw") is left plain (`qa5-check-bisp-nano-1280.png`).
   - **Fix:** take the `prize` quote from the win phrase, as was done for the courier fee quote in QA4-P2-04.
   - **File:** `packages/core/src/heuristics.ts`.
-- [ ] **QA5-P2-07 (extension): the popup's empty state doesn't mention the practice pages.**
+- [x] **QA5-P2-07 (extension): the popup's empty state doesn't mention the practice pages.**
   - The empty state says "Open WhatsApp Web or Gmail and ScamShield will start checking new messages."
   - The instructions send judges to `/try/chat.html`.
   - **Fix:** add "Or try it on the practice chat", linking to the hosted page.
   - **File:** `apps/extension/src/popup/`.
+  - **Fixed:** the popup's empty state adds "Try it on the practice chat (invented messages, opens in a new tab)". It links to https://scamshield-drgth.web.app/try/chat.html with `target="_blank"` (`emptyLines` in `src/popup/state.ts`, tested in `test/popup.test.ts`; `qa5fix-ext-popup-empty.png`).
 - [ ] **QA5-P2-08 (docs): B4 wording.** B4 says "a scam gets a card underneath". In the practice inbox (and Gmail) the card sits **above** the email body, and the page itself says "A warning appears above scam emails". Say "under the message (above the email body in Gmail)".
 - [ ] **QA5-P2-09 (docs): the testing instructions are too long for a 10-minute judge.**
   - Section A has 7 steps with nested bullets, B has 6, plus three paragraphs: about 650 words before the judge sees anything.

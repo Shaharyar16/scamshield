@@ -131,3 +131,4 @@ Storage (keys from `apps/extension/src/lib/stats.ts`):
   - With "Never ask", a line under the buttons says: "Gets a second opinion from Gemini in the cloud. Names and numbers are masked first."
   - The popup select is now "Always ask" or "Never ask".
   - Tests: `test/qa4.test.ts`.
+- **QA round 5 (P2-03):** the "Never ask" line names its button ("**Why is this a scam?** sends a masked copy to Gemini in the cloud…") and is linked to it with `aria-describedby`.

@@ -154,8 +154,12 @@ function askBlock(c: Copy, preview?: string): string {
   return `<div class="opinion ask" role="group" aria-labelledby="ss-ask-q">${box}<div class="acts" style="margin-top:0">${yes}${no}</div></div>`;
 }
 
-/** Asking is off: say once, next to the button, that it sends a masked copy to the cloud (QA4-P2-07). */
-const CLOUD_HINT = "Gets a second opinion from Gemini in the cloud. Names and numbers are masked first.";
+/**
+ * Asking is off: say once, under the buttons, that this button sends a masked copy to the cloud (QA4-P2-07). It
+ * names the button (QA5-P2-03) and the button points back at it with aria-describedby.
+ */
+const cloudHint = (button: string) =>
+  `<b>${button}</b> sends a masked copy to Gemini in the cloud for a second opinion. Names and numbers are hidden first.`;
 
 const esc = (s: string) =>
   s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] as string);
@@ -336,7 +340,7 @@ export function cardMarkup(view: CardView): string {
         ${reportBtn}
         ${pending ? "" : `<button class="btn ghost" data-action="not-scam">${notScam}</button>`}
       </div>
-      ${hint ? `<p class="note hint" id="ss-cloud-hint">${CLOUD_SMALL}${CLOUD_HINT}</p>` : ""}
+      ${hint ? `<p class="note hint" id="ss-cloud-hint">${CLOUD_SMALL}${cloudHint(esc(why))}</p>` : ""}
       ${more}${reportPanel(report)}
       <div class="meta"><span>ScamShield</span><span class="tags">${pending ? PENDING_TAG : sourceTag(r.source)}${secondTag}</span></div>
     </div>

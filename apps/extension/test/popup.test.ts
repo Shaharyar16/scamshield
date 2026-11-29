@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { formatCount, plural } from "../src/lib/labels.ts";
 import type { StatusResponse } from "../src/lib/messages.ts";
 import { addResult, emptyStats, shiftToCloud } from "../src/lib/stats.ts";
-import { modelFooter, popupState, splitWidths, type PopupInput } from "../src/popup/state.ts";
+import { emptyLines, modelFooter, popupState, splitWidths, type PopupInput } from "../src/popup/state.ts";
 
 const ok = (model: "available" | "downloadable" | "downloading" | "unavailable"): StatusResponse => ({
   ok: true, model, cloudEnabled: true, cloud: { auth: true, appCheck: true },
@@ -25,6 +25,13 @@ describe("popupState", () => {
     ["offline wins over setup", { status: ok("downloadable"), online: false }, "offline"],
   ])("%s", (_name, over, want) => {
     expect(popupState({ ...base, ...over })).toBe(want);
+  });
+});
+
+describe("empty state (QA5)", () => {
+  it("links to the practice chat in a new tab", () => {
+    const html = emptyLines("https://scamshield-drgth.web.app/try/chat.html");
+    expect(html).toContain('<a class="link" href="https://scamshield-drgth.web.app/try/chat.html" target="_blank" rel="noopener">Try it on the practice chat</a>');
   });
 });
 

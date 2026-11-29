@@ -10,8 +10,8 @@ import { currentStats, dayKey, ONBOARDING_KEY, onboardingFrom, siteToggles, SETT
 import { FAMILY_KEY, familyFrom, type FamilyState } from "../lib/family.ts";
 import { applyTextSize, setSettings } from "../lib/settings.ts";
 import { CLOUD_BUILD, CLOUD_OFF_COPY } from "../lib/build.ts";
-import { WEB_CHECK_URL, WELCOME_PATH } from "../lib/urls.ts";
-import { modelFooter, popupState, splitWidths, type PopupState } from "./state.ts";
+import { PRACTICE_CHAT_URL, WEB_CHECK_URL, WELCOME_PATH } from "../lib/urls.ts";
+import { emptyLines, modelFooter, popupState, splitWidths, type PopupState } from "./state.ts";
 
 const DEV = import.meta.env.MODE === "development";
 const DISMISS_KEY = "popupSetupDismissed";
@@ -115,7 +115,7 @@ function today(x: Model, offline: boolean): string {
 function split(x: Model, offline: boolean): string {
   const s = x.stats;
   const w = splitWidths(s);
-  if (!w) return `<p class="line">Open WhatsApp Web or Gmail and ScamShield will start checking new messages.</p>`;
+  if (!w) return emptyLines(PRACTICE_CHAT_URL);
   const cloudOn = x.status.ok ? x.status.cloudEnabled : true;
   const [n, q, c] = w;
   const right = offline

@@ -27,6 +27,7 @@ html[data-text="large"] body, html[data-text="large"] .pop { width: 460px; }
 .split .key b { font-weight: 600; color: var(--ink); }
 .line, .note { font-size: 0.875rem; color: var(--ink-2); margin-top: 1rem; }
 .pb > .line:first-child { margin-top: 0; }
+.line.try { margin-top: 0.5rem; }
 .note { background: var(--paper); border-radius: 0.625rem; padding: 0.625rem 0.75rem; }
 .sites { border-top: 1px solid var(--line); margin-top: 1.125rem; }
 .site { display: flex; align-items: center; justify-content: space-between; padding: 0.75rem 0; border-bottom: 1px solid var(--line); font-size: 0.9375rem; }
