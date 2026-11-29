@@ -103,6 +103,15 @@ describe("check log privacy: nothing raw is ever stored", () => {
     expect((e.preview ?? "").length).toBeLessThanOrEqual(80);
   });
 
+  it("hides names passed in (recognised or hidden by the user) that a preview still holds, and never stores them (privacy audit L2)", async () => {
+    const log = await freshLog();
+    const e = log.logCheck({ ...base, preview: "Zorawar says ZORAWAR will call [PERSON_1] at [link: zorawar.top/…]" }, ["Zorawar"]);
+    expect(e.preview).toBe("[PERSON_91] says [PERSON_91] will call [PERSON_1] at [link: zorawar.top/…]");
+    const stored = storage.getItem(KEY) as string;
+    expect(stored.replace("zorawar.top", "")).not.toMatch(/zorawar/i);
+    expect(stored).not.toContain('"names"');
+  });
+
   it("drops unknown fields, such as a raw `text`", async () => {
     const log = await freshLog();
     log.logCheck({ ...base, preview: "[PHONE_1]", text: RAW } as unknown as Omit<CheckLogEntry, "id" | "at">);

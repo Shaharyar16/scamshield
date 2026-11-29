@@ -1,8 +1,9 @@
 // Screenshot check flow (docs/features/screenshot-check.md). ON-DEVICE ONLY: core checkScreenshot calls only
 // runOnDeviceImage. There is no hybrid or cloud path for images (they can't be masked).
 // PRIVACY: image bytes are never stored. History and the check log get text about the findings only
-// (masked again), with preview "Payment screenshot".
-import { PROMPT_VERSION, ScreenshotUnavailable, maskText, type ImageInput, type ScreenshotResult } from "@scamshield/core";
+// (masked again), with preview "Payment screenshot". Screenshot results never go to Firestore (no report, no
+// family alert) and never to the cloud; local history is the only place their text is kept.
+import { PROMPT_VERSION, ScreenshotUnavailable, maskText, residualNameRisk, type ImageInput, type ScreenshotResult } from "@scamshield/core";
 import type { NewCheck } from "./history";
 import type { CheckLogEntry } from "./checkLog";
 
@@ -46,9 +47,20 @@ export function announceResult(stampSmall: string, findings: number): string {
   return `Check first. ${stampSmall}. ${things}`;
 }
 
+/**
+ * Text Gemini Nano wrote about a screenshot, masked for keeping. Findings can quote what the image shows, payer
+ * names included (prompt v7), so after the usual masking any word that still looks like a name is hidden too.
+ * This can hide a harmless word ("Raast"); in a history row that is the safer mistake.
+ */
+export function maskFindingText(s: string): string {
+  const first = maskText(s).masked;
+  const left = residualNameRisk(first);
+  return left.length ? maskText(s, left).masked : first;
+}
+
 /** Local history record: no image data, findings masked again. */
 export function screenshotHistoryRecord(r: ScreenshotResult): NewCheck {
-  const mask = (s: string) => maskText(s).masked;
+  const mask = maskFindingText;
   return {
     kind: "screenshot",
     surface: "web",

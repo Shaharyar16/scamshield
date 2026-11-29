@@ -402,6 +402,7 @@ export default function CheckPage() {
           open={reporting}
           text={session.text}
           names={session.output.names}
+          hidden={session.hidden}
           result={session.output.result}
           onClose={() => setReporting(false)}
           onShared={() => void markHistoryReported(session.historyId)}

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { checkScreenshot, ScreenshotUnavailable, type ModelAdapters } from "@scamshield/core";
 import { fileProblem, fitWithin, MAX_BYTES } from "./image";
-import { announceResult, runScreenshotCheck, screenshotHistoryRecord, screenshotLogEntry } from "./screenshotCheck";
+import { announceResult, maskFindingText, runScreenshotCheck, screenshotHistoryRecord, screenshotLogEntry } from "./screenshotCheck";
 
 const IMAGE = { mimeType: "image/png" as const, base64: "iVBORw0KGgo=" };
 const DESIGN = JSON.stringify({
@@ -70,6 +70,30 @@ describe("screenshot check (web)", () => {
     expect(json).not.toContain(IMAGE.base64);
     expect(json).not.toMatch(/base64|inlineData|objectUrl/);
     expect(screenshotLogEntry(r, "available").calls[0]).toMatchObject({ mode: "ONLY_ON_DEVICE", bytesSent: 0 });
+  });
+
+  it("masks payer names and numbers that findings quote before history keeps them (privacy audit L4)", () => {
+    const r = {
+      verdict: "scam" as const,
+      editSignal: "looks_edited" as const,
+      stamp: "check_first" as const,
+      confidence: 0.9,
+      source: "on-device" as const,
+      stage: 1 as const,
+      latencyMs: 900,
+      findings: [
+        { finding: "The receiver name Zorawar looks pasted in a different font.", why: "x", area: "name" as const },
+        { finding: "Sent to Zorawar Khan, account 0311 0000482.", why: "x", area: "name" as const },
+        { finding: "The amount is in a different font.", why: "x", area: "amount" as const },
+      ],
+      advice: "Ask Zorawar to wait until the money shows in your own account.",
+    };
+    const rec = screenshotHistoryRecord(r as Parameters<typeof screenshotHistoryRecord>[0]);
+    const json = JSON.stringify(rec);
+    expect(json).not.toContain("Zorawar");
+    expect(json).not.toContain("0000482");
+    expect(rec.flagReasons?.[2]).toBe("The amount is in a different font.");
+    expect(maskFindingText("The JazzCash logo is blurry.")).toBe("The JazzCash logo is blurry.");
   });
 
   it("announces the result", () => {

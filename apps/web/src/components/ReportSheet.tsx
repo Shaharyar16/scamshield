@@ -46,6 +46,8 @@ export interface ReportSheetProps {
   text: string;
   /** Names found on this laptop during the check (CheckOutput.names). */
   names: readonly string[];
+  /** Words the user already hid during this check (CheckSession.hidden). The sheet starts with them hidden. */
+  hidden?: readonly string[];
   result: Pick<CheckResult, "category" | "language">;
   onClose: () => void;
   /** Called once a report is written (the check page marks the history entry). */
@@ -56,12 +58,13 @@ export interface ReportSheetProps {
  * "Check what will be shared": the masked preview, then the one Firestore write. Right-side sheet on desktop,
  * full-screen on phones. Native <dialog>: focus trap, Esc = "Don't share".
  */
-export function ReportSheet({ open, text, names, result, onClose, onShared }: ReportSheetProps) {
+export function ReportSheet({ open, text, names, hidden: hiddenBefore, result, onClose, onShared }: ReportSheetProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const [settings] = useSettings();
   const online = useOnline();
-  const [hidden, setHidden] = useState<string[]>([]);
+  const seedKey = (hiddenBefore ?? []).join("\n");
+  const [hidden, setHidden] = useState<string[]>(() => [...(hiddenBefore ?? [])]);
   const [word, setWord] = useState("");
   const [site, setSite] = useState<ReportSite | null>(null);
   const [phase, setPhase] = useState<Phase>("preview");
@@ -69,11 +72,12 @@ export function ReportSheet({ open, text, names, result, onClose, onShared }: Re
   // Fresh sheet each time it opens.
   useEffect(() => {
     if (!open) return;
-    setHidden([]);
+    // Privacy audit M1: words hidden before a cloud check stay hidden in the report.
+    setHidden(seedKey ? seedKey.split("\n") : []);
     setWord("");
     setSite(null);
     setPhase("preview");
-  }, [open, text]);
+  }, [open, text, seedKey]);
 
   useEffect(() => {
     const d = ref.current;

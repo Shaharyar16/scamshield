@@ -358,6 +358,7 @@ function AnswerCard({
           open={sharing}
           text={session.text}
           names={session.output.names}
+          hidden={session.hidden}
           result={reportResult}
           onClose={() => setSharing(false)}
           onShared={() => void markHistoryReported(session.historyId)}

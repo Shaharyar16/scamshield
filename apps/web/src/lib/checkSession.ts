@@ -202,13 +202,15 @@ export async function startCheck(
       onStart: (stage) => patch(id, { running: stage, attempted: [...(session?.id === id ? session.attempted : []), stage] }),
       onCall: (c) => calls.push(c),
     });
-    output = await checkMessage(text, adapters, opts);
+    // Privacy audit M1: words the user hid are names from here on, so every later masker (check log, local
+    // history, family alert, report sheet) hides them too, not only the cloud prompt.
+    output = withNames(await checkMessage(text, adapters, opts), hidden);
   } catch (e) {
     if (session?.id !== id || session.quickOnly) return;
     const kind: CheckErrorKind = e instanceof PrivacyViolation ? "privacy" : "unknown";
     patch(id, { phase: "error", error: kind, running: undefined });
     logCheck({
-      ...logMeta(text, [], opts, context),
+      ...logMeta(text, hidden, opts, context),
       signals: session.quick?.signals,
       kind: "check",
       stage: 0,
@@ -219,7 +221,7 @@ export async function startCheck(
       latencyMs: Math.round(now() - t0),
       calls,
       note: kind === "privacy" ? "Stopped: masking guard failed, nothing was sent" : "Check failed",
-    });
+    }, hidden);
     return;
   }
 
@@ -238,7 +240,7 @@ export async function startCheck(
     calls,
     maskedPayload: output.result.sentToCloud,
     note: output.result.reason,
-  });
+  }, output.names);
 
   if (session?.id !== id || session.quickOnly) return; // replaced, or the user stopped waiting
   patch(id, { phase: "done", output, running: undefined, logId: entry.id });
@@ -317,14 +319,16 @@ export function startOpinion(options: { auto?: boolean; userConfirmed?: boolean;
   const calls: CallRecord[] = [];
   const run = (async () => {
     try {
-      const out = s.output!;
+      // Words hidden at this step join the names too (log, history update, the session's output).
+      const out = withNames(s.output!, hidden);
+      if (out !== s.output && session?.id === id) patch(id, { output: out });
       const adapters = trackAdapters(
         await d.loadAdapters(),
-        { now, cloudModels: d.cloudModels?.(), guard: { text: s.text, names: [...out.names, ...hidden] }, hidden, onCall: (c) => calls.push(c) },
+        { now, cloudModels: d.cloudModels?.(), guard: { text: s.text, names: out.names }, hidden, onCall: (c) => calls.push(c) },
         "second-opinion",
       );
       // Hidden words are masked like names, so Gemini sees placeholders and the answer is swapped back locally.
-      const op = await secondOpinion(s.text, out.result, [...out.names, ...hidden], adapters, opts);
+      const op = await secondOpinion(s.text, out.result, out.names, adapters, opts);
       logCheck({
         ...logMeta(s.text, out.names, s.opts, s.context),
         escalation: escalationOf(s, !!options.auto),
@@ -339,7 +343,7 @@ export function startOpinion(options: { auto?: boolean; userConfirmed?: boolean;
         latencyMs: op.latencyMs,
         calls,
         maskedPayload: op.maskedPayload,
-      });
+      }, out.names);
       if (session?.id !== id) return;
       patch(id, { opinion: op, opinionState: "ready", output: { ...out, result: { ...out.result, stage: op.stage } } });
       const hid = session?.historyId;
@@ -355,7 +359,7 @@ export function startOpinion(options: { auto?: boolean; userConfirmed?: boolean;
         // QA1-P1-05: a failed call may still have sent the masked text. Log what was attempted and the real time.
         const attempted = calls.some((c) => c.adapter === "runCloud" && c.prompt);
         logCheck({
-          ...logMeta(s.text, s.output!.names, s.opts, s.context),
+          ...logMeta(s.text, [...s.output!.names, ...hidden], s.opts, s.context),
           escalation: escalationOf(s, !!options.auto),
           signals: s.output!.result.signals,
           parentId: s.logId,
@@ -377,7 +381,7 @@ export function startOpinion(options: { auto?: boolean; userConfirmed?: boolean;
                 : err === "busy"
                   ? "Failed: Gemini in the cloud was busy"
                   : "Failed: Gemini in the cloud didn’t answer",
-        });
+        }, [...s.output!.names, ...hidden]);
       }
     } finally {
       if (opinionInFlight?.id === id) opinionInFlight = null;
@@ -387,7 +391,17 @@ export function startOpinion(options: { auto?: boolean; userConfirmed?: boolean;
   return run;
 }
 
-/** Masked, short preview + run metadata for the check log. Never the raw text. */
+/**
+ * The output with extra names (words the user hid) merged in, case-insensitively. Same object when nothing is new,
+ * so callers can tell whether the session needs a patch.
+ */
+export function withNames(out: CheckOutput, extra: readonly string[] | undefined): CheckOutput {
+  const add = (extra ?? []).map((w) => w.trim()).filter((w) => w.length >= 2 && !out.names.some((n) => n.toLowerCase() === w.toLowerCase()));
+  if (!add.length) return out;
+  return { ...out, names: [...out.names, ...new Set(add)] };
+}
+
+/** Masked, short preview + run metadata for the check log. Never the raw text. `names` include the words the user hid. */
 function logMeta(text: string, names: readonly string[], opts: CheckOptions, ctx: CheckContext) {
   return {
     preview: truncateMasked(maskText(text, [...names]).masked, 80).text,
@@ -442,5 +456,6 @@ export function __resetForTests() {
   session = null;
   opinionInFlight = null;
   nextId = 1;
+  completedIds.clear();
   listeners.clear();
 }

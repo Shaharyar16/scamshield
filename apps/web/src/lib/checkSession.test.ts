@@ -317,6 +317,44 @@ describe("history hooks", () => {
     expect(updated).toEqual([["h1", "This is a family emergency scam."]]);
     expect(completed).toHaveLength(1);
   });
+
+  it("__resetForTests also forgets which checks already ran the family hook", async () => {
+    const completed: number[] = [];
+    const { adapters } = mockAdapters({ available: true });
+    const wire = () =>
+      configureCheckSession({
+        loadAdapters: async () => adapters,
+        getOptions: () => buildCheckOptions(DEFAULT_CONFIG, DEFAULT_SETTINGS, "available", true),
+        onCompleted: () => void completed.push(getSession()!.id),
+      });
+    wire();
+    await startCheck(S04);
+    __resetForTests();
+    wire();
+    await startCheck(S04); // id 1 again
+    expect(completed).toEqual([1, 1]);
+  });
+
+  it("a word hidden at the second-opinion step joins the names for the log and the history update (privacy audit M1)", async () => {
+    const MSG = "Your account will be blocked, so Zorawar says send Rs 5,000 to 0311 0000482 now.";
+    const names: string[][] = [];
+    const { adapters } = mockAdapters({ available: true });
+    configureCheckSession({
+      loadAdapters: async () => adapters,
+      getOptions: () => buildCheckOptions(DEFAULT_CONFIG, DEFAULT_SETTINGS, "available", true),
+      saveHistory: async () => "h1",
+      updateHistory: async (_id, _op, n) => void names.push([...n]),
+    });
+    await startCheck(MSG);
+    await new Promise((r) => setTimeout(r, 0));
+    await startOpinion({ userConfirmed: true, extraNames: ["Zorawar"] });
+    await new Promise((r) => setTimeout(r, 0));
+    expect(getSession()?.output?.names).toContain("Zorawar");
+    expect(names[0]).toContain("Zorawar");
+    const opinionEntry = getCheckLog().find((e) => e.kind === "second-opinion");
+    expect(opinionEntry?.preview).toBeDefined();
+    expect(opinionEntry?.preview).not.toContain("Zorawar");
+  });
 });
 
 describe("QA round 2: one row per check, no green for unread messages", () => {

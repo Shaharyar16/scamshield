@@ -129,6 +129,17 @@ Values from the gitignored `.env.local` files were compared without printing the
   - Real-looking email at a real provider: a real-provider email address in `packages/core/test/redact.test.ts:27,30,31,78` and `scripts/rules-tests/README.md:25`.
   - Every other email in the repo is a placeholder (`.example`, `x.pk`, `0000`) or a public organisation address used as an example.
 
+## Privacy re-audit after QA rounds 3 to 5 (2026-11-29)
+
+An independent review of every change since v1.0.0 (`git diff 3c6c5fe..HEAD`), with failing tests written first for each real gap (`apps/web/src/lib/privacyAudit.test.ts`, `apps/extension/test/privacyAudit.test.ts`).
+
+**Held:** no unmasked text reaches a cloud call on any branch (timeout, error, late on-device answer, calibration). The extension never calls the cloud without the user's tap, and the masked preview it shows is exactly what is sent. Every card string is escaped. `connect-src data: blob:` cannot reach the network. The release zip contains only the revocable release App Check token; no secrets are tracked or in history.
+
+**Fixed:**
+- **(High) Links in scam messages.** A scam verdict now disables every link. Before, links rated low by the host-only link check (Google Forms, Google Sites, redirect links, plain look-alike domains) stayed clickable.
+- **(Medium) Words the user chose to hide.** A word hidden with "Hide it" was kept out of the cloud prompt but still reached the local check log, local history and the family alert written to Firestore. Hidden words now go to every masker, and the report sheet starts with them hidden.
+- **(Low)** "It's not a scam" now also drops a late on-device answer; an unset "ask before cloud" setting means ask everywhere; the local log's safety net re-masks known names; screenshot findings are masked before they are saved to local history.
+
 ## How to report a security problem
 
 Please don't open a public issue for a security or privacy bug. Instead, use **GitHub's private vulnerability reporting**: on the repository page, go to **Security > Report a vulnerability**. Tell us:

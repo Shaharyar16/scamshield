@@ -2,9 +2,12 @@
 // PRIVACY: never stores the message. Only metadata and text that already left the device (masked). Every entry goes
 // through `sanitizeEntry` before it is kept or saved: known fields only, previews re-masked when they still look
 // unmasked, and any cloud prompt or payload that doesn't look masked is dropped.
+// The sanitiser is a SAFETY NET, not the masker: callers mask previews first (with the check's names and hidden
+// words). On its own it only recognises what maskText can find in text (numbers, emails, CNICs, cards, names it can
+// detect); a name it can't detect is caught only when the caller passes it in `names`.
 import { looksMaskedForUpload, maskText, truncateMasked } from "@scamshield/core";
 import type { Language, RulesReason, Source, Verdict, ScamCategory } from "@scamshield/core";
-import type { CallRecord } from "./trackedAdapters";
+import { hideWords, type CallRecord } from "./trackedAdapters";
 
 export interface CheckLogEntry {
   id: string;
@@ -57,11 +60,16 @@ const store = (): Storage | undefined => {
   }
 };
 
-/** Text that may be shown in the log: a masked preview. Re-mask it if it still looks unmasked (numbers, emails). */
-function safePreview(p: unknown): string | undefined {
+/**
+ * Text that may be shown in the log: a masked preview. Re-mask it if it still looks unmasked (numbers, emails),
+ * then hide any known name (recognised or hidden by the user) that is still in it, whole word, any case.
+ */
+function safePreview(p: unknown, names: readonly string[] = []): string | undefined {
   if (typeof p !== "string" || !p) return undefined;
   const masked = looksMaskedForUpload(p, 10_000) ? p : maskText(p).masked;
-  return truncateMasked(masked, PREVIEW_MAX).text;
+  // Placeholders ("[PERSON_1]", "[link: x.top/…]") are left as they are; only the text between them is searched.
+  const hidden = names.length ? masked.split(/(\[[^\]]*\])/).map((part, i) => (i % 2 ? part : hideWords(part, names))).join("") : masked;
+  return truncateMasked(hidden, PREVIEW_MAX).text;
 }
 
 /** A cloud prompt or payload is kept only if it looks masked; otherwise it is dropped, never stored. */
@@ -83,7 +91,7 @@ function safeCall(c: CallRecord): CallRecord {
 }
 
 /** Copy only the known fields, with every text field made safe. Anything else (e.g. a raw `text`) is dropped. */
-export function sanitizeEntry(e: CheckLogEntry): CheckLogEntry {
+export function sanitizeEntry(e: CheckLogEntry, names: readonly string[] = []): CheckLogEntry {
   const out: CheckLogEntry = {
     id: String(e.id),
     at: Number(e.at),
@@ -99,7 +107,7 @@ export function sanitizeEntry(e: CheckLogEntry): CheckLogEntry {
   const payload = safeCloudText(e.maskedPayload);
   if (payload) out.maskedPayload = payload;
   if (typeof e.note === "string") out.note = e.note;
-  const preview = safePreview(e.preview);
+  const preview = safePreview(e.preview, names);
   if (preview) out.preview = preview;
   if (Array.isArray(e.signals)) out.signals = e.signals.filter((x) => typeof x === "string");
   if (e.reason) out.reason = e.reason;
@@ -117,7 +125,7 @@ function load(): CheckLogEntry[] {
   try {
     const raw = store()?.getItem(KEY);
     const list = raw ? (JSON.parse(raw) as CheckLogEntry[]) : [];
-    return Array.isArray(list) ? list.filter((e) => e && typeof e === "object").map(sanitizeEntry).slice(0, MAX) : [];
+    return Array.isArray(list) ? list.filter((e) => e && typeof e === "object").map((e) => sanitizeEntry(e)).slice(0, MAX) : [];
   } catch {
     return [];
   }
@@ -172,8 +180,12 @@ export function logStorageAvailable(): boolean {
   }
 }
 
-export function logCheck(entry: Omit<CheckLogEntry, "id" | "at"> & { at?: number }): CheckLogEntry {
-  const full = sanitizeEntry({ ...entry, at: entry.at ?? Date.now(), id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}` } as CheckLogEntry);
+/**
+ * Adds an entry. `names`: names found during the check plus the words the user hid. They are only used to re-mask
+ * the preview here and are never stored.
+ */
+export function logCheck(entry: Omit<CheckLogEntry, "id" | "at"> & { at?: number }, names: readonly string[] = []): CheckLogEntry {
+  const full = sanitizeEntry({ ...entry, at: entry.at ?? Date.now(), id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}` } as CheckLogEntry, names);
   // Start from what is stored now, so a check made in another tab isn't overwritten.
   const stored = logStorageAvailable() ? load() : entries;
   entries = [full, ...stored.filter((x) => x.id !== full.id)].sort((a, b) => b.at - a.at).slice(0, MAX);
