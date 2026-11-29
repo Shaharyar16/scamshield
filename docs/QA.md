@@ -528,7 +528,7 @@ None found in this part. The privacy invariant held everywhere I could observe:
   - **Evidence:** `qa3-check-nonano-quicklook-1280.png`, `qa3-check-nonano-quicklook-lower-1280.png`.
   - **Fix:** choose the 4 by priority (`HARD_EVIDENCE` / `STRONG_SIGNALS` first, then weight), then sort by position for numbering. Also make the `verify_update` quote cover "verification" or "Update now" rather than "biometric".
   - **Files:** `packages/core/src/heuristics.ts`, `packages/core/src/router.ts`.
-- [ ] **QA3-P1-05: Under the hood scrolls sideways on phones** (web-pages)
+- [x] **QA3-P1-05: Under the hood scrolls sideways on phones** (web-pages)
   - **Repro:** open `/under-the-hood` at 390 px.
   - **Actual:**
     - `document.documentElement.scrollWidth` is **547**.
@@ -590,14 +590,14 @@ None found in this part. The privacy invariant held everywhere I could observe:
   - It says "5 checked on this laptop", but 4 of the 5 were rules-only quick checks (3 of them Nano timeouts). `stats.errors = 3` is shown nowhere.
   - The split bar is all green.
   - Fix: count only Gemini Nano verdicts as "checked on this laptop", show quick checks separately, and add a line such as "Gemini Nano was busy for 3 messages" (`qa3-ext-popup.png`).
-- [ ] **QA3-P2-11 (web-pages): bidi problems in the community board's Urdu row.** In the "Account blocked" row, the opening and closing quotes and the link chip land in the wrong places (`qa3-community-1280.png`). Fix: wrap the snippet in `<bdi dir="auto">`, with the quotes inside it.
-- [ ] **QA3-P2-12 (web-pages): the practice "LOOKS SAFE" stamp is far larger than the slip stamps on /check.** It is about 280 px wide (`qa3-practice-feedback-1280.png`), so on the first, safe, practice message it is the loudest thing on the page. Fix: reuse the /check two-word stamp size (36px).
-- [ ] **QA3-P2-13 (web-pages): Under the hood App Check card.**
+- [x] **QA3-P2-11 (web-pages): bidi problems in the community board's Urdu row.** In the "Account blocked" row, the opening and closing quotes and the link chip land in the wrong places (`qa3-community-1280.png`). Fix: wrap the snippet in `<bdi dir="auto">`, with the quotes inside it.
+- [x] **QA3-P2-12 (no change: measured same size as /check, 36px) (web-pages): the practice "LOOKS SAFE" stamp is far larger than the slip stamps on /check.** It is about 280 px wide (`qa3-practice-feedback-1280.png`), so on the first, safe, practice message it is the loudest thing on the page. Fix: reuse the /check two-word stamp size (36px).
+- [x] **QA3-P2-13 (web-pages): Under the hood App Check card.**
   - It reads "gemini-3.5-flash-lite (masked verdicts), gemini-3.5-flash-lite (second opinions). If one is over its daily limit, we try the other once." With both the same, the fallback sentence is meaningless. Show "Both use gemini-3.5-flash-lite" when they are equal (`UnderTheHoodPage.tsx:258`).
   - At 390, log rows drop the Mode and Sent columns, the two things judges look for.
 - [ ] **QA3-P2-14 (web-check-side): screenshot example pin hides the evidence.** Pin 2 sits on "14:72" and hides its last digit (`qa3-screenshot-example-1280.png`). Fix: offset pins outside the highlight box.
 - [ ] **QA3-P2-15 (web-check-side): mobile result button alignment.** On mobile /check results, "It's not a scam" is a left-aligned text button under two full-width buttons (`qa3-check-ondevice-result-390.png`). Fix: centre it or make it full width.
-- [ ] **QA3-P2-16 (web-pages): example labels differ.** The landing try-box examples ("Fake prize", "New number, send money") use different names from /check ("BISP prize", "Family emergency") for the same messages.
+- [x] **QA3-P2-16 (web-pages): example labels differ.** The landing try-box examples ("Fake prize", "New number, send money") use different names from /check ("BISP prize", "Family emergency") for the same messages.
 - [x] **QA3-P2-17 (docs, human): the repo About still has no website.** QA1-P2-28 is still open: `gh repo view` gives `homepageUrl: ""`. The latest release is now v1.0.0, which fixes the version half of QA2-P2-12.
 
 ### Earlier findings: sample re-verified on the hosted build

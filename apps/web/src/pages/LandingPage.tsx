@@ -14,8 +14,11 @@ import { EXTENSION_ZIP_URL, REPO_URL } from "../lib/links";
 import "./landing.css";
 
 const TRY_EXAMPLES = [
-  { label: "Fake prize", text: EXAMPLES.find((e) => e.id === "s01")!.text },
-  { label: "New number, send money", text: EXAMPLES.find((e) => e.id === "s04")!.text },
+  // Same names as the /check example buttons (QA3-P2-16).
+  ...["s01", "s04"].map((id) => {
+    const e = EXAMPLES.find((x) => x.id === id)!;
+    return { label: e.label, text: e.text };
+  }),
   // fixture n09
   { label: "Ordinary message", text: "Meeting moved to 3 PM in room 204. Agenda: sprint review and demo planning." },
 ];

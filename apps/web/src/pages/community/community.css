@@ -17,6 +17,7 @@
 .cm-table td.cm-kind span{font-size:0.8125rem;color:var(--ink-2)}
 .cm-table td.cm-ex{color:var(--ink-2);font-size:0.9062rem;max-width:26.25rem;line-height:1.55;overflow-wrap:anywhere}
 .cm-table td.cm-ex .mask{white-space:nowrap}
+.cm-table td.cm-ex .cm-quote{display:block}
 .cm-table td.cm-n{font-family:var(--serif);font-size:1.375rem;font-weight:700;white-space:nowrap}
 .cm-table td.cm-n small{display:block;font-family:var(--sans);font-size:0.7812rem;font-weight:500}
 /* "reports" and ", " are read by screen readers on desktop and shown on phones. */

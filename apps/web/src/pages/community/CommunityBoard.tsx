@@ -97,13 +97,15 @@ function ReportCard() {
   );
 }
 
+/** The masked example in quotes. `<bdi dir="auto">` isolates Urdu-script text with its quotes inside, so the quote
+ * marks and placeholder chips land on the right sides in a left-to-right table (QA3-P2-11). */
 function Quote({ text }: { text: string }) {
   return (
-    <>
+    <bdi dir="auto" className="cm-quote">
       &ldquo;
       <MaskedText text={example(text)} />
       &rdquo;
-    </>
+    </bdi>
   );
 }
 
@@ -128,7 +130,7 @@ function WindowTable({ rows }: { rows: CommunityRow[] }) {
                 <b>{label.title}</b>
                 <span>{label.subtitle}</span>
               </td>
-              <td className="cm-ex" dir="auto">
+              <td className="cm-ex">
                 <Quote text={r.example} />
               </td>
               <td className="cm-n">
@@ -171,7 +173,7 @@ function RecentTable({ items, now }: { items: ReportLite[]; now: number }) {
                 <b>{label.title}</b>
                 <span>{r.seed ? "Example report from the ScamShield team" : label.subtitle}</span>
               </td>
-              <td className="cm-ex" dir="auto">
+              <td className="cm-ex">
                 <Quote text={r.maskedText} />
               </td>
               <td className="cm-site">{SITE_LABEL[r.site]}</td>

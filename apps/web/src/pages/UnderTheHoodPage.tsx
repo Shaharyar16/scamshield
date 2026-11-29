@@ -253,10 +253,17 @@ function AppCheckCard() {
       <h2 id="c-appcheck">App Check</h2>
       <p className="kv-strong">{label}</p>
       <p>{detail}</p>
-      <p className="uth-detail">
-        Cloud models: <code>{config.cloudModelFast}</code> (masked verdicts), <code>{config.cloudModelDeep}</code> (second opinions). If one is
-        over its daily limit, we try the other once.
-      </p>
+      {/* When both Remote Config names are the same model, the fallback sentence would mean nothing (QA3-P2-13). */}
+      {config.cloudModelFast === config.cloudModelDeep ? (
+        <p className="uth-detail">
+          Cloud models: masked verdicts and second opinions both use <code>{config.cloudModelFast}</code>.
+        </p>
+      ) : (
+        <p className="uth-detail">
+          Cloud models: <code>{config.cloudModelFast}</code> (masked verdicts), <code>{config.cloudModelDeep}</code> (second opinions). If one is
+          over its daily limit, we try the other once.
+        </p>
+      )}
     </section>
   );
 }
@@ -449,8 +456,15 @@ function Samples() {
             Send the masked copy for a cloud verdict
           </Button>
         )}
-        <Button variant="ghost" size="sm" disabled={!!running} onClick={() => void run("family")} icon={<CloudIcon />}>
-          Run a family emergency and explain it (sends a masked, invented message)
+        <Button
+          variant="ghost"
+          size="sm"
+          disabled={!!running}
+          onClick={() => void run("family")}
+          icon={<CloudIcon />}
+          aria-describedby="sample-family-hint"
+        >
+          Run a family emergency and explain it
         </Button>
         {running && (
           <span className="uth-running" role="status">
@@ -459,6 +473,10 @@ function Samples() {
         )}
         {done && !running && <Link to="/check">Open it in Check a message</Link>}
       </div>
+      {/* Kept out of the button label so the button fits a phone screen (QA3-P1-05). */}
+      <p className="uth-sample-hint" id="sample-family-hint">
+        The family emergency sample sends a masked, invented message to Gemini in the cloud.
+      </p>
     </section>
   );
 }

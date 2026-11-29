@@ -77,7 +77,7 @@
 .meta{font-size:0.8125rem;color:var(--ink-2)}
 
 @media (max-width:1100px){ .uth-cards{grid-template-columns:repeat(2,minmax(0,1fr))} }
-@media (max-width:1024px){ .uth-table .col-mode,.uth-table .col-sent{display:none} }
+@media (min-width:761px) and (max-width:1024px){ .uth-table .col-mode,.uth-table .col-sent{display:none} }
 @media (max-width:760px){
   .uth-cards{grid-template-columns:minmax(0,1fr)}
   .uth-table thead{display:none}
@@ -114,3 +114,13 @@
   .uth-table .masked-text{overflow-wrap:anywhere}
 }
 .col-sent .sent-total{display:block;font-size:0.75rem;color:var(--ink-3)}
+
+/* Sample buttons may wrap on narrow screens instead of widening the page (QA3-P1-05). */
+@media (max-width:760px){ .uth-sample-row .btn{white-space:normal;text-align:left;max-width:100%;height:auto;min-height:2.5rem;padding-top:0.5rem;padding-bottom:0.5rem;line-height:1.3} }
+.uth-sample-hint{font-size:0.8438rem;color:var(--ink-2);margin-top:0.625rem}
+/* Phones: the stacked log rows keep Mode and Sent, each on its own labelled line (QA3-P2-13). */
+@media (max-width:760px){
+  .uth-table td.col-mode,.uth-table td.col-sent,.uth-table td:nth-child(6){grid-column:1 / -1;display:flex;flex-wrap:wrap;align-items:baseline;gap:0.25rem 0.5rem;font-size:0.8438rem}
+  .uth-table td.col-mode::before,.uth-table td.col-sent::before,.uth-table td:nth-child(6)::before{content:attr(data-label);color:var(--ink-2);font-weight:500;min-width:5.25rem}
+  .uth-table td.col-sent .sent-total{display:inline}
+}
