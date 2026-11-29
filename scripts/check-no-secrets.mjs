@@ -8,8 +8,9 @@ const tokens = new Set();
 for (const f of ["apps/web/.env.local", "apps/extension/.env.local"]) {
   const p = join(root, f);
   if (!existsSync(p)) continue;
-  const m = readFileSync(p, "utf8").match(/^VITE_APPCHECK_DEBUG_TOKEN=(.+)$/m);
-  if (m && m[1].trim()) tokens.add(m[1].trim());
+  for (const m of readFileSync(p, "utf8").matchAll(/^VITE_APPCHECK_DEBUG_TOKEN(?:_RELEASE)?=(.+)$/gm)) {
+    if (m[1].trim()) tokens.add(m[1].trim());
+  }
 }
 
 function* files(dir) {
