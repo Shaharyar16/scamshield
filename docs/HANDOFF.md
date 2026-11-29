@@ -2,25 +2,22 @@
 
 _Rewrite this whole file at the end of every session. Written for a FRESH session that has read only CLAUDE.md._
 
-**Last updated:** 2026-11-29 11:50 PKT by: orchestrator (Claude Code, Opus), at the end of the overnight build session. The human is back. Deadline: **Mon Dec 1, 03:00 PKT** (Nov 30, 2:00 PM PT), about 39 h left.
+**Last updated:** 2026-11-29 ~14:40 PKT by the orchestrator (Claude Code, Opus). Deadline: **Mon Dec 1, 03:00 PKT**. Feature freeze: **Mon 18:00 PKT**. From **Mon 12:00 PKT** make no real cloud calls (demo-video day). The human is treated as away: never ask, log under "Needs human".
+
+## Current run (human's brief, 2026-11-29)
+Goal: Grand Prize ("strong consideration" for multi-platform). Track A = Android app (Phase 7), Track B = speed pass (Phase 8). Usage policy: Opus agents for building and privacy-sensitive work, Sonnet `helper` for chores, **max 2 subagents in parallel, 1 while the emulator runs**, no Fable. Free tier only, never enable anything paid; stub the cloud in tests; real cloud calls only to verify a feature (running count in PROGRESS.md "Cloud quota policy"); on a 429 switch to stubs.
 
 ## Where things stand
-- **Everything is committed and pushed** to https://github.com/Shaharyar16/scamshield (main). The working tree is clean.
-- **Hosted web app:** https://scamshield-drgth.web.app, at 09f4430. This is the current app code; later commits are docs and the version bump only.
-  - App Check: reCAPTCHA Enterprise, ENFORCED on AI Logic (not on Firestore or Auth).
-  - Strict CSP (firebase.json; `connect-src` includes `data: blob:` for the SDK's image fetch).
-  - Remote Config is live: prompt_version **v7**, cloud_model_fast and cloud_model_deep both **gemini-3.5-flash-lite**, escalation_threshold, cloud_escalation_enabled, scam_keywords_extra, community_enabled.
-- **Chrome extension:** **v1.0.5** is the latest GitHub Release. Stable link: `https://github.com/Shaharyar16/scamshield/releases/latest/download/scamshield-extension.zip` (798,058 bytes, SHA-256 01ff684d…). It is built with a separate, revocable "release" App Check debug token.
-- **Judge path:**
-  - `/judges` is a 2-minute tour, linked first from the README and docs/SUBMISSION.md.
-  - Practice pages for the extension: `/try/chat.html` and `/try/email.html`.
-  - All checks run on-device on the dev laptop. Hosted on-device tour check: 42.9 s, 0 bytes sent.
-- **Quality:**
-  - **Tests:** core 168, web 136, extension 162 (466 unit tests), and **40 Playwright e2e**. These include a production-CSP spec, a live-regions spec and an axe suite. Privacy audit tests: `apps/web/src/lib/privacyAudit.test.ts`, `apps/extension/test/privacyAudit.test.ts`.
-  - **QA:** six rounds in docs/QA.md. All P0/P1 are fixed, except QA5-P0-01 (the demo video, which needs a human).
-  - **Security:** privacy re-audit in docs/SECURITY.md.
-  - **Real Gemini Nano eval, prompt v7, 120 fixtures:** 120/120 right direction, 110/120 exact, 0 safe→scam, p50 13.3 s / p90 25.5 s, CPU-only laptop (docs/eval/, README).
-- **Status of every feature:** docs/PLAN.md (all ticked except 6i, the ongoing QA loop) and the Status section of each docs/features/*.md.
+- **Phase 8 speed pass: DONE and shipped.** Streamed ONLY_ON_DEVICE verdict: real-Nano 120 fixtures, verdict on screen p50 6.1 s / p90 8.3 s (was 13.3 / 25.5), 0 safe→scam (docs/eval/phase8-speed.md). Hosted (deploy-clean from f9829c5+), **extension v1.0.6** is the latest GitHub Release (zip SHA-256 4f190f25…, 799,007 bytes; tag at f9829c5, version bump in dbc0db4). Prompt still v7.
+- **Phase 7 Android (apps/android):** 7.0 toolchain, 7a core port (parity 120/120 + screenshot parity, PII tripwire), 7b Check screen + masked Explain + fake cloud, 7c SMS warnings, 7d share text/image + screenshot check (Nano: single Bitmap; no Nano: ML Kit on-device OCR → masked text) are committed. **Emulator-verified:** SMS → private warning notification → tap → full check with consent sheet → masked cloud (fake and 1 real call, App Check debug token works).
+- **In progress (android-builder agent):** image-share bug ("We couldn't open that picture" when sharing via adb), wrong screenshot subtitle on the no-Nano path, then 7e notification listener. Emulator is running for it.
+- **Next:** 7f History (Room) / community (Firestore read) / report (masked write) / family alerts (families/) / settings / Under the hood → 7g onboarding → 7h qa-reviewer (Sonnet; Opus for the final pass) → 7i signed release APK in a GitHub Release, "Get the Android app (APK)" on landing + /judges, README/SUBMISSION/architecture SVG with three surfaces. Also: core fix for a hidden word inside a link domain (PROGRESS log 13:20) in TS + Kotlin + regenerate goldens.
+
+## Android quick reference (details: docs/modules/android.md)
+- SDK `D:\devndroid-sdk` (cmdline-tools 19.0), JDK 21 `D:\dev\jdk21` via `org.gradle.java.home`, `GRADLE_USER_HOME=D:\dev\gradle`. Build: `apps/android/gradlew.bat testDebugUnitTest assembleDebug`; `gradlew --stop` after.
+- Emulator: `emulator -avd ss_pixel_api36 -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect` (set ANDROID_* env vars to D:\devndroid-user if the shell predates them). **After a quick-boot the SIM/radio may stay "out of service" → SMS never arrives; cold boot with `-no-snapshot-load` and wait for `getprop gsm.sim.state` = READY.** SMS delivery ~11 s. Stop with `adb emu kill`. Git Bash: `MSYS_NO_PATHCONV=1` for /sdcard paths.
+- Debug build uses a fake cloud by default (`--es fake_cloud on|off|limit`), SMS switch `--ez sms_protection true`. Parity: `node apps/android/tools/check-parity.mjs` (re-run after ANY packages/core change).
+- Secrets: `apps/android/app/google-services.json`, `apps/android/appcheck-debug.properties` (token "android-sideload-judging (revoke after judging)", made by `scripts/dev/android-appcheck-token.mjs`) are gitignored.
 
 ## Architecture in one breath
 - `packages/core` is pure TS with no dependencies. It holds:
@@ -110,17 +107,14 @@ _Rewrite this whole file at the end of every session. Written for a FRESH sessio
   - The hackathon track is Web/Chrome. Treat Android as an addition: it must not break the web submission or the judged repo.
 
 ## Needs human (details in docs/PROGRESS.md, "Needs human")
-1. **Blaze billing** on Firebase project `scamshield-drgth`, plus a budget alert, before judging. The free Gemini tier is about 20 requests a day for flash; we use flash-lite with a 429 fallback, but judges could still hit the limit.
-2. **Demo video:** the script and shot list are in docs/SUBMISSION.md. Link it on Devpost; the README says "link on the Devpost page".
-3. **Devpost submission:** the text and judge testing instructions are in docs/SUBMISSION.md.
-4. **Real-world checks:**
-   - real WhatsApp Web and Gmail with the extension;
-   - Google sign-in for /family end to end;
-   - a fresh-profile Gemini Nano download on another laptop.
-5. **After judging:** revoke the App Check debug token "extension-release-judging (revoke after judging)" (console, then App Check, then Manage debug tokens).
-6. **Optional:** enforce App Check on Firestore, add a TTL on `joinCodes.expiresAt`, and restrict the browser API key by API (docs/SECURITY.md).
+1. **Demo video:** the script and shot list are in docs/SUBMISSION.md. Link it on Devpost. Cloud quota is kept fresh for it from Mon 12:00 PKT.
+2. **Devpost submission:** the text and judge testing instructions are in docs/SUBMISSION.md.
+3. **Real-world checks:** real WhatsApp Web and Gmail with the extension; Google sign-in for /family; a fresh-profile Nano download on another laptop; **the Android on-device (Gemini Nano) path on a supported phone** (the emulator has no Nano).
+4. **After judging:** revoke the App Check debug tokens "extension-release-judging (revoke after judging)" and "android-sideload-judging (revoke after judging)".
+5. **Optional:** enforce App Check on Firestore, add a TTL on `joinCodes.expiresAt`, restrict the browser API key by API (docs/SECURITY.md).
+(Billing: decided — stay on the free tier; SUBMISSION.md tells judges the cloud second opinion may be briefly unavailable at peak times.)
 
 ## What's running now
-- **Dev Chrome:** port 9222, profile `D:\dev\chrome-mcp-profile`, one blank tab, no extension loaded. Left running on purpose.
-- **Stopped:** the web dev server (5173), the MCP-launched Chrome, all subagents and all helper tabs.
+- **Dev Chrome:** port 9222, profile `D:\dev\chrome-mcp-profile` (Nano downloaded). Left running on purpose.
+- **Android emulator** `ss_pixel_api36` (cold-booted, SIM ready) — in use by the android-builder agent; kill with `adb emu kill` when Android testing pauses.
 - **Deploy worktree:** `D:\dev\scamshield-deploy` is kept, because `deploy-clean.ps1` reuses it.
