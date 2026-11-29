@@ -39,6 +39,7 @@ const SOURCES = [
   },
   // Examples for the other surfaces (uncomment / adjust the path when the file exists):
 { surface: "Web app", file: "apps/web/src/i18n/strings.ts", kind: "ts", load: (m) => ({ en: m.STRINGS.en, ur: m.STRINGS.ur, notes: m.UR_NOTES }) },
+  { surface: "Shared (core): Read this to me", file: "packages/core/src/spoken.ts", kind: "ts", load: (m) => m.spokenUrduReview() },
   { surface: "Chrome extension", file: "apps/extension/src/i18n/strings.ts", kind: "ts", load: (m) => ({ en: m.STRINGS.en, ur: m.STRINGS.ur, notes: m.UR_NOTES }) },
   { surface: "Android app", file: "apps/android/app/src/main/kotlin/com/scamshield/app/i18n/Strings.kt", kind: "kotlin" },
 ];

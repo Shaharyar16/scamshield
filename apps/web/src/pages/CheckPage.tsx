@@ -640,6 +640,7 @@ function EarlySlip({ session, result, animate, headingRef }: { session: CheckSes
       animateStamp={animate}
       headingRef={headingRef}
       className="slip-early"
+      readAloud={false}
       notice={
         <div className="notices">
           <div className="notice pending-details" aria-busy="true">
@@ -842,7 +843,9 @@ function ResultSlip({
       result={result}
       message={session.text}
       animateStamp={animate}
-      stampLabel={ordinary || quickOnly || isRules ? t("result.quickStamp") : undefined}
+      stampLabelKey={ordinary || quickOnly || isRules ? "result.quickStamp" : undefined}
+      extraSigns={labels.length ? (l) => rulesExtraSignals(result, l) : undefined}
+      names={[...(session.output?.names ?? []), ...(session.hidden ?? [])]}
       headingRef={headingRef}
       notice={notices.length ? <div className="notices">{notices}</div> : undefined}
       afterFlags={extraList && result.redFlags.length ? extraList : undefined}

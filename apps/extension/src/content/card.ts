@@ -1,12 +1,13 @@
 // The warning card (design: .guard in docs/design/04-chat.html; copy: docs/features/whatsapp-warning.md §2).
 // `cardMarkup(view)` is pure (unit-tested); `WarningCard` owns a closed shadow root and wires the buttons.
 
-import { labelsFor, UI_LANG_META, type CheckResult, type SecondOpinion, type UiLang } from "@scamshield/core";
+import { labelsFor, spokenSummary, UI_LANG_META, type CheckResult, type SecondOpinion, type SpokenInput, type UiLang } from "@scamshield/core";
 import type { ErrorCode, ReportPreview } from "../lib/messages.ts";
 import { CLOUD_BUILD } from "../lib/build.ts";
 import { categoryLabelFor, flagReasonFor, verdictTitleFor } from "../lib/labels.ts";
 import { t, tr, type StringKey } from "../i18n/strings.ts";
 import { CARD_CSS } from "./cardStyles.ts";
+import { isReading, onReaderChange, speechSupported, startReading, stopReading, stopReadingFor, voiceFor, voicesReady } from "./readAloud.ts";
 
 export type OpinionState =
   | { status: "idle" }
@@ -57,13 +58,28 @@ export type CardView = (
       timedOut?: boolean;
       /** How many links were turned off (copy says "the link" / "the links"). */
       linkCount?: number;
+      /** "Read this to me" (Phase 9.2). Set by WarningCard when the page can speak; absent = no button. */
+      read?: ReadView;
     }
   | { kind: "not-scam"; linksRestored: boolean; result: CheckResult }
 ) & { variant?: CardVariant };
 
 export type CardAction =
   | "explain" | "report" | "not-scam" | "undo" | "less" | "ask" | "retry"
-  | "report-send" | "report-cancel" | "report-hide" | "report-retry";
+  | "report-send" | "report-cancel" | "report-hide" | "report-retry"
+  /** Handled inside WarningCard (never reach the controller): read aloud / stop, read in English instead. */
+  | "read" | "read-en";
+
+/** The read-aloud button's state (Phase 9.2). */
+export interface ReadView {
+  reading: boolean;
+  /** The only voice for the UI language is online: say so (names and numbers are masked before speaking). */
+  online: boolean;
+  /** Pressed, but no voice speaks this language. */
+  missing: UiLang | null;
+  /** An English voice exists ("Read in English instead"). */
+  englishAvailable: boolean;
+}
 /** Where to put focus after a render. */
 export type CardFocus = CardAction | "report-section" | "report-title" | "report-input" | "more" | "opinion";
 
@@ -155,6 +171,42 @@ const esc = (s: string) =>
 const LAPTOP = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/></svg>`;
 const CLOUD_SMALL = `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6.1 9.5 4.25 4.25 0 0 0 7 18z"/></svg>`;
 const CLOUD = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6.1 9.5 4.25 4.25 0 0 0 7 18z"/></svg>`;
+const SPEAKER = `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M15.5 9.5a3.5 3.5 0 0 1 0 5"/><path d="M18 7a7 7 0 0 1 0 10"/></svg>`;
+const STOP = `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1.5"/></svg>`;
+
+/** "Read this to me" button (one data-action for both states, so keyboard focus stays on it) and its notes. */
+function readBlock(read: ReadView | undefined, lang: UiLang): { button: string; notes: string } {
+  if (!read) return { button: "", notes: "" };
+  const s = tr(lang);
+  const button = `<button class="btn ghost read" data-action="read">${read.reading ? STOP : SPEAKER}${s(read.reading ? "card.read.stop" : "card.read")}</button>`;
+  if (read.missing) {
+    const en = read.missing === "ur" && read.englishAvailable ? `<button class="btn ghost" data-action="read-en">${SPEAKER}${s("card.read.inEnglish")}</button>` : "";
+    return { button, notes: `<div class="read-missing" role="status"><p class="note">${s(read.missing === "ur" ? "card.read.noUrdu" : "card.read.noVoice")}</p>${en}</div>` };
+  }
+  return { button, notes: read.online ? `<p class="note read-note">${s("card.read.online")}</p>` : "" };
+}
+
+/**
+ * What the open card shows, as core spokenSummary input, in `lang` (the UI language, or English for "Read in English
+ * instead"): the stamp, the card title, its one line, the warning signs and the on-device advice when it is shown.
+ */
+export function cardSpeech(view: CardView, lang: UiLang): SpokenInput | null {
+  if (view.kind !== "verdict") return null;
+  const r = view.result;
+  const c = copyFor(view.variant ?? "chat", lang);
+  const line = c.body(r, view.linksOff, view.linkCount);
+  const adviceShown = r.source !== "rules" && !r.partial && view.opinion.status !== "ready" && !!r.advice && r.advice.trim() !== line.trim();
+  return {
+    // The card shows a "Scam" or "Check first" stamp only.
+    verdict: r.verdict === "scam" ? "scam" : "suspicious",
+    confidence: r.confidence,
+    category: r.category,
+    categoryLabel: c.title(r),
+    nextStep: line,
+    detail: adviceShown ? r.advice : undefined,
+    reasons: r.redFlags.map((f) => flagReasonFor(lang, f.reason)),
+  };
+}
 
 /** Stage-0 card while the on-device check runs (QA2-P1-01). */
 const pendingTag = (lang: UiLang) => `<span class="tag neutral pending" role="status"><span class="dot" aria-hidden="true"></span>${t(lang, "card.tag.pending")}</span>`;
@@ -324,8 +376,10 @@ export function cardMarkup(view: CardView, lang: UiLang = "en"): string {
   const reporting = report.status !== "closed";
   // While Gemini Nano is still checking: only the rules' red flags, no cloud, no report yet.
   const opinion = pending ? "" : `<div id="ss-opinion" tabindex="-1" aria-live="polite">${opinionBlock(view, c, lang)}</div>`;
+  // Read aloud: in the opened card, once Gemini Nano's own result is in.
+  const read = readBlock(pending ? undefined : view.read, lang);
   const more = view.expanded && !reporting
-    ? `<div class="more" id="ss-more">${flags || advice || pending ? "" : `<span id="ss-more-h" tabindex="-1" class="sr">${s("card.moreHeading")}</span>`}${flags}${advice}${opinion}${pending ? "" : reportBlock(view, c, lang)}<div><button class="btn ghost" data-action="less">${s("card.less")}</button></div></div>`
+    ? `<div class="more" id="ss-more">${flags || advice || pending ? "" : `<span id="ss-more-h" tabindex="-1" class="sr">${s("card.moreHeading")}</span>`}${flags}${advice}${read.button ? `<div class="read-row">${read.button}${read.notes}</div>` : ""}${opinion}${pending ? "" : reportBlock(view, c, lang)}<div><button class="btn ghost" data-action="less">${s("card.less")}</button></div></div>`
     : "";
   const reportBtn = !pending && view.reportable !== false
     ? `<button class="btn ghost" data-action="report" aria-expanded="${reporting}" aria-controls="ss-report-panel">${s("card.report")}</button>`
@@ -358,6 +412,9 @@ export class WarningCard {
   private view: CardView = { kind: "checking" };
   private lang: UiLang = "en";
   private rendered = false;
+  /** Read aloud: the language that had no voice when pressed. */
+  private readMissing: UiLang | null = null;
+  private unwatchReader: (() => void) | null = null;
 
   constructor(doc: Document, id: string, private onAction: (a: CardAction, data?: string) => void, variant: CardVariant = "chat") {
     this.host = doc.createElement(CARD_TAG);
@@ -367,7 +424,11 @@ export class WarningCard {
     this.applyLang();
     this.root.addEventListener("click", (e) => {
       const btn = (e.target as Element).closest<HTMLElement>("[data-action]");
-      if (btn && !(btn as HTMLButtonElement).disabled) this.onAction(btn.dataset.action as CardAction);
+      if (!btn || (btn as HTMLButtonElement).disabled) return;
+      const action = btn.dataset.action as CardAction;
+      if (action === "read") void this.toggleReading(this.lang);
+      else if (action === "read-en") void this.toggleReading("en");
+      else this.onAction(action);
     });
     // "Anything else to hide?": Enter or "Hide it".
     this.root.addEventListener("submit", (e) => {
@@ -404,6 +465,8 @@ export class WarningCard {
    */
   setLang(lang: UiLang) {
     if (lang === this.lang) return;
+    this.stopReading();
+    this.readMissing = null;
     this.lang = lang;
     this.applyLang();
     if (this.rendered) this.render(this.view);
@@ -432,13 +495,20 @@ export class WarningCard {
   }
 
   render(view: CardView, focus?: CardFocus) {
+    // A new result (or "not a scam", or the card closing) ends any reading of the old one.
+    const prev = this.view;
+    const sameResult = prev.kind === "verdict" && view.kind === "verdict" && prev.result === view.result && view.expanded;
+    if (!sameResult) {
+      this.stopReading();
+      this.readMissing = null;
+    }
     this.view = view;
     this.rendered = true;
     this.syncPageDir();
     // Re-rendering replaces the shadow content; keep keyboard focus where it was (QA2-P1-03).
     const active = this.root.activeElement as HTMLElement | null;
     const keep = active ? (active.id ? `#${active.id}` : active.dataset.action ? `[data-action="${active.dataset.action}"]` : null) : null;
-    this.root.innerHTML = `<style>${CARD_CSS}</style>${cardMarkup(view, this.lang)}`;
+    this.root.innerHTML = `<style>${CARD_CSS}</style>${cardMarkup(this.withRead(view), this.lang)}`;
     if (!focus && keep) {
       (this.root.querySelector<HTMLElement>(keep) ?? this.root.querySelector<HTMLElement>('[data-action="explain"]'))?.focus();
       return;
@@ -458,6 +528,56 @@ export class WarningCard {
       this.root.getElementById("ss-report-panel")?.scrollIntoView?.({ block: "nearest" });
     } else if (focus === "report-input") this.root.querySelector<HTMLElement>("#ss-hide")?.focus();
     else if (focus) this.root.querySelector<HTMLElement>(`[data-action="${focus}"]`)?.focus();
+  }
+
+  private get win(): Window | null {
+    return this.host.ownerDocument.defaultView;
+  }
+
+  /** The view plus the read-aloud state, when this page can speak. */
+  private withRead(view: CardView): CardView {
+    if (view.kind !== "verdict" || !speechSupported(this.win)) return view;
+    const pick = voiceFor(this.lang, this.win);
+    return {
+      ...view,
+      read: { reading: isReading(this), online: !!pick?.online, missing: this.readMissing, englishAvailable: !!voiceFor("en", this.win) },
+    };
+  }
+
+  private stopReading() {
+    stopReadingFor(this, this.win);
+    this.unwatchReader?.();
+    this.unwatchReader = null;
+  }
+
+  /** "Read this to me" / "Stop reading", and "Read in English instead". */
+  private async toggleReading(lang: UiLang) {
+    if (isReading(this)) {
+      this.stopReading();
+      this.render(this.view);
+      return;
+    }
+    const list = await voicesReady(this.win);
+    const pick = list.length ? voiceFor(lang, this.win) : null;
+    const input = cardSpeech(this.view, lang);
+    if (!input) return;
+    if (!pick) {
+      this.readMissing = lang;
+      this.render(this.view);
+      return;
+    }
+    this.readMissing = null;
+    const ok = startReading(this, spokenSummary(input, lang, { online: pick.online }), pick.voice, this.win, () => this.host.isConnected);
+    if (ok && !this.unwatchReader) {
+      // Re-render the button when the reading ends (last sentence, stop, another card took over).
+      this.unwatchReader = onReaderChange(() => {
+        if (isReading(this)) return;
+        this.unwatchReader?.();
+        this.unwatchReader = null;
+        if (this.host.isConnected) this.render(this.view);
+      });
+    }
+    this.render(this.view);
   }
 
   /** For tests and screenshots only. */

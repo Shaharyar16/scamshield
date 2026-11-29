@@ -1,9 +1,10 @@
 import { useId, useMemo, type ReactNode, type Ref } from "react";
-import type { CheckResult } from "@scamshield/core";
+import type { CheckResult, SpokenInput, UiLang } from "@scamshield/core";
 import { numberFlags } from "../lib/flagSegments";
 import { headlineFor, localFlagReason } from "../lib/verdictLabels";
-import { useI18n } from "../i18n";
+import { translate, useI18n, type StringKey } from "../i18n";
 import { Meter } from "./Meter";
+import { ReadAloud } from "./ReadAloud";
 import { SourceTag } from "./SourceTag";
 import { Stamp, variantFor } from "./Stamp";
 
@@ -26,6 +27,14 @@ export interface VerdictSlipProps {
   animateStamp?: boolean;
   /** Override the small stamp line, e.g. "Quick check" for rules-only results. */
   stampLabel?: string;
+  /** Same override as a strings key, so "Read in English instead" can say it in English. Wins over `stampLabel`. */
+  stampLabelKey?: StringKey;
+  /** Warning signs shown outside the numbered list (rules signs with no quote), in a language, for reading aloud. */
+  extraSigns?: (lang: UiLang) => string[];
+  /** "Read this to me" (Phase 9.2). On by default; off while the result is still loading. */
+  readAloud?: boolean;
+  /** Names known on this device, masked if the only reading voice is online. */
+  names?: readonly string[];
   /** Content after the actions (e.g. feedback line). */
   footer?: ReactNode;
   /** Receives the heading, so pages can move focus to it when a result arrives. */
@@ -50,6 +59,10 @@ export function VerdictSlip({
   afterFlags,
   animateStamp,
   stampLabel,
+  stampLabelKey,
+  extraSigns,
+  readAloud = true,
+  names,
   footer,
   headingRef,
   className,
@@ -67,10 +80,21 @@ export function VerdictSlip({
   const heading = curly(title ?? headlineFor(result, lang));
   const doText = curly(whatToDo ?? "");
   const isSafe = result.verdict === "safe";
+  const small = stampLabelKey ? translate(lang, stampLabelKey) : (stampLabel ?? stamp.small);
+  // Read aloud exactly what the slip shows, in `l` (the UI language, or English for "Read in English instead").
+  const speech = (l: UiLang): SpokenInput => ({
+    verdict: result.verdict,
+    confidence: result.confidence,
+    category: result.category,
+    stampSmall: stampLabelKey ? translate(l, stampLabelKey) : l === lang ? stampLabel : undefined,
+    nextStep: curly(l === lang ? (title ?? headlineFor(result, l)) : headlineFor(result, l)),
+    detail: l === lang && doText ? doText : undefined,
+    reasons: [...numbered.map((f) => curly(localFlagReason(f.flag.reason, l))), ...(isSafe ? [] : (extraSigns?.(l) ?? []))],
+  });
 
   return (
     <article className={`slip ${stamp.tone}${className ? ` ${className}` : ""}`} aria-labelledby={headingId}>
-      <Stamp variant={variantFor(result.verdict)} label={stampLabel ?? stamp.small} animate={animateStamp} />
+      <Stamp variant={variantFor(result.verdict)} label={small} animate={animateStamp} />
       <div className="kind">{L.categoryLabel(result.category)}</div>
       <h2 id={headingId} ref={headingRef} tabIndex={-1}>
         {heading}
@@ -80,6 +104,7 @@ export function VerdictSlip({
         // A "Check first" result never reads "Very sure": that sounds like a sure scam (QA4-P1-01).
         <Meter value={result.confidence} tone={stamp.tone} valueLabel={result.verdict === "suspicious" ? t("meter.notSureCheckFirst") : undefined} />
       )}
+      {readAloud && <ReadAloud build={speech} names={names} />}
       {notice}
       {numbered.length > 0 ? (
         <ol className="flags" aria-label={t("slip.warningSigns")}>

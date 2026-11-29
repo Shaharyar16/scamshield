@@ -168,3 +168,19 @@ export const ChevronIcon = (p: IconProps) => (
     <path d="M9 6l6 6-6 6" />
   </Svg>
 );
+
+/** Speaker: "Read this to me". */
+export const SpeakerIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z" />
+    <path d="M15.5 9.5a3.5 3.5 0 0 1 0 5" />
+    <path d="M18 7a7 7 0 0 1 0 10" />
+  </Svg>
+);
+
+/** Square: "Stop reading". */
+export const StopIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <rect x="7" y="7" width="10" height="10" rx="1.5" />
+  </Svg>
+);

@@ -100,6 +100,10 @@ button{font-family:var(--sans)}
 .opinion b{font-weight:600;font-size:calc(15*var(--u))}
 .opinion p,.note{font-size:calc(14*var(--u));color:var(--ink-2)}
 .quote{color:var(--ink-2);font-style:italic}
+.read-row{display:grid;gap:calc(8*var(--u));justify-items:start}
+.btn .ic{width:calc(15*var(--u));height:calc(15*var(--u));flex:none}
+.read-note{font-size:calc(13*var(--u));color:var(--ink-3)}
+.read-missing{display:grid;gap:calc(8*var(--u));justify-items:start;background:var(--paper);border-radius:calc(7*var(--u));padding:calc(10*var(--u)) calc(12*var(--u))}
 .report{display:grid;gap:calc(4*var(--u));font-size:calc(14*var(--u))}
 .report h4{margin-bottom:calc(2*var(--u))}
 .report-list{list-style:disc;padding-inline-start:calc(20*var(--u));display:grid;gap:calc(2*var(--u));color:var(--ink-2)}

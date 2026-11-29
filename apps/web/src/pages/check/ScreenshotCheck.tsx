@@ -30,8 +30,12 @@ async function imageModelStatus(): Promise<ImageModelStatus> {
   if ((await onDeviceStatus()) === "unavailable") return "unavailable";
   return onDeviceImageStatus();
 }
-import { useI18n, type StringKey } from "../../i18n";
+import { translate, useI18n, type StringKey } from "../../i18n";
+import { ReadAloud } from "../../components/ReadAloud";
 import "./screenshot.css";
+
+/** "Font differs" → "Font differs." so a finding and its reason are read as two sentences. */
+const sentenceEnd = (s: string) => (/[.!?۔؟]$/.test(s.trim()) ? s.trim() : `${s.trim()}${/[\u0600-\u06FF]/.test(s) ? "۔" : "."}`);
 
 const PROBLEM_COPY: Record<FileProblem | "paste_blocked" | "decode", StringKey> = {
   wrong_type: "shot.wrongType",
@@ -409,6 +413,17 @@ export function ScreenshotCheck({ initialFile, onTypeInstead }: ScreenshotCheckP
                   {result.verdict === "safe" ? (lang === "en" ? SAFE_HEADING : t("shot.safeHeading")) : <span dir="auto">{result.advice}</span>}
                 </h2>
               </div>
+              <ReadAloud
+                build={(l) => ({
+                  kind: "screenshot",
+                  verdict: result.verdict,
+                  confidence: result.confidence,
+                  editSignal: result.editSignal,
+                  nextStep: result.verdict === "safe" ? (l === "en" ? SAFE_HEADING : translate(l, "shot.safeHeading")) : result.advice,
+                  reasons: result.findings.map((f) => (f.why ? `${sentenceEnd(f.finding)} ${f.why}` : f.finding)),
+                  detail: `${translate(l, "shot.doThisLabel")} ${l === "en" ? DO_THIS_INSTEAD : translate(l, "shot.doThis")}`,
+                })}
+              />
               {result.findings.length > 0 && (
                 <ol className="find">
                   {result.findings.map((f, i) => (

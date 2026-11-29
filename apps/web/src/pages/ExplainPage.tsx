@@ -10,6 +10,7 @@ import { MaskedText, PiiText } from "../components/MaskedText";
 import { ResidualNames } from "../components/ConfirmCloudDialog";
 import { PageHeader } from "../components/PageHeader";
 import { ReportSheet } from "../components/ReportSheet";
+import { ReadAloud } from "../components/ReadAloud";
 import { Stamp, variantFor } from "../components/Stamp";
 import { EmptyState, ErrorState, Skeleton } from "../components/States";
 import { useCheckSession, useElapsed, useOnline } from "../hooks/useCheckSession";
@@ -358,6 +359,7 @@ function AnswerCard({
     <>
       <Answer
         op={op}
+        names={[...(session.output?.names ?? []), ...(session.hidden ?? [])]}
         firstVerdict={first.verdict}
         counts={counts}
         linkOnly={linkOnly}
@@ -412,8 +414,11 @@ function Answer({
   linkOnly,
   headingRef,
   onShare,
+  names,
 }: {
   op: SecondOpinion;
+  /** Names known on this device (masked too if the only reading voice is online). */
+  names?: readonly string[];
   firstVerdict: Verdict;
   counts: Record<string, number | undefined>;
   linkOnly: boolean;
@@ -451,6 +456,19 @@ function Answer({
       <h2 ref={headingRef} tabIndex={-1} dir="auto">
         {curly(smartQuotes(op.title))}
       </h2>
+      {/* Gemini's words are read as shown; the frame (stamp, category, "What to do") is in the chosen language. */}
+      <ReadAloud
+        className="answer-read"
+        names={names}
+        build={() => ({
+          verdict: op.verdict,
+          confidence: op.confidence,
+          category: op.category,
+          nextStep: curly(smartQuotes(op.title)),
+          detail: op.explanation ? curly(smartQuotes(op.explanation)) : undefined,
+          steps: op.steps.map((x) => curly(x)),
+        })}
+      />
       {op.explanation && <p dir="auto">{curly(smartQuotes(op.explanation))}</p>}
       {op.steps.length > 0 && (
         <>

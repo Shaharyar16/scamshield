@@ -2,6 +2,7 @@
 // Imports every test file (which queue their cases), then runs them. Vitest uses the same files directly.
 import { runQueued } from "./harness.ts";
 import "./heuristics.test.ts";
+import "./spoken.test.ts";
 import "./names.test.ts";
 import "./redact.test.ts";
 import "./prompts.test.ts";

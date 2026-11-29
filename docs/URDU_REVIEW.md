@@ -14,7 +14,7 @@ Every Urdu text ScamShield shows is below, next to the English it translates, gr
 - Right-to-left layout and the Urdu font are handled separately in each app; this file is only about the words. Tables here may show the Urdu column left-aligned; that is normal.
 - Model prompts and the AI's own answers are not translated, so they are not listed.
 
-**2144 Urdu strings** across 5 files.
+**2178 Urdu strings** across 6 files.
 
 ## Shared (core): verdicts, advice, warning signs
 
@@ -653,6 +653,22 @@ Every Urdu text ScamShield shows is below, next to the English it translates, gr
 | `model.titleDownloadable` | Download Gemini Nano once so messages can be checked on this laptop, even offline. | Gemini Nano ایک بار ڈاؤن لوڈ کر لیں تاکہ پیغامات اسی لیپ ٹاپ پر چیک ہوں، انٹرنیٹ کے بغیر بھی۔ |  |
 | `model.titleUnavailable` | This browser can’t run Gemini Nano. Checks use Gemini in the cloud with numbers and recognised names masked first. | یہ براؤزر Gemini Nano نہیں چلا سکتا۔ جانچ کلاؤڈ میں Gemini سے ہوتی ہے، پہلے نمبر اور پہچانے گئے نام چھپا کر۔ |  |
 | `model.progressLabel` | Gemini Nano download | Gemini Nano کا ڈاؤن لوڈ |  |
+
+#### read
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `read.button` | Read this to me | یہ مجھے پڑھ کر سنائیں | Button on every verdict. Speaks the stamp, the next step and the warning signs. Short alternative: سنائیں. |
+| `read.stop` | Stop reading | سنانا بند کریں |  |
+| `read.online` | Uses your browser’s online voice. Names and numbers are hidden first. | یہ آپ کے براؤزر کی آن لائن آواز ہے۔ نام اور نمبر پہلے چھپا دیے جاتے ہیں۔ | Shown only when the browser has no voice on this device and uses an online one (names and numbers are masked first). |
+| `read.noUrdu` | No Urdu voice is installed on this device. You can add one in your system’s language settings. | اس ڈیوائس پر اردو کی کوئی آواز انسٹال نہیں ہے۔ آپ اپنے سسٹم کی زبان کی سیٹنگز میں جا کر اردو کی آواز شامل کر سکتے ہیں۔ | Shown when the Urdu UI is on but the computer has no Urdu text-to-speech voice. |
+| `read.noVoice` | No reading voice is installed on this device. You can add one in your system’s language settings. | اس ڈیوائس پر پڑھ کر سنانے والی کوئی آواز انسٹال نہیں ہے۔ آپ اپنے سسٹم کی زبان کی سیٹنگز میں جا کر آواز شامل کر سکتے ہیں۔ |  |
+| `read.inEnglish` | Read in English instead | اس کے بجائے انگریزی میں سنائیں |  |
+
+#### model
+
+| key | English | اردو | notes |
+|---|---|---|---|
 | `model.announceDownloading` | Gemini Nano is downloading. | Gemini Nano ڈاؤن لوڈ ہو رہا ہے۔ |  |
 | `model.announceAvailable` | Gemini Nano is ready. Messages are now checked on this laptop. | Gemini Nano تیار ہے۔ اب پیغامات اسی لیپ ٹاپ پر چیک ہوں گے۔ |  |
 | `model.errUnsupported` | This browser can’t run Gemini Nano. | یہ براؤزر Gemini Nano نہیں چلا سکتا۔ |  |
@@ -1676,6 +1692,53 @@ Every Urdu text ScamShield shows is below, next to the English it translates, gr
 | `shot.typeWhat` | Type what it says instead | اس کے بجائے لکھا ہوا ٹائپ کریں |  |
 | `shot.needDownload` | Gemini Nano needs a one-time download before screenshots can be checked on this laptop. | اسکرین شاٹ اس لیپ ٹاپ پر چیک کرنے سے پہلے Gemini Nano کو ایک بار ڈاؤن لوڈ کرنا ہو گا۔ |  |
 
+## Shared (core): Read this to me
+
+### `packages/core/src/spoken.ts`
+
+#### STAMP
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `STAMP.scam` | This looks like a scam. | یہ فراڈ لگتا ہے۔ | Read aloud first, then the small stamp line (e.g. “قوی امکان”). |
+| `STAMP.suspicious` | Check first. | پہلے تصدیق کریں۔ |  |
+| `STAMP.safe` | This looks safe. | یہ محفوظ لگتا ہے۔ |  |
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `WARNING_SIGNS` | Warning signs: | خطرے کی نشانیاں: |  |
+| `WHAT_TO_DO` | What to do: | کیا کریں: |  |
+
+#### NUMBER
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `NUMBER.0` | One | ایک | List numbers are read as words: “ایک: …”, “دو: …”. |
+| `NUMBER.1` | Two | دو |  |
+| `NUMBER.2` | Three | تین |  |
+| `NUMBER.3` | Four | چار |  |
+| `NUMBER.4` | Five | پانچ |  |
+| `NUMBER.5` | Six | چھ |  |
+| `NUMBER.6` | Seven | سات |  |
+| `NUMBER.7` | Eight | آٹھ |  |
+| `NUMBER.8` | Nine | نو |  |
+| `NUMBER.9` | Ten | دس |  |
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `NUMBERED` | {n}: {text} | {n}: {text} |  |
+
+#### PLACEHOLDER
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `PLACEHOLDER.name` | a name | ایک نام | Read instead of a hidden name chip like [PERSON_1], inside a sentence. |
+| `PLACEHOLDER.number` | a number | ایک نمبر | Read instead of a hidden phone, CNIC, account, card or IBAN number. |
+| `PLACEHOLDER.email` | an email address | ایک ای میل ایڈریس |  |
+| `PLACEHOLDER.word` | a hidden word | ایک چھپا ہوا لفظ |  |
+| `PLACEHOLDER.link` | a link | ایک لنک |  |
+| `PLACEHOLDER.detail` | a hidden detail | ایک چھپی ہوئی تفصیل |  |
+
 ## Chrome extension
 
 ### `apps/extension/src/i18n/strings.ts`
@@ -1742,6 +1805,12 @@ Every Urdu text ScamShield shows is below, next to the English it translates, gr
 | `card.adviceHeading` | What the check on this laptop said | لیپ ٹاپ پر جانچ نے کیا کہا |  |
 | `card.moreHeading` | More about this warning | اس وارننگ کے بارے میں مزید |  |
 | `card.less` | Show less | کم دکھائیں |  |
+| `card.read` | Read this to me | یہ مجھے پڑھ کر سنائیں | Button inside the opened card. Reads the stamp, the next step and the warning signs aloud. Same words as the web app. |
+| `card.read.stop` | Stop reading | سنانا بند کریں |  |
+| `card.read.online` | Uses your browser’s online voice. Names and numbers are hidden first. | یہ آپ کے براؤزر کی آن لائن آواز ہے۔ نام اور نمبر پہلے چھپا دیے جاتے ہیں۔ |  |
+| `card.read.noUrdu` | No Urdu voice is installed on this device. You can add one in your system’s language settings. | اس ڈیوائس پر اردو کی کوئی آواز انسٹال نہیں ہے۔ آپ اپنے سسٹم کی زبان کی سیٹنگز میں جا کر اردو کی آواز شامل کر سکتے ہیں۔ | Shown when the Urdu UI is on but the computer has no Urdu text-to-speech voice. |
+| `card.read.noVoice` | No reading voice is installed on this device. You can add one in your system’s language settings. | اس ڈیوائس پر پڑھ کر سنانے والی کوئی آواز انسٹال نہیں ہے۔ آپ اپنے سسٹم کی زبان کی سیٹنگز میں جا کر آواز شامل کر سکتے ہیں۔ |  |
+| `card.read.inEnglish` | Read in English instead | اس کے بجائے انگریزی میں سنائیں |  |
 | `card.report` | Report | رپورٹ کریں |  |
 | `card.busy` | Gemini Nano is busy on this laptop, so this is a quick check only. | اس لیپ ٹاپ پر Gemini Nano مصروف ہے، اس لیے یہ صرف فوری جانچ ہے۔ |  |
 | `card.announce` | ScamShield: this message looks like a scam. | ScamShield: یہ پیغام فراڈ لگتا ہے۔ |  |
