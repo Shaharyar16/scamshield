@@ -24,7 +24,7 @@ html, body { background: var(--paper); }
 .rows span { font-size: 0.9375rem; color: var(--ink-2); }
 .rows .stay { background: var(--green-wash); } .rows .stay svg, .rows .stay b { color: var(--green); }
 .rows .ask { background: var(--cloud-wash); } .rows .ask svg, .rows .ask b { color: var(--cloud); }
-.rows .never { border: 1px solid var(--line); } .rows .never svg, .rows .never b { color: var(--red); }
+.rows .masked { border: 1px solid var(--line); } .rows .masked svg, .rows .masked b { color: var(--ink); }
 
 .example { margin: 0.25rem 0 0; padding: 1.125rem; background: var(--paper); border-radius: 0.75rem; display: grid; gap: 0.875rem; }
 .example .bub { background: var(--surface); border-radius: 0.1875rem 0.75rem 0.75rem 0.75rem; padding: 0.625rem 0.875rem; font-size: 0.9375rem; line-height: 1.5; max-width: 30rem; box-shadow: 0 1px 0 rgba(0,0,0,.06); }

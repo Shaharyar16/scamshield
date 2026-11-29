@@ -216,7 +216,7 @@ function render() {
     body = today(x, state === "offline") + split(x, state === "offline");
     if (state === "unavailable")
       body += `<p class="note">${x.askBeforeCloud
-        ? "Gemini Nano can’t run on this laptop or this version of Chrome. ScamShield still does a quick check on this laptop."
+        ? "Gemini Nano can’t run on this laptop or this version of Chrome. ScamShield still does a quick check on this laptop, and you can ask Gemini in the cloud about a warning after you see the masked copy."
         : "Gemini Nano can’t run on this laptop or this version of Chrome. ScamShield still checks messages in the cloud with names and numbers masked."}</p>`;
   }
   const left = status

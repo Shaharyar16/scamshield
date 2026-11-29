@@ -5,7 +5,7 @@
 
 export const CARD_CSS = `
 :host{all:initial;display:block;color-scheme:light;font-size:16px;--u:1px;margin:calc(2*var(--u)) 0 calc(8*var(--u));
-  --paper:#EEF1EC;--surface:#FFFFFF;--sunk:#E4E8E2;--ink:#1B2A35;--ink-2:#4A5A66;--ink-3:#7F8C97;--line:#D3D9D3;--line-2:#C2CAC3;
+  --paper:#EEF1EC;--surface:#FFFFFF;--sunk:#E4E8E2;--ink:#1B2A35;--ink-2:#4A5A66;--ink-3:#5D6973;--line:#D3D9D3;--line-2:#C2CAC3;
   --red:#C4162A;--red-wash:#FBEAEC;--red-line:#F0C3C9;--amber:#A86F00;--amber-ink:#E3A21A;--amber-wash:#FDF3DC;
   --green:#1E7A4C;--green-wash:#E3F1E8;--cloud:#2F6DB5;--cloud-wash:#E7EFF9;
   --serif:'ScamShield Bitter','Bitter',Georgia,serif;--sans:'ScamShield Fira Sans','Fira Sans',system-ui,sans-serif}

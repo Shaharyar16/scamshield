@@ -48,7 +48,8 @@ export function step2Kind(s: Pick<WelcomeState, "model" | "downloading" | "downl
 const TICK = (color = "#1E7A4C") => `<svg viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`;
 const LAPTOP = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/></svg>`;
 const CLOUD = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6.1 9.5 4.25 4.25 0 0 0 7 18z"/></svg>`;
-const NEVER = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M6 6l12 12"/></svg>`;
+/** Padlock: "Masked before anything leaves" is a promise, not a warning, so no red "ban" sign. */
+const MASKED = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>`;
 const SEAL = `<span class="seal"><svg viewBox="0 0 24 24" fill="none" stroke="#C4162A" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>`;
 
 /** Fixture s01 (invented). */
@@ -68,7 +69,7 @@ function step1(): string {
     <ul class="rows">
       <li class="stay">${LAPTOP}<div><b>Stays on your laptop</b><span>Every message is checked by Gemini Nano on this device.</span></div></li>
       <li class="ask">${CLOUD}<div><b>Sent only when needed</b><span>If it’s unsure, a masked copy can get a second opinion from Gemini.</span></div></li>
-      <li class="never">${NEVER}<div><b>Masked before anything leaves</b><span>Phone numbers, CNICs, account numbers and the names we find. You see the masked copy first.</span></div></li>
+      <li class="masked">${MASKED}<div><b>Masked before anything leaves</b><span>Phone numbers, CNICs, account numbers and the names we find. You see the masked copy first.</span></div></li>
     </ul>
     <figure class="example" aria-label="Example">
       <p class="bub">${SAMPLE}</p>
