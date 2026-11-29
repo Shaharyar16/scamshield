@@ -6,6 +6,84 @@ Owners: `web-check-side` (/check, /check/explain, report sheet, screenshot check
 
 ---
 
+## QA round 8b — Android Urdu mode (2026-11-29)
+
+**Scope and method.** Debug build on emulator `ss_pixel_api36` (1080x2400, Urdu, fake cloud on, zero real cloud calls). Covered in Urdu: onboarding (reset once, all 4 steps), Check with a scam (wallet blocked), a check-first (tinyurl video) and a safe message (shared via the SEND intent; typing Urdu through adb is not possible, so no Urdu-script message was tried), the cloud button, the consent sheet (sent to the fake cloud), Explain, the sample scam (and its notification), a real emulated SMS warning (`dumpsys notification --noredact`: title, text, sub-text and the lock-screen text checked), History (search, filters), Privacy (switch to English and back to Urdu; English fully restored, History re-checked in English), More, Scams this week, Family circle (join screen only, not signed in), Under the hood. Then font scale 1.3, then Privacy "Larger text" on at 1.3 (worst case). Final state: Urdu, font scale 1.0, Larger text off. `logcat` shows no FATAL and no ANR of com.scamshield.app. Not covered: typing an Urdu-script message, the screenshot check, TalkBack.
+
+**What passed.** RTL mirroring is right everywhere I looked: bottom bar order (Check at the right, More at the left), back links point right with the text at the start, list chevrons point left, onboarding progress segments fill from the right, the confidence meter fills from the right, switches are mirrored (on = knob left), button pairs put the primary action at the start, the consent sheet stacks correctly. The rotated verdict stamp is not clipped in any state (scam, check first, small stamp in the Explain card) at 1.0, or at 1.3 with Larger text. No Nastaliq clipping in buttons, chips, filter chips, bottom-bar labels, the sheet title or switch rows. Numbers, `wallet-verify-pk.top/...`, `0.6`, `v7`, `1.0.7`, mask chips ("شخص 1", "فون 1", no line break inside) and the `K7Q-4MP` placeholder stay readable and in order. Switching to English restores everything (LTR, Fira/Bitter, English bottom bar, History, Privacy); switching back to Urdu works live. The SMS warning notification is fully Urdu (channel name "فراڈ کی وارننگ", text, "ایک نمبر سے جس کے آخر میں 82 ہے") and the lock-screen version carries no message text.
+
+**Counts: P0 0, P1 2, P2 9.**
+
+### P0
+
+None.
+
+### P1 (visible to judges)
+
+- [ ] **QA8B-P1-01 — The red-flag list on every quick-check result is English in Urdu mode.**
+  - Where: Check result card for scam/check-first from the rule-based quick check, e.g. the wallet message: "Threatens to block or close your account.", "Rushes you to act right now.", "The link ends in an address often used by scam sites.", "Asks for a code, PIN or password." The numbered list is LTR-aligned with the number at the right, so the card looks half English.
+  - What: these are the fixed, rule-generated reasons from core (stage 0), not model output. The doc excuses model output only, and `labelsFor(lang).signal(...)` already exists in the port (web and extension translate these).
+  - Why it matters: it is the most-read part of the verdict for an Urdu reader, directly under the Urdu headline and stamp, and the SMS notification text is Urdu, so the app is inconsistent.
+  - Fix: for `source = rules` (and any id in `CORE_STRINGS.signal`) show `L.signal(id)` in Urdu; keep model-written reasons as they are with `dir="auto"` behavior.
+  - Screenshot: `docs/screenshots/android/qa8b-english-flags.png`.
+
+- [ ] **QA8B-P1-02 — With Urdu and Larger text (font scale 1.3), the top-bar status chip wraps and swallows the header.**
+  - Where: every screen's top bar ("Gemini Nano نہیں" chip next to the wordmark), seen on Privacy with Larger text on at 1.3.
+  - What: the chip wraps to two lines ("Gemini Nano" / "نہیں"), grows to about 250 px tall, pushes the wordmark down, and the bar becomes roughly twice its normal height, overlapping the content below. At 1.3 without Larger text the chip is fine.
+  - Why it matters: Larger text exists for the older readers this mode targets, and the header is on every screen.
+  - Fix: `maxLines = 1` with ellipsis or an icon-only chip at large scale, and a fixed maximum bar height so the wordmark never moves.
+  - Screenshot: `docs/screenshots/android/qa8b-largetext-header-chip.png`.
+
+### P2 (polish)
+
+- [ ] **QA8B-P2-01 — "Check with Gemini in the cloud (masked)" button wraps awkwardly and its icon floats.**
+  - Where: Check result, amber "just a quick check" box; worse at 1.3 (also `qa8b-font13-stamp.png` for the stamp at 1.3, which is fine).
+  - What: "کلاؤڈ میں Gemini سے چیک کروائیں (چھپا کر)" breaks inside the parenthetical and the cloud icon sits at the top of the first line instead of centered; at 1.3 it is a 2-line button with the icon top-right.
+  - Fix: shorten the label and move "(چھپا کر)" to a second line on purpose, and center the icon (`verticalAlignment = CenterVertically`).
+  - Screenshot: `docs/screenshots/android/qa8b-cloud-button-wrap.png`.
+
+- [ ] **QA8B-P2-02 — Under the hood: Remote Config values and keys are scrambled or broken.**
+  - Where: Under the hood, Remote Config card and "This phone" card.
+  - What: (a) `0.6 (remote)` shows as "(remote) 0.6" and `[] (remote)` as "(remote) []", while `true (remote)` and `v7 (remote)` show the other way round: the mono value is not isolated, so neutral characters flip in the RTL row. (b) Keys wrap mid-word: "cloud_escalation_en / abled", "scam_keywords_extr / a". (c) The Urdu labels have 2x line height, so the label sits about 30 px lower than the top-aligned mono value (for example "0.6" against "آگے بھیجنے کی حد").
+  - Why it matters: this is the judges' page.
+  - Fix: wrap each value with `ltr()` (LRI/PDI), stop key wrapping (smaller size or key above value), align label and value on the first baseline.
+  - Screenshot: `docs/screenshots/android/qa8b-underhood-remoteconfig.png`.
+
+- [ ] **QA8B-P2-03 — English left inside Urdu sentences.**
+  - Where: time "9:29 PM" in History rows and Under the hood ("آخری بار آج، 9:28 PM لیا گیا"), and the status word "success" in the Under the hood Remote Config line.
+  - Fix: Urdu AM/PM ("صبح"/"شام") or 24-hour time, and a translated status word.
+
+- [ ] **QA8B-P2-04 — The sample-warning notification title has no space after the prefix.**
+  - Where: `dumpsys` shows `android.title = نمونہ:یہ گھر کی جعلی ایمرجنسی ہو سکتی ہے`, and the public version `نمونہ:ScamShield کو چیک کرنے کے لیے ایک پیغام ملا`.
+  - Fix: "نمونہ: " with a space (verify on the shade; the dump may not show a no-break space).
+
+- [ ] **QA8B-P2-05 — Quotation marks look wrong in Nastaliq text.**
+  - Where: onboarding step 3 ("“تفصیل سے سمجھائیں” پر ٹیپ کریں"), Privacy ("بھیجیں" toggle text), the hint under the Explain button, Under the hood ("ran").
+  - What: the font draws the curly quotes like ",," and, when a quoted phrase wraps, both marks can end up at one end of the line.
+  - Fix: Urdu guillemets or ASCII quotes with LRI/PDI around the quoted button name, or draw the quote marks in Fira.
+  - Screenshot: `docs/screenshots/android/qa8b-quotes-onboarding.png`.
+
+- [ ] **QA8B-P2-06 — "%125" order in the trend line.**
+  - Where: Scams this week card, "9 رپورٹیں، %125 زیادہ".
+  - What: the percent sign lands on the wrong side of the number (the number is isolated, the `%` is outside the isolate).
+  - Fix: put `%` inside the isolate ("125%") or write "125 فیصد".
+  - Screenshot: `docs/screenshots/android/qa8b-community-percent.png`.
+
+- [ ] **QA8B-P2-07 — Nastaliq headline flourishes overshoot the right margin by about 20 px.**
+  - Where: titles that start with ک or ل (Privacy "کیا آپ کے فون پر رہتا ہے…", the "کوڈ" label in Family circle). Not clipped, but outside the gutter.
+  - Fix: optional; 4 dp extra end padding on headline text.
+
+- [ ] **QA8B-P2-08 — Under the hood "This phone" values wrap onto two lines** ("اس فون پر نہیں (UNAVAILABLE)"). Fix: give the value column more width or stack label above value in Urdu.
+
+- [ ] **QA8B-P2-09 — Cloud second-opinion language could not be verified.**
+  - Where: Explain screen. The fake cloud answers in English, so I cannot tell whether the real prompt asks Gemini to answer in the UI language.
+  - Why: for an Urdu-mode user the second opinion is the key text; an English headline and steps under an Urdu stamp and Urdu "اب کیا کریں" heading looks unfinished.
+  - Fix: confirm the cloud prompt carries the UI language (as on web and extension) and that `forContent` picks direction and font by script. Not a defect if already done; needs one look with real cloud by the owner.
+
+**Notes, not findings.** The debug-only "Test build: cloud answers are made up…" line is English and its trailing period lands on the wrong side in RTL (debug only). Community report examples are English (user content). The amber stamp text contrast is the same as in English.
+
+---
+
 ## QA round 8a — Urdu mode, web + extension (2026-11-29)
 
 **Scope and method.** Hosted app https://scamshield-drgth.web.app in the DevTools-MCP tab (no Gemini Nano, so the no-Nano path), switched with the top-bar switch and once with `?lang=ur`. Pages: `/`, `/check` (tapped examples "BISP prize" and the home-emergency one, got the quick check, opened "Check with Gemini in the cloud (masked)" only up to the consent dialog and pressed "Don't send"), `/privacy`, `/history`, `/community`, `/under-the-hood`, `/family`, `/practice` (one round, answered once), `/judges`, at 1280 and 390 (CDP emulation, because the MCP window will not shrink below about 486). Extension: loaded `apps/extension/dist` in the dev Chrome, switched to Urdu in the popup (380x600 emulation), drove the hosted practice chat with the "fake prize" button (on-device quick check, nothing sent), then switched back to English and uninstalled it. Zero cloud sends. Not covered: `/check/explain` (needs a real send), the screenshot check, the "More" menu items, error states, Gmail, the welcome tab.
