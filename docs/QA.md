@@ -1073,7 +1073,7 @@ Console: the Nano tabs had **0** errors or warnings. The no-Nano tab shows only 
   - Tapping a chip starts the check immediately. The "Check this message" button disappears and the quick look appears (`qa5-check-bisp-pending-1280.png`).
   - A literal judge looks for a button that isn't there.
   - **Fix:** "Tap the **BISP prize** example. It is checked straight away."
-- [ ] **QA5-P2-02 (web-check-side): the screenshot result's pin rail sits on top of the image, repeats labels, and doesn't point at anything.**
+- [x] **QA5-P2-02 (web-check-side): the screenshot result's pin rail sits on top of the image, repeats labels, and doesn't point at anything.**
   - **Evidence:** `hosted-screenshot-ondevice.png`, `qa5-screenshot-nano-result-1280.png`, `qa5-screenshot-nano-result-390.png`.
   - **Actual:**
     - When Nano returns no `box`, `.pin-rail` is placed `position:absolute; right:.75rem; top:.75rem` inside the stage. Measured at 1280: the rail spans x 373–476 px and the image x 119–417 px, so the chips cover 44 px of the picture. That is the "4G 82%" status bar, which is itself evidence for a clock-mismatch finding.

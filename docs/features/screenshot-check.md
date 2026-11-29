@@ -111,3 +111,8 @@ Notes: needs core `checkScreenshot` + optional `runOnDeviceImage` adapter and th
   - A Nano timeout has its own state, "Gemini Nano took too long on this laptop" with Try again / Type it instead. `runScreenshotCheck` returns `{ kind: "timeout" }`.
   - The image status is asked only when text Nano isn't "unavailable", so there's no extra Prompt API warning.
   - e2e/prod-csp.spec.ts runs the example through the real on-device path (fake Prompt API) under the production CSP read from firebase.json. Removing `data:` from connect-src makes it fail.
+- QA round 5 (2026-11-29, QA5-P2-02):
+  - On the bundled example, findings with no box get rings and pins on the real rows. The measured regions live in `pages/check/pins.ts` (`EXAMPLE_REGIONS`, by area), and findings on the same row share one ring.
+  - On user pictures, findings with no box appear in a key UNDER the picture (`.pin-legend`), never over it.
+  - Labels carry the value ("Time 14:72", "Phone clock 9:41") and are merged when repeated.
+  - Unit tests are in `pins.test.ts`; e2e coverage is in `e2e/prod-csp.spec.ts`.
