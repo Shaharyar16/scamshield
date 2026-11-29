@@ -139,7 +139,7 @@ export default function LandingPage() {
             <span className="n" aria-hidden="true">
               1
             </span>
-            <h3>A quick look</h3>
+            <h3>A quick check</h3>
             <p>Links, money amounts and pressure words are spotted instantly. Ordinary chats stop here.</p>
           </li>
           <li className="step">

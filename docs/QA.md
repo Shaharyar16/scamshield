@@ -728,7 +728,7 @@ None found in this part. The privacy invariant held everywhere I could observe:
 
 ### P0: blocks the demo
 
-- [ ] **QA4-P0-01: With Gemini Nano available, the hosted screenshot check fails on every image, including "Try it with our example screenshot". The CSP blocks the SDK's `fetch("data:…")`.** (web-check-side, hosting)
+- [x] **QA4-P0-01 (CSP fixed in 34a939c; on-device time on this CPU laptop is a separate item): With Gemini Nano available, the hosted screenshot check fails on every image, including "Try it with our example screenshot". The CSP blocks the SDK's `fetch("data:…")`.** (web-check-side, hosting)
   - **Repro:**
     1. In a normal Chrome tab with "Gemini Nano ready", open https://scamshield-drgth.web.app/check?mode=screenshot (or /judges step 5, "Check a payment screenshot").
     2. Click **Try it with our example screenshot**.
@@ -878,7 +878,7 @@ None found in this part. The privacy invariant held everywhere I could observe:
     - Or add one line under the button: "Gets a second opinion from Gemini in the cloud. Names and numbers are masked first."
   - Files: `apps/extension/src/content/card.ts`, `gmailController.ts` / `whatsappController.ts` (`fetchOpinion`).
   - Evidence: `qa4-ext-email-parcel-why-1280.png`.
-- [ ] **QA4-P2-08 (web): History rows are inconsistent.**
+- [x] **QA4-P2-08 (web): History rows are inconsistent.**
   - "Check first" rows carry an extra small "Check first" eyebrow above the title, and "Warning signs found" is a generic title. Scam rows have neither.
   - **Fix:** drop the eyebrow (the stamp already says it), and use the category label as the title.
   - **Evidence:** `qa4-history-1280.png`.

@@ -34,7 +34,6 @@
 .hrow.skel-row:hover{background:none}
 .hrow-stamp{display:flex;justify-content:center}
 .hrow-body{display:flex;flex-direction:column;gap:0.1875rem;min-width:0}
-.hrow-verdict{display:block;font-family:var(--sans);font-size:0.8125rem;font-weight:600;color:var(--ink-2)}
 .hrow-cat{font-family:var(--serif);font-size:1.0625rem;font-weight:700;line-height:1.3}
 .hrow-preview{color:var(--ink-2);font-size:0.9062rem;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 .hrow-preview .mask{white-space:nowrap}

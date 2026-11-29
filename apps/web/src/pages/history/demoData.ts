@@ -64,6 +64,20 @@ const DEMOS: Demo[] = [
     latencyMs: 9_700,
   },
   {
+    // Catch-all category: the row is titled by its first warning sign, not "Warning signs found" (QA4-P2-08).
+    minutesAgo: D + 5 * H,
+    site: "whatsapp",
+    source: "rules",
+    verdict: "suspicious",
+    category: "other",
+    confidence: 0.55,
+    text: "Salam, I sent a code to your phone by mistake. Please send it back to me quickly.",
+    names: [],
+    reasons: ["Asks for a code, PIN or password."],
+    advice: "Don’t share the code. Nobody needs a code that was sent to your phone.",
+    latencyMs: 4,
+  },
+  {
     minutesAgo: D + 6 * H,
     site: "whatsapp",
     source: "rules",

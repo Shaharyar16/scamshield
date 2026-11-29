@@ -1,4 +1,4 @@
-import type { Source, Verdict } from "@scamshield/core";
+import { CATEGORY_LABEL, type ScamCategory, type Source, type Verdict } from "@scamshield/core";
 import type { Site } from "../../lib/history";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -23,8 +23,23 @@ export const HISTORY_SITE_LABEL: Record<Site, string> = { web: "This website", w
 export const SOURCE_PHRASE: Record<Source, string> = {
   "on-device": "checked on this laptop",
   cloud: "checked in the cloud, masked",
-  rules: "quick look, no AI",
+  rules: "quick check, no AI",
 };
+
+/** Longest flag reason that still reads as a row title. */
+const TITLE_MAX = 60;
+
+/**
+ * The row title: always the category label, like scam and safe rows (QA4-P2-08). The catch-all category "other"
+ * would only say "Warning signs found", so it uses the first warning sign instead when that is short enough.
+ */
+export function historyTitle(category: ScamCategory, flagReasons: readonly string[]): string {
+  if (category === "other") {
+    const first = flagReasons[0]?.trim().replace(/\.$/, "");
+    if (first && first.length <= TITLE_MAX) return first;
+  }
+  return CATEGORY_LABEL[category] ?? CATEGORY_LABEL.none;
+}
 
 export const VERDICT_WORD: Record<Verdict, string> = { scam: "Scam", suspicious: "Check first", safe: "Looks safe" };
 
@@ -39,7 +54,7 @@ export const SOURCE_OPTIONS = [
   { id: "any", label: "Any" },
   { id: "on-device", label: "This laptop" },
   { id: "cloud", label: "Cloud, masked" },
-  { id: "rules", label: "Quick look" },
+  { id: "rules", label: "Quick check" },
 ] as const;
 
 export const SITE_OPTIONS = [

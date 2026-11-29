@@ -27,7 +27,7 @@ const SAMPLES = {
   family: EXAMPLES.find((e) => e.id === "s04")!.text,
 };
 
-const STEP_NAME = ["Quick look", "Verdict", "Second opinion"] as const;
+const STEP_NAME = ["Quick check", "Verdict", "Second opinion"] as const;
 
 function useCheckLog() {
   return useSyncExternalStore(subscribeCheckLog, getCheckLog, getCheckLog);
@@ -101,7 +101,7 @@ export default function UnderTheHoodPage() {
     lastId.current = top.id;
     if (Date.now() - lastAt.current < 3000) return;
     lastAt.current = Date.now();
-    const where = top.source === "on-device" ? "checked on this laptop" : top.source === "cloud" ? "checked in the cloud, masked" : "quick look only";
+    const where = top.source === "on-device" ? "checked on this laptop" : top.source === "cloud" ? "checked in the cloud, masked" : "quick check only";
     setAnnounce(`New ${top.kind === "second-opinion" ? "second opinion" : "check"}: ${VERDICT_STAMP[shownVerdict(top.verdict, isScreenshotEntry(top))]}, ${where}, ${formatLatency(top.latencyMs)}.`);
   }, [log]);
 
@@ -141,7 +141,7 @@ export default function UnderTheHoodPage() {
           </div>
           <p className="split-key">
             <b>{counts.device}</b> checked on this laptop &middot; <b>{counts.cloud}</b> in the cloud, masked &middot;{" "}
-            <b>{counts.rules}</b> quick look only
+            <b>{counts.rules}</b> quick check only
           </p>
           <p className="split-key">
             <b>{cloudRequests}</b> {cloudRequests === 1 ? "request" : "requests"} to Gemini in the cloud, all masked
@@ -206,7 +206,7 @@ function ModelCard() {
           <p>
             {settings.cloudWhileDownloading
               ? "Until it’s ready, checks use the cloud with numbers and recognised names masked."
-              : "Until it’s ready, checks use the quick look only."}
+              : "Until it’s ready, checks use the quick check only."}
           </p>
         </>
       )}
@@ -366,7 +366,7 @@ function HowItWorks() {
             1
           </span>
           <div>
-            <h3>Quick look, no model</h3>
+            <h3>Quick check, no model</h3>
             <p>
               <code>analyzeHeuristics()</code> scores links, money, urgency and requests for codes in a few milliseconds.
               Ordinary chat stops here with <code>source: &quot;rules&quot;</code>.
@@ -561,7 +561,7 @@ function LogTable({ entries }: { entries: readonly CheckLogEntry[] }) {
                   </span>
                 </td>
                 <td data-label="Where it ran">
-                  <SourceTag source={e.source} label={e.source === "rules" ? "Quick look" : undefined} />
+                  <SourceTag source={e.source} label={e.source === "rules" ? "Quick check" : undefined} />
                 </td>
                 <td className="col-mode" data-label="Mode">
                   {modes.length ? modes.map((m) => <code key={m}>{m}</code>) : <span className="muted">No model</span>}

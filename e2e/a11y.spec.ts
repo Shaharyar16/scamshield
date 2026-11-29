@@ -44,7 +44,7 @@ const CASES: Case[] = [
     name: "history /history (list, expanded row)",
     open: async (p) => {
       await p.goto("/history?demo=1");
-      await expect(p.locator(".hrow-item")).toHaveCount(7, { timeout: 15_000 });
+      await expect(p.locator(".hrow-item")).toHaveCount(8, { timeout: 15_000 });
       await p.locator(".hrow").nth(1).click();
     },
   },
