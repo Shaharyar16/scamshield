@@ -1,0 +1,206 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 680" width="1200" height="680" role="img" aria-labelledby="title desc" font-family="'Fira Sans', system-ui, -apple-system, 'Segoe UI', sans-serif">
+  <title id="title">ScamShield hybrid inference pipeline</title>
+  <desc id="desc">A message first gets a rules check on the laptop (stage 0); ordinary chat stops there. Otherwise ScamShield asks Chrome whether Gemini Nano is available. If yes, Firebase AI Logic runs Gemini Nano with InferenceMode ONLY_ON_DEVICE on the raw text, and zero bytes leave the laptop. If no, names, phone numbers, CNIC, account and card numbers are masked on the laptop first, and only the masked text goes to a PREFER_ON_DEVICE model, which may run in the cloud. Both paths produce a verdict with red flags, one next step and a tag showing where it ran. Optionally (stage 2) the message is masked again and sent with ONLY_IN_CLOUD to Gemini for a second opinion; real names are swapped back in on the laptop. Around the pipeline: the web app on Firebase Hosting and the Chrome extension, whose offscreen document runs the models; App Check on every AI Logic call; Remote Config for thresholds and model names; Firestore stores only masked reports the user chose to share.</desc>
+
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#4A5A66"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1E7A4C"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#2F6DB5"/>
+    </marker>
+  </defs>
+
+  <style>
+    .h { font-family: Bitter, Georgia, 'Times New Roman', serif; fill: #1B2A35; }
+    .t { fill: #1B2A35; font-size: 14px; font-weight: 600; }
+    .b { fill: #4A5A66; font-size: 12.5px; }
+    .s { fill: #4A5A66; font-size: 12px; }
+    .c { font-family: ui-monospace, 'Cascadia Mono', Consolas, 'Courier New', monospace; font-size: 12.5px; font-weight: 600; }
+    .g { fill: #1E7A4C; }
+    .bl { fill: #2F6DB5; }
+    .card { fill: #FFFFFF; stroke: #D3D9D3; stroke-width: 1; }
+    .dev { fill: #E3F1E8; stroke: #1E7A4C; stroke-width: 1.5; }
+    .cld { fill: #E7EFF9; stroke: #2F6DB5; stroke-width: 1.5; }
+    .side { fill: #E4E8E2; stroke: #D3D9D3; stroke-width: 1; }
+    .line { fill: none; stroke: #4A5A66; stroke-width: 1.5; }
+    .lg { fill: none; stroke: #1E7A4C; stroke-width: 1.5; }
+    .lb { fill: none; stroke: #2F6DB5; stroke-width: 1.5; }
+    .dash { stroke-dasharray: 5 4; }
+  </style>
+
+  <!-- Background -->
+  <rect width="1200" height="680" fill="#EEF1EC"/>
+
+  <!-- Header -->
+  <text class="h" x="40" y="46" font-size="26" font-weight="700">How ScamShield checks a message</text>
+  <text class="b" x="40" y="70" font-size="14">Firebase AI Logic hybrid inference. Raw text only ever goes to Gemini Nano on the laptop.</text>
+
+  <!-- Legend -->
+  <rect x="840" y="30" width="16" height="16" rx="3" class="dev"/>
+  <text class="s" x="864" y="43">On this laptop</text>
+  <rect x="980" y="30" width="16" height="16" rx="3" class="cld"/>
+  <text class="s" x="1004" y="43">Can reach the cloud: masked only</text>
+  <rect x="840" y="56" width="16" height="16" rx="3" class="card"/>
+  <text class="s" x="864" y="69">Plain code on this laptop, no model</text>
+
+  <!-- ===== Stage 0 and stage 1 ===== -->
+
+  <!-- Message -->
+  <rect x="40" y="150" width="150" height="120" rx="12" class="card"/>
+  <text class="t" x="56" y="176">A message</text>
+  <text class="b" x="56" y="198">WhatsApp Web,</text>
+  <text class="b" x="56" y="215">Gmail, or pasted</text>
+  <text class="b" x="56" y="232">into /check</text>
+
+  <path class="line" d="M190,210 H213" marker-end="url(#arrow)"/>
+
+  <!-- Stage 0 -->
+  <rect x="215" y="150" width="185" height="120" rx="12" class="card"/>
+  <text class="t" x="231" y="176">Stage 0: quick look</text>
+  <text class="b" x="231" y="198">Rules, no AI: links, money,</text>
+  <text class="b" x="231" y="215">urgency, CNIC or code asks,</text>
+  <text class="b" x="231" y="232">new number. Instant.</text>
+  <text class="c" x="231" y="254" fill="#4A5A66">heuristics.ts</text>
+
+  <path class="line dash" d="M307,270 V296"/>
+  <text class="s" x="231" y="314">Ordinary chat ends here:</text>
+  <text class="s" x="231" y="330">"Looks safe", no model call.</text>
+
+  <path class="line" d="M400,210 H428" marker-end="url(#arrow)"/>
+
+  <!-- Decision -->
+  <path d="M495,155 L560,210 L495,265 L430,210 z" fill="#FFFFFF" stroke="#1B2A35" stroke-width="1.5"/>
+  <text class="t" x="495" y="203" text-anchor="middle" font-size="13">Gemini Nano</text>
+  <text class="t" x="495" y="221" text-anchor="middle" font-size="13">available?</text>
+  <text class="s" x="495" y="314" text-anchor="middle">LanguageModel</text>
+  <text class="s" x="495" y="329" text-anchor="middle">.availability()</text>
+
+  <!-- Yes branch -->
+  <path class="lg" d="M495,155 V130 H608" marker-end="url(#arrow-green)"/>
+  <text class="s g" x="506" y="122" font-weight="600">yes</text>
+
+  <rect x="610" y="78" width="290" height="104" rx="12" class="dev"/>
+  <text class="t" x="626" y="102">Stage 1: Gemini Nano</text>
+  <text class="c g" x="626" y="121">ONLY_ON_DEVICE</text>
+  <text class="b" x="626" y="140">Reads the raw text. 0 bytes leave the laptop.</text>
+  <text class="b" x="626" y="157">Guard: re-check availability first, and</text>
+  <text class="b" x="626" y="173">discard any answer not from on_device.</text>
+
+  <!-- No branch -->
+  <path class="line" d="M495,265 V290 H608" marker-end="url(#arrow)"/>
+  <text class="s" x="506" y="282" font-weight="600" fill="#4A5A66">no</text>
+
+  <rect x="610" y="240" width="118" height="104" rx="12" class="dev"/>
+  <text class="t" x="622" y="264">Mask first</text>
+  <text class="b" x="622" y="284">Names, phones,</text>
+  <text class="b" x="622" y="300">CNIC, accounts,</text>
+  <text class="b" x="622" y="316">cards, emails</text>
+
+  <path class="lb" d="M728,290 H746" marker-end="url(#arrow-blue)"/>
+
+  <rect x="748" y="240" width="152" height="104" rx="12" class="cld"/>
+  <text class="t" x="762" y="264">Stage 1: hybrid</text>
+  <text class="c bl" x="762" y="283" font-size="12">PREFER_ON_DEVICE</text>
+  <text class="b" x="762" y="303">Masked text only.</text>
+  <text class="b" x="762" y="319">Nano if it can, else</text>
+  <text class="b" x="762" y="335">cloud Gemini.</text>
+
+  <!-- Verdict -->
+  <path class="lg" d="M900,130 H938" marker-end="url(#arrow-green)"/>
+  <path class="lb" d="M900,290 H938" marker-end="url(#arrow-blue)"/>
+
+  <rect x="940" y="78" width="220" height="266" rx="12" class="card"/>
+  <text class="t" x="956" y="108">Verdict</text>
+  <text class="b" x="956" y="130">Scam, Check first or</text>
+  <text class="b" x="956" y="147">Looks safe, with confidence</text>
+  <text class="b" x="956" y="170">Red flags quoted from the</text>
+  <text class="b" x="956" y="187">message, underlined, numbered</text>
+  <text class="b" x="956" y="210">One plain next step</text>
+  <text class="b" x="956" y="233">Where it ran, from the SDK's</text>
+  <text class="c" x="956" y="251" fill="#4A5A66">inferenceSource</text>
+  <rect x="956" y="266" width="160" height="24" rx="12" fill="#E3F1E8"/>
+  <text class="s g" x="968" y="282" font-weight="600">Checked on this laptop</text>
+  <rect x="956" y="298" width="112" height="24" rx="12" fill="#E7EFF9"/>
+  <text class="s bl" x="968" y="314" font-weight="600">Cloud, masked</text>
+
+  <!-- ===== Stage 2 ===== -->
+  <path class="line dash" d="M1050,344 V376 H155 V400" marker-end="url(#arrow)"/>
+  <text class="h" x="420" y="366" font-size="17" font-weight="700">Stage 2: second opinion</text>
+  <text class="s" x="630" y="366">optional, masked</text>
+
+  <rect x="40" y="402" width="230" height="104" rx="12" class="card"/>
+  <text class="t" x="56" y="426">Runs only when</text>
+  <text class="b" x="56" y="447">you tap "Explain in detail", or</text>
+  <text class="b" x="56" y="464">Nano is unsure (below the</text>
+  <text class="b" x="56" y="481">escalation threshold), or the</text>
+  <text class="b" x="56" y="498">text is in Urdu script</text>
+
+  <path class="line" d="M270,454 H298" marker-end="url(#arrow)"/>
+
+  <rect x="300" y="402" width="185" height="104" rx="12" class="dev"/>
+  <text class="t" x="316" y="426">Mask on this laptop</text>
+  <text class="b" x="316" y="447">Then a guard: if any known</text>
+  <text class="b" x="316" y="464">name or number is still in</text>
+  <text class="b" x="316" y="481">the text, nothing is sent</text>
+  <text class="c" x="316" y="499" fill="#4A5A66">containsPii()</text>
+
+  <path class="lb" d="M485,454 H513" marker-end="url(#arrow-blue)"/>
+
+  <rect x="515" y="402" width="215" height="104" rx="12" class="cld"/>
+  <text class="t" x="531" y="426">Gemini in the cloud</text>
+  <text class="c bl" x="531" y="445">ONLY_IN_CLOUD</text>
+  <text class="b" x="531" y="464">Sees placeholders only:</text>
+  <text class="c" x="531" y="482" font-weight="400" fill="#2F6DB5">[PERSON_1] [PHONE_1]</text>
+  <text class="b" x="531" y="499">Structured JSON answer</text>
+
+  <path class="lb" d="M730,454 H758" marker-end="url(#arrow-blue)"/>
+
+  <rect x="760" y="402" width="170" height="104" rx="12" class="dev"/>
+  <text class="t" x="776" y="426">Unmask locally</text>
+  <text class="b" x="776" y="447">Real names and</text>
+  <text class="b" x="776" y="464">numbers swapped</text>
+  <text class="b" x="776" y="481">back in on the laptop</text>
+
+  <path class="lg" d="M930,454 H958" marker-end="url(#arrow-green)"/>
+
+  <rect x="960" y="402" width="200" height="104" rx="12" class="card"/>
+  <text class="t" x="976" y="426">Second opinion</text>
+  <text class="b" x="976" y="447">Side by side: what stayed</text>
+  <text class="b" x="976" y="464">and what was sent. Plain</text>
+  <text class="b" x="976" y="481">explanation and steps.</text>
+
+  <!-- ===== Around the pipeline ===== -->
+  <line x1="40" y1="532" x2="1160" y2="532" stroke="#D3D9D3" stroke-width="1"/>
+
+  <rect x="40" y="550" width="265" height="104" rx="12" class="side"/>
+  <text class="t" x="56" y="574">Where it runs</text>
+  <text class="b" x="56" y="595">Web app on Firebase Hosting.</text>
+  <text class="b" x="56" y="612">Chrome extension: content scripts</text>
+  <text class="b" x="56" y="629">on WhatsApp Web and Gmail, models</text>
+  <text class="b" x="56" y="646">in an offscreen document.</text>
+
+  <rect x="325" y="550" width="265" height="104" rx="12" class="side"/>
+  <text class="t" x="341" y="574">App Check</text>
+  <text class="b" x="341" y="595">Every AI Logic call carries a token.</text>
+  <text class="b" x="341" y="612">Web: reCAPTCHA Enterprise.</text>
+  <text class="b" x="341" y="629">Extension: registered debug token.</text>
+  <text class="b" x="341" y="646">Enforcement is on for AI Logic.</text>
+
+  <rect x="610" y="550" width="265" height="104" rx="12" class="side"/>
+  <text class="t" x="626" y="574">Remote Config</text>
+  <text class="b" x="626" y="595">Escalation threshold, cloud on/off,</text>
+  <text class="b" x="626" y="612">cloud model names, extra scam</text>
+  <text class="b" x="626" y="629">keywords, community board on/off.</text>
+  <text class="b" x="626" y="646">Changes apply without a release.</text>
+
+  <rect x="895" y="550" width="265" height="104" rx="12" class="side"/>
+  <text class="t" x="911" y="574">Firestore</text>
+  <text class="b" x="911" y="595">Only masked reports you chose to</text>
+  <text class="b" x="911" y="612">share. Security rules reject long</text>
+  <text class="b" x="911" y="629">digit runs and email addresses.</text>
+  <text class="b" x="911" y="646">Never raw messages or history.</text>
+</svg>
