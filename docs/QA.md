@@ -6,6 +6,48 @@ Owners: `web-check-side` (/check, /check/explain, report sheet, screenshot check
 
 ---
 
+## QA round 8a — Urdu mode, web + extension (2026-11-29)
+
+**Scope and method.** Hosted app https://scamshield-drgth.web.app in the DevTools-MCP tab (no Gemini Nano, so the no-Nano path), switched with the top-bar switch and once with `?lang=ur`. Pages: `/`, `/check` (tapped examples "BISP prize" and the home-emergency one, got the quick check, opened "Check with Gemini in the cloud (masked)" only up to the consent dialog and pressed "Don't send"), `/privacy`, `/history`, `/community`, `/under-the-hood`, `/family`, `/practice` (one round, answered once), `/judges`, at 1280 and 390 (CDP emulation, because the MCP window will not shrink below about 486). Extension: loaded `apps/extension/dist` in the dev Chrome, switched to Urdu in the popup (380x600 emulation), drove the hosted practice chat with the "fake prize" button (on-device quick check, nothing sent), then switched back to English and uninstalled it. Zero cloud sends. Not covered: `/check/explain` (needs a real send), the screenshot check, the "More" menu items, error states, Gmail, the welcome tab.
+
+**What passed.** `<html lang="ur" dir="rtl">` on every page; `?lang=ur` applied and cleaned from the URL; the choice survives navigation. No horizontal overflow on any page at 1280 or 390. Nav order, check layout (message right, verdict left), back-links, chips, stepper numbers, toggles (on = knob left, correct for RTL), table columns, the bar chart and the consent dialog (primary button on the start side) all mirror correctly. Mask chips (`فون 1`, `لنک: wallet-tasdeeq.top`), URLs, phone placeholders, `Apache-2.0` and code names stay readable and in the right order. No Nastaliq text is clipped by line-height in buttons, chips, tags, stamps, nav or headings (the only `scrollHeight > clientHeight` hits are the visually hidden `.vh` spans). Keyboard focus is visible (2px solid ink outline), the skip link works, contrast measured 5.6 to 12.9 on tags, hints, footer and nav. Switching back to English restores `lang=en dir=ltr`, Fira Sans, 16px root, 24px line height, English stamp and copy; no regression seen in English on `/check`. The extension card in Urdu is mirrored (accent bar on the end side, stamp and title at the start, "Why is this a scam?" and "It's not a scam" buttons, green "Checked on this laptop" tag in Urdu), and the flagged message underlines/disabled link are unchanged. The popup switch toggles `ur`/`en` live, including `dir`.
+
+**Counts: P0 0, P1 2, P2 8.**
+
+### P1 (visible to judges)
+
+- **QA8-P1-01 — Practice feedback is mostly English in Urdu mode.**
+  - Where: web `/practice`, after answering (the card for "This is a normal message" etc.).
+  - What: the heading, stamp and buttons are Urdu, but the practice message, the "why this is fine" explanation ("A friend making plans. Nothing is asked of you except a reply.") and the tip ("Normal messages are fine. If one ever asks for money or a code...") are English. This is the offline fixed corpus, not model output, so it can be translated (the doc only excuses model-generated text).
+  - Why it matters: Practice is built for older Urdu-first relatives; the teaching text is the part they must read. A judge flipping the switch on this page sees a half-English card.
+  - Fix: add Urdu `explanation` and `tip` (and ideally an Urdu copy of each message, shown when `lang=ur` and the user is offline/no-Nano) to the fallback corpus; keep model output as-is with `dir="auto"`.
+  - Screenshot: none saved (evidence in the DOM text of the feedback card; the stamp and heading are Urdu, the body English).
+
+- **QA8-P1-02 — The initial alef of "ایکسٹینشن لیں" pokes through the top border of its button, on every page.**
+  - Where: web header button "ایکسٹینشن لیں" at 1280 (the hero and Chrome buttons at 390 show the same).
+  - What: the Nastaliq alef flourish rises about 14px above the button's top edge and crosses the 1px border. Nothing is clipped, but it looks like a rendering fault.
+  - Why it matters: it is in the top bar of every page, the first thing a judge sees after switching language.
+  - Fix: give `html:lang(ur) .btn` (and the top-bar button) a larger `padding-block-start` and a taller `min-height`, or set the button label to `line-height: 1.5` with `padding-top: .5em`; alternatively use "ایکسٹینشن حاصل کریں" or move the word order so the alef is not first. Check that the same fix covers the other buttons that start with alef.
+  - Screenshot: `docs/screenshots/qa8-check-result-1280.png` (top bar), `docs/screenshots/qa8-landing-390.png`.
+
+### P2 (polish)
+
+- **QA8-P2-01 — History search placeholder sits on the wrong side.** `/history`: the search `<input dir="auto">` has `direction: ltr` while empty, so the Urdu placeholder "ڈھونڈیں" is at the left, the end side. Fix: default to `dir="rtl"` when `lang=ur` and `dir="auto"` only once there is a value. Screenshot: not kept; reproduce with `/history` in Urdu.
+- **QA8-P2-02 — Percent sign flips at narrow width.** `/community` trend text: "100% زیادہ" and "40% کم" render as "%100" and "%40" at 390 (and the percent is on the other side at 1280). Mixed bidi on a neutral sign next to digits. Fix: wrap the number in `<bdi dir="ltr">` or write "40 فیصد کم". Screenshot: `docs/screenshots/qa8-community-390.png`.
+- **QA8-P2-03 — Extension popup scrolls and the footer covers the last row.** At the 600px popup height the body scrolls (712px content on first paint, 611px once settled) and the sticky footer bar ("Gemini Nano تیار ہے" / "پیغام جانچیں") sits on top of the "سیٹنگز" row so it is half hidden. English is 611px (also scrolls by 11px), so this predates Urdu but Urdu line height makes it worse. Fix: add `padding-bottom` equal to the footer height to the scroll area, or drop the footer from the sticky layout; tighten Urdu line-height in the popup. Screenshot: `docs/screenshots/qa8-ext-popup.png`.
+- **QA8-P2-04 — "Try it with a sample scam" and other Android names stay English on `/judges`.** Step 5 quotes the Android app's buttons ("Try it with a sample scam", "Check", "Under the hood", "More", "Privacy", "Check incoming text messages") in English inside Urdu sentences, which is right while the Android app is English, but the first one is shown as a bold English phrase. Fix: add a short Urdu gloss in brackets after each, or a note "(the Android app is in English)". Also the `chrome://extensions` steps (Developer mode, Load unpacked) are correct as Chrome UI names.
+- **QA8-P2-05 — Score label "نمبر: 0" is ambiguous.** `/practice` header: "نمبر" also means "number" (phone number) and is used that way elsewhere. Native reviewer to confirm; "سکور" or "صحیح جواب: 0" avoids the clash.
+- **QA8-P2-06 — Orphan words in cards.** `/privacy` green card first row leaves "ہے" alone on a line; the footer second paragraph reads "Firebase AI Logic" before the full stop in a way that looks scrambled at a glance (the order is correct, the isolate makes the "۔" sit between runs). Fix: `text-wrap: pretty` or `balance` on card rows; end the footer sentence with the Latin run isolated plus the stop outside it.
+- **QA8-P2-07 — The Urdu option in the English-mode switch is small.** In English mode the "اردو" half of the switch renders noticeably smaller and lighter than "English" (Nastaliq at 13px). Fix: set the switch label to 15 to 16px with `line-height: 1.8` for the Urdu name only. Screenshot: top right of the English-mode capture (not kept; reproduce via the switch).
+- **QA8-P2-08 — First card in the practice chat took over 20s to finish (extension, Urdu).** At 20s the card still showed the grey "quick check, checking on this laptop" tag; at 45s the verdict and "Checked on this laptop" tag were there. Not Urdu-specific and likely Nano warm-up on this machine, noted because a judge in a demo would wait. Fix: confirm the time in English; if slow, show the "model is warming up" hint on the card. Screenshot: `docs/screenshots/qa8-ext-card.png` (final state).
+
+### Also noted (not defects)
+- Sparklines on `/community` keep time left to right in Urdu mode. Acceptable for charts; ask the native reviewer if they expect it mirrored.
+- Example messages, community example texts, practice messages and Under the hood code names (`InferenceMode.*`, Remote Config keys) are intentionally English.
+- "مزید" shows as active (underlined) on `/family`, `/practice` and `/under-the-hood`: correct, it is the parent of those pages.
+
+---
+
 ## QA round 7 — Android app (2026-11-29)
 
 **Scope and method.** Debug build 1.0.7 on emulator `ss_pixel_api36` (1080x2400, 420 dpi, API 36), driven with `adb input`, `uiautomator dump` and `adb emu sms send`. Fake cloud on throughout: **zero real cloud calls**. Covered: onboarding (reset), Check with a scam, a check-first and a safe message, the consent sheet (Send and Don't send), Explain in detail, an SMS warning tapped through to a check, "Try it with a sample scam", share text, History (filters, open a row, delete one, delete-all dialog), Privacy (Larger text switch), More, Scams this week, Family circle (screen only), Under the hood, font scale 1.3 (with and without Larger text), and Back from every level. Screenshots are in `docs/screenshots/android/qa7-*.png`. Font scale was restored to 1.0, Larger text is off, and the app is on the empty Check screen. `logcat` shows no `FATAL` and no `ANR in com.scamshield` for the whole session. Touch targets: every clickable measured was 48 dp or more (chips 48, buttons 52, bottom-bar cells 102x66, switch rows 51 to 65). The Android app is close to the web product in quality; the items below are what a judge would notice on a second look.
