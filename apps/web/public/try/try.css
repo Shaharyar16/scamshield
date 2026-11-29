@@ -16,11 +16,18 @@ a{color:#2F6DB5}
 .chat-page .app{flex:1;min-height:0;display:grid;grid-template-columns:300px 1fr}
 #side{background:#fff;border-right:1px solid #E1E5E8;display:flex;flex-direction:column;min-height:0}
 #side .search{margin:12px;height:36px;border-radius:9px;background:#F1F3F5;font-size:14px;color:#6B7680;display:flex;align-items:center;padding:0 14px}
-#side [role="listitem"]{display:grid;grid-template-columns:44px 1fr auto;gap:12px;padding:10px 16px;align-items:center;border-bottom:1px solid #F0F2F4;font-size:15px}
-#side [role="listitem"][aria-selected="true"]{background:#EEF1F3}
+#pane-side{flex:1;min-height:0;overflow-y:auto}
+#side [role="listitem"],#side [role="row"]{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;padding:10px 16px;align-items:center;border-bottom:1px solid #F0F2F4;font-size:15px;cursor:pointer}
+#side [role="listitem"][aria-selected="true"],#side [role="row"][aria-selected="true"]{background:#EEF1F3}
+#side .cell{min-width:0;display:grid;gap:2px}
+#side .l1,#side .l2{display:flex;align-items:center;gap:6px;min-width:0}
+#side .l1 > span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#side .badge{margin-inline-start:auto;flex:none;min-width:20px;height:20px;border-radius:10px;background:#1E7A4C;color:#fff;font-size:12px;font-weight:600;display:grid;place-items:center;padding:0 6px}
+#side .tick{color:#2F6DB5;display:inline-flex;flex:none}
+#main .unread-divider{align-self:center;font-size:12.5px;color:#4A5A66;background:#FFFFFF;border-radius:8px;padding:3px 12px;margin:4px 0}
 #side .av,#main header .av{width:44px;height:44px;border-radius:50%;background:#D9DEE2;display:grid;place-items:center;font-weight:600;color:#4A5A66;font-size:13px}
 #side small{font-size:12px;color:#6B7680}
-#side .sub{font-size:13.5px;color:#5D6973;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:170px}
+#side .sub{flex:0 1 auto;min-width:0;font-size:13.5px;color:#5D6973;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #main{background:#F2EFEA;display:flex;flex-direction:column;min-width:0;min-height:0}
 #main header{height:60px;background:#fff;border-bottom:1px solid #E1E5E8;display:flex;align-items:center;gap:12px;padding:0 20px;flex:none}
 #main header span{display:block;font-size:13px;color:#5D6973}

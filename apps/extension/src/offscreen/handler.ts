@@ -38,6 +38,9 @@ export interface LateAnswer {
   cloudPreview?: string;
 }
 
+/** Chat-list previews (2a) get at most this long with Gemini Nano; then the rules verdict stands. */
+export const PREVIEW_TIMEOUT_MS = 30_000;
+
 /** report-flow.md: words the user hid for a report are forgotten after this long, or on submit. */
 export const REPORT_SESSION_MS = 10 * 60_000;
 
@@ -396,6 +399,46 @@ export function createOffscreenHandler(deps: OffscreenDeps) {
           ...(lateAnswer ? { late: true } : {}),
         };
         return alert ? { ok: true, result, ...extra, alert } : { ok: true, result, ...extra };
+      }
+      case "offscreen:preview-check": {
+        // whatsapp-warning.md 2a: one chat-list preview line. Rules, plus Gemini Nano (ONLY_ON_DEVICE) only when no
+        // message check is running or waiting. NEVER the hybrid or cloud adapters, never escalated, nothing kept.
+        const o: CheckOptions = {
+          ...CONFIG_DEFAULTS, ...deps.config?.(),
+          cloudEscalationEnabled: false, askBeforeCloud: true, userConfirmed: false, cloudAfterTimeout: false, onDeviceTimeoutMs: PREVIEW_TIMEOUT_MS,
+        };
+        const h = analyzeHeuristics(req.text, o.extraKeywords);
+        if (!h.needsModel || !modelCanChangeVerdict(h)) return { ok: true, verdict: "safe", source: "rules" };
+        const rules = (): OffscreenResponseFor["offscreen:preview-check"] => ({ ok: true, verdict: rulesOnlyVerdict(h, 0).verdict, source: "rules" });
+        // The rules already say scam, or the model is busy with a real message: no Nano call for a preview.
+        if (rulesOnlyVerdict(h, 0).verdict === "scam" || modelUsers > 0 || linkBusy) return rules();
+        const noCloud = async (): Promise<never> => {
+          throw new CloudDisabled("disabled");
+        };
+        const release = await acquireModel();
+        let inflight: Promise<unknown> | undefined;
+        const localOnly: ModelAdapters = {
+          isOnDeviceAvailable: () => deps.adapters.isOnDeviceAvailable(),
+          runOnDevice: (p, schema) => {
+            const call = deps.adapters.runOnDevice(p, schema);
+            inflight = call;
+            return call;
+          },
+          runHybrid: noCloud,
+          runCloud: noCloud,
+        };
+        try {
+          const out = await checkMessage(req.text, localOnly, o);
+          const src = out.result.source;
+          if (src === "cloud") return rules(); // cannot happen (both cloud adapters throw); never report it as checked
+          return { ok: true, verdict: out.result.verdict, source: src };
+        } catch {
+          return rules();
+        } finally {
+          // A timed-out Nano call keeps the model until it really ends (one Nano call at a time).
+          if (inflight) void inflight.catch(() => undefined).finally(release);
+          else release();
+        }
       }
       case "offscreen:check-late": {
         const p = late.get(req.id);

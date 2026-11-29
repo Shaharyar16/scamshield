@@ -1,7 +1,7 @@
 // Remote Config parsing (remote-config.md section 4). Pure. Core has no config.ts yet, so the extension keeps
 // this copy of the spec's rules; swap to core's parseRemoteValues when it lands.
 
-import { PROMPT_VERSION as CORE_PROMPT_VERSION, type CheckOptions } from "@scamshield/core";
+import { PROMPT_VERSION as CORE_PROMPT_VERSION, scamWaveConfigFrom, type CheckOptions } from "@scamshield/core";
 import { DEFAULT_CLOUD_MODEL, type CloudModels } from "./cloudModels.ts";
 import { REMOTE_KEYS, type RemoteKey, type RemoteSnapshot, type RemoteValues } from "./messages.ts";
 
@@ -16,6 +16,9 @@ export const REMOTE_DEFAULTS: Record<RemoteKey, string> = {
   community_enabled: "true",
   cloud_model_fast: DEFAULT_CLOUD_MODEL,
   cloud_model_deep: DEFAULT_CLOUD_MODEL,
+  scam_wave_enabled: "true",
+  scam_wave_min_reports: "3",
+  scam_wave_category: "auto",
 };
 
 /** The only prompt set this build has. */
@@ -47,6 +50,7 @@ export function parseRemoteValues(get: (key: RemoteKey) => string): RemoteValues
     communityEnabled: bool(get("community_enabled"), true),
     cloudModelFast: modelName(get("cloud_model_fast")),
     cloudModelDeep: modelName(get("cloud_model_deep")),
+    scamWave: scamWaveConfigFrom({ enabled: get("scam_wave_enabled"), minReports: get("scam_wave_min_reports"), category: get("scam_wave_category") }),
   };
 }
 

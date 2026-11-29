@@ -11,7 +11,7 @@ import {
 } from "../lib/messages.ts";
 import { addBusy, addError, addNotScam, lateUpgrade, addResult, removeNotScam, SETTINGS_KEY, settingsFrom, shiftToCloud, type KV, type SiteToggles, type StatsStore } from "../lib/stats.ts";
 import { ALERT_LOG_KEY, ALERT_QUEUE_KEY, FAMILY_KEY, familyFrom, mayAlert, pruneLog, pruneQueue, type AlertLogEntry, type FamilyState, type QueuedAlert } from "../lib/family.ts";
-import { DIAG_KEY, diagFrom, handleBgAlert, type AlertText, type TabInfo } from "./alerts.ts";
+import { DIAG_KEY, diagFrom, handleBgAlert, LIST_DIAG_KEY, listDiagFrom, type AlertText, type TabInfo } from "./alerts.ts";
 
 export interface HandlerDeps {
   /** Ensures the offscreen document exists, then sends it the request. */
@@ -39,7 +39,7 @@ export interface RequestContext {
 /** Where a request came from. Web pages (content scripts) may only check, explain, give feedback and check links. */
 export type SenderKind = "content" | "extension-page" | "offscreen";
 const CONTENT_ALLOWED: ReadonlySet<Request["type"]> = new Set([
-  "bg-alert", "site-diag", "check", "check-late", "explain", "feedback", "link-model-check", "link-cloud-check", "report:preview", "report:hide", "report:submit",
+  "bg-alert", "site-diag", "preview-check", "list-diag", "check", "check-late", "explain", "feedback", "link-model-check", "link-cloud-check", "report:preview", "report:hide", "report:submit",
 ]);
 const OFFSCREEN_ONLY: ReadonlySet<Request["type"]> = new Set(["cloud-used", "rc:snapshot"]);
 
@@ -108,6 +108,19 @@ async function route(req: Request, deps: HandlerDeps, ctx: RequestContext): Prom
     case "site-diag":
       await deps.session?.set({ [DIAG_KEY]: diagFrom(req, (deps.now ?? Date.now)()) });
       return { ok: true };
+    case "list-diag":
+      await deps.session?.set({ [LIST_DIAG_KEY]: listDiagFrom(req, (deps.now ?? Date.now)()) });
+      return { ok: true };
+    case "preview-check": {
+      // whatsapp-warning.md 2a: on this laptop only. Not counted in the popup stats (the full check counts it when
+      // the chat is opened), not remembered, never escalated.
+      if (!(await deps.sites()).whatsapp) return { ok: false, error: "site_disabled" };
+      const res = await deps.toOffscreen({ target: "offscreen", type: "offscreen:preview-check", text: req.text }).catch((e: unknown) => ({ ok: false as const, error: errorMessage(e) }));
+      if (!res.ok) return res;
+      // Only the verdict and where it ran go back to the page; a preview can never have been checked in the cloud.
+      if (res.source !== "rules" && res.source !== "on-device") return { ok: false, error: "model" };
+      return { ok: true, verdict: res.verdict, source: res.source };
+    }
     case "check": {
       if (!(await deps.sites())[req.site]) return { ok: false, error: "site_disabled" };
       if (!req.text.trim()) return { ok: false, error: "empty_message" };

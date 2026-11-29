@@ -10,7 +10,7 @@
 // which is the only context that runs the pipeline. Names detected on-device stay in offscreen memory keyed by
 // message id; they never appear in any response, in chrome.storage, or in a content script.
 
-import type { CheckResult, FamilyAlertFields, Language, LinkReason, LinkRisk, ReportCategory, SecondOpinion, Source } from "@scamshield/core";
+import type { CheckResult, FamilyAlertFields, Language, LinkReason, LinkRisk, ReportCategory, SecondOpinion, Source, Verdict } from "@scamshield/core";
 
 export type Site = "whatsapp" | "gmail";
 export const SITES: readonly Site[] = ["whatsapp", "gmail"];
@@ -132,8 +132,25 @@ export interface SiteDiagRequest {
   incoming: number;
   lastCheck: number | null;
 }
+/**
+ * Content script -> SW (whatsapp-warning.md 2a): the last-message preview of an UNREAD chat-list row. Checked on this
+ * laptop only (rules, plus Gemini Nano when it is free): never the cloud, never escalated, never remembered or counted.
+ */
+export interface PreviewCheckRequest {
+  type: "preview-check";
+  text: string;
+  site: "whatsapp";
+}
+/** Content script -> SW: structure-only chat-list health for the popup (whether the list was recognised, counts). */
+export interface ListDiagRequest {
+  type: "list-diag";
+  site: "whatsapp";
+  found: boolean;
+  rows: number;
+  marked: number;
+}
 export type Request =
-  | BgAlertRequest | SiteDiagRequest
+  | BgAlertRequest | SiteDiagRequest | PreviewCheckRequest | ListDiagRequest
   | CheckRequest | CheckLateRequest | ExplainRequest | FeedbackRequest | StatusRequest | RestartRequest | CloudUsedEvent
   | LinkModelCheckRequest | LinkCloudCheckRequest | RcGetRequest | RcRefreshRequest | RcSnapshotEvent
   | FamilyLookupRequest | FamilyJoinRequest | FamilyLeaveRequest
@@ -141,10 +158,12 @@ export type Request =
 
 export const REMOTE_KEYS = [
   "escalation_threshold", "cloud_escalation_enabled", "scam_keywords_extra", "prompt_version", "community_enabled",
-  "cloud_model_fast", "cloud_model_deep",
+  "cloud_model_fast", "cloud_model_deep", "scam_wave_enabled", "scam_wave_min_reports", "scam_wave_category",
 ] as const;
 export type RemoteKey = (typeof REMOTE_KEYS)[number];
 export interface RemoteValues {
+  /** 9.4 "Going around this week" banner (scam_wave_*). Optional so older stored snapshots still parse. */
+  scamWave?: { enabled: boolean; minReports: number; category: string };
   escalationThreshold: number;
   cloudEscalationEnabled: boolean;
   scamKeywordsExtra: string[];
@@ -193,6 +212,8 @@ export type Failure = { ok: false; error: string };
 export type CheckResponse = { ok: true; result: CheckResult; askFirst?: boolean; cloudPreview?: string; timedOut?: boolean; late?: boolean } | Failure;
 /** The on-device verdict that came after the timeout. */
 export type CheckLateResponse = { ok: true; result: CheckResult; askFirst?: boolean; cloudPreview?: string } | Failure;
+/** A preview verdict: only these fields reach the content script (no flags, no names). Never "cloud". */
+export type PreviewCheckResponse = { ok: true; verdict: Verdict; source: "rules" | "on-device" } | Failure;
 export type ExplainResponse = { ok: true; opinion: SecondOpinion } | Failure;
 export type FeedbackResponse = { ok: true } | Failure;
 export interface StatusInfo {
@@ -231,6 +252,8 @@ export type ReportSubmitResponse = { ok: true; already: boolean } | Failure;
 export interface ResponseFor {
   "bg-alert": { ok: true; shown: boolean } | Failure;
   "site-diag": FeedbackResponse;
+  "preview-check": PreviewCheckResponse;
+  "list-diag": FeedbackResponse;
   check: CheckResponse;
   "check-late": CheckLateResponse;
   explain: ExplainResponse;
@@ -262,6 +285,8 @@ export type OffscreenRequest =
   | { target: "offscreen"; type: "offscreen:check"; id: string; text: string; site: Site; settings?: CheckSettings; family?: FamilyContext }
   | { target: "offscreen"; type: "offscreen:explain"; id: string; userAsked?: boolean; settings?: CheckSettings }
   | { target: "offscreen"; type: "offscreen:check-late"; id: string }
+  /** Chat-list preview (2a): rules + ONLY_ON_DEVICE when the model is free. No hybrid, no cloud, nothing remembered. */
+  | { target: "offscreen"; type: "offscreen:preview-check"; text: string }
   | { target: "offscreen"; type: "offscreen:forget"; id: string }
   | { target: "offscreen"; type: "offscreen:status" }
   | { target: "offscreen"; type: "offscreen:link-model"; domain: string; reasons: LinkReason[] }
@@ -280,6 +305,7 @@ export interface OffscreenResponseFor {
   "offscreen:check": CheckResponse | { ok: true; result: CheckResult; askFirst?: boolean; cloudPreview?: string; timedOut?: boolean; late?: boolean; alert?: FamilyAlertFields };
   /** `replaced`: the quick result it upgrades (for the popup counts). */
   "offscreen:check-late": ({ ok: true; result: CheckResult; askFirst?: boolean; cloudPreview?: string; replaced: Pick<CheckResult, "verdict" | "source"> }) | Failure;
+  "offscreen:preview-check": PreviewCheckResponse;
   "offscreen:explain": ExplainResponse;
   "offscreen:forget": FeedbackResponse;
   "offscreen:status": ({ ok: true } & Omit<StatusInfo, "downloadProgress">) | Failure;
@@ -318,6 +344,15 @@ export function parseRequest(m: unknown): Request | null {
       const n = typeof m.incoming === "number" && Number.isFinite(m.incoming) ? Math.max(0, Math.min(1e6, Math.floor(m.incoming))) : 0;
       const at = typeof m.lastCheck === "number" && Number.isFinite(m.lastCheck) ? m.lastCheck : null;
       return m.site === "whatsapp" ? { type: "site-diag", site: "whatsapp", chat: m.chat === true, incoming: n, lastCheck: at } : null;
+    }
+    case "preview-check":
+      // A preview is one line; WhatsApp's title attribute can hold a long message, so cap it.
+      return m.site === "whatsapp" && typeof m.text === "string" && m.text.trim().length > 0 && m.text.length <= 4000
+        ? { type: "preview-check", text: m.text, site: "whatsapp" }
+        : null;
+    case "list-diag": {
+      const count = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? Math.max(0, Math.min(1e5, Math.floor(v))) : 0);
+      return m.site === "whatsapp" ? { type: "list-diag", site: "whatsapp", found: m.found === true, rows: count(m.rows), marked: count(m.marked) } : null;
     }
     case "explain":
       return isStr(m.id) ? { type: "explain", id: m.id, ...(m.userAsked === true ? { userAsked: true } : {}) } : null;

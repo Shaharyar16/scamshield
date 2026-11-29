@@ -15,7 +15,7 @@ import { applyTextSize, setSettings } from "../lib/settings.ts";
 import { CLOUD_BUILD } from "../lib/build.ts";
 import { PRACTICE_CHAT_URL, WEB_CHECK_URL, WELCOME_PATH } from "../lib/urls.ts";
 import { emptyLines, modelFooter, popupState, splitWidths, type PopupState } from "./state.ts";
-import { DIAG_KEY, diagLine, siteDiagFrom, type SiteDiag } from "../background/alerts.ts";
+import { DIAG_KEY, diagLine, LIST_DIAG_KEY, listDiagLine, listDiagStored, siteDiagFrom, type ListDiag, type SiteDiag } from "../background/alerts.ts";
 
 const DEV = import.meta.env.MODE === "development";
 const DISMISS_KEY = "popupSetupDismissed";
@@ -40,6 +40,8 @@ interface Model {
   downloading: boolean;
   /** WhatsApp watcher health from the content script (chrome.storage.session): counts and a time only. */
   diag: SiteDiag | null;
+  /** Chat-list health (2a): found / not recognised, row and marker counts. */
+  listDiag: ListDiag | null;
 }
 
 const root = document.getElementById("root") as HTMLElement;
@@ -55,13 +57,13 @@ async function load(): Promise<Model> {
     chrome.storage.local.get([STATS_KEY, DISMISS_KEY, SETTINGS_KEY, FAMILY_KEY]),
     chrome.storage.sync.get(SITES_KEY),
     activeTabSupported(),
-    chrome.storage.session.get(DIAG_KEY).catch(() => ({} as Record<string, unknown>)),
+    chrome.storage.session.get([DIAG_KEY, LIST_DIAG_KEY]).catch(() => ({} as Record<string, unknown>)),
   ]);
   return {
     status, stats: currentStats(local[STATS_KEY], dayKey()), sites: siteToggles(sync[SITES_KEY]), online: navigator.onLine,
     setupDismissed: local[DISMISS_KEY] === true, askBeforeCloud: settingsFrom(local[SETTINGS_KEY]).askBeforeCloud !== false,
     settings: settingsFrom(local[SETTINGS_KEY]), family: familyFrom(local[FAMILY_KEY]),
-    onSupportedSite, downloading: false, diag: siteDiagFrom(session[DIAG_KEY]),
+    onSupportedSite, downloading: false, diag: siteDiagFrom(session[DIAG_KEY]), listDiag: listDiagStored(session[LIST_DIAG_KEY]),
   };
 }
 
@@ -166,7 +168,10 @@ function sitesList(x: Model): string {
       <button class="toggle" role="switch" aria-checked="${x.settings[key]}" aria-labelledby="set-${key}" data-setting="${key}"></button></div>`;
   // QA1-P1-13: settings live in one compact, collapsible section so the popup stays within Chrome's 600px.
   // Structure-only health line (whatsapp-warning.md): shows at a glance whether the watcher sees the chat.
-  const diag = x.sites.whatsapp ? `<p class="diag" data-diag>${escHtml(diagLine(x.diag, langOf(x)))}</p>` : "";
+  const listLine = x.sites.whatsapp ? listDiagLine(x.listDiag, langOf(x)) : null;
+  const diag = x.sites.whatsapp
+    ? `<p class="diag" data-diag>${escHtml(diagLine(x.diag, langOf(x)))}</p>${listLine ? `<p class="diag" data-list-diag>${escHtml(listLine)}</p>` : ""}`
+    : "";
   return `<div class="sites">${row("whatsapp", "WhatsApp Web", t("common.site.whatsapp.on"))}${row("gmail", "Gmail", t("common.site.gmail.on"))}${langRow(x)}</div>
     ${diag}
     <details class="settings"${settingsOpen ? " open" : ""}><summary>${t("popup.settings")}</summary>

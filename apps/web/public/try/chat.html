@@ -10,7 +10,8 @@
 <!--
   Practice page for the ScamShield extension (QA2-P1-06). It copies the DOM ATTRIBUTES the extension reads on
   WhatsApp Web (#main panel, role="application" list, role="row" rows, [data-id] messages, [data-pre-plain-text]
-  text containers with a [dir] span, a[href] links). Not WhatsApp, and not its look. Two formats: the current one
+  text containers with a [dir] span, a[href] links; in the chat list #pane-side, role="grid"/"row", span[title]
+  names and previews, aria-label="N unread messages" badges). Not WhatsApp, and not its look. Two formats: the current one
   by default (bare data-id, [data-icon="tail-in"/"tail-out"] on the first bubble of each group only), and the
   older one with ?dom=legacy ([data-id="false_…"] incoming / "true_…" outgoing). try.js converts the markup below.
   Every message, name and number is invented. Scripts and styles are files (the site CSP allows 'self' only).
@@ -20,7 +21,7 @@
 <div class="try-banner" role="note">
   <p><b>Practice chat — invented messages for trying the ScamShield extension. Not WhatsApp.</b>
   Nothing you do here is sent anywhere by this page.</p>
-  <p class="try-help">With the ScamShield extension installed, make a message arrive. A warning appears under scam messages. <a href="/#install">Get the extension</a> · <a href="/try/email.html">Practice inbox</a></p>
+  <p class="try-help">With the ScamShield extension installed, make a message arrive. A warning appears under scam messages, and a small marker on an unread chat in the list whose last message looks like a scam. <a href="/#install">Get the extension</a> · <a href="/try/email.html">Practice inbox</a></p>
   <div class="try-buttons" role="group" aria-label="Make a message arrive">
     <button type="button" data-add="prize">A fake prize message</button>
     <button type="button" data-add="family">A “family emergency” request</button>
@@ -28,15 +29,19 @@
     <button type="button" data-add="links">A message with links</button>
     <button type="button" data-add="share">A friend shares a link</button>
     <button type="button" data-add="ordinary">An ordinary message</button>
+    <button type="button" data-list="courier">A scam arrives in another chat</button>
   </div>
 </div>
 <div class="app">
   <div id="side">
     <div class="search">Practice chats</div>
+    <!-- Chat list (whatsapp-warning.md 2a). Written in the older shape (role="list" / "listitem" inside #side);
+         by default try.js turns it into the current one (#pane-side, role="grid" aria-label="Chat list",
+         role="row"). Unread badges carry aria-label="N unread messages"; my own last message shows a tick icon. -->
     <div role="list" aria-label="Chat list">
-      <div role="listitem" aria-selected="true"><div class="av">+92</div><div><div>+92 311 0000482</div><div class="sub">Not in your contacts</div></div><small>10:42</small></div>
-      <div role="listitem"><div class="av">A</div><div><div>Ammi</div><div class="sub">Khana kha liya?</div></div><small>10:15</small></div>
-      <div role="listitem"><div class="av">H</div><div><div>Hostel 4B</div><div class="sub">Zain: lights off at 12 tonight</div></div><small>9:58</small></div>
+      <div role="listitem" aria-selected="true" data-chat="c482" tabindex="0"><div class="av">+92</div><div class="cell"><div class="l1"><span dir="auto" title="+92 311 0000482">+92 311 0000482</span><small>10:42</small></div><div class="l2"><span class="sub" dir="ltr" title="Not in your contacts">Not in your contacts</span></div></div></div>
+      <div role="listitem" data-chat="ammi" tabindex="-1"><div class="av">A</div><div class="cell"><div class="l1"><span dir="auto" title="Ammi">Ammi</span><small>10:15</small></div><div class="l2"><span data-icon="msg-dblcheck" class="tick" aria-label="Read"><svg viewBox="0 0 16 11" width="16" height="11" aria-hidden="true"><path d="M11 .7 5.1 7.6 2.3 5 1.3 6l3.8 3.7L12 1.7zm3.6 0L8.7 7.6l-.8-.8-1 1 1.8 1.9L15.6 1.7z" fill="currentColor"/></svg></span><span class="sub" dir="ltr" title="Ji Ammi, kha liya">Ji Ammi, kha liya</span></div></div></div>
+      <div role="listitem" data-chat="hostel" tabindex="-1"><div class="av">H</div><div class="cell"><div class="l1"><span dir="auto" title="Hostel 4B">Hostel 4B</span><small>9:58</small></div><div class="l2"><span class="sub" dir="ltr" title="Zain: lights off at 12 tonight">Zain: lights off at 12 tonight</span><span class="badge" aria-label="2 unread messages">2</span></div></div></div>
     </div>
   </div>
   <div id="main">

@@ -5,7 +5,7 @@
 
 import type { UiLang } from "@scamshield/core";
 import { t } from "../i18n/strings.ts";
-import type { BgAlertRequest, SiteDiagRequest } from "../lib/messages.ts";
+import type { BgAlertRequest, ListDiagRequest, SiteDiagRequest } from "../lib/messages.ts";
 
 /** The sender tab, as the service worker sees it (chrome.runtime.MessageSender.tab). */
 export interface TabInfo {
@@ -82,4 +82,32 @@ export function diagLine(d: SiteDiag | null, lang: UiLang): string {
   if (!d.chat) return t(lang, "popup.diag.noChat");
   const last = d.lastCheck === null ? t(lang, "popup.diag.never") : t(lang, "popup.diag.last", { time: hhmm(d.lastCheck) });
   return [t(lang, "popup.diag.chat"), t(lang, "popup.diag.seen", { n: d.incoming }), last].join(" · ");
+}
+
+// ---------- chat-list line (whatsapp-warning.md 2a) ----------
+
+/** chrome.storage.session key for the chat-list health. Counts only. */
+export const LIST_DIAG_KEY = "chatListDiag";
+export interface ListDiag {
+  /** The chat list and its rows were recognised. */
+  found: boolean;
+  rows: number;
+  /** Rows showing a ScamShield marker right now. */
+  marked: number;
+  at: number;
+}
+export const listDiagFrom = (req: ListDiagRequest, now: number): ListDiag => ({ found: req.found, rows: req.rows, marked: req.marked, at: now });
+
+export function listDiagStored(stored: unknown): ListDiag | null {
+  if (typeof stored !== "object" || stored === null) return null;
+  const d = stored as Partial<ListDiag>;
+  if (typeof d.found !== "boolean" || typeof d.rows !== "number" || typeof d.marked !== "number" || typeof d.at !== "number") return null;
+  return { found: d.found, rows: d.rows, marked: d.marked, at: d.at };
+}
+
+/** "WhatsApp Web: chat list found · 12 rows · 1 marked" / "WhatsApp Web: chat list not recognised"; null = no report yet. */
+export function listDiagLine(d: ListDiag | null, lang: UiLang): string | null {
+  if (!d) return null;
+  if (!d.found) return t(lang, "popup.diag.listNone");
+  return [t(lang, "popup.diag.list"), t(lang, "popup.diag.rows", { n: d.rows }), t(lang, "popup.diag.marked", { n: d.marked })].join(" · ");
 }

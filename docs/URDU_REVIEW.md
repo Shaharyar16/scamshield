@@ -14,11 +14,11 @@ Every Urdu text ScamShield shows is below, next to the English it translates, gr
 - Right-to-left layout and the Urdu font are handled separately in each app; this file is only about the words. Tables here may show the Urdu column left-aligned; that is normal.
 - Model prompts and the AI's own answers are not translated, so they are not listed.
 
-**2195 Urdu strings** across 6 files.
+**2236 Urdu strings** across 8 files.
 
 ## PRIORITY — review these first
 
-**171 priority strings.** Everything after this section is secondary.
+**184 priority strings.** Everything after this section is secondary.
 
 These are the strings people see in the main flow and in the demo video: the verdict stamp and its small line, the kind of scam, the one next step, the warning signs, the main buttons (Check, Explain in detail, Read this to me), the consent and privacy one-liners, the Android notifications, and the extension popup and chat card.
 
@@ -134,6 +134,33 @@ Source: `packages/core/src/spoken.ts`
 | Five | پانچ | Read this to me | `NUMBER.4` |  |
 | Six | چھ | Read this to me | `NUMBER.5` |  |
 | Seven | سات | Read this to me | `NUMBER.6` |  |
+
+### Ask family before you pay (all three apps)
+
+Source: `packages/core/src/askFamily.ts`
+
+| English | اردو | screen | key | notes |
+|---|---|---|---|---|
+| Ask family before you pay | پیسے بھیجنے سے پہلے گھر والوں سے پوچھیں | Ask family before you pay | `BUTTON` | Button under a Scam or Check first verdict. Opens the phone's share sheet / WhatsApp with a short masked summary. |
+| ScamShield says a message I got is a scam: {category}. | ScamShield کے مطابق مجھے آنے والا ایک میسج فراڈ ہے: {category}۔ | Ask family before you pay | `INTRO_SCAM` | {category} is a phrase like “ایک جعلی انعام کا پیغام” (same as the family alert). Written so it needs no gender agreement. |
+| ScamShield says to check a message I got first. It may be {category}. | ScamShield کہتا ہے کہ مجھے آنے والے ایک میسج کی پہلے تصدیق کر لوں۔ ہو سکتا ہے یہ {category} ہو۔ | Ask family before you pay | `INTRO_SUSPICIOUS` |  |
+| ScamShield says a message I got is a scam. | ScamShield کے مطابق مجھے آنے والا ایک میسج فراڈ ہے۔ | Ask family before you pay | `INTRO_SCAM_PLAIN` |  |
+| ScamShield says to check a message I got first. | ScamShield کہتا ہے کہ مجھے آنے والے ایک میسج کی پہلے تصدیق کر لوں۔ | Ask family before you pay | `INTRO_SUSPICIOUS_PLAIN` |  |
+| It says (names and numbers hidden): “{snippet}” | میسج میں لکھا ہے (نام اور نمبر چھپا دیے گئے ہیں): “{snippet}” | Ask family before you pay | `SNIPPET` | The quoted message has names and numbers replaced by chips like [شخص 1]. |
+| Can you help me check it before I pay or reply? | پیسے بھیجنے یا جواب دینے سے پہلے کیا آپ اسے چیک کرنے میں میری مدد کر سکتے ہیں؟ | Ask family before you pay | `ASK` |  |
+| [link] | [لنک] | Ask family before you pay | `LINK` |  |
+| Copied. Paste it in a chat with someone in your family. | کاپی ہو گیا۔ اسے گھر کے کسی فرد کی چیٹ میں پیسٹ کریں۔ | Ask family before you pay | `COPIED` |  |
+| Can you check this message for me? | کیا آپ یہ میسج میرے لیے چیک کر سکتے ہیں؟ | Ask family before you pay | `SHARE_TITLE` |  |
+
+### Scam-wave banner (all three apps)
+
+Source: `packages/core/src/scamWave.ts`
+
+| English | اردو | screen | key | notes |
+|---|---|---|---|---|
+| Going around this week: {title} | اس ہفتے یہ فراڈ عام ہے: {title} | Scam-wave banner | `TITLE` | A small banner at the top of the Check screen, the extension popup and the Android home screen. {title} is the board's category title, e.g. “کوریئر فیس”. |
+| {n} masked reports in the last 7 days. | پچھلے 7 دنوں میں {n} رپورٹس (نام اور نمبر چھپا کر)۔ | Scam-wave banner | `BODY_COUNT` | {n} is a number of reports people shared (names and numbers hidden). |
+| Many people are getting this kind of message right now. | آج کل بہت سے لوگوں کو اس طرح کے میسج آ رہے ہیں۔ | Scam-wave banner | `BODY_CONFIG` |  |
 
 ### Web: Check a message (buttons, tags, result)
 
@@ -1086,7 +1113,7 @@ Source: `apps/android/app/src/main/kotlin/com/scamshield/app/i18n/Strings.kt`
 | `landing.androidTitle` | Get the Android app | Android ایپ لیں |  |
 | `landing.androidBody` | ScamShield for Android warns you about scam text messages, checks messages and screenshots you share to it, and can read WhatsApp notifications if you allow it. On phones with Gemini Nano the check runs on the phone. On other phones, names and numbers are hidden on the phone first, and Gemini in the cloud is asked only when you say so. | Android کے لیے ScamShield فراڈ والے SMS سے خبردار کرتی ہے، آپ کے شیئر کیے گئے پیغامات اور اسکرین شاٹ چیک کرتی ہے، اور آپ اجازت دیں تو WhatsApp کی نوٹیفکیشن پڑھ سکتی ہے۔ جن فونز میں Gemini Nano ہے وہاں جانچ فون پر ہی ہوتی ہے۔ دوسرے فونز پر نام اور نمبر پہلے فون پر ہی چھپا دیے جاتے ہیں، اور کلاؤڈ میں Gemini سے صرف تب پوچھا جاتا ہے جب آپ کہیں۔ |  |
 | `landing.androidButton` | Get the Android app (APK) | Android ایپ لیں (APK) |  |
-| `landing.androidNote` | Needs Android 8 or newer. It isn’t in the Play Store yet: open the file on your phone and allow the install when Android asks. | Android 8 یا اس سے نیا چاہیے۔ یہ ابھی Play Store میں نہیں ہے: فائل اپنے فون پر کھولیں، اور جب Android پوچھے تو انسٹال کی اجازت دیں۔ |  |
+| `landing.androidNote` | Needs Android 8 or newer. This light version installs straight from your browser: open the file and allow the install when Android asks. Warnings for incoming texts are in the full version, which installs from a computer (see the README). | Android 8 یا اس سے نیا چاہیے۔ یہ ہلکا ورژن سیدھا براؤزر سے انسٹال ہو جاتا ہے: فائل کھولیں اور جب Android پوچھے تو انسٹال کی اجازت دیں۔ آنے والے SMS کی وارننگ مکمل ورژن میں ہے، جو کمپیوٹر سے انسٹال ہوتا ہے (README دیکھیں)۔ |  |
 
 #### report
 
@@ -1405,6 +1432,7 @@ Source: `apps/android/app/src/main/kotlin/com/scamshield/app/i18n/Strings.kt`
 | `privacy.choices` | Your choices | آپ کی مرضی |  |
 | `privacy.choicesBody` | Change these any time. They’re saved in this browser, for this website. | یہ جب چاہیں بدلیں۔ یہ اسی براؤزر میں، اسی ویب سائٹ کے لیے محفوظ ہوتی ہیں۔ |  |
 | `privacy.extNote` | The ScamShield extension keeps its own copy of these choices for now. | ScamShield ایکسٹینشن فی الحال ان کی اپنی الگ کاپی رکھتی ہے۔ |  |
+| `privacy.extNotify` | The extension asks for Chrome’s “notifications” permission for one thing: if a scam arrives while WhatsApp Web is in a background tab, it shows “A new WhatsApp message looks like a scam. Open WhatsApp to see why.” It never shows the message, the sender or any name. You can turn it off in the extension’s popup. | ایکسٹینشن Chrome سے “notifications” کی اجازت صرف ایک کام کے لیے مانگتی ہے: اگر WhatsApp Web پیچھے والے ٹیب میں ہو اور کوئی فراڈ پیغام آئے تو یہ دکھاتی ہے “WhatsApp کا ایک نیا پیغام فراڈ لگتا ہے۔ وجہ جاننے کے لیے WhatsApp کھولیں۔” اس میں نہ پیغام ہوتا ہے، نہ بھیجنے والا، نہ کوئی نام۔ آپ اسے ایکسٹینشن کے پاپ اپ میں بند کر سکتے ہیں۔ |  |
 | `privacy.storageWarn` | We couldn’t save your choices in this browser. They’ll go back to the defaults when you close this tab. | ہم آپ کی پسند اس براؤزر میں محفوظ نہیں کر سکے۔ یہ ٹیب بند کرنے پر سب پہلے جیسا ہو جائے گا۔ |  |
 | `privacy.askLabel` | Ask me before getting a second opinion | دوسری رائے سے پہلے مجھ سے پوچھیں |  |
 | `privacy.askDesc` | Otherwise unsure messages are sent automatically, masked | ورنہ جن پیغامات پر یقین نہ ہو وہ خود بخود، چھپا کر بھیج دیے جاتے ہیں |  |
@@ -1466,11 +1494,11 @@ Source: `apps/android/app/src/main/kotlin/com/scamshield/app/i18n/Strings.kt`
 | `judges.s4Note` | The practice pages use invented messages, so you don’t need a WhatsApp or Gmail account. Needs Chrome 139 or newer on a laptop or desktop. | مشق والے صفحات میں فرضی پیغامات ہیں، اس لیے WhatsApp یا Gmail اکاؤنٹ کی ضرورت نہیں۔ لیپ ٹاپ یا کمپیوٹر پر Chrome 139 یا اس سے نیا چاہیے۔ |  |
 | `judges.s5Title` | Try the Android app | Android ایپ آزمائیں |  |
 | `judges.s5Body` | The same checks on a phone: warnings for scam text messages, and a check for anything you share to it. Most phones can’t run Gemini Nano, so there the app hides names and numbers on the phone before asking Gemini in the cloud. It shows the exact masked text and waits for your tap. | فون پر یہی جانچ: فراڈ والے SMS پر خبردار، اور جو کچھ آپ اسے شیئر کریں اس کی جانچ۔ زیادہ تر فون Gemini Nano نہیں چلا سکتے، اس لیے وہاں ایپ کلاؤڈ میں Gemini سے پوچھنے سے پہلے نام اور نمبر فون پر ہی چھپا دیتی ہے۔ یہ بالکل وہی چھپایا ہوا متن دکھاتی ہے اور آپ کے ٹیپ کا انتظار کرتی ہے۔ |  |
-| `judges.s5i1` | On an Android phone or emulator (Android 8 or newer), download the APK and allow the install. | Android فون یا ایمولیٹر پر (Android 8 یا اس سے نیا) APK ڈاؤن لوڈ کریں اور انسٹال کی اجازت دیں۔ |  |
+| `judges.s5i1` | On an Android phone or emulator (Android 8 or newer), download the APK and allow the install. This light version installs straight from the browser. | Android فون یا ایمولیٹر پر (Android 8 یا اس سے نیا) APK ڈاؤن لوڈ کریں اور انسٹال کی اجازت دیں۔ یہ ہلکا ورژن سیدھا براؤزر سے انسٹال ہو جاتا ہے۔ |  |
 | `judges.s5i2` | Paste a message into Check, or share one to ScamShield from any app. | “Check” (جانچ) میں کوئی پیغام لگائیں، یا کسی بھی ایپ سے ScamShield کو شیئر کریں۔ |  |
 | `judges.s5i3` | No second phone? Tap {sample} (on the Check screen or in Under the hood). An invented message, clearly labelled “Sample message”, goes through the same steps as a real text and shows the real warning notification. Tap the warning to see the check. | دوسرا فون نہیں؟ “Check” (جانچ) اسکرین پر یا “Under the hood” (اندر کیا ہوتا ہے) میں {sample} (نمونے کے فراڈ پیغام سے آزمائیں) پر ٹیپ کریں۔ ایک فرضی پیغام، جس پر صاف “Sample message” (نمونے کا پیغام) لکھا ہوتا ہے، اصلی SMS والے سارے مرحلوں سے گزرتا ہے اور اصلی وارننگ نوٹیفکیشن دکھاتا ہے۔ جانچ دیکھنے کے لیے وارننگ پر ٹیپ کریں۔ |  |
 | `judges.s5Sample` | Try it with a sample scam | Try it with a sample scam |  |
-| `judges.s5i4` | To test real texts, turn on “Check incoming text messages” in Privacy and text the phone a scam. On an emulator: {cmd} | اصلی SMS آزمانے کے لیے “Privacy” (پرائیویسی) میں “Check incoming text messages” (آنے والے SMS کی جانچ) آن کریں اور فون پر کوئی فراڈ SMS بھیجیں۔ ایمولیٹر پر: {cmd} |  |
+| `judges.s5i4` | Warnings for incoming texts are in the full version (scamshield-android.apk on the GitHub release). If Google Play Protect blocks it, that is its enhanced fraud protection for sideloaded apps that read SMS: install it with adb install scamshield-android.apk, or use an emulator. Then turn on “Check incoming text messages” in Privacy and text the phone a scam. On an emulator: {cmd} | آنے والے SMS کی وارننگ مکمل ورژن میں ہے (GitHub ریلیز پر scamshield-android.apk)۔ اگر Google Play Protect اسے روک دے تو یہ SMS پڑھنے والی سائیڈلوڈ ایپس کے لیے اس کی حفاظت ہے: اسے adb install scamshield-android.apk سے انسٹال کریں، یا ایمولیٹر استعمال کریں۔ پھر “Privacy” (پرائیویسی) میں “Check incoming text messages” (آنے والے SMS کی جانچ) آن کریں اور فون پر کوئی فراڈ SMS بھیجیں۔ ایمولیٹر پر: {cmd} |  |
 | `judges.s5i5` | Open More, then Under the hood, to see where each check ran. | ہر جانچ کہاں ہوئی، یہ دیکھنے کے لیے “More” (مزید) اور پھر “Under the hood” (اندر کیا ہوتا ہے) کھولیں۔ |  |
 | `judges.s6Title` | Other things to try | آزمانے کو اور بھی |  |
 | `judges.s6Shot` | Check a payment screenshot | ادائیگی کا اسکرین شاٹ چیک کریں |  |
@@ -1738,6 +1766,9 @@ Source: `apps/android/app/src/main/kotlin/com/scamshield/app/i18n/Strings.kt`
 | `uth.showPrompt` | Show the full prompt | پورا پرامپٹ دکھائیں |  |
 | `uth.nothingLeft` | Nothing left this laptop for this check. | اس جانچ کے لیے اس لیپ ٹاپ سے کچھ باہر نہیں گیا۔ |  |
 | `uth.meta` | Prompt version {pv} · Threshold {th} · Gemini Nano was {av} · Model {model} | پرامپٹ ورژن {pv} · حد {th} · Gemini Nano کی حالت {av} · ماڈل {model} |  |
+| `uth.learned` | Learned check (on this device): score {score} · {state} | سیکھا ہوا چیک (اسی ڈیوائس پر): اسکور {score} · {state} |  |
+| `uth.learnedInfo` | shown for information, not used for the verdict | صرف معلومات کے لیے، فیصلے میں استعمال نہیں ہوا |  |
+| `uth.learnedUsed` | changed the verdict to Check first | فیصلہ بدل کر “پہلے تصدیق کریں” کر دیا |  |
 | `uth.modelNone` | none | کوئی نہیں |  |
 | `uth.modelCloud` | cloud | کلاؤڈ |  |
 
@@ -2009,6 +2040,36 @@ Source: `apps/android/app/src/main/kotlin/com/scamshield/app/i18n/Strings.kt`
 | `PLACEHOLDER.link` | a link | ایک لنک |  |
 | `PLACEHOLDER.detail` | a hidden detail | ایک چھپی ہوئی تفصیل |  |
 
+## Shared (core): Ask family before you pay
+
+### `packages/core/src/askFamily.ts`
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `BUTTON` | Ask family before you pay | پیسے بھیجنے سے پہلے گھر والوں سے پوچھیں | Button under a Scam or Check first verdict. Opens the phone's share sheet / WhatsApp with a short masked summary. |
+| `INTRO_SCAM` | ScamShield says a message I got is a scam: {category}. | ScamShield کے مطابق مجھے آنے والا ایک میسج فراڈ ہے: {category}۔ | {category} is a phrase like “ایک جعلی انعام کا پیغام” (same as the family alert). Written so it needs no gender agreement. |
+| `INTRO_SUSPICIOUS` | ScamShield says to check a message I got first. It may be {category}. | ScamShield کہتا ہے کہ مجھے آنے والے ایک میسج کی پہلے تصدیق کر لوں۔ ہو سکتا ہے یہ {category} ہو۔ |  |
+| `INTRO_SCAM_PLAIN` | ScamShield says a message I got is a scam. | ScamShield کے مطابق مجھے آنے والا ایک میسج فراڈ ہے۔ |  |
+| `INTRO_SUSPICIOUS_PLAIN` | ScamShield says to check a message I got first. | ScamShield کہتا ہے کہ مجھے آنے والے ایک میسج کی پہلے تصدیق کر لوں۔ |  |
+| `SNIPPET` | It says (names and numbers hidden): “{snippet}” | میسج میں لکھا ہے (نام اور نمبر چھپا دیے گئے ہیں): “{snippet}” | The quoted message has names and numbers replaced by chips like [شخص 1]. |
+| `ASK` | Can you help me check it before I pay or reply? | پیسے بھیجنے یا جواب دینے سے پہلے کیا آپ اسے چیک کرنے میں میری مدد کر سکتے ہیں؟ |  |
+| `LINK` | [link] | [لنک] |  |
+| `COPIED` | Copied. Paste it in a chat with someone in your family. | کاپی ہو گیا۔ اسے گھر کے کسی فرد کی چیٹ میں پیسٹ کریں۔ |  |
+| `SHARE_TITLE` | Can you check this message for me? | کیا آپ یہ میسج میرے لیے چیک کر سکتے ہیں؟ |  |
+
+## Shared (core): Scam-wave banner
+
+### `packages/core/src/scamWave.ts`
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `TITLE` | Going around this week: {title} | اس ہفتے یہ فراڈ عام ہے: {title} | A small banner at the top of the Check screen, the extension popup and the Android home screen. {title} is the board's category title, e.g. “کوریئر فیس”. |
+| `BODY_COUNT` | {n} masked reports in the last 7 days. | پچھلے 7 دنوں میں {n} رپورٹس (نام اور نمبر چھپا کر)۔ | {n} is a number of reports people shared (names and numbers hidden). |
+| `BODY_COUNT_ONE` | 1 masked report in the last 7 days. | پچھلے 7 دنوں میں 1 رپورٹ (نام اور نمبر چھپا کر)۔ |  |
+| `BODY_CONFIG` | Many people are getting this kind of message right now. | آج کل بہت سے لوگوں کو اس طرح کے میسج آ رہے ہیں۔ |  |
+| `SEE_BOARD` | See scams this week | اس ہفتے کے فراڈ دیکھیں |  |
+| `DISMISS` | Hide this for a week | اسے ایک ہفتے کے لیے چھپائیں |  |
+
 ## Chrome extension
 
 ### `apps/extension/src/i18n/strings.ts`
@@ -2236,6 +2297,39 @@ Source: `apps/android/app/src/main/kotlin/com/scamshield/app/i18n/Strings.kt`
 | `popup.set.largeText.sub` | Bigger words here and in warnings | یہاں اور وارننگز میں بڑے الفاظ |  |
 | `popup.set.share` | Share masked reports | چھپائی ہوئی رپورٹس بھیجیں |  |
 | `popup.set.share.sub` | Only when you press Report, and only after you see it | صرف جب آپ “رپورٹ کریں” دبائیں، اور اسے دیکھنے کے بعد |  |
+| `popup.set.bgAlerts` | Alert me when WhatsApp is in the background | جب WhatsApp پیچھے کھلا ہو تو مجھے خبردار کریں |  |
+| `popup.set.bgAlerts.sub` | A Chrome notification, with no message text | Chrome کی اطلاع، جس میں پیغام کا کوئی لفظ نہیں ہوتا |  |
+| `popup.diag.chat` | WhatsApp Web: chat found | WhatsApp Web: چیٹ مل گئی |  |
+| `popup.diag.noChat` | WhatsApp Web: no chat open | WhatsApp Web: کوئی چیٹ کھلی نہیں |  |
+| `popup.diag.notOpen` | WhatsApp Web: not open yet | WhatsApp Web: ابھی نہیں کھلا |  |
+| `popup.diag.seen` | {n} incoming seen | {n} آنے والے پیغام دیکھے |  |
+| `popup.diag.last` | last check {time} | آخری جانچ {time} |  |
+| `popup.diag.never` | no check yet | ابھی کوئی جانچ نہیں ہوئی |  |
+| `popup.diag.list` | WhatsApp Web: chat list found | WhatsApp Web: چیٹ لسٹ مل گئی |  |
+| `popup.diag.listNone` | WhatsApp Web: chat list not recognised | WhatsApp Web: چیٹ لسٹ پہچانی نہیں گئی | Diagnostic line: ScamShield could not find WhatsApp's list of chats. |
+| `popup.diag.rows` | {n} rows | {n} قطاریں |  |
+| `popup.diag.marked` | {n} marked | {n} پر نشان |  |
+
+#### row
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `row.scam` | Looks like a scam — open to see why | فراڈ لگتا ہے — وجہ جاننے کے لیے چیٹ کھولیں | Small marker inside an UNREAD chat in WhatsApp's chat list, next to a red “Scam” stamp. Must stay short. |
+| `row.check` | Check before you reply — open to see why | جواب دینے سے پہلے جانچ لیں — وجہ جاننے کے لیے چیٹ کھولیں | Same marker with the amber “Check first” stamp. |
+| `row.preview` | Checked from the preview. | پیغام کی جھلک سے جانچا گیا۔ | Only the one-line preview in the chat list was checked, not the whole chat. |
+| `row.aria` | ScamShield: {text}. {from} | ScamShield کی وارننگ: {text}۔ {from} |  |
+
+#### notify
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `notify.scam` | A new WhatsApp message looks like a scam. Open WhatsApp to see why. | WhatsApp کا ایک نیا پیغام فراڈ لگتا ہے۔ وجہ جاننے کے لیے WhatsApp کھولیں۔ |  |
+| `notify.check` | A new WhatsApp message needs a careful look. Open WhatsApp to see why. | WhatsApp کے ایک نئے پیغام کو غور سے دیکھنا ضروری ہے۔ وجہ جاننے کے لیے WhatsApp کھولیں۔ |  |
+
+#### popup
+
+| key | English | اردو | notes |
+|---|---|---|---|
 | `popup.ask.title` | Ask me before using the cloud | کلاؤڈ استعمال کرنے سے پہلے مجھ سے پوچھیں |  |
 | `popup.ask.sub.always` | You see the masked text before anything is sent | کچھ بھیجنے سے پہلے آپ چھپایا ہوا متن دیکھتے ہیں |  |
 | `popup.ask.sub.never` | Masked text is sent without asking | چھپایا ہوا متن پوچھے بغیر بھیجا جاتا ہے |  |
@@ -2314,6 +2408,7 @@ Source: `apps/android/app/src/main/kotlin/com/scamshield/app/i18n/Strings.kt`
 | `welcome.large.sub` | You can change this later in the ScamShield popup. | آپ بعد میں ScamShield کے پاپ اپ میں اسے بدل سکتے ہیں۔ |  |
 | `welcome.where` | Where should ScamShield watch? | ScamShield کہاں نظر رکھے؟ |  |
 | `welcome.reload` | If WhatsApp Web or Gmail is already open, reload that tab once. | اگر WhatsApp Web یا Gmail پہلے سے کھلا ہے تو وہ ٹیب ایک بار ری لوڈ کریں۔ |  |
+| `welcome.notify` | If a scam arrives while WhatsApp Web is in a background tab, ScamShield shows a Chrome notification (that’s what the “notifications” permission is for). It never shows the message, the sender or any name, only “A new WhatsApp message looks like a scam.” You can turn it off in the ScamShield popup. | اگر WhatsApp Web پیچھے والے ٹیب میں ہو اور کوئی فراڈ پیغام آئے تو ScamShield، Chrome کی ایک اطلاع دکھاتا ہے (“notifications” کی اجازت اسی کے لیے ہے)۔ اس میں نہ پیغام ہوتا ہے، نہ بھیجنے والا، نہ کوئی نام، صرف “WhatsApp کا ایک نیا پیغام فراڈ لگتا ہے۔” آپ اسے ScamShield کے پاپ اپ میں بند کر سکتے ہیں۔ |  |
 | `welcome.finish` | Finish | مکمل کریں |  |
 | `welcome.done.h` | You’re all set. | سب تیار ہے۔ |  |
 | `welcome.done.p` | ScamShield will put a warning under any scam message it finds. | ScamShield کو جو بھی فراڈ پیغام ملے گا، وہ اس کے نیچے وارننگ لگا دے گا۔ |  |
@@ -2708,6 +2803,7 @@ Source: `apps/android/app/src/main/kotlin/com/scamshield/app/i18n/Strings.kt`
 | `onb.notifCannotWarn` | Notifications from ScamShield are blocked, so it can’t warn you. Allow them in your phone’s settings. | ScamShield کے نوٹیفکیشن بند ہیں، اس لیے یہ آپ کو خبردار نہیں کر سکتا۔ انہیں اپنے فون کی سیٹنگز میں اجازت دیں۔ |  |
 | `onb.doneTitle` | You’re all set. | سب تیار ہے۔ |  |
 | `onb.doneBody` | Copy or share a message into ScamShield to check it. The warnings you turned on work by themselves. | کوئی پیغام چیک کرنے کے لیے اسے کاپی کر کے یا شیئر کر کے ScamShield میں لائیں۔ جو وارننگز آپ نے آن کی ہیں وہ خود کام کرتی ہیں۔ |  |
+| `onb.doneBodyLite` | Copy or share a message into ScamShield to check it. | کوئی پیغام چیک کرنے کے لیے اسے کاپی کر کے یا شیئر کر کے ScamShield میں لائیں۔ |  |
 | `onb.doneLater` | You can change any of this later on the Privacy tab. | یہ سب آپ بعد میں پرائیویسی والے ٹیب میں بدل سکتے ہیں۔ |  |
 | `onb.doneCheck` | Check a message | پیغام جانچیں |  |
 | `onb.on` | On | آن |  |
@@ -2749,6 +2845,7 @@ Source: `apps/android/app/src/main/kotlin/com/scamshield/app/i18n/Strings.kt`
 | `privacy.largeHint` | Makes words and buttons bigger across ScamShield, on top of your phone’s own text size | پورے ScamShield میں الفاظ اور بٹن بڑے کر دیتا ہے، آپ کے فون کے اپنے حروف کے سائز کے اوپر |  |
 | `privacy.share` | Share masked scam reports with the community | چھپائی ہوئی فراڈ رپورٹیں سب کے ساتھ شیئر کریں |  |
 | `privacy.shareHint` | Off until you turn it on. Each report still shows you the masked copy first. Nobody sees who reported it | جب تک آپ آن نہ کریں، بند ہے۔ ہر رپورٹ پہلے آپ کو چھپائی ہوئی کاپی دکھاتی ہے۔ کسی کو پتا نہیں چلتا کہ رپورٹ کس نے کی |  |
+| `privacy.liteIncoming` | Warnings for incoming texts are in the full version (install it from a computer). | آنے والے پیغامات کی وارننگز مکمل ورژن میں ہیں (اسے کمپیوٹر سے انسٹال کریں)۔ | Lite version only (no SMS or notification access). “From a computer” because the phone blocks the full version when it is installed from a browser or a chat. |
 | `privacy.nano` | Gemini Nano on this phone | اس فون پر Gemini Nano |  |
 | `privacy.history` | Your history | آپ کے پچھلے چیک |  |
 | `privacy.deleteHistory` | Delete my history | میرے پچھلے چیک مٹا دیں |  |

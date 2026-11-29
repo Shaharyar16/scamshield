@@ -3,6 +3,7 @@
 // to a server, and no names or data-id values are stored.
 
 import { send } from "../lib/messages.ts";
+import { ChatListWatcher } from "./chatList.ts";
 import { injectPageStyles, injectUrduPageFont } from "./fonts.ts";
 import { LinkWatcher } from "./linkWatcher.ts";
 import { isPracticePage, watchSiteState } from "./siteSettings.ts";
@@ -26,6 +27,15 @@ const state = watchSiteState(SITE, (s) => {
   links.setLang(s.settings.uiLang);
   if (on && s.settings.linkCheck) links.start();
   else links.stop();
+  // Chat-list row markers (2a): separate from the open-chat checks above, and never able to break them.
+  try {
+    if (!chatList) return;
+    chatList.setLang(s.settings.uiLang);
+    if (on) chatList.start();
+    else chatList.stop();
+  } catch (e) {
+    console.warn("[ScamShield] Chat-list markers unavailable", e);
+  }
 });
 
 const controller = new WhatsAppController({
@@ -57,3 +67,20 @@ const links = new LinkWatcher({
   cloudAllowed: () => state().settings.askBeforeCloud !== true && state().cloudEnabled && navigator.onLine,
   openUrl: (href) => void window.open(href, "_blank", "noopener"),
 });
+
+// whatsapp-warning.md 2a: markers on UNREAD chat-list rows whose preview looks like a scam. Checked on this laptop only
+// (no cloud, no escalation). If WhatsApp's chat list isn't recognised it does nothing and the popup says so.
+let chatList: ChatListWatcher | null = null;
+try {
+  chatList = new ChatListWatcher({
+    doc: document,
+    check: (text) => send({ type: "preview-check", text, site: SITE }),
+    extraKeywords: () => state().extraKeywords,
+    // Same background alert as the open chat: verdict only, fixed text, the user's own off switch.
+    onAlert: (verdict) => void send({ type: "bg-alert", site: SITE, verdict, hidden: document.hidden }).catch(() => undefined),
+    onDiag: (d) => void send({ type: "list-diag", site: SITE, ...d }).catch(() => undefined),
+  });
+} catch (e) {
+  chatList = null;
+  console.warn("[ScamShield] Chat-list markers unavailable", e);
+}
