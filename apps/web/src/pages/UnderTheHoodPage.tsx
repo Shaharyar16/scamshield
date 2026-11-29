@@ -300,6 +300,9 @@ function ConfigCard() {
     ["community_enabled", String(v.communityEnabled)],
     ["cloud_model_fast", v.cloudModelFast],
     ["cloud_model_deep", v.cloudModelDeep],
+    ["scam_wave_enabled", String(v.scamWave.enabled)],
+    ["scam_wave_min_reports", String(v.scamWave.minReports)],
+    ["scam_wave_category", v.scamWave.category || "auto"],
   ];
   return (
     <section className="uth-card rc-card" aria-labelledby="c-rc">

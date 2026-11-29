@@ -2,7 +2,7 @@
 // values here with setConfig). Until the first activate, the built-in defaults below are used; they mirror
 // remoteconfig.template.json (unit-tested in remoteConfig.test.ts).
 import { useSyncExternalStore } from "react";
-import { PROMPT_VERSION } from "@scamshield/core";
+import { PROMPT_VERSION, SCAM_WAVE_DEFAULTS, type ScamWaveConfig } from "@scamshield/core";
 
 export interface AppConfig {
   /** Below this on-device confidence, ask the cloud for a second opinion automatically. */
@@ -19,6 +19,8 @@ export interface AppConfig {
   cloudModelFast: string;
   /** Cloud model for second opinions. Lite by default: the free tier's flash quota is tiny. */
   cloudModelDeep: string;
+  /** "Going around this week" banner (scam_wave_enabled / _min_reports / _category). */
+  scamWave: ScamWaveConfig;
 }
 
 export const DEFAULT_CONFIG: AppConfig = {
@@ -29,6 +31,7 @@ export const DEFAULT_CONFIG: AppConfig = {
   promptVersion: PROMPT_VERSION,
   cloudModelFast: "gemini-3.5-flash-lite",
   cloudModelDeep: "gemini-3.5-flash-lite",
+  scamWave: SCAM_WAVE_DEFAULTS,
 };
 
 let current: AppConfig = DEFAULT_CONFIG;

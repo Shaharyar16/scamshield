@@ -7,7 +7,7 @@
 //   JS SDK 12.3.0+; its fetch bypasses minimumFetchIntervalMillis).
 // PRIVACY: values only flow down. Nothing about messages, settings or verdicts is sent.
 import { useSyncExternalStore } from "react";
-import { PROMPT_VERSION } from "@scamshield/core";
+import { PROMPT_VERSION, scamWaveConfigFrom, type ScamWaveConfig } from "@scamshield/core";
 import { LITE_MODEL, safeModelName } from "./cloudFallback";
 import { setConfig, type AppConfig } from "./config";
 
@@ -20,6 +20,9 @@ export const REMOTE_KEYS = [
   "community_enabled",
   "cloud_model_fast",
   "cloud_model_deep",
+  "scam_wave_enabled",
+  "scam_wave_min_reports",
+  "scam_wave_category",
 ] as const;
 export type RemoteKey = (typeof REMOTE_KEYS)[number];
 /** Must equal the defaults in remoteconfig.template.json (unit-tested). */
@@ -31,6 +34,9 @@ export const REMOTE_DEFAULTS: Record<RemoteKey, string> = {
   community_enabled: "true",
   cloud_model_fast: LITE_MODEL,
   cloud_model_deep: LITE_MODEL,
+  scam_wave_enabled: "true",
+  scam_wave_min_reports: "3",
+  scam_wave_category: "auto",
 };
 
 export interface RemoteValues {
@@ -41,6 +47,7 @@ export interface RemoteValues {
   communityEnabled: boolean;
   cloudModelFast: string;
   cloudModelDeep: string;
+  scamWave: ScamWaveConfig;
 }
 
 function parseBool(v: string, fallback: boolean): boolean {
@@ -79,6 +86,7 @@ export function parseRemoteValues(get: (key: RemoteKey) => string): RemoteValues
     communityEnabled: parseBool(get("community_enabled"), true),
     cloudModelFast: safeModelName(get("cloud_model_fast"), LITE_MODEL),
     cloudModelDeep: safeModelName(get("cloud_model_deep"), LITE_MODEL),
+    scamWave: scamWaveConfigFrom({ enabled: get("scam_wave_enabled"), minReports: get("scam_wave_min_reports"), category: get("scam_wave_category") }),
   };
 }
 
@@ -91,6 +99,7 @@ export function toAppConfig(v: RemoteValues): AppConfig {
     promptVersion: v.promptVersion,
     cloudModelFast: v.cloudModelFast,
     cloudModelDeep: v.cloudModelDeep,
+    scamWave: v.scamWave,
   };
 }
 
