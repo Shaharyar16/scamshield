@@ -23,7 +23,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = "docs/URDU_REVIEW.md";
 
-/** @type {Array<{surface: string, file: string, kind: "ts"|"json"|"chrome"|"android", enFile?: string, load?: (mod: any) => {en: object, ur: object, notes?: Record<string,string>}}>} */
+/** @type {Array<{surface: string, file: string, kind: "ts"|"json"|"chrome"|"android"|"kotlin", enFile?: string, load?: (mod: any) => {en: object, ur: object, notes?: Record<string,string>}}>} */
 const SOURCES = [
   {
     surface: "Shared (core): verdicts, advice, warning signs",
@@ -40,7 +40,7 @@ const SOURCES = [
   // Examples for the other surfaces (uncomment / adjust the path when the file exists):
 { surface: "Web app", file: "apps/web/src/i18n/strings.ts", kind: "ts", load: (m) => ({ en: m.STRINGS.en, ur: m.STRINGS.ur, notes: m.UR_NOTES }) },
   { surface: "Chrome extension", file: "apps/extension/src/i18n/strings.ts", kind: "ts", load: (m) => ({ en: m.STRINGS.en, ur: m.STRINGS.ur, notes: m.UR_NOTES }) },
-  // { surface: "Android app", file: "apps/android/app/src/main/res/values-ur/strings.xml", enFile: "apps/android/app/src/main/res/values/strings.xml", kind: "android" },
+  { surface: "Android app", file: "apps/android/app/src/main/kotlin/com/scamshield/app/i18n/Strings.kt", kind: "kotlin" },
 ];
 
 // ---------------------------------------------------------------------------------------------
@@ -103,6 +103,23 @@ async function loadSource(src) {
     const pick = (o) => new Map(Object.entries(o).map(([k, v]) => [k, v.message ?? ""]));
     const notes = new Map(Object.entries(en).filter(([, v]) => v.description).map(([k, v]) => [k, v.description]));
     return { en: pick(en), ur: pick(ur), notes };
+  }
+  if (src.kind === "kotlin") {
+    // apps/android/.../i18n/Strings.kt: `val EN = linkedMapOf(` … `)` blocks, one `"key" to "text",` per line.
+    const text = readFileSync(abs, "utf8");
+    const block = (name) => {
+      const start = text.search(new RegExp(`val ${name}\s*=\s*linkedMapOf\(`));
+      const m = new Map();
+      if (start < 0) return m;
+      for (const line of text.slice(start).split(/?
+/).slice(1)) {
+        if (/^\s*\)/.test(line)) break;
+        const r = /^\s+"([^"]+)" to "((?:[^"\]|\.)*)",?\s*$/.exec(line);
+        if (r) m.set(r[1], JSON.parse('"' + r[2].replace(/\\$/g, "$") + '"'));
+      }
+      return m;
+    };
+    return { en: block("EN"), ur: block("UR"), notes: block("UR_NOTES") };
   }
   if (src.kind === "android") {
     const ur = readAndroidXml(abs);
