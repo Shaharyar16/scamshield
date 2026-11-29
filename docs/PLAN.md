@@ -73,4 +73,4 @@ After every task: `pnpm typecheck && pnpm test && pnpm build`, screenshots to `d
 - [x] 6f Architecture diagram (docs/architecture.svg)
 - [x] 6g Demo readiness: seeded board (52 reports), extension zip in GitHub Releases (v0.9.0), store screenshots; [x] /judges 2-minute guided tour (8efe120, hosted)
 - [x] 6h Performance: lazy Firebase, landing loads no Auth/AI/Firestore
-- [ ] 6i Loop: QA → fix → redeploy (rounds 3 and 4 done and deployed, v1.0.2 released; next: round 5)
+- [ ] 6i Loop: QA → fix → redeploy (rounds 3–6 and a privacy re-audit done and deployed, v1.0.5 released; QA6 P2s open)

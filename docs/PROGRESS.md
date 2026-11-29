@@ -3,7 +3,7 @@
 Newest entries at the bottom. One line per finished task: `YYYY-MM-DD HH:MM — task — result (commit sha)`.
 
 ## Status
-- Phase: 5 done, v1.0.4 released; Phase 6 polish loop (QA rounds 3–5 + privacy re-audit fixed)
+- Phase: 5 done, v1.0.5 released; Phase 6 polish loop (QA rounds 3–6 + privacy re-audit fixed)
 - Firebase project: `scamshield-drgth` (Firestore `(default)` in asia-south1, web app `1:329928957735:web:92d92ebce9092237c7d302`)
 - Repo: https://github.com/Shaharyar16/scamshield (public, Apache-2.0 detected)
 - Hosted URL: **https://scamshield-drgth.web.app** (live; App Check reCAPTCHA Enterprise, AI Logic enforced)
@@ -31,6 +31,7 @@ Newest entries at the bottom. One line per finished task: `YYYY-MM-DD HH:MM — 
 - **In progress:** Phase 6i loop (QA round 6: phone widths + screen reader deep pass).
 - **Next:** fix round 6, keep docs current, final pre-submission pass (README/SUBMISSION facts, links, screenshots).
 - **Risks:** Gemini free-tier quota during judging (Needs human: Blaze); Nano speed on CPU-only judge laptops (quick check + honest waiting state mitigate); demo video not yet recorded (Needs human).
+- 2026-11-29 11:50 — QA round 6 (phones + assistive tech): all 5 P1 fixed (forced-colors stamp and flag underlines in web + extension, one calm live announcement per stage, focus never lost, Urdu dir/lang). e2e 40/40. Hosted at 09f4430 (verified on-device: 42.9 s, 0 bytes). GitHub Release **v1.0.5** (latest). Session closed: dev server and MCP Chrome stopped, dev Chrome (9222) kept. HANDOFF rewritten for a fresh session.
 
 ## Decisions
 (Record every decision made without the human: what, why, alternatives.)
