@@ -1,5 +1,6 @@
 package com.scamshield.app.ui.components
 
+import com.scamshield.app.i18n.tr
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.AnnotatedString
@@ -15,7 +16,8 @@ import com.scamshield.app.ui.theme.SsType
 import com.scamshield.core.PlacedFlag
 import com.scamshield.core.RedFlag
 import com.scamshield.core.orderFlags
-import com.scamshield.core.splitMasked
+import com.scamshield.app.i18n.AppLang
+import com.scamshield.app.i18n.L
 
 /**
  * The checked message with each red flag underlined and numbered in reading order (core orderFlags). The numbers
@@ -36,7 +38,7 @@ fun FlaggedMessage(message: String, flags: List<PlacedFlag>, modifier: Modifier 
             append(" ${i + 1}")
             pop()
             bands.add(Band(bandStart, length, c.redLine, BandStyle.UNDER))
-            a11y.append(message.substring(f.start, f.end)).append(" (warning sign ${i + 1})")
+            a11y.append(tr("flag.a11y", "quote" to message.substring(f.start, f.end), "n" to (i + 1)))
             last = f.end
         }
         if (last < message.length) { append(message.substring(last)); a11y.append(message.substring(last)) }
@@ -49,27 +51,28 @@ fun placedFlags(message: String, flags: List<RedFlag>): List<PlacedFlag> = order
 
 /** Masked text with placeholders as blue chips ("Person 1"); links shown as their website name only. */
 @Composable
-fun MaskedText(masked: String, modifier: Modifier = Modifier, style: TextStyle = SsType.body, chip: androidx.compose.ui.graphics.Color? = null) {
+fun MaskedText(masked: String, modifier: Modifier = Modifier, style: TextStyle = SsType.content, chip: androidx.compose.ui.graphics.Color? = null) {
     val c = LocalScamShieldColors.current
     val chipColor = chip ?: c.cloudWash
     val bands = mutableListOf<Band>()
     val a11y = StringBuilder()
     val text: AnnotatedString = buildAnnotatedString {
-        for (p in splitMasked(masked)) {
+        for (p in L.splitMasked(masked)) {
             val ph = p.placeholder
             when {
                 ph == null -> { append(p.text); a11y.append(p.text) }
                 ph.kind == "LINK" -> {
                     val shown = p.text.removePrefix("[link: ").removeSuffix("]")
-                    append(shown); a11y.append("link to $shown")
+                    append(shown); a11y.append(tr("mask.linkA11y", "site" to shown))
                 }
                 else -> {
                     val s = length
                     pushStyle(SpanStyle(fontFamily = FiraSans, fontWeight = FontWeight.SemiBold, fontSize = 0.88.em, color = c.cloud))
-                    append(" ${ph.label} ")
+                    // Urdu: a no-break space keeps "شخص 1" in one chip at a line end.
+                    append(" ${if (AppLang.rtl) ph.label.replace(' ', '\u00A0') else ph.label} ")
                     pop()
                     bands.add(Band(s, length, chipColor, BandStyle.BOX))
-                    a11y.append("placeholder ${ph.label}, ${ph.aria}")
+                    a11y.append(tr("mask.chipA11y", "label" to ph.label, "aria" to ph.aria))
                 }
             }
         }
@@ -79,7 +82,7 @@ fun MaskedText(masked: String, modifier: Modifier = Modifier, style: TextStyle =
 
 /** The original message with every value that was masked highlighted yellow (it never left the phone). */
 @Composable
-fun PiiText(text: String, values: Collection<String>, modifier: Modifier = Modifier, style: TextStyle = SsType.body) {
+fun PiiText(text: String, values: Collection<String>, modifier: Modifier = Modifier, style: TextStyle = SsType.content) {
     val c = LocalScamShieldColors.current
     val lower = text.lowercase()
     val ranges = mutableListOf<IntRange>()

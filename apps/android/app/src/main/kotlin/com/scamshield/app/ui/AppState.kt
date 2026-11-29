@@ -1,10 +1,14 @@
 package com.scamshield.app.ui
 
+import com.scamshield.app.i18n.tr
 import com.scamshield.app.history.CheckRecord
 import com.scamshield.app.history.HistoryFilter
 
 /** The four destinations in the bottom bar. Labels are always visible. */
-enum class Tab(val label: String) { CHECK("Check"), HISTORY("History"), PRIVACY("Privacy"), MORE("More") }
+enum class Tab(private val key: String) {
+    CHECK("tab.check"), HISTORY("tab.history"), PRIVACY("tab.privacy"), MORE("tab.more");
+    val label: String get() = tr(key)
+}
 
 /** Where the user is. Share, SMS and notification taps always land on [Tab.CHECK]. */
 data class NavState(
@@ -49,4 +53,6 @@ data class PrefsUi(
     val download: NanoDownloadUi = NanoDownloadUi(),
     /** "0.1.0" */
     val appVersion: String = "",
+    /** The UI language (Phase 9.1), saved in DataStore. */
+    val lang: com.scamshield.core.UiLang = com.scamshield.core.UiLang.DEFAULT,
 )

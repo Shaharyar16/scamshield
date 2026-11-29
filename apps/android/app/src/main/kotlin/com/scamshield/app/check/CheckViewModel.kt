@@ -131,8 +131,8 @@ class CheckViewModel(app: Application) : AndroidViewModel(app) {
     private val _download = MutableStateFlow(NanoDownloadUi())
     private var downloadJob: Job? = null
 
-    val prefs: StateFlow<PrefsUi> = combine(ss.settings.largeText, ss.settings.shareReports, _download) { large, share, d ->
-        PrefsUi(largeText = large, shareReports = share, download = d, appVersion = BuildConfig.VERSION_NAME)
+    val prefs: StateFlow<PrefsUi> = combine(ss.settings.largeText, ss.settings.shareReports, _download, ss.settings.uiLang) { large, share, d, lang ->
+        PrefsUi(largeText = large, shareReports = share, download = d, appVersion = BuildConfig.VERSION_NAME, lang = lang)
     }.stateIn(viewModelScope, SharingStarted.Eagerly, PrefsUi(appVersion = BuildConfig.VERSION_NAME))
 
     fun selectTab(tab: Tab) {
@@ -233,6 +233,12 @@ class CheckViewModel(app: Application) : AndroidViewModel(app) {
     fun toggleFilters() = _historyView.update { it.copy(filtersOpen = !it.filtersOpen) }
 
     fun setLargeText(value: Boolean) { viewModelScope.launch { ss.settings.setLargeText(value) } }
+
+    /** English / اردو: applied at once (the whole UI recomposes, right to left for Urdu), then saved. */
+    fun setLanguage(lang: com.scamshield.core.UiLang) {
+        com.scamshield.app.i18n.AppLang.set(lang)
+        viewModelScope.launch { ss.settings.setUiLang(lang) }
+    }
     fun setShareReports(value: Boolean) { viewModelScope.launch { ss.settings.setShareReports(value) } }
 
     /**

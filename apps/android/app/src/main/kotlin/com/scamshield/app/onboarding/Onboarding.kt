@@ -1,5 +1,6 @@
 package com.scamshield.app.onboarding
 
+import com.scamshield.app.i18n.tr
 import com.scamshield.app.notif.NotifSettingUi
 import com.scamshield.app.sms.SmsSettingUi
 import kotlinx.coroutines.CoroutineScope
@@ -140,57 +141,57 @@ fun notifPermState(n: NotifSettingUi): NotifPermState = when {
 
 /** Plain copy, same voice as the extension's welcome tab ("laptop" -> "phone"). */
 object OnbCopy {
-    const val SKIP = "Skip for now"
-    const val BACK = "Back"
-    const val NEXT = "Next"
-    const val NOT_NOW = "Not now"
-    fun stepOf(n: Int) = "Step $n of $ONB_STEP_COUNT"
+    val SKIP: String get() = tr("onb.skip")
+    val BACK: String get() = tr("onb.back")
+    val NEXT: String get() = tr("onb.next")
+    val NOT_NOW: String get() = tr("onb.notNow")
+    fun stepOf(n: Int) = tr("onb.stepOf", "n" to n, "total" to ONB_STEP_COUNT)
 
-    const val WHAT_TITLE = "ScamShield checks your messages for scams, on this phone first."
-    const val EXAMPLE = "Example"
+    val WHAT_TITLE: String get() = tr("onb.whatTitle")
+    val EXAMPLE: String get() = tr("onb.example")
     const val SAMPLE = "Congratulations! Your number has won Rs 50,000 in the BISP lucky draw. Send your CNIC number and the 6-digit code we just sent you before 6 PM today to claim it."
-    const val WHAT_1 = "Checks messages on this phone"
-    const val WHAT_1_BODY = "Gemini Nano looks at each message right here, on phones that can run it."
-    const val WHAT_2 = "Hides names and numbers first"
-    const val WHAT_2_BODY = "On phones without Gemini Nano, ScamShield hides names and numbers on the phone before asking Gemini in the cloud."
-    const val WHAT_3 = "You stay in control"
-    const val WHAT_3_BODY = "You choose what ScamShield may check, and you can see the masked copy before anything is sent."
+    val WHAT_1: String get() = tr("onb.what1")
+    val WHAT_1_BODY: String get() = tr("onb.what1Body")
+    val WHAT_2: String get() = tr("onb.what2")
+    val WHAT_2_BODY: String get() = tr("onb.what2Body")
+    val WHAT_3: String get() = tr("onb.what3")
+    val WHAT_3_BODY: String get() = tr("onb.what3Body")
 
-    const val NANO_READY_TITLE = "Checks run on this phone"
-    const val NANO_READY = "Gemini Nano is ready. Messages are checked on this phone and nothing is sent."
-    const val NANO_GET_TITLE = "Getting your private checker ready"
-    const val NANO_DOWNLOADABLE = "Your phone needs to download Gemini Nano once so messages can be checked on this phone."
-    const val NANO_DOWNLOAD = "Download Gemini Nano"
-    const val NANO_DOWNLOAD_HINT = "It’s a large download from Google. Wi-Fi is best."
-    const val NANO_DOWNLOADING = "Your phone is downloading Gemini Nano. This happens once. You can carry on: it finishes in the background."
-    const val NANO_FAILED = "The download stopped. Check your internet connection, then try again."
-    const val NANO_TRY_AGAIN = "Try again"
-    const val NANO_UNTIL = "Until it finishes, ScamShield hides names and numbers on this phone before asking Gemini in the cloud."
-    const val NANO_NO_TITLE = "This phone can’t run Gemini Nano"
-    const val NANO_NO = "ScamShield masks names and numbers on the phone first, then asks Gemini in the cloud — only when you say so."
-    const val NANO_CHECKING = "Checking this phone…"
+    val NANO_READY_TITLE: String get() = tr("onb.nanoReadyTitle")
+    val NANO_READY: String get() = tr("onb.nanoReady")
+    val NANO_GET_TITLE: String get() = tr("onb.nanoGetTitle")
+    val NANO_DOWNLOADABLE: String get() = tr("onb.nanoDownloadable")
+    val NANO_DOWNLOAD: String get() = tr("onb.nanoDownload")
+    val NANO_DOWNLOAD_HINT: String get() = tr("onb.nanoDownloadHint")
+    val NANO_DOWNLOADING: String get() = tr("onb.nanoDownloading")
+    val NANO_FAILED: String get() = tr("onb.nanoFailed")
+    val NANO_TRY_AGAIN: String get() = tr("onb.nanoTryAgain")
+    val NANO_UNTIL: String get() = tr("onb.nanoUntil")
+    val NANO_NO_TITLE: String get() = tr("onb.nanoNoTitle")
+    val NANO_NO: String get() = tr("onb.nanoNo")
+    val NANO_CHECKING: String get() = tr("onb.nanoChecking")
 
-    const val SMS_TITLE = "Warn me about scam text messages"
-    const val SMS_BODY = "ScamShield gives each new text message a quick check on this phone and warns you if it looks like a scam. Messages are never sent."
-    const val SMS_NEXT = "Your phone will ask you to allow two things: reading new text messages and showing warnings."
-    const val SMS_ALLOW = "Turn on text message warnings"
-    const val SMS_ON = "Text message warnings are on."
-    const val SMS_DENIED = "ScamShield can’t check your text messages without these permissions. You can allow them in your phone’s settings."
-    const val SMS_OPEN_SETTINGS = "Open phone settings"
+    val SMS_TITLE: String get() = tr("onb.smsTitle")
+    val SMS_BODY: String get() = tr("onb.smsBody")
+    val SMS_NEXT: String get() = tr("onb.smsNext")
+    val SMS_ALLOW: String get() = tr("onb.smsAllow")
+    val SMS_ON: String get() = tr("onb.smsOn")
+    val SMS_DENIED: String get() = tr("onb.smsDenied")
+    val SMS_OPEN_SETTINGS: String get() = tr("onb.smsOpenSettings")
 
-    const val NOTIF_TITLE = "Check WhatsApp and other message notifications"
-    const val NOTIF_NEXT = "Your phone will open “Notification access” next. Turn on ScamShield there, then come back."
-    const val NOTIF_ALLOW = "Open notification access"
+    val NOTIF_TITLE: String get() = tr("onb.notifTitle")
+    val NOTIF_NEXT: String get() = tr("onb.notifNext")
+    val NOTIF_ALLOW: String get() = tr("onb.notifAllow")
     /** 7e says "turn this switch off"; onboarding has no switch, so it points to the Privacy tab. */
-    const val NOTIF_OFF = "turn it off on the Privacy tab. You can also remove ScamShield from “Notification access” at any time."
-    const val NOTIF_ON = "Message notification checks are on."
-    const val NOTIF_MISSING = "Notification access is still off for ScamShield, so it can’t check your message notifications yet."
-    const val NOTIF_CANNOT_WARN = "Notifications from ScamShield are blocked, so it can’t warn you. Allow them in your phone’s settings."
+    val NOTIF_OFF: String get() = tr("onb.notifOff")
+    val NOTIF_ON: String get() = tr("onb.notifOn")
+    val NOTIF_MISSING: String get() = tr("onb.notifMissing")
+    val NOTIF_CANNOT_WARN: String get() = tr("onb.notifCannotWarn")
 
-    const val DONE_TITLE = "You’re all set."
-    const val DONE_BODY = "Copy or share a message into ScamShield to check it. The warnings you turned on work by themselves."
-    const val DONE_LATER = "You can change any of this later on the Privacy tab."
-    const val DONE_CHECK = "Check a message"
-    const val ON = "On"
-    const val OFF = "Off"
+    val DONE_TITLE: String get() = tr("onb.doneTitle")
+    val DONE_BODY: String get() = tr("onb.doneBody")
+    val DONE_LATER: String get() = tr("onb.doneLater")
+    val DONE_CHECK: String get() = tr("onb.doneCheck")
+    val ON: String get() = tr("onb.on")
+    val OFF: String get() = tr("onb.off")
 }

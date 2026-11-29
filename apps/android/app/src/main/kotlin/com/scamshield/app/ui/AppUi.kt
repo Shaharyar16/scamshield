@@ -1,5 +1,6 @@
 package com.scamshield.app.ui
 
+import com.scamshield.app.i18n.tr
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -179,6 +180,8 @@ interface CheckActions {
     fun onRefreshNano() {}
     // "Try it with a sample scam" (7g2): from Check, Under the hood, and onboarding's last step (which also finishes it)
     fun onTrySample() {}
+    // UI language (9.1): Privacy and onboarding step 1
+    fun onLanguage(lang: com.scamshield.core.UiLang) {}
     fun onOnbTrySample() {}
 }
 
@@ -285,11 +288,11 @@ fun TopBar(nano: NanoStatus) {
         ) {
             SealMark()
             when (nano) {
-                NanoStatus.AVAILABLE -> Tag("Gemini Nano ready", TagKind.LOCAL, icon = SsIcons.Phone)
+                NanoStatus.AVAILABLE -> Tag(tr("tag.nanoReady"), TagKind.LOCAL, icon = SsIcons.Phone)
                 // Short labels so the tag fits beside the mark on a phone; the empty state explains in full.
-                NanoStatus.DOWNLOADING -> Tag("Nano downloading", TagKind.NEUTRAL)
-                NanoStatus.DOWNLOADABLE -> Tag("Nano not downloaded", TagKind.NEUTRAL)
-                NanoStatus.UNAVAILABLE -> Tag("No Gemini Nano", TagKind.NEUTRAL, modifier = Modifier.semantics { contentDescription = "Gemini Nano is not on this phone" })
+                NanoStatus.DOWNLOADING -> Tag(tr("tag.nanoDownloading"), TagKind.NEUTRAL)
+                NanoStatus.DOWNLOADABLE -> Tag(tr("tag.nanoNotDownloaded"), TagKind.NEUTRAL)
+                NanoStatus.UNAVAILABLE -> Tag(tr("tag.noNano"), TagKind.NEUTRAL, modifier = Modifier.semantics { contentDescription = tr("tag.noNanoA11y") })
                 NanoStatus.CHECKING -> Unit
             }
         }
@@ -387,7 +390,7 @@ fun ConsentSheet(req: ConsentRequest, hidden: List<String>, actions: CheckAction
                                 .padding(horizontal = 16.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Text(if (on) "$w is hidden" else "Hide $w", style = SsType.label, color = if (on) c.cloud else c.ink)
+                            Text(if (on) tr("consent.hidden", "word" to w) else tr("consent.hide", "word" to w), style = SsType.label, color = if (on) c.cloud else c.ink)
                         }
                     }
                 }
@@ -440,7 +443,7 @@ fun SsSwitch(checked: Boolean) {
     val c = LocalScamShieldColors.current
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
-            if (checked) "On" else "Off", style = SsType.label, color = if (checked) c.ink else c.ink2,
+            if (checked) tr("switch.on") else tr("switch.off"), style = SsType.label, color = if (checked) c.ink else c.ink2,
             modifier = Modifier.semantics { hideFromAccessibility() },
         )
         Switch(
@@ -479,9 +482,9 @@ fun SmsSettingRow(sms: SmsSettingUi, actions: CheckActions, modifier: Modifier =
             SsSwitch(sms.on)
         }
         if (sms.on && sms.checkedToday > 0) {
-            val warned = if (sms.warnedToday == 1) "1 warning" else "${sms.warnedToday} warnings"
-            val checked = if (sms.checkedToday == 1) "1 text message" else "${sms.checkedToday} text messages"
-            Text("Today: $checked checked on this phone, $warned.", style = SsType.meta, color = c.ink2)
+            val warned = if (sms.warnedToday == 1) tr("sms.warnedOne") else tr("sms.warnedMany", "n" to sms.warnedToday)
+            val checked = if (sms.checkedToday == 1) tr("sms.checkedOne") else tr("sms.checkedMany", "n" to sms.checkedToday)
+            Text(tr("sms.today", "checked" to checked, "warned" to warned), style = SsType.meta, color = c.ink2)
         }
         if (sms.explaining) {
             Notice(Copy.SMS_EXPLAIN_TITLE, tone = NoticeTone.PLAIN, body = Copy.SMS_EXPLAIN, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
@@ -524,9 +527,9 @@ fun NotifSettingRow(n: NotifSettingUi, actions: CheckActions, modifier: Modifier
             SsSwitch(n.on)
         }
         if (n.on && n.checkedToday > 0) {
-            val warned = if (n.warnedToday == 1) "1 warning" else "${n.warnedToday} warnings"
-            val checked = if (n.checkedToday == 1) "1 message" else "${n.checkedToday} messages"
-            Text("Today: $checked checked on this phone, $warned.", style = SsType.meta, color = c.ink2)
+            val warned = if (n.warnedToday == 1) tr("sms.warnedOne") else tr("sms.warnedMany", "n" to n.warnedToday)
+            val checked = if (n.checkedToday == 1) tr("notif.checkedOne") else tr("notif.checkedMany", "n" to n.checkedToday)
+            Text(tr("sms.today", "checked" to checked, "warned" to warned), style = SsType.meta, color = c.ink2)
         }
         val live = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
         when {

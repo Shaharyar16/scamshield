@@ -22,6 +22,11 @@ import com.scamshield.core.ModelAdapters
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import com.scamshield.app.i18n.AppLang
+import com.scamshield.core.UiLang
 
 class ScamShieldApp : Application() {
     /** Process-wide work that must outlive a screen (family alert writes from the SMS receiver, Remote Config). */
@@ -63,5 +68,9 @@ class ScamShieldApp : Application() {
         // google-services.json is applied by the plugin; FirebaseInitProvider usually initialises the default app already.
         val app = FirebaseApp.initializeApp(this) ?: FirebaseApp.getInstance()
         AppCheckSetup.install(this, app)
+        // UI language (Phase 9.1): read once before the first frame or notification, so neither flashes English, then
+        // follow later changes (the switch also sets it directly, for an instant switch).
+        AppLang.set(runCatching { runBlocking { settings.uiLang.first() } }.getOrDefault(UiLang.DEFAULT))
+        appScope.launch { settings.uiLang.collect { AppLang.set(it) } }
     }
 }

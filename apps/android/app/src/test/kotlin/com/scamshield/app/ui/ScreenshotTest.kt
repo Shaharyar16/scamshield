@@ -193,6 +193,50 @@ class ScreenshotTest {
         shot("screenshot-nano-result", s, screenshot = ScreenshotUiState(ShotPhase.RESULT, result = result), thumbnail = receipt())
     }
 
+    // ---- Urdu mode (Phase 9.1): right to left, Noto Nastaliq Urdu, core's Urdu verdict texts ----
+
+    private fun <T> inUrdu(block: () -> T): T {
+        com.scamshield.app.i18n.AppLang.set(com.scamshield.core.UiLang.UR)
+        try { return block() } finally { com.scamshield.app.i18n.AppLang.set(com.scamshield.core.UiLang.EN) }
+    }
+
+    private fun shotApp(name: String, content: @androidx.compose.runtime.Composable () -> Unit) {
+        dir.mkdirs()
+        compose.setContent { ScamShieldTheme { content() } }
+        compose.waitForIdle()
+        compose.onRoot().captureRoboImage(File(dir, "$name.png").path)
+    }
+
+    @Test fun urduCheckScam() = inUrdu {
+        val s = drive(nano = NanoStatus.AVAILABLE) { c -> c.go(fx("s01").text); advanceUntilIdle() }
+        assertEquals(Verdict.SCAM, s.result!!.verdict)
+        shot("urdu-check-scam", s.latency(2_140))
+    }
+
+    @Test fun urduConsent() = inUrdu {
+        val s = drive(ask = true) { c -> c.go(fx("s04").text); advanceUntilIdle(); c.askCloud() }
+        check(s.consent != null)
+        shot("urdu-consent", s)
+    }
+
+    @Test fun urduPrivacy() = inUrdu {
+        val s = drive(ask = true)
+        val prefs = PrefsUi(lang = com.scamshield.core.UiLang.UR)
+        shotApp("urdu-privacy") {
+            CheckApp(s, object : CheckActions {}, fixedNow = 5_000, nav = NavState(tab = Tab.PRIVACY), prefs = prefs, history = HistoryUi())
+        }
+    }
+
+    @Test fun urduOnboarding1() = inUrdu {
+        val s = drive(ask = true)
+        shotApp("urdu-onboarding-1") {
+            CheckApp(
+                s, object : CheckActions {}, fixedNow = 5_000, prefs = PrefsUi(lang = com.scamshield.core.UiLang.UR),
+                onboarding = com.scamshield.app.onboarding.OnboardingUi(loaded = true, visible = true),
+            )
+        }
+    }
+
     @Test fun cloudLimit() {
         val spy = SpyAdapters(available = false).apply {
             hybrid = { throw RuntimeException("[429] Quota exceeded: GenerateRequestsPerDayPerProjectPerModel-FreeTier") }

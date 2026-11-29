@@ -1,5 +1,7 @@
 package com.scamshield.app.sample
 
+import com.scamshield.app.i18n.tr
+
 // "Try it with a sample scam" (7g2): for people (and judges) without a second phone to send a scam text from.
 // An invented scam goes through the SAME steps as a real incoming text (stage-0 triage, pending store, History row,
 // the real "Scam warnings" notification, the full check when it is opened). The only differences: it is labelled
@@ -26,19 +28,19 @@ val SAMPLE_SCAMS: List<SampleScam> = listOf(
 )
 
 object SampleCopy {
-    const val BUTTON = "Try it with a sample scam"
-    const val HELPER = "Sends an invented message through the same steps as a real text, so you can see the warning."
+    val BUTTON: String get() = tr("sample.button")
+    val HELPER: String get() = tr("sample.helper")
     /** Sub-text of the private and the public (lock-screen) notification. */
-    const val LABEL = "Sample message"
+    val LABEL: String get() = tr("sample.label")
     /** Title prefix of both notification versions. */
-    const val TITLE_PREFIX = "Sample: "
+    val TITLE_PREFIX: String get() = tr("sample.titlePrefix")
     /** Banner on the opened check (and the explain screen). */
-    const val BANNER = "Sample message — not a real text"
-    const val BANNER_BODY = "ScamShield made this message up to show you how a warning works. Nobody sent it to you."
+    val BANNER: String get() = tr("sample.banner")
+    val BANNER_BODY: String get() = tr("sample.bannerBody")
     /** The one-line reason shown while Android asks for the notification permission (Android 13+). */
-    const val PERMISSION_REASON = "To show you the sample warning, ScamShield needs to send notifications."
+    val PERMISSION_REASON: String get() = tr("sample.permissionReason")
     /** After the warning was posted. */
-    const val SENT = "A sample warning is in your notifications. Open it to see the full check."
+    val SENT: String get() = tr("sample.sent")
 }
 
 /** Where the next sample index is kept (SharedPreferences in the app, a field in tests). */

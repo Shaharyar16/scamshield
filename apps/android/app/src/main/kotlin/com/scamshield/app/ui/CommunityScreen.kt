@@ -1,5 +1,6 @@
 package com.scamshield.app.ui
 
+import com.scamshield.app.i18n.tr
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -63,6 +64,9 @@ import com.scamshield.app.ui.theme.Bitter
 import com.scamshield.app.ui.theme.LocalScamShieldColors
 import com.scamshield.app.ui.theme.SsType
 import com.scamshield.core.truncateMasked
+import com.scamshield.app.i18n.L
+import com.scamshield.app.i18n.ltr
+import com.scamshield.app.ui.theme.inUiLang
 
 // "Scams this week" (07-community.html, the 375px layout: one block per scam, then "Where they arrive" and
 // "Got one we haven't seen?"). Masked reports only; placeholders show as chips.
@@ -73,11 +77,11 @@ fun CommunityScreen(b: BoardUi, nano: NanoStatus, actions: CheckActions) {
     Column(Modifier.fillMaxSize().safeDrawingPadding()) {
         TopBar(nano)
         LazyColumn(
-            Modifier.fillMaxSize().semantics { if (b.phase == BoardPhase.LOADING) contentDescription = "Loading the scams board" },
+            Modifier.fillMaxSize().semantics { if (b.phase == BoardPhase.LOADING) contentDescription = tr("board.loadingA11y") },
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            item { QuietButton("Back to More", onClick = actions::onCloseCommunity, icon = SsIcons.Back) }
+            item { QuietButton(tr("nav.backToMore"), onClick = actions::onCloseCommunity, icon = SsIcons.Back) }
             item { PageTitle(BoardCopy.TITLE, BoardCopy.SUB) }
             when (b.phase) {
                 BoardPhase.OFF -> item { StateBlock(BoardCopy.OFF, BoardCopy.CHECK_A_MESSAGE) { actions.onTab(Tab.CHECK) } }
@@ -90,13 +94,13 @@ fun CommunityScreen(b: BoardUi, nano: NanoStatus, actions: CheckActions) {
                         Notice(BoardCopy.OFFLINE_STALE, tone = NoticeTone.AMBER, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
                     }
                     if (b.reports.isNotEmpty()) item {
-                        ChipGroup("Show", BoardFilter.entries.map { it to it.label }, b.filter, actions::onCommunityFilter)
+                        ChipGroup(tr("board.show"), BoardFilter.entries.map { it to it.label }, b.filter, actions::onCommunityFilter)
                     }
                     when {
                         b.reports.isEmpty() -> item { StateBlock(BoardCopy.EMPTY, BoardCopy.REPORT_A_SCAM, actions::onCommunityReport) }
                         sum.rows.isEmpty() -> item { StateBlock(BoardCopy.filterEmpty(b.filter), BoardCopy.SHOW_ALL) { actions.onCommunityFilter(BoardFilter.ALL) } }
                         else -> {
-                            item { Text("Reported in the last 7 days", style = SsType.h2, color = c.ink, modifier = Modifier.semantics { heading() }) }
+                            item { Text(tr("board.reported7"), style = SsType.h2, color = c.ink, modifier = Modifier.semantics { heading() }) }
                             items(sum.rows, key = { it.category.wire }) { ScamBlock(it) }
                             if (b.seedCount > 0) item { Text(BoardCopy.seedNote(b.seedCount), style = SsType.meta, color = c.ink3) }
                             if (sum.sites.isNotEmpty()) item { WhereCard(sum.sites) }
@@ -135,7 +139,7 @@ private fun SkeletonRow() {
 @Composable
 private fun ScamBlock(r: CommunityRow) {
     val c = LocalScamShieldColors.current
-    val label = COMMUNITY_LABEL.getValue(r.category)
+    val label = L.communityLabel(r.category)
     val example = truncateMasked(r.example, 160).text
     val trendColor = when (r.trend) {
         Trend.UP, Trend.NEW -> c.red
@@ -143,18 +147,18 @@ private fun ScamBlock(r: CommunityRow) {
         Trend.SAME -> c.ink3
     }
     Card {
-        Text(label.title, style = SsType.h3.copy(fontFamily = Bitter, fontWeight = FontWeight.Bold, fontSize = 19.sp, lineHeight = 25.sp), color = c.ink,
+        Text(label.title, style = SsType.h3.copy(fontFamily = Bitter, fontWeight = FontWeight.Bold, fontSize = 19.sp, lineHeight = 25.sp).inUiLang(), color = c.ink,
             modifier = Modifier.semantics { heading() })
         Text(label.subtitle, style = SsType.meta, color = c.ink2)
         VSpace(10.dp)
         Box(Modifier.fillMaxWidth().background(c.paper, RoundedCornerShape(10.dp)).padding(12.dp)) {
-            MaskedText("“$example”", style = SsType.body, chip = c.surface)
+            MaskedText("“$example”", style = SsType.content, chip = c.surface)
         }
         VSpace(12.dp)
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}) {
-                Text("${r.thisWeek}", style = SsType.stat, color = c.ink)
-                Text(BoardCopy.reportsLine(r.thisWeek, r.trendText), style = SsType.meta, color = if (r.trend == Trend.SAME) c.ink2 else trendColor)
+                Text("${r.thisWeek}", style = SsType.Latin.stat, color = c.ink)
+                Text(BoardCopy.reportsLine(r.thisWeek, BoardCopy.trendWords(r.trend, r.thisWeek, r.lastWeek)), style = SsType.meta, color = if (r.trend == Trend.SAME) c.ink2 else trendColor)
             }
             Sparkline(r.daily, trendColor)
         }
@@ -164,7 +168,7 @@ private fun ScamBlock(r: CommunityRow) {
 /** 7 daily buckets, oldest left. Same geometry as the web (96 x 30, 2 px padding), drawn on a Canvas. */
 @Composable
 private fun Sparkline(daily: List<Int>, color: androidx.compose.ui.graphics.Color) {
-    val words = "Reports per day this week: " + daily.joinToString(", ")
+    val words = tr("board.sparkA11y", "list" to daily.joinToString(", "))
     Canvas(Modifier.width(96.dp).height(30.dp).semantics { contentDescription = words; role = Role.Image }) {
         if (daily.isEmpty()) return@Canvas
         val pad = 2.dp.toPx()
@@ -185,11 +189,11 @@ private fun WhereCard(sites: List<SiteShare>) {
         Text(BoardCopy.WHERE, style = SsType.h3, color = c.ink, modifier = Modifier.semantics { heading() })
         VSpace(10.dp)
         for (s in sites) {
-            val name = SITE_LABEL.getValue(s.site)
-            Column(Modifier.fillMaxWidth().padding(vertical = 6.dp).semantics(mergeDescendants = true) { contentDescription = "$name, ${s.percent} percent, ${s.count} reports" }) {
+            val name = L.siteLabel(s.site)
+            Column(Modifier.fillMaxWidth().padding(vertical = 6.dp).semantics(mergeDescendants = true) { contentDescription = tr("board.siteA11y", "name" to name, "percent" to s.percent, "count" to s.count) }) {
                 Row(Modifier.fillMaxWidth()) {
                     Text(name, style = SsType.label, color = c.ink, modifier = Modifier.weight(1f))
-                    Text("${s.percent}%", style = SsType.label, color = c.ink)
+                    Text(ltr("${s.percent}%"), style = SsType.label, color = c.ink)
                 }
                 VSpace(4.dp)
                 Box(Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp)).background(c.sunk)) {

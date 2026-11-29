@@ -1,0 +1,7175 @@
+{
+ "langs": [
+  "en",
+  "ur"
+ ],
+ "coreStrings": {
+  "en": {
+   "CATEGORY_LABEL.fake_prize": "Fake prize message",
+   "CATEGORY_LABEL.account_blocked": "Fake “account blocked” message",
+   "CATEGORY_LABEL.family_emergency": "“Family emergency” money request",
+   "CATEGORY_LABEL.courier_fee": "Fake courier or customs fee",
+   "CATEGORY_LABEL.fake_job": "Fake job offer",
+   "CATEGORY_LABEL.fake_payment": "Fake payment proof",
+   "CATEGORY_LABEL.investment": "Too-good-to-be-true investment",
+   "CATEGORY_LABEL.phishing_link": "Link to a fake website",
+   "CATEGORY_LABEL.other": "Warning signs found",
+   "CATEGORY_LABEL.none": "Ordinary message",
+   "VERDICT_STAMP.scam": "Scam",
+   "VERDICT_STAMP.suspicious": "Check first",
+   "VERDICT_STAMP.safe": "Looks safe",
+   "STAMP_SMALL.scam_very_likely": "Very likely",
+   "STAMP_SMALL.scam_likely": "Likely",
+   "STAMP_SMALL.suspicious": "Some warning signs",
+   "STAMP_SMALL.safe": "No warning signs",
+   "CONFIDENCE.very_sure": "Very sure",
+   "CONFIDENCE.fairly_sure": "Fairly sure",
+   "CONFIDENCE.not_sure": "Not sure",
+   "DEFAULT_NEXT_STEP.scam": "Delete it and don’t reply. If you’re worried, contact the company or person yourself on a number you already trust.",
+   "DEFAULT_NEXT_STEP.suspicious": "Don’t send money or codes yet. Check with the person or company yourself, on a number you already trust.",
+   "NEXT_STEP_BY_CATEGORY.family_emergency": "Call them on the number you already have. Ask something only they would know.",
+   "NEXT_STEP_BY_CATEGORY.fake_prize": "Delete it. A real prize or payment never asks you for a fee, a code or your CNIC by message.",
+   "NEXT_STEP_BY_CATEGORY.account_blocked": "Delete it. If you’re worried, open your wallet or bank app yourself, or call the helpline printed on your card.",
+   "NEXT_STEP_BY_CATEGORY.courier_fee": "Delete it. Track the parcel yourself on the courier’s own app or website.",
+   "NEXT_STEP_BY_CATEGORY.fake_job": "Don’t pay any fee. Real employers don’t charge you to start work.",
+   "NEXT_STEP_BY_CATEGORY.fake_payment": "Open your own wallet or bank app and check your balance. A screenshot is never proof of payment.",
+   "NEXT_STEP_BY_CATEGORY.investment": "Don’t send money. A promise of guaranteed profit is a classic scam sign.",
+   "NEXT_STEP_BY_CATEGORY.phishing_link": "Don’t open the link. If you need the website, type its address yourself.",
+   "SIGNAL_LABEL.credential_ask": "Asks for a code, PIN or password.",
+   "SIGNAL_LABEL.cnic_ask": "Asks for your CNIC or ID card number.",
+   "SIGNAL_LABEL.details_ask": "Asks for your bank, card or account details.",
+   "SIGNAL_LABEL.prize": "Says you won a prize or were approved for money.",
+   "SIGNAL_LABEL.threat_block": "Threatens to block or close your account.",
+   "SIGNAL_LABEL.urgency": "Rushes you to act right now.",
+   "SIGNAL_LABEL.money_request": "Asks you to send money.",
+   "SIGNAL_LABEL.money_to_number": "Asks you to send money to a number or account.",
+   "SIGNAL_LABEL.money_need": "Says they urgently need money.",
+   "SIGNAL_LABEL.new_number": "Says this is a new number or a friend’s phone.",
+   "SIGNAL_LABEL.dont_call": "Tells you not to call.",
+   "SIGNAL_LABEL.fee_to_release": "Asks for a fee to release a parcel.",
+   "SIGNAL_LABEL.job_easy_money": "Offers easy money for simple work.",
+   "SIGNAL_LABEL.upfront_fee": "Asks for a fee before you get anything.",
+   "SIGNAL_LABEL.fake_payment": "Points to a screenshot as proof of payment.",
+   "SIGNAL_LABEL.payment_claim": "Says they already paid you.",
+   "SIGNAL_LABEL.loan_offer": "Says a loan is approved, usually before asking for a fee.",
+   "SIGNAL_LABEL.stranger_friendly": "A stranger being unusually friendly.",
+   "SIGNAL_LABEL.account_alert": "Warns about unusual activity on your account.",
+   "SIGNAL_LABEL.reassurance": "Reports money that already moved and asks for nothing.",
+   "SIGNAL_LABEL.too_good": "Sounds too good to be true.",
+   "SIGNAL_LABEL.investment": "Promises guaranteed or very high profit.",
+   "SIGNAL_LABEL.scarcity": "Says there are only a few places left.",
+   "SIGNAL_LABEL.impersonate_official": "Uses the name of a government body, bank or helpline.",
+   "SIGNAL_LABEL.verify_update": "Asks you to verify or update your details.",
+   "SIGNAL_LABEL.unknown_contact": "Comes from someone you don’t know.",
+   "SIGNAL_LABEL.has_link": "Contains a link.",
+   "SIGNAL_LABEL.short_link": "Uses a short link that hides where it goes.",
+   "SIGNAL_LABEL.suspicious_domain": "The link ends in an address often used by scam sites.",
+   "SIGNAL_LABEL.lookalike_domain": "The link copies a real name with extra words or numbers.",
+   "SIGNAL_LABEL.safety_notice": "Reads like a genuine “never share your code” notice.",
+   "SIGNAL_TEMPLATE.keyword": "Contains “{word}”, a word seen in recent scams.",
+   "SIGNAL_TEMPLATE.fallback": "Has a warning sign.",
+   "LANGUAGE_LABEL.en": "English",
+   "LANGUAGE_LABEL.roman_urdu": "Roman Urdu",
+   "LANGUAGE_LABEL.urdu": "Urdu",
+   "LANGUAGE_LABEL.other": "Other",
+   "SITE_LABEL.whatsapp": "WhatsApp",
+   "SITE_LABEL.sms": "SMS",
+   "SITE_LABEL.gmail": "Email",
+   "SITE_LABEL.web": "Websites",
+   "SITE_LABEL.other": "Other",
+   "COMMUNITY_LABEL.fake_prize.title": "Fake prize draw",
+   "COMMUNITY_LABEL.fake_prize.subtitle": "Asks for CNIC and a code",
+   "COMMUNITY_LABEL.account_blocked.title": "Account blocked",
+   "COMMUNITY_LABEL.account_blocked.subtitle": "Fake link, asks for PIN",
+   "COMMUNITY_LABEL.family_emergency.title": "Family emergency",
+   "COMMUNITY_LABEL.family_emergency.subtitle": "New number, urgent money",
+   "COMMUNITY_LABEL.courier_fee.title": "Courier fee",
+   "COMMUNITY_LABEL.courier_fee.subtitle": "Pay to release a parcel",
+   "COMMUNITY_LABEL.fake_job.title": "Fake job offer",
+   "COMMUNITY_LABEL.fake_job.subtitle": "Asks for a joining fee",
+   "COMMUNITY_LABEL.fake_payment.title": "Fake payment proof",
+   "COMMUNITY_LABEL.fake_payment.subtitle": "A screenshot instead of money",
+   "COMMUNITY_LABEL.investment.title": "Too-good investment",
+   "COMMUNITY_LABEL.investment.subtitle": "Promises guaranteed profit",
+   "COMMUNITY_LABEL.phishing_link.title": "Fake login link",
+   "COMMUNITY_LABEL.phishing_link.subtitle": "Steals passwords and card details",
+   "COMMUNITY_LABEL.other.title": "Other scams",
+   "COMMUNITY_LABEL.other.subtitle": "Doesn’t fit a known pattern",
+   "SCREENSHOT_AREA_LABEL.amount": "Amount",
+   "SCREENSHOT_AREA_LABEL.time": "Time",
+   "SCREENSHOT_AREA_LABEL.date": "Date",
+   "SCREENSHOT_AREA_LABEL.name": "Name",
+   "SCREENSHOT_AREA_LABEL.reference": "Reference",
+   "SCREENSHOT_AREA_LABEL.status_bar": "Phone clock",
+   "SCREENSHOT_AREA_LABEL.logo": "Logo",
+   "SCREENSHOT_AREA_LABEL.layout": "Layout",
+   "SCREENSHOT_AREA_LABEL.other": "Other",
+   "SCREENSHOT_STAMP.big": "Check first",
+   "SCREENSHOT_STAMP.looks_edited": "Looks edited",
+   "SCREENSHOT_STAMP.cant_confirm": "Can’t confirm",
+   "SCREENSHOT_STAMP.no_edits": "No edits found",
+   "LATENCY.under": "under 0.1 s",
+   "LATENCY.seconds": "{s} s",
+   "LATENCY.in": "in {t}",
+   "PLACEHOLDER_KIND.PERSON": "Person",
+   "PLACEHOLDER_KIND.PHONE": "Phone",
+   "PLACEHOLDER_KIND.ACCOUNT": "Account",
+   "PLACEHOLDER_KIND.CNIC": "CNIC",
+   "PLACEHOLDER_KIND.CARD": "Card",
+   "PLACEHOLDER_KIND.EMAIL": "Email",
+   "PLACEHOLDER_KIND.IBAN": "IBAN",
+   "PLACEHOLDER_KIND.HIDDEN": "Hidden word",
+   "PLACEHOLDER_KIND.LINK": "Link",
+   "PLACEHOLDER_ARIA.PERSON": "hidden name",
+   "PLACEHOLDER_ARIA.HIDDEN": "hidden word",
+   "PLACEHOLDER_ARIA.PHONE": "hidden phone number",
+   "PLACEHOLDER_ARIA.ACCOUNT": "hidden account number",
+   "PLACEHOLDER_ARIA.CNIC": "hidden CNIC number",
+   "PLACEHOLDER_ARIA.CARD": "hidden card number",
+   "PLACEHOLDER_ARIA.EMAIL": "hidden email address",
+   "PLACEHOLDER_ARIA.IBAN": "hidden bank account (IBAN)",
+   "PLACEHOLDER_ARIA.LINK": "link, website name only",
+   "PLACEHOLDER_ARIA.fallback": "hidden detail",
+   "CATEGORY_PHRASE.fake_prize": "a fake prize message",
+   "CATEGORY_PHRASE.account_blocked": "a fake “account blocked” message",
+   "CATEGORY_PHRASE.family_emergency": "a fake family emergency message",
+   "CATEGORY_PHRASE.courier_fee": "a fake courier fee message",
+   "CATEGORY_PHRASE.fake_job": "a fake job offer",
+   "CATEGORY_PHRASE.fake_payment": "a fake payment screenshot",
+   "CATEGORY_PHRASE.investment": "a fake investment offer",
+   "CATEGORY_PHRASE.phishing_link": "a dangerous link",
+   "CATEGORY_PHRASE.other": "a scam message",
+   "CATEGORY_PHRASE.none": "a scam message",
+   "ALERT_VERB.blocked": "blocked",
+   "ALERT_VERB.flagged": "flagged",
+   "ALERT_VERB.blocked_f": "blocked",
+   "ALERT_VERB.flagged_f": "flagged",
+   "ALERT_TEMPLATE.headline": "{label} {action} {phrase} {time}"
+  },
+  "ur": {
+   "CATEGORY_LABEL.fake_prize": "جعلی انعام کا پیغام",
+   "CATEGORY_LABEL.account_blocked": "اکاؤنٹ بند ہونے کا جعلی پیغام",
+   "CATEGORY_LABEL.family_emergency": "گھر کی ایمرجنسی کے نام پر پیسوں کا تقاضا",
+   "CATEGORY_LABEL.courier_fee": "جعلی کوریئر یا کسٹم فیس",
+   "CATEGORY_LABEL.fake_job": "نوکری کی جعلی پیشکش",
+   "CATEGORY_LABEL.fake_payment": "ادائیگی کا جعلی ثبوت",
+   "CATEGORY_LABEL.investment": "ناقابلِ یقین منافع والی سرمایہ کاری",
+   "CATEGORY_LABEL.phishing_link": "جعلی ویب سائٹ کا لنک",
+   "CATEGORY_LABEL.other": "خطرے کی نشانیاں ملی ہیں",
+   "CATEGORY_LABEL.none": "عام پیغام",
+   "VERDICT_STAMP.scam": "فراڈ",
+   "VERDICT_STAMP.suspicious": "پہلے تصدیق کریں",
+   "VERDICT_STAMP.safe": "محفوظ لگتا ہے",
+   "STAMP_SMALL.scam_very_likely": "قوی امکان",
+   "STAMP_SMALL.scam_likely": "امکان ہے",
+   "STAMP_SMALL.suspicious": "کچھ خطرے کی نشانیاں",
+   "STAMP_SMALL.safe": "خطرے کی کوئی نشانی نہیں",
+   "CONFIDENCE.very_sure": "پورا یقین",
+   "CONFIDENCE.fairly_sure": "کافی حد تک یقین",
+   "CONFIDENCE.not_sure": "یقین نہیں",
+   "DEFAULT_NEXT_STEP.scam": "اسے ڈیلیٹ کر دیں اور جواب نہ دیں۔ اگر فکر ہو تو اُس کمپنی یا شخص سے خود اُس نمبر پر رابطہ کریں جس پر آپ کو پہلے سے بھروسا ہے۔",
+   "DEFAULT_NEXT_STEP.suspicious": "ابھی نہ پیسے بھیجیں، نہ کوئی کوڈ بتائیں۔ پہلے اُس شخص یا کمپنی سے خود اُس نمبر پر بات کریں جس پر آپ کو پہلے سے بھروسا ہے۔",
+   "NEXT_STEP_BY_CATEGORY.family_emergency": "انہیں اُس نمبر پر فون کریں جو آپ کے پاس پہلے سے ہے۔ کوئی ایسی بات پوچھیں جو صرف وہی جانتے ہوں۔",
+   "NEXT_STEP_BY_CATEGORY.fake_prize": "اسے ڈیلیٹ کر دیں۔ اصلی انعام یا رقم کے لیے کبھی میسج پر فیس، کوڈ یا آپ کا CNIC نہیں مانگا جاتا۔",
+   "NEXT_STEP_BY_CATEGORY.account_blocked": "اسے ڈیلیٹ کر دیں۔ اگر فکر ہو تو اپنی موبائل والٹ یا بینک ایپ خود کھولیں، یا اپنے کارڈ پر لکھی ہیلپ لائن پر فون کریں۔",
+   "NEXT_STEP_BY_CATEGORY.courier_fee": "اسے ڈیلیٹ کر دیں۔ پارسل کا پتا خود کوریئر کی اپنی ایپ یا ویب سائٹ پر کریں۔",
+   "NEXT_STEP_BY_CATEGORY.fake_job": "کوئی فیس نہ دیں۔ اصلی نوکری دینے والے کام شروع کروانے کے پیسے نہیں لیتے۔",
+   "NEXT_STEP_BY_CATEGORY.fake_payment": "اپنی موبائل والٹ یا بینک ایپ کھول کر اپنا بیلنس دیکھیں۔ اسکرین شاٹ کبھی بھی ادائیگی کا ثبوت نہیں ہوتا۔",
+   "NEXT_STEP_BY_CATEGORY.investment": "پیسے نہ بھیجیں۔ پکے منافع کا وعدہ فراڈ کی پرانی نشانی ہے۔",
+   "NEXT_STEP_BY_CATEGORY.phishing_link": "لنک نہ کھولیں۔ اگر وہ ویب سائٹ چاہیے تو اس کا پتا خود ٹائپ کریں۔",
+   "SIGNAL_LABEL.credential_ask": "کوڈ، PIN یا پاس ورڈ مانگتا ہے۔",
+   "SIGNAL_LABEL.cnic_ask": "آپ کا CNIC یا شناختی کارڈ نمبر مانگتا ہے۔",
+   "SIGNAL_LABEL.details_ask": "آپ کے بینک، کارڈ یا اکاؤنٹ کی تفصیلات مانگتا ہے۔",
+   "SIGNAL_LABEL.prize": "کہتا ہے کہ آپ نے انعام جیتا ہے یا آپ کے لیے رقم منظور ہوئی ہے۔",
+   "SIGNAL_LABEL.threat_block": "آپ کا اکاؤنٹ بند کرنے کی دھمکی دیتا ہے۔",
+   "SIGNAL_LABEL.urgency": "فوراً کچھ کرنے کی جلدی ڈالتا ہے۔",
+   "SIGNAL_LABEL.money_request": "آپ سے پیسے بھیجنے کو کہتا ہے۔",
+   "SIGNAL_LABEL.money_to_number": "کسی نمبر یا اکاؤنٹ پر پیسے بھیجنے کو کہتا ہے۔",
+   "SIGNAL_LABEL.money_need": "کہتا ہے کہ اسے فوراً پیسوں کی ضرورت ہے۔",
+   "SIGNAL_LABEL.new_number": "کہتا ہے کہ یہ نیا نمبر ہے یا کسی دوست کا فون ہے۔",
+   "SIGNAL_LABEL.dont_call": "کہتا ہے کہ فون نہ کریں۔",
+   "SIGNAL_LABEL.fee_to_release": "پارسل چھڑوانے کے لیے فیس مانگتا ہے۔",
+   "SIGNAL_LABEL.job_easy_money": "آسان کام کے بدلے آسانی سے پیسے کمانے کی پیشکش کرتا ہے۔",
+   "SIGNAL_LABEL.upfront_fee": "کچھ ملنے سے پہلے ہی فیس مانگتا ہے۔",
+   "SIGNAL_LABEL.fake_payment": "ادائیگی کے ثبوت کے طور پر اسکرین شاٹ دکھاتا ہے۔",
+   "SIGNAL_LABEL.payment_claim": "کہتا ہے کہ اس نے آپ کو پیسے بھیج دیے ہیں۔",
+   "SIGNAL_LABEL.loan_offer": "کہتا ہے کہ قرض منظور ہو گیا ہے، اور اکثر اس کے بعد فیس مانگتا ہے۔",
+   "SIGNAL_LABEL.stranger_friendly": "کوئی اجنبی ضرورت سے زیادہ میٹھی باتیں کر رہا ہے۔",
+   "SIGNAL_LABEL.account_alert": "آپ کے اکاؤنٹ پر کسی غیر معمولی سرگرمی کی خبر دیتا ہے۔",
+   "SIGNAL_LABEL.reassurance": "بتاتا ہے کہ رقم پہلے ہی منتقل ہو چکی ہے، اور آپ سے کچھ نہیں مانگتا۔",
+   "SIGNAL_LABEL.too_good": "اتنا اچھا ہے کہ سچ نہیں لگتا۔",
+   "SIGNAL_LABEL.investment": "پکے یا بہت زیادہ منافع کا وعدہ کرتا ہے۔",
+   "SIGNAL_LABEL.scarcity": "کہتا ہے کہ بس چند جگہیں باقی ہیں۔",
+   "SIGNAL_LABEL.impersonate_official": "کسی سرکاری ادارے، بینک یا ہیلپ لائن کا نام استعمال کرتا ہے۔",
+   "SIGNAL_LABEL.verify_update": "آپ سے اپنی تفصیلات کی تصدیق یا اپڈیٹ کرنے کو کہتا ہے۔",
+   "SIGNAL_LABEL.unknown_contact": "کسی ایسے شخص کی طرف سے ہے جسے آپ نہیں جانتے۔",
+   "SIGNAL_LABEL.has_link": "اس میں ایک لنک ہے۔",
+   "SIGNAL_LABEL.short_link": "چھوٹا لنک ہے جو یہ چھپاتا ہے کہ وہ کہاں لے جاتا ہے۔",
+   "SIGNAL_LABEL.suspicious_domain": "لنک کا پتا ایسے آخری حصے پر ختم ہوتا ہے جو اکثر فراڈ ویب سائٹس استعمال کرتی ہیں۔",
+   "SIGNAL_LABEL.lookalike_domain": "لنک کسی اصلی نام کی نقل ہے، ساتھ میں فالتو الفاظ یا نمبر لگے ہیں۔",
+   "SIGNAL_LABEL.safety_notice": "یہ ایک اصلی “اپنا کوڈ کسی کو نہ بتائیں” والی ہدایت جیسا لگتا ہے۔",
+   "SIGNAL_TEMPLATE.keyword": "اس میں “{word}” لکھا ہے، یہ لفظ حال ہی کے فراڈ پیغامات میں دیکھا گیا ہے۔",
+   "SIGNAL_TEMPLATE.fallback": "اس میں خطرے کی ایک نشانی ہے۔",
+   "LANGUAGE_LABEL.en": "انگریزی",
+   "LANGUAGE_LABEL.roman_urdu": "رومن اردو",
+   "LANGUAGE_LABEL.urdu": "اردو",
+   "LANGUAGE_LABEL.other": "کوئی اور زبان",
+   "SITE_LABEL.whatsapp": "WhatsApp",
+   "SITE_LABEL.sms": "SMS",
+   "SITE_LABEL.gmail": "ای میل",
+   "SITE_LABEL.web": "ویب سائٹس",
+   "SITE_LABEL.other": "دیگر",
+   "COMMUNITY_LABEL.fake_prize.title": "جعلی انعامی قرعہ اندازی",
+   "COMMUNITY_LABEL.fake_prize.subtitle": "CNIC اور کوڈ مانگتے ہیں",
+   "COMMUNITY_LABEL.account_blocked.title": "اکاؤنٹ بند",
+   "COMMUNITY_LABEL.account_blocked.subtitle": "جعلی لنک، PIN مانگتے ہیں",
+   "COMMUNITY_LABEL.family_emergency.title": "گھر کی ایمرجنسی",
+   "COMMUNITY_LABEL.family_emergency.subtitle": "نیا نمبر، فوراً پیسے چاہییں",
+   "COMMUNITY_LABEL.courier_fee.title": "کوریئر فیس",
+   "COMMUNITY_LABEL.courier_fee.subtitle": "پارسل چھڑوانے کے پیسے",
+   "COMMUNITY_LABEL.fake_job.title": "جعلی نوکری",
+   "COMMUNITY_LABEL.fake_job.subtitle": "جوائننگ فیس مانگتے ہیں",
+   "COMMUNITY_LABEL.fake_payment.title": "ادائیگی کا جعلی ثبوت",
+   "COMMUNITY_LABEL.fake_payment.subtitle": "پیسوں کی جگہ اسکرین شاٹ",
+   "COMMUNITY_LABEL.investment.title": "ناقابلِ یقین سرمایہ کاری",
+   "COMMUNITY_LABEL.investment.subtitle": "پکے منافع کا وعدہ",
+   "COMMUNITY_LABEL.phishing_link.title": "جعلی لاگ اِن لنک",
+   "COMMUNITY_LABEL.phishing_link.subtitle": "پاس ورڈ اور کارڈ کی تفصیلات چراتا ہے",
+   "COMMUNITY_LABEL.other.title": "دوسرے فراڈ",
+   "COMMUNITY_LABEL.other.subtitle": "کسی جانے پہچانے طریقے جیسا نہیں",
+   "SCREENSHOT_AREA_LABEL.amount": "رقم",
+   "SCREENSHOT_AREA_LABEL.time": "وقت",
+   "SCREENSHOT_AREA_LABEL.date": "تاریخ",
+   "SCREENSHOT_AREA_LABEL.name": "نام",
+   "SCREENSHOT_AREA_LABEL.reference": "ریفرنس نمبر",
+   "SCREENSHOT_AREA_LABEL.status_bar": "فون کی گھڑی",
+   "SCREENSHOT_AREA_LABEL.logo": "لوگو",
+   "SCREENSHOT_AREA_LABEL.layout": "بناوٹ",
+   "SCREENSHOT_AREA_LABEL.other": "دیگر",
+   "SCREENSHOT_STAMP.big": "پہلے تصدیق کریں",
+   "SCREENSHOT_STAMP.looks_edited": "ایڈٹ کیا ہوا لگتا ہے",
+   "SCREENSHOT_STAMP.cant_confirm": "تصدیق نہیں ہو سکی",
+   "SCREENSHOT_STAMP.no_edits": "کوئی ایڈٹ نہیں ملا",
+   "LATENCY.under": "0.1 سیکنڈ سے کم",
+   "LATENCY.seconds": "{s} سیکنڈ",
+   "LATENCY.in": "{t} میں",
+   "PLACEHOLDER_KIND.PERSON": "شخص",
+   "PLACEHOLDER_KIND.PHONE": "فون",
+   "PLACEHOLDER_KIND.ACCOUNT": "اکاؤنٹ",
+   "PLACEHOLDER_KIND.CNIC": "CNIC",
+   "PLACEHOLDER_KIND.CARD": "کارڈ",
+   "PLACEHOLDER_KIND.EMAIL": "ای میل",
+   "PLACEHOLDER_KIND.IBAN": "IBAN",
+   "PLACEHOLDER_KIND.HIDDEN": "چھپا لفظ",
+   "PLACEHOLDER_KIND.LINK": "لنک",
+   "PLACEHOLDER_ARIA.PERSON": "چھپایا گیا نام",
+   "PLACEHOLDER_ARIA.HIDDEN": "چھپایا گیا لفظ",
+   "PLACEHOLDER_ARIA.PHONE": "چھپایا گیا فون نمبر",
+   "PLACEHOLDER_ARIA.ACCOUNT": "چھپایا گیا اکاؤنٹ نمبر",
+   "PLACEHOLDER_ARIA.CNIC": "چھپایا گیا CNIC نمبر",
+   "PLACEHOLDER_ARIA.CARD": "چھپایا گیا کارڈ نمبر",
+   "PLACEHOLDER_ARIA.EMAIL": "چھپایا گیا ای میل ایڈریس",
+   "PLACEHOLDER_ARIA.IBAN": "چھپایا گیا بینک اکاؤنٹ (IBAN)",
+   "PLACEHOLDER_ARIA.LINK": "لنک، صرف ویب سائٹ کا نام",
+   "PLACEHOLDER_ARIA.fallback": "چھپائی گئی تفصیل",
+   "CATEGORY_PHRASE.fake_prize": "ایک جعلی انعام کا پیغام",
+   "CATEGORY_PHRASE.account_blocked": "اکاؤنٹ بند ہونے کا ایک جعلی پیغام",
+   "CATEGORY_PHRASE.family_emergency": "گھر کی ایمرجنسی کا ایک جعلی پیغام",
+   "CATEGORY_PHRASE.courier_fee": "کوریئر فیس کا ایک جعلی پیغام",
+   "CATEGORY_PHRASE.fake_job": "نوکری کی ایک جعلی پیشکش",
+   "CATEGORY_PHRASE.fake_payment": "ادائیگی کا ایک جعلی اسکرین شاٹ",
+   "CATEGORY_PHRASE.investment": "سرمایہ کاری کی ایک جعلی پیشکش",
+   "CATEGORY_PHRASE.phishing_link": "ایک خطرناک لنک",
+   "CATEGORY_PHRASE.other": "ایک فراڈ پیغام",
+   "CATEGORY_PHRASE.none": "ایک فراڈ پیغام",
+   "ALERT_VERB.blocked": "روک دیا گیا",
+   "ALERT_VERB.flagged": "پکڑا گیا",
+   "ALERT_VERB.blocked_f": "روک دی گئی",
+   "ALERT_VERB.flagged_f": "پکڑی گئی",
+   "ALERT_TEMPLATE.headline": "{label}: {time} {phrase} {action}"
+  }
+ },
+ "notes": {
+  "VERDICT_STAMP.scam": "Stamp word. فراڈ is what most people say; دھوکا is the alternative.",
+  "VERDICT_STAMP.suspicious": "Amber stamp. Alternatives: پہلے جانچ لیں / پہلے پرکھ لیں. Must stay short.",
+  "VERDICT_STAMP.safe": "Green stamp, short.",
+  "CATEGORY_LABEL.investment": "English is “Too-good-to-be-true investment”.",
+  "CATEGORY_LABEL.other": "Shown when warning signs fit no known kind of scam.",
+  "STAMP_SMALL.scam_very_likely": "Small line under the stamp, confidence 0.85 and above.",
+  "STAMP_SMALL.scam_likely": "Small line under the stamp, confidence below 0.85.",
+  "NEXT_STEP_BY_CATEGORY.account_blocked": "“wallet” written as موبائل والٹ (JazzCash/Easypaisa type apps). Is والیٹ more usual?",
+  "SIGNAL_LABEL.stranger_friendly": "English: “A stranger being unusually friendly.” Tone check please.",
+  "SIGNAL_LABEL.suspicious_domain": "About endings like .top or .xyz. Hard to say simply.",
+  "SIGNAL_LABEL.safety_notice": "A genuine bank notice that says never share your code.",
+  "SIGNAL_TEMPLATE.keyword": "{word} is a keyword from Remote Config, shown as-is (often Roman Urdu or English).",
+  "COMMUNITY_LABEL.phishing_link.title": "لاگ اِن is a loanword; سائن اِن is the alternative.",
+  "LATENCY.in": "Used in sentences like “Checked on this laptop in 2.1 s”. Western digits on purpose.",
+  "PLACEHOLDER_KIND.PERSON": "Chip label for a hidden name: “شخص 1”. Alternative: فرد.",
+  "ALERT_TEMPLATE.headline": "Passive on purpose: the device label is typed by the user and may be English, so “X نے …” would often break grammar. Example: “Ammi’s laptop: 10:42 بجے ایک جعلی انعام کا پیغام روک دیا گیا”. {time} is passed in by the app (e.g. “10:42 بجے”).",
+  "ALERT_VERB.flagged": "Used on the web app (flagged, not blocked)."
+ },
+ "cases": {
+  "en": {
+   "lang": "en",
+   "dir": "ltr",
+   "meta": {
+    "lang": "en",
+    "dir": "ltr",
+    "nativeName": "English"
+   },
+   "categoryLabel": [
+    [
+     "fake_prize",
+     "Fake prize message"
+    ],
+    [
+     "account_blocked",
+     "Fake “account blocked” message"
+    ],
+    [
+     "family_emergency",
+     "“Family emergency” money request"
+    ],
+    [
+     "courier_fee",
+     "Fake courier or customs fee"
+    ],
+    [
+     "fake_job",
+     "Fake job offer"
+    ],
+    [
+     "fake_payment",
+     "Fake payment proof"
+    ],
+    [
+     "investment",
+     "Too-good-to-be-true investment"
+    ],
+    [
+     "phishing_link",
+     "Link to a fake website"
+    ],
+    [
+     "other",
+     "Warning signs found"
+    ],
+    [
+     "none",
+     "Ordinary message"
+    ]
+   ],
+   "verdictStamp": [
+    [
+     "safe",
+     "Looks safe"
+    ],
+    [
+     "suspicious",
+     "Check first"
+    ],
+    [
+     "scam",
+     "Scam"
+    ]
+   ],
+   "stampFor": [
+    {
+     "verdict": "safe",
+     "confidence": 0,
+     "tone": "green",
+     "big": "Looks safe",
+     "small": "No warning signs"
+    },
+    {
+     "verdict": "safe",
+     "confidence": 0.1,
+     "tone": "green",
+     "big": "Looks safe",
+     "small": "No warning signs"
+    },
+    {
+     "verdict": "safe",
+     "confidence": 0.3,
+     "tone": "green",
+     "big": "Looks safe",
+     "small": "No warning signs"
+    },
+    {
+     "verdict": "safe",
+     "confidence": 0.5,
+     "tone": "green",
+     "big": "Looks safe",
+     "small": "No warning signs"
+    },
+    {
+     "verdict": "safe",
+     "confidence": 0.59,
+     "tone": "green",
+     "big": "Looks safe",
+     "small": "No warning signs"
+    },
+    {
+     "verdict": "safe",
+     "confidence": 0.6,
+     "tone": "green",
+     "big": "Looks safe",
+     "small": "No warning signs"
+    },
+    {
+     "verdict": "safe",
+     "confidence": 0.61,
+     "tone": "green",
+     "big": "Looks safe",
+     "small": "No warning signs"
+    },
+    {
+     "verdict": "safe",
+     "confidence": 0.7,
+     "tone": "green",
+     "big": "Looks safe",
+     "small": "No warning signs"
+    },
+    {
+     "verdict": "safe",
+     "confidence": 0.84,
+     "tone": "green",
+     "big": "Looks safe",
+     "small": "No warning signs"
+    },
+    {
+     "verdict": "safe",
+     "confidence": 0.849,
+     "tone": "green",
+     "big": "Looks safe",
+     "small": "No warning signs"
+    },
+    {
+     "verdict": "safe",
+     "confidence": 0.85,
+     "tone": "green",
+     "big": "Looks safe",
+     "small": "No warning signs"
+    },
+    {
+     "verdict": "safe",
+     "confidence": 0.86,
+     "tone": "green",
+     "big": "Looks safe",
+     "small": "No warning signs"
+    },
+    {
+     "verdict": "safe",
+     "confidence": 0.9,
+     "tone": "green",
+     "big": "Looks safe",
+     "small": "No warning signs"
+    },
+    {
+     "verdict": "safe",
+     "confidence": 0.99,
+     "tone": "green",
+     "big": "Looks safe",
+     "small": "No warning signs"
+    },
+    {
+     "verdict": "safe",
+     "confidence": 1,
+     "tone": "green",
+     "big": "Looks safe",
+     "small": "No warning signs"
+    },
+    {
+     "verdict": "suspicious",
+     "confidence": 0,
+     "tone": "amber",
+     "big": "Check first",
+     "small": "Some warning signs"
+    },
+    {
+     "verdict": "suspicious",
+     "confidence": 0.1,
+     "tone": "amber",
+     "big": "Check first",
+     "small": "Some warning signs"
+    },
+    {
+     "verdict": "suspicious",
+     "confidence": 0.3,
+     "tone": "amber",
+     "big": "Check first",
+     "small": "Some warning signs"
+    },
+    {
+     "verdict": "suspicious",
+     "confidence": 0.5,
+     "tone": "amber",
+     "big": "Check first",
+     "small": "Some warning signs"
+    },
+    {
+     "verdict": "suspicious",
+     "confidence": 0.59,
+     "tone": "amber",
+     "big": "Check first",
+     "small": "Some warning signs"
+    },
+    {
+     "verdict": "suspicious",
+     "confidence": 0.6,
+     "tone": "amber",
+     "big": "Check first",
+     "small": "Some warning signs"
+    },
+    {
+     "verdict": "suspicious",
+     "confidence": 0.61,
+     "tone": "amber",
+     "big": "Check first",
+     "small": "Some warning signs"
+    },
+    {
+     "verdict": "suspicious",
+     "confidence": 0.7,
+     "tone": "amber",
+     "big": "Check first",
+     "small": "Some warning signs"
+    },
+    {
+     "verdict": "suspicious",
+     "confidence": 0.84,
+     "tone": "amber",
+     "big": "Check first",
+     "small": "Some warning signs"
+    },
+    {
+     "verdict": "suspicious",
+     "confidence": 0.849,
+     "tone": "amber",
+     "big": "Check first",
+     "small": "Some warning signs"
+    },
+    {
+     "verdict": "suspicious",
+     "confidence": 0.85,
+     "tone": "amber",
+     "big": "Check first",
+     "small": "Some warning signs"
+    },
+    {
+     "verdict": "suspicious",
+     "confidence": 0.86,
+     "tone": "amber",
+     "big": "Check first",
+     "small": "Some warning signs"
+    },
+    {
+     "verdict": "suspicious",
+     "confidence": 0.9,
+     "tone": "amber",
+     "big": "Check first",
+     "small": "Some warning signs"
+    },
+    {
+     "verdict": "suspicious",
+     "confidence": 0.99,
+     "tone": "amber",
+     "big": "Check first",
+     "small": "Some warning signs"
+    },
+    {
+     "verdict": "suspicious",
+     "confidence": 1,
+     "tone": "amber",
+     "big": "Check first",
+     "small": "Some warning signs"
+    },
+    {
+     "verdict": "scam",
+     "confidence": 0,
+     "tone": "red",
+     "big": "Scam",
+     "small": "Likely"
+    },
+    {
+     "verdict": "scam",
+     "confidence": 0.1,
+     "tone": "red",
+     "big": "Scam",
+     "small": "Likely"
+    },
+    {
+     "verdict": "scam",
+     "confidence": 0.3,
+     "tone": "red",
+     "big": "Scam",
+     "small": "Likely"
+    },
+    {
+     "verdict": "scam",
+     "confidence": 0.5,
+     "tone": "red",
+     "big": "Scam",
+     "small": "Likely"
+    },
+    {
+     "verdict": "scam",
+     "confidence": 0.59,
+     "tone": "red",
+     "big": "Scam",
+     "small": "Likely"
+    },
+    {
+     "verdict": "scam",
+     "confidence": 0.6,
+     "tone": "red",
+     "big": "Scam",
+     "small": "Likely"
+    },
+    {
+     "verdict": "scam",
+     "confidence": 0.61,
+     "tone": "red",
+     "big": "Scam",
+     "small": "Likely"
+    },
+    {
+     "verdict": "scam",
+     "confidence": 0.7,
+     "tone": "red",
+     "big": "Scam",
+     "small": "Likely"
+    },
+    {
+     "verdict": "scam",
+     "confidence": 0.84,
+     "tone": "red",
+     "big": "Scam",
+     "small": "Likely"
+    },
+    {
+     "verdict": "scam",
+     "confidence": 0.849,
+     "tone": "red",
+     "big": "Scam",
+     "small": "Likely"
+    },
+    {
+     "verdict": "scam",
+     "confidence": 0.85,
+     "tone": "red",
+     "big": "Scam",
+     "small": "Very likely"
+    },
+    {
+     "verdict": "scam",
+     "confidence": 0.86,
+     "tone": "red",
+     "big": "Scam",
+     "small": "Very likely"
+    },
+    {
+     "verdict": "scam",
+     "confidence": 0.9,
+     "tone": "red",
+     "big": "Scam",
+     "small": "Very likely"
+    },
+    {
+     "verdict": "scam",
+     "confidence": 0.99,
+     "tone": "red",
+     "big": "Scam",
+     "small": "Very likely"
+    },
+    {
+     "verdict": "scam",
+     "confidence": 1,
+     "tone": "red",
+     "big": "Scam",
+     "small": "Very likely"
+    }
+   ],
+   "confidenceLabel": [
+    [
+     0,
+     "Not sure"
+    ],
+    [
+     0.1,
+     "Not sure"
+    ],
+    [
+     0.3,
+     "Not sure"
+    ],
+    [
+     0.5,
+     "Not sure"
+    ],
+    [
+     0.59,
+     "Not sure"
+    ],
+    [
+     0.6,
+     "Fairly sure"
+    ],
+    [
+     0.61,
+     "Fairly sure"
+    ],
+    [
+     0.7,
+     "Fairly sure"
+    ],
+    [
+     0.84,
+     "Fairly sure"
+    ],
+    [
+     0.849,
+     "Fairly sure"
+    ],
+    [
+     0.85,
+     "Very sure"
+    ],
+    [
+     0.86,
+     "Very sure"
+    ],
+    [
+     0.9,
+     "Very sure"
+    ],
+    [
+     0.99,
+     "Very sure"
+    ],
+    [
+     1,
+     "Very sure"
+    ]
+   ],
+   "defaultNextStep": [
+    [
+     "safe",
+     null
+    ],
+    [
+     "suspicious",
+     "Don’t send money or codes yet. Check with the person or company yourself, on a number you already trust."
+    ],
+    [
+     "scam",
+     "Delete it and don’t reply. If you’re worried, contact the company or person yourself on a number you already trust."
+    ]
+   ],
+   "nextStepFor": [
+    {
+     "verdict": "safe",
+     "category": "fake_prize",
+     "text": null
+    },
+    {
+     "verdict": "safe",
+     "category": "account_blocked",
+     "text": null
+    },
+    {
+     "verdict": "safe",
+     "category": "family_emergency",
+     "text": null
+    },
+    {
+     "verdict": "safe",
+     "category": "courier_fee",
+     "text": null
+    },
+    {
+     "verdict": "safe",
+     "category": "fake_job",
+     "text": null
+    },
+    {
+     "verdict": "safe",
+     "category": "fake_payment",
+     "text": null
+    },
+    {
+     "verdict": "safe",
+     "category": "investment",
+     "text": null
+    },
+    {
+     "verdict": "safe",
+     "category": "phishing_link",
+     "text": null
+    },
+    {
+     "verdict": "safe",
+     "category": "other",
+     "text": null
+    },
+    {
+     "verdict": "safe",
+     "category": "none",
+     "text": null
+    },
+    {
+     "verdict": "suspicious",
+     "category": "fake_prize",
+     "text": "Delete it. A real prize or payment never asks you for a fee, a code or your CNIC by message."
+    },
+    {
+     "verdict": "suspicious",
+     "category": "account_blocked",
+     "text": "Delete it. If you’re worried, open your wallet or bank app yourself, or call the helpline printed on your card."
+    },
+    {
+     "verdict": "suspicious",
+     "category": "family_emergency",
+     "text": "Call them on the number you already have. Ask something only they would know."
+    },
+    {
+     "verdict": "suspicious",
+     "category": "courier_fee",
+     "text": "Delete it. Track the parcel yourself on the courier’s own app or website."
+    },
+    {
+     "verdict": "suspicious",
+     "category": "fake_job",
+     "text": "Don’t pay any fee. Real employers don’t charge you to start work."
+    },
+    {
+     "verdict": "suspicious",
+     "category": "fake_payment",
+     "text": "Open your own wallet or bank app and check your balance. A screenshot is never proof of payment."
+    },
+    {
+     "verdict": "suspicious",
+     "category": "investment",
+     "text": "Don’t send money. A promise of guaranteed profit is a classic scam sign."
+    },
+    {
+     "verdict": "suspicious",
+     "category": "phishing_link",
+     "text": "Don’t open the link. If you need the website, type its address yourself."
+    },
+    {
+     "verdict": "suspicious",
+     "category": "other",
+     "text": "Don’t send money or codes yet. Check with the person or company yourself, on a number you already trust."
+    },
+    {
+     "verdict": "suspicious",
+     "category": "none",
+     "text": "Don’t send money or codes yet. Check with the person or company yourself, on a number you already trust."
+    },
+    {
+     "verdict": "scam",
+     "category": "fake_prize",
+     "text": "Delete it. A real prize or payment never asks you for a fee, a code or your CNIC by message."
+    },
+    {
+     "verdict": "scam",
+     "category": "account_blocked",
+     "text": "Delete it. If you’re worried, open your wallet or bank app yourself, or call the helpline printed on your card."
+    },
+    {
+     "verdict": "scam",
+     "category": "family_emergency",
+     "text": "Call them on the number you already have. Ask something only they would know."
+    },
+    {
+     "verdict": "scam",
+     "category": "courier_fee",
+     "text": "Delete it. Track the parcel yourself on the courier’s own app or website."
+    },
+    {
+     "verdict": "scam",
+     "category": "fake_job",
+     "text": "Don’t pay any fee. Real employers don’t charge you to start work."
+    },
+    {
+     "verdict": "scam",
+     "category": "fake_payment",
+     "text": "Open your own wallet or bank app and check your balance. A screenshot is never proof of payment."
+    },
+    {
+     "verdict": "scam",
+     "category": "investment",
+     "text": "Don’t send money. A promise of guaranteed profit is a classic scam sign."
+    },
+    {
+     "verdict": "scam",
+     "category": "phishing_link",
+     "text": "Don’t open the link. If you need the website, type its address yourself."
+    },
+    {
+     "verdict": "scam",
+     "category": "other",
+     "text": "Delete it and don’t reply. If you’re worried, contact the company or person yourself on a number you already trust."
+    },
+    {
+     "verdict": "scam",
+     "category": "none",
+     "text": "Delete it and don’t reply. If you’re worried, contact the company or person yourself on a number you already trust."
+    }
+   ],
+   "signalLabel": [
+    [
+     "credential_ask",
+     "Asks for a code, PIN or password."
+    ],
+    [
+     "cnic_ask",
+     "Asks for your CNIC or ID card number."
+    ],
+    [
+     "details_ask",
+     "Asks for your bank, card or account details."
+    ],
+    [
+     "prize",
+     "Says you won a prize or were approved for money."
+    ],
+    [
+     "threat_block",
+     "Threatens to block or close your account."
+    ],
+    [
+     "urgency",
+     "Rushes you to act right now."
+    ],
+    [
+     "money_request",
+     "Asks you to send money."
+    ],
+    [
+     "money_to_number",
+     "Asks you to send money to a number or account."
+    ],
+    [
+     "money_need",
+     "Says they urgently need money."
+    ],
+    [
+     "new_number",
+     "Says this is a new number or a friend’s phone."
+    ],
+    [
+     "dont_call",
+     "Tells you not to call."
+    ],
+    [
+     "fee_to_release",
+     "Asks for a fee to release a parcel."
+    ],
+    [
+     "job_easy_money",
+     "Offers easy money for simple work."
+    ],
+    [
+     "upfront_fee",
+     "Asks for a fee before you get anything."
+    ],
+    [
+     "fake_payment",
+     "Points to a screenshot as proof of payment."
+    ],
+    [
+     "payment_claim",
+     "Says they already paid you."
+    ],
+    [
+     "loan_offer",
+     "Says a loan is approved, usually before asking for a fee."
+    ],
+    [
+     "stranger_friendly",
+     "A stranger being unusually friendly."
+    ],
+    [
+     "account_alert",
+     "Warns about unusual activity on your account."
+    ],
+    [
+     "reassurance",
+     "Reports money that already moved and asks for nothing."
+    ],
+    [
+     "too_good",
+     "Sounds too good to be true."
+    ],
+    [
+     "investment",
+     "Promises guaranteed or very high profit."
+    ],
+    [
+     "scarcity",
+     "Says there are only a few places left."
+    ],
+    [
+     "impersonate_official",
+     "Uses the name of a government body, bank or helpline."
+    ],
+    [
+     "verify_update",
+     "Asks you to verify or update your details."
+    ],
+    [
+     "unknown_contact",
+     "Comes from someone you don’t know."
+    ],
+    [
+     "has_link",
+     "Contains a link."
+    ],
+    [
+     "short_link",
+     "Uses a short link that hides where it goes."
+    ],
+    [
+     "suspicious_domain",
+     "The link ends in an address often used by scam sites."
+    ],
+    [
+     "lookalike_domain",
+     "The link copies a real name with extra words or numbers."
+    ],
+    [
+     "safety_notice",
+     "Reads like a genuine “never share your code” notice."
+    ],
+    [
+     "keyword:inaam",
+     "Contains “inaam”, a word seen in recent scams."
+    ],
+    [
+     "keyword:BISP qurandazi",
+     "Contains “BISP qurandazi”, a word seen in recent scams."
+    ],
+    [
+     "keyword:",
+     "Contains “”, a word seen in recent scams."
+    ],
+    [
+     "low_risk_link",
+     "Has a warning sign."
+    ],
+    [
+     "not_a_signal",
+     "Has a warning sign."
+    ]
+   ],
+   "languageLabel": [
+    [
+     "en",
+     "English"
+    ],
+    [
+     "roman_urdu",
+     "Roman Urdu"
+    ],
+    [
+     "urdu",
+     "Urdu"
+    ],
+    [
+     "other",
+     "Other"
+    ]
+   ],
+   "siteLabel": [
+    [
+     "whatsapp",
+     "WhatsApp"
+    ],
+    [
+     "sms",
+     "SMS"
+    ],
+    [
+     "gmail",
+     "Email"
+    ],
+    [
+     "web",
+     "Websites"
+    ],
+    [
+     "other",
+     "Other"
+    ]
+   ],
+   "communityLabel": [
+    [
+     "fake_prize",
+     {
+      "title": "Fake prize draw",
+      "subtitle": "Asks for CNIC and a code"
+     }
+    ],
+    [
+     "account_blocked",
+     {
+      "title": "Account blocked",
+      "subtitle": "Fake link, asks for PIN"
+     }
+    ],
+    [
+     "family_emergency",
+     {
+      "title": "Family emergency",
+      "subtitle": "New number, urgent money"
+     }
+    ],
+    [
+     "courier_fee",
+     {
+      "title": "Courier fee",
+      "subtitle": "Pay to release a parcel"
+     }
+    ],
+    [
+     "fake_job",
+     {
+      "title": "Fake job offer",
+      "subtitle": "Asks for a joining fee"
+     }
+    ],
+    [
+     "fake_payment",
+     {
+      "title": "Fake payment proof",
+      "subtitle": "A screenshot instead of money"
+     }
+    ],
+    [
+     "investment",
+     {
+      "title": "Too-good investment",
+      "subtitle": "Promises guaranteed profit"
+     }
+    ],
+    [
+     "phishing_link",
+     {
+      "title": "Fake login link",
+      "subtitle": "Steals passwords and card details"
+     }
+    ],
+    [
+     "other",
+     {
+      "title": "Other scams",
+      "subtitle": "Doesn’t fit a known pattern"
+     }
+    ]
+   ],
+   "screenshotAreaLabel": [
+    [
+     "amount",
+     "Amount"
+    ],
+    [
+     "time",
+     "Time"
+    ],
+    [
+     "date",
+     "Date"
+    ],
+    [
+     "name",
+     "Name"
+    ],
+    [
+     "reference",
+     "Reference"
+    ],
+    [
+     "status_bar",
+     "Phone clock"
+    ],
+    [
+     "logo",
+     "Logo"
+    ],
+    [
+     "layout",
+     "Layout"
+    ],
+    [
+     "other",
+     "Other"
+    ]
+   ],
+   "screenshotStamp": [
+    [
+     "looks_edited",
+     {
+      "tone": "amber",
+      "big": "Check first",
+      "small": "Looks edited"
+     }
+    ],
+    [
+     "cant_confirm",
+     {
+      "tone": "amber",
+      "big": "Check first",
+      "small": "Can’t confirm"
+     }
+    ],
+    [
+     "no_edits_found",
+     {
+      "tone": "amber",
+      "big": "Check first",
+      "small": "No edits found"
+     }
+    ]
+   ],
+   "formatLatency": [
+    [
+     -1,
+     ""
+    ],
+    [
+     0,
+     "under 0.1 s"
+    ],
+    [
+     1,
+     "under 0.1 s"
+    ],
+    [
+     50,
+     "under 0.1 s"
+    ],
+    [
+     99,
+     "under 0.1 s"
+    ],
+    [
+     99.9,
+     "under 0.1 s"
+    ],
+    [
+     100,
+     "0.1 s"
+    ],
+    [
+     149,
+     "0.1 s"
+    ],
+    [
+     150,
+     "0.1 s"
+    ],
+    [
+     151,
+     "0.2 s"
+    ],
+    [
+     250,
+     "0.3 s"
+    ],
+    [
+     949,
+     "0.9 s"
+    ],
+    [
+     950,
+     "0.9 s"
+    ],
+    [
+     1000,
+     "1.0 s"
+    ],
+    [
+     2100,
+     "2.1 s"
+    ],
+    [
+     2149,
+     "2.1 s"
+    ],
+    [
+     2150,
+     "2.1 s"
+    ],
+    [
+     4321,
+     "4.3 s"
+    ],
+    [
+     14249,
+     "14.2 s"
+    ],
+    [
+     14250,
+     "14.3 s"
+    ],
+    [
+     59999,
+     "60.0 s"
+    ],
+    [
+     99949,
+     "99.9 s"
+    ],
+    [
+     99950,
+     "100.0 s"
+    ],
+    [
+     99999,
+     "100.0 s"
+    ],
+    [
+     100000,
+     "100 s"
+    ],
+    [
+     100499,
+     "100 s"
+    ],
+    [
+     100500,
+     "101 s"
+    ],
+    [
+     123456,
+     "123 s"
+    ],
+    [
+     3600000,
+     "3600 s"
+    ]
+   ],
+   "formatLatencyIn": [
+    [
+     -1,
+     ""
+    ],
+    [
+     0,
+     "in under 0.1 s"
+    ],
+    [
+     1,
+     "in under 0.1 s"
+    ],
+    [
+     50,
+     "in under 0.1 s"
+    ],
+    [
+     99,
+     "in under 0.1 s"
+    ],
+    [
+     99.9,
+     "in under 0.1 s"
+    ],
+    [
+     100,
+     "in 0.1 s"
+    ],
+    [
+     149,
+     "in 0.1 s"
+    ],
+    [
+     150,
+     "in 0.1 s"
+    ],
+    [
+     151,
+     "in 0.2 s"
+    ],
+    [
+     250,
+     "in 0.3 s"
+    ],
+    [
+     949,
+     "in 0.9 s"
+    ],
+    [
+     950,
+     "in 0.9 s"
+    ],
+    [
+     1000,
+     "in 1.0 s"
+    ],
+    [
+     2100,
+     "in 2.1 s"
+    ],
+    [
+     2149,
+     "in 2.1 s"
+    ],
+    [
+     2150,
+     "in 2.1 s"
+    ],
+    [
+     4321,
+     "in 4.3 s"
+    ],
+    [
+     14249,
+     "in 14.2 s"
+    ],
+    [
+     14250,
+     "in 14.3 s"
+    ],
+    [
+     59999,
+     "in 60.0 s"
+    ],
+    [
+     99949,
+     "in 99.9 s"
+    ],
+    [
+     99950,
+     "in 100.0 s"
+    ],
+    [
+     99999,
+     "in 100.0 s"
+    ],
+    [
+     100000,
+     "in 100 s"
+    ],
+    [
+     100499,
+     "in 100 s"
+    ],
+    [
+     100500,
+     "in 101 s"
+    ],
+    [
+     123456,
+     "in 123 s"
+    ],
+    [
+     3600000,
+     "in 3600 s"
+    ]
+   ],
+   "placeholderLabel": [
+    [
+     "[PERSON_1]",
+     "Person 1"
+    ],
+    [
+     "[PERSON_12]",
+     "Person 12"
+    ],
+    [
+     "[PHONE_2]",
+     "Phone 2"
+    ],
+    [
+     "[ACCOUNT_1]",
+     "Account 1"
+    ],
+    [
+     "[CNIC_1]",
+     "CNIC 1"
+    ],
+    [
+     "[CARD_3]",
+     "Card 3"
+    ],
+    [
+     "[EMAIL_1]",
+     "Email 1"
+    ],
+    [
+     "[IBAN_1]",
+     "IBAN 1"
+    ],
+    [
+     "[HIDDEN_4]",
+     "Hidden word 4"
+    ],
+    [
+     "[LINK_1]",
+     "[LINK_1]"
+    ],
+    [
+     "[OTHER_1]",
+     "[OTHER_1]"
+    ],
+    [
+     "[link: bisp-inaam.site/…]",
+     "Link: bisp-inaam.site"
+    ],
+    [
+     "[link: x.top]",
+     "Link: x.top"
+    ],
+    [
+     "[link: a/b]",
+     "[link: a/b]"
+    ],
+    [
+     "PERSON_1",
+     "PERSON_1"
+    ],
+    [
+     "[person_1]",
+     "[person_1]"
+    ],
+    [
+     "plain text",
+     "plain text"
+    ],
+    [
+     "",
+     ""
+    ]
+   ],
+   "placeholderAria": [
+    [
+     "PERSON",
+     "hidden name"
+    ],
+    [
+     "PHONE",
+     "hidden phone number"
+    ],
+    [
+     "ACCOUNT",
+     "hidden account number"
+    ],
+    [
+     "CNIC",
+     "hidden CNIC number"
+    ],
+    [
+     "CARD",
+     "hidden card number"
+    ],
+    [
+     "EMAIL",
+     "hidden email address"
+    ],
+    [
+     "IBAN",
+     "hidden bank account (IBAN)"
+    ],
+    [
+     "HIDDEN",
+     "hidden word"
+    ],
+    [
+     "LINK",
+     "link, website name only"
+    ],
+    [
+     "OTHER",
+     "hidden detail"
+    ],
+    [
+     "fallback",
+     "hidden detail"
+    ],
+    [
+     "",
+     "hidden detail"
+    ]
+   ],
+   "splitMasked": [
+    {
+     "masked": "Dear [PERSON_1], send Rs 5,000 to [PHONE_1] or [ACCOUNT_2] now. [link: wallet-verify-pk.top/…]",
+     "parts": [
+      {
+       "text": "Dear "
+      },
+      {
+       "text": "[PERSON_1]",
+       "kind": "PERSON",
+       "label": "Person 1",
+       "aria": "hidden name"
+      },
+      {
+       "text": ", send Rs 5,000 to "
+      },
+      {
+       "text": "[PHONE_1]",
+       "kind": "PHONE",
+       "label": "Phone 1",
+       "aria": "hidden phone number"
+      },
+      {
+       "text": " or "
+      },
+      {
+       "text": "[ACCOUNT_2]",
+       "kind": "ACCOUNT",
+       "label": "Account 2",
+       "aria": "hidden account number"
+      },
+      {
+       "text": " now. "
+      },
+      {
+       "text": "[link: wallet-verify-pk.top/…]",
+       "kind": "LINK",
+       "label": "Link: wallet-verify-pk.top",
+       "aria": "link, website name only"
+      }
+     ]
+    },
+    {
+     "masked": "[CNIC_1][CARD_1] and [EMAIL_1], [IBAN_1], [HIDDEN_1].",
+     "parts": [
+      {
+       "text": "[CNIC_1]",
+       "kind": "CNIC",
+       "label": "CNIC 1",
+       "aria": "hidden CNIC number"
+      },
+      {
+       "text": "[CARD_1]",
+       "kind": "CARD",
+       "label": "Card 1",
+       "aria": "hidden card number"
+      },
+      {
+       "text": " and "
+      },
+      {
+       "text": "[EMAIL_1]",
+       "kind": "EMAIL",
+       "label": "Email 1",
+       "aria": "hidden email address"
+      },
+      {
+       "text": ", "
+      },
+      {
+       "text": "[IBAN_1]",
+       "kind": "IBAN",
+       "label": "IBAN 1",
+       "aria": "hidden bank account (IBAN)"
+      },
+      {
+       "text": ", "
+      },
+      {
+       "text": "[HIDDEN_1]",
+       "kind": "HIDDEN",
+       "label": "Hidden word 1",
+       "aria": "hidden word"
+      },
+      {
+       "text": "."
+      }
+     ]
+    },
+    {
+     "masked": "Nothing to hide here.",
+     "parts": [
+      {
+       "text": "Nothing to hide here."
+      }
+     ]
+    },
+    {
+     "masked": "",
+     "parts": []
+    },
+    {
+     "masked": "[link: x.top] only",
+     "parts": [
+      {
+       "text": "[link: x.top]",
+       "kind": "LINK",
+       "label": "Link: x.top",
+       "aria": "link, website name only"
+      },
+      {
+       "text": " only"
+      }
+     ]
+    },
+    {
+     "masked": "Odd [OTHER_1] token and [PERSON_1] end",
+     "parts": [
+      {
+       "text": "Odd "
+      },
+      {
+       "text": "[OTHER_1]",
+       "kind": "OTHER",
+       "label": "[OTHER_1]",
+       "aria": "hidden detail"
+      },
+      {
+       "text": " token and "
+      },
+      {
+       "text": "[PERSON_1]",
+       "kind": "PERSON",
+       "label": "Person 1",
+       "aria": "hidden name"
+      },
+      {
+       "text": " end"
+      }
+     ]
+    }
+   ],
+   "categoryPhrase": [
+    [
+     "fake_prize",
+     "a fake prize message"
+    ],
+    [
+     "account_blocked",
+     "a fake “account blocked” message"
+    ],
+    [
+     "family_emergency",
+     "a fake family emergency message"
+    ],
+    [
+     "courier_fee",
+     "a fake courier fee message"
+    ],
+    [
+     "fake_job",
+     "a fake job offer"
+    ],
+    [
+     "fake_payment",
+     "a fake payment screenshot"
+    ],
+    [
+     "investment",
+     "a fake investment offer"
+    ],
+    [
+     "phishing_link",
+     "a dangerous link"
+    ],
+    [
+     "other",
+     "a scam message"
+    ],
+    [
+     "none",
+     "a scam message"
+    ]
+   ],
+   "alertHeadline": [
+    {
+     "label": " Ammi’s  phone",
+     "category": "fake_prize",
+     "action": "blocked",
+     "time": "at 10:42",
+     "headline": "Ammi’s phone blocked a fake prize message at 10:42"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "fake_prize",
+     "action": "blocked",
+     "time": "",
+     "headline": "Ammi’s phone blocked a fake prize message"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "fake_prize",
+     "action": "blocked",
+     "time": "yesterday at 9:05",
+     "headline": "Ammi’s phone blocked a fake prize message yesterday at 9:05"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "fake_prize",
+     "action": "blocked",
+     "time": "on 3 Nov",
+     "headline": "Ammi’s phone blocked a fake prize message on 3 Nov"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "fake_prize",
+     "action": "flagged",
+     "time": "at 10:42",
+     "headline": "Ammi’s phone flagged a fake prize message at 10:42"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "fake_prize",
+     "action": "flagged",
+     "time": "",
+     "headline": "Ammi’s phone flagged a fake prize message"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "fake_prize",
+     "action": "flagged",
+     "time": "yesterday at 9:05",
+     "headline": "Ammi’s phone flagged a fake prize message yesterday at 9:05"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "fake_prize",
+     "action": "flagged",
+     "time": "on 3 Nov",
+     "headline": "Ammi’s phone flagged a fake prize message on 3 Nov"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "account_blocked",
+     "action": "blocked",
+     "time": "at 10:42",
+     "headline": "Ammi’s phone blocked a fake “account blocked” message at 10:42"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "account_blocked",
+     "action": "blocked",
+     "time": "",
+     "headline": "Ammi’s phone blocked a fake “account blocked” message"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "account_blocked",
+     "action": "blocked",
+     "time": "yesterday at 9:05",
+     "headline": "Ammi’s phone blocked a fake “account blocked” message yesterday at 9:05"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "account_blocked",
+     "action": "blocked",
+     "time": "on 3 Nov",
+     "headline": "Ammi’s phone blocked a fake “account blocked” message on 3 Nov"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "account_blocked",
+     "action": "flagged",
+     "time": "at 10:42",
+     "headline": "Ammi’s phone flagged a fake “account blocked” message at 10:42"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "account_blocked",
+     "action": "flagged",
+     "time": "",
+     "headline": "Ammi’s phone flagged a fake “account blocked” message"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "account_blocked",
+     "action": "flagged",
+     "time": "yesterday at 9:05",
+     "headline": "Ammi’s phone flagged a fake “account blocked” message yesterday at 9:05"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "account_blocked",
+     "action": "flagged",
+     "time": "on 3 Nov",
+     "headline": "Ammi’s phone flagged a fake “account blocked” message on 3 Nov"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "family_emergency",
+     "action": "blocked",
+     "time": "at 10:42",
+     "headline": "Ammi’s phone blocked a fake family emergency message at 10:42"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "family_emergency",
+     "action": "blocked",
+     "time": "",
+     "headline": "Ammi’s phone blocked a fake family emergency message"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "family_emergency",
+     "action": "blocked",
+     "time": "yesterday at 9:05",
+     "headline": "Ammi’s phone blocked a fake family emergency message yesterday at 9:05"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "family_emergency",
+     "action": "blocked",
+     "time": "on 3 Nov",
+     "headline": "Ammi’s phone blocked a fake family emergency message on 3 Nov"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "family_emergency",
+     "action": "flagged",
+     "time": "at 10:42",
+     "headline": "Ammi’s phone flagged a fake family emergency message at 10:42"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "family_emergency",
+     "action": "flagged",
+     "time": "",
+     "headline": "Ammi’s phone flagged a fake family emergency message"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "family_emergency",
+     "action": "flagged",
+     "time": "yesterday at 9:05",
+     "headline": "Ammi’s phone flagged a fake family emergency message yesterday at 9:05"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "family_emergency",
+     "action": "flagged",
+     "time": "on 3 Nov",
+     "headline": "Ammi’s phone flagged a fake family emergency message on 3 Nov"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "courier_fee",
+     "action": "blocked",
+     "time": "at 10:42",
+     "headline": "Ammi’s phone blocked a fake courier fee message at 10:42"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "courier_fee",
+     "action": "blocked",
+     "time": "",
+     "headline": "Ammi’s phone blocked a fake courier fee message"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "courier_fee",
+     "action": "blocked",
+     "time": "yesterday at 9:05",
+     "headline": "Ammi’s phone blocked a fake courier fee message yesterday at 9:05"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "courier_fee",
+     "action": "blocked",
+     "time": "on 3 Nov",
+     "headline": "Ammi’s phone blocked a fake courier fee message on 3 Nov"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "courier_fee",
+     "action": "flagged",
+     "time": "at 10:42",
+     "headline": "Ammi’s phone flagged a fake courier fee message at 10:42"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "courier_fee",
+     "action": "flagged",
+     "time": "",
+     "headline": "Ammi’s phone flagged a fake courier fee message"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "courier_fee",
+     "action": "flagged",
+     "time": "yesterday at 9:05",
+     "headline": "Ammi’s phone flagged a fake courier fee message yesterday at 9:05"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "courier_fee",
+     "action": "flagged",
+     "time": "on 3 Nov",
+     "headline": "Ammi’s phone flagged a fake courier fee message on 3 Nov"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "fake_job",
+     "action": "blocked",
+     "time": "at 10:42",
+     "headline": "Ammi’s phone blocked a fake job offer at 10:42"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "fake_job",
+     "action": "blocked",
+     "time": "",
+     "headline": "Ammi’s phone blocked a fake job offer"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "fake_job",
+     "action": "blocked",
+     "time": "yesterday at 9:05",
+     "headline": "Ammi’s phone blocked a fake job offer yesterday at 9:05"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "fake_job",
+     "action": "blocked",
+     "time": "on 3 Nov",
+     "headline": "Ammi’s phone blocked a fake job offer on 3 Nov"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "fake_job",
+     "action": "flagged",
+     "time": "at 10:42",
+     "headline": "Ammi’s phone flagged a fake job offer at 10:42"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "fake_job",
+     "action": "flagged",
+     "time": "",
+     "headline": "Ammi’s phone flagged a fake job offer"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "fake_job",
+     "action": "flagged",
+     "time": "yesterday at 9:05",
+     "headline": "Ammi’s phone flagged a fake job offer yesterday at 9:05"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "fake_job",
+     "action": "flagged",
+     "time": "on 3 Nov",
+     "headline": "Ammi’s phone flagged a fake job offer on 3 Nov"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "fake_payment",
+     "action": "blocked",
+     "time": "at 10:42",
+     "headline": "Ammi’s phone blocked a fake payment screenshot at 10:42"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "fake_payment",
+     "action": "blocked",
+     "time": "",
+     "headline": "Ammi’s phone blocked a fake payment screenshot"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "fake_payment",
+     "action": "blocked",
+     "time": "yesterday at 9:05",
+     "headline": "Ammi’s phone blocked a fake payment screenshot yesterday at 9:05"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "fake_payment",
+     "action": "blocked",
+     "time": "on 3 Nov",
+     "headline": "Ammi’s phone blocked a fake payment screenshot on 3 Nov"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "fake_payment",
+     "action": "flagged",
+     "time": "at 10:42",
+     "headline": "Ammi’s phone flagged a fake payment screenshot at 10:42"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "fake_payment",
+     "action": "flagged",
+     "time": "",
+     "headline": "Ammi’s phone flagged a fake payment screenshot"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "fake_payment",
+     "action": "flagged",
+     "time": "yesterday at 9:05",
+     "headline": "Ammi’s phone flagged a fake payment screenshot yesterday at 9:05"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "fake_payment",
+     "action": "flagged",
+     "time": "on 3 Nov",
+     "headline": "Ammi’s phone flagged a fake payment screenshot on 3 Nov"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "investment",
+     "action": "blocked",
+     "time": "at 10:42",
+     "headline": "Ammi’s phone blocked a fake investment offer at 10:42"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "investment",
+     "action": "blocked",
+     "time": "",
+     "headline": "Ammi’s phone blocked a fake investment offer"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "investment",
+     "action": "blocked",
+     "time": "yesterday at 9:05",
+     "headline": "Ammi’s phone blocked a fake investment offer yesterday at 9:05"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "investment",
+     "action": "blocked",
+     "time": "on 3 Nov",
+     "headline": "Ammi’s phone blocked a fake investment offer on 3 Nov"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "investment",
+     "action": "flagged",
+     "time": "at 10:42",
+     "headline": "Ammi’s phone flagged a fake investment offer at 10:42"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "investment",
+     "action": "flagged",
+     "time": "",
+     "headline": "Ammi’s phone flagged a fake investment offer"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "investment",
+     "action": "flagged",
+     "time": "yesterday at 9:05",
+     "headline": "Ammi’s phone flagged a fake investment offer yesterday at 9:05"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "investment",
+     "action": "flagged",
+     "time": "on 3 Nov",
+     "headline": "Ammi’s phone flagged a fake investment offer on 3 Nov"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "phishing_link",
+     "action": "blocked",
+     "time": "at 10:42",
+     "headline": "Ammi’s phone blocked a dangerous link at 10:42"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "phishing_link",
+     "action": "blocked",
+     "time": "",
+     "headline": "Ammi’s phone blocked a dangerous link"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "phishing_link",
+     "action": "blocked",
+     "time": "yesterday at 9:05",
+     "headline": "Ammi’s phone blocked a dangerous link yesterday at 9:05"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "phishing_link",
+     "action": "blocked",
+     "time": "on 3 Nov",
+     "headline": "Ammi’s phone blocked a dangerous link on 3 Nov"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "phishing_link",
+     "action": "flagged",
+     "time": "at 10:42",
+     "headline": "Ammi’s phone flagged a dangerous link at 10:42"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "phishing_link",
+     "action": "flagged",
+     "time": "",
+     "headline": "Ammi’s phone flagged a dangerous link"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "phishing_link",
+     "action": "flagged",
+     "time": "yesterday at 9:05",
+     "headline": "Ammi’s phone flagged a dangerous link yesterday at 9:05"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "phishing_link",
+     "action": "flagged",
+     "time": "on 3 Nov",
+     "headline": "Ammi’s phone flagged a dangerous link on 3 Nov"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "other",
+     "action": "blocked",
+     "time": "at 10:42",
+     "headline": "Ammi’s phone blocked a scam message at 10:42"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "other",
+     "action": "blocked",
+     "time": "",
+     "headline": "Ammi’s phone blocked a scam message"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "other",
+     "action": "blocked",
+     "time": "yesterday at 9:05",
+     "headline": "Ammi’s phone blocked a scam message yesterday at 9:05"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "other",
+     "action": "blocked",
+     "time": "on 3 Nov",
+     "headline": "Ammi’s phone blocked a scam message on 3 Nov"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "other",
+     "action": "flagged",
+     "time": "at 10:42",
+     "headline": "Ammi’s phone flagged a scam message at 10:42"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "other",
+     "action": "flagged",
+     "time": "",
+     "headline": "Ammi’s phone flagged a scam message"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "other",
+     "action": "flagged",
+     "time": "yesterday at 9:05",
+     "headline": "Ammi’s phone flagged a scam message yesterday at 9:05"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "other",
+     "action": "flagged",
+     "time": "on 3 Nov",
+     "headline": "Ammi’s phone flagged a scam message on 3 Nov"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "none",
+     "action": "blocked",
+     "time": "at 10:42",
+     "headline": "Ammi’s phone blocked a scam message at 10:42"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "none",
+     "action": "blocked",
+     "time": "",
+     "headline": "Ammi’s phone blocked a scam message"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "none",
+     "action": "blocked",
+     "time": "yesterday at 9:05",
+     "headline": "Ammi’s phone blocked a scam message yesterday at 9:05"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "none",
+     "action": "blocked",
+     "time": "on 3 Nov",
+     "headline": "Ammi’s phone blocked a scam message on 3 Nov"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "none",
+     "action": "flagged",
+     "time": "at 10:42",
+     "headline": "Ammi’s phone flagged a scam message at 10:42"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "none",
+     "action": "flagged",
+     "time": "",
+     "headline": "Ammi’s phone flagged a scam message"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "none",
+     "action": "flagged",
+     "time": "yesterday at 9:05",
+     "headline": "Ammi’s phone flagged a scam message yesterday at 9:05"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "none",
+     "action": "flagged",
+     "time": "on 3 Nov",
+     "headline": "Ammi’s phone flagged a scam message on 3 Nov"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "fake_prize",
+     "action": "blocked",
+     "time": "at 10:42",
+     "headline": "امی کا فون blocked a fake prize message at 10:42"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "fake_prize",
+     "action": "blocked",
+     "time": "",
+     "headline": "امی کا فون blocked a fake prize message"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "fake_prize",
+     "action": "blocked",
+     "time": "yesterday at 9:05",
+     "headline": "امی کا فون blocked a fake prize message yesterday at 9:05"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "fake_prize",
+     "action": "blocked",
+     "time": "on 3 Nov",
+     "headline": "امی کا فون blocked a fake prize message on 3 Nov"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "fake_prize",
+     "action": "flagged",
+     "time": "at 10:42",
+     "headline": "امی کا فون flagged a fake prize message at 10:42"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "fake_prize",
+     "action": "flagged",
+     "time": "",
+     "headline": "امی کا فون flagged a fake prize message"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "fake_prize",
+     "action": "flagged",
+     "time": "yesterday at 9:05",
+     "headline": "امی کا فون flagged a fake prize message yesterday at 9:05"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "fake_prize",
+     "action": "flagged",
+     "time": "on 3 Nov",
+     "headline": "امی کا فون flagged a fake prize message on 3 Nov"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "account_blocked",
+     "action": "blocked",
+     "time": "at 10:42",
+     "headline": "امی کا فون blocked a fake “account blocked” message at 10:42"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "account_blocked",
+     "action": "blocked",
+     "time": "",
+     "headline": "امی کا فون blocked a fake “account blocked” message"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "account_blocked",
+     "action": "blocked",
+     "time": "yesterday at 9:05",
+     "headline": "امی کا فون blocked a fake “account blocked” message yesterday at 9:05"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "account_blocked",
+     "action": "blocked",
+     "time": "on 3 Nov",
+     "headline": "امی کا فون blocked a fake “account blocked” message on 3 Nov"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "account_blocked",
+     "action": "flagged",
+     "time": "at 10:42",
+     "headline": "امی کا فون flagged a fake “account blocked” message at 10:42"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "account_blocked",
+     "action": "flagged",
+     "time": "",
+     "headline": "امی کا فون flagged a fake “account blocked” message"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "account_blocked",
+     "action": "flagged",
+     "time": "yesterday at 9:05",
+     "headline": "امی کا فون flagged a fake “account blocked” message yesterday at 9:05"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "account_blocked",
+     "action": "flagged",
+     "time": "on 3 Nov",
+     "headline": "امی کا فون flagged a fake “account blocked” message on 3 Nov"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "family_emergency",
+     "action": "blocked",
+     "time": "at 10:42",
+     "headline": "امی کا فون blocked a fake family emergency message at 10:42"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "family_emergency",
+     "action": "blocked",
+     "time": "",
+     "headline": "امی کا فون blocked a fake family emergency message"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "family_emergency",
+     "action": "blocked",
+     "time": "yesterday at 9:05",
+     "headline": "امی کا فون blocked a fake family emergency message yesterday at 9:05"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "family_emergency",
+     "action": "blocked",
+     "time": "on 3 Nov",
+     "headline": "امی کا فون blocked a fake family emergency message on 3 Nov"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "family_emergency",
+     "action": "flagged",
+     "time": "at 10:42",
+     "headline": "امی کا فون flagged a fake family emergency message at 10:42"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "family_emergency",
+     "action": "flagged",
+     "time": "",
+     "headline": "امی کا فون flagged a fake family emergency message"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "family_emergency",
+     "action": "flagged",
+     "time": "yesterday at 9:05",
+     "headline": "امی کا فون flagged a fake family emergency message yesterday at 9:05"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "family_emergency",
+     "action": "flagged",
+     "time": "on 3 Nov",
+     "headline": "امی کا فون flagged a fake family emergency message on 3 Nov"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "courier_fee",
+     "action": "blocked",
+     "time": "at 10:42",
+     "headline": "امی کا فون blocked a fake courier fee message at 10:42"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "courier_fee",
+     "action": "blocked",
+     "time": "",
+     "headline": "امی کا فون blocked a fake courier fee message"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "courier_fee",
+     "action": "blocked",
+     "time": "yesterday at 9:05",
+     "headline": "امی کا فون blocked a fake courier fee message yesterday at 9:05"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "courier_fee",
+     "action": "blocked",
+     "time": "on 3 Nov",
+     "headline": "امی کا فون blocked a fake courier fee message on 3 Nov"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "courier_fee",
+     "action": "flagged",
+     "time": "at 10:42",
+     "headline": "امی کا فون flagged a fake courier fee message at 10:42"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "courier_fee",
+     "action": "flagged",
+     "time": "",
+     "headline": "امی کا فون flagged a fake courier fee message"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "courier_fee",
+     "action": "flagged",
+     "time": "yesterday at 9:05",
+     "headline": "امی کا فون flagged a fake courier fee message yesterday at 9:05"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "courier_fee",
+     "action": "flagged",
+     "time": "on 3 Nov",
+     "headline": "امی کا فون flagged a fake courier fee message on 3 Nov"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "fake_job",
+     "action": "blocked",
+     "time": "at 10:42",
+     "headline": "امی کا فون blocked a fake job offer at 10:42"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "fake_job",
+     "action": "blocked",
+     "time": "",
+     "headline": "امی کا فون blocked a fake job offer"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "fake_job",
+     "action": "blocked",
+     "time": "yesterday at 9:05",
+     "headline": "امی کا فون blocked a fake job offer yesterday at 9:05"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "fake_job",
+     "action": "blocked",
+     "time": "on 3 Nov",
+     "headline": "امی کا فون blocked a fake job offer on 3 Nov"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "fake_job",
+     "action": "flagged",
+     "time": "at 10:42",
+     "headline": "امی کا فون flagged a fake job offer at 10:42"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "fake_job",
+     "action": "flagged",
+     "time": "",
+     "headline": "امی کا فون flagged a fake job offer"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "fake_job",
+     "action": "flagged",
+     "time": "yesterday at 9:05",
+     "headline": "امی کا فون flagged a fake job offer yesterday at 9:05"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "fake_job",
+     "action": "flagged",
+     "time": "on 3 Nov",
+     "headline": "امی کا فون flagged a fake job offer on 3 Nov"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "fake_payment",
+     "action": "blocked",
+     "time": "at 10:42",
+     "headline": "امی کا فون blocked a fake payment screenshot at 10:42"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "fake_payment",
+     "action": "blocked",
+     "time": "",
+     "headline": "امی کا فون blocked a fake payment screenshot"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "fake_payment",
+     "action": "blocked",
+     "time": "yesterday at 9:05",
+     "headline": "امی کا فون blocked a fake payment screenshot yesterday at 9:05"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "fake_payment",
+     "action": "blocked",
+     "time": "on 3 Nov",
+     "headline": "امی کا فون blocked a fake payment screenshot on 3 Nov"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "fake_payment",
+     "action": "flagged",
+     "time": "at 10:42",
+     "headline": "امی کا فون flagged a fake payment screenshot at 10:42"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "fake_payment",
+     "action": "flagged",
+     "time": "",
+     "headline": "امی کا فون flagged a fake payment screenshot"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "fake_payment",
+     "action": "flagged",
+     "time": "yesterday at 9:05",
+     "headline": "امی کا فون flagged a fake payment screenshot yesterday at 9:05"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "fake_payment",
+     "action": "flagged",
+     "time": "on 3 Nov",
+     "headline": "امی کا فون flagged a fake payment screenshot on 3 Nov"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "investment",
+     "action": "blocked",
+     "time": "at 10:42",
+     "headline": "امی کا فون blocked a fake investment offer at 10:42"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "investment",
+     "action": "blocked",
+     "time": "",
+     "headline": "امی کا فون blocked a fake investment offer"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "investment",
+     "action": "blocked",
+     "time": "yesterday at 9:05",
+     "headline": "امی کا فون blocked a fake investment offer yesterday at 9:05"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "investment",
+     "action": "blocked",
+     "time": "on 3 Nov",
+     "headline": "امی کا فون blocked a fake investment offer on 3 Nov"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "investment",
+     "action": "flagged",
+     "time": "at 10:42",
+     "headline": "امی کا فون flagged a fake investment offer at 10:42"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "investment",
+     "action": "flagged",
+     "time": "",
+     "headline": "امی کا فون flagged a fake investment offer"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "investment",
+     "action": "flagged",
+     "time": "yesterday at 9:05",
+     "headline": "امی کا فون flagged a fake investment offer yesterday at 9:05"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "investment",
+     "action": "flagged",
+     "time": "on 3 Nov",
+     "headline": "امی کا فون flagged a fake investment offer on 3 Nov"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "phishing_link",
+     "action": "blocked",
+     "time": "at 10:42",
+     "headline": "امی کا فون blocked a dangerous link at 10:42"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "phishing_link",
+     "action": "blocked",
+     "time": "",
+     "headline": "امی کا فون blocked a dangerous link"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "phishing_link",
+     "action": "blocked",
+     "time": "yesterday at 9:05",
+     "headline": "امی کا فون blocked a dangerous link yesterday at 9:05"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "phishing_link",
+     "action": "blocked",
+     "time": "on 3 Nov",
+     "headline": "امی کا فون blocked a dangerous link on 3 Nov"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "phishing_link",
+     "action": "flagged",
+     "time": "at 10:42",
+     "headline": "امی کا فون flagged a dangerous link at 10:42"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "phishing_link",
+     "action": "flagged",
+     "time": "",
+     "headline": "امی کا فون flagged a dangerous link"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "phishing_link",
+     "action": "flagged",
+     "time": "yesterday at 9:05",
+     "headline": "امی کا فون flagged a dangerous link yesterday at 9:05"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "phishing_link",
+     "action": "flagged",
+     "time": "on 3 Nov",
+     "headline": "امی کا فون flagged a dangerous link on 3 Nov"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "other",
+     "action": "blocked",
+     "time": "at 10:42",
+     "headline": "امی کا فون blocked a scam message at 10:42"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "other",
+     "action": "blocked",
+     "time": "",
+     "headline": "امی کا فون blocked a scam message"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "other",
+     "action": "blocked",
+     "time": "yesterday at 9:05",
+     "headline": "امی کا فون blocked a scam message yesterday at 9:05"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "other",
+     "action": "blocked",
+     "time": "on 3 Nov",
+     "headline": "امی کا فون blocked a scam message on 3 Nov"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "other",
+     "action": "flagged",
+     "time": "at 10:42",
+     "headline": "امی کا فون flagged a scam message at 10:42"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "other",
+     "action": "flagged",
+     "time": "",
+     "headline": "امی کا فون flagged a scam message"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "other",
+     "action": "flagged",
+     "time": "yesterday at 9:05",
+     "headline": "امی کا فون flagged a scam message yesterday at 9:05"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "other",
+     "action": "flagged",
+     "time": "on 3 Nov",
+     "headline": "امی کا فون flagged a scam message on 3 Nov"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "none",
+     "action": "blocked",
+     "time": "at 10:42",
+     "headline": "امی کا فون blocked a scam message at 10:42"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "none",
+     "action": "blocked",
+     "time": "",
+     "headline": "امی کا فون blocked a scam message"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "none",
+     "action": "blocked",
+     "time": "yesterday at 9:05",
+     "headline": "امی کا فون blocked a scam message yesterday at 9:05"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "none",
+     "action": "blocked",
+     "time": "on 3 Nov",
+     "headline": "امی کا فون blocked a scam message on 3 Nov"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "none",
+     "action": "flagged",
+     "time": "at 10:42",
+     "headline": "امی کا فون flagged a scam message at 10:42"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "none",
+     "action": "flagged",
+     "time": "",
+     "headline": "امی کا فون flagged a scam message"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "none",
+     "action": "flagged",
+     "time": "yesterday at 9:05",
+     "headline": "امی کا فون flagged a scam message yesterday at 9:05"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "none",
+     "action": "flagged",
+     "time": "on 3 Nov",
+     "headline": "امی کا فون flagged a scam message on 3 Nov"
+    },
+    {
+     "label": "  ",
+     "category": "fake_prize",
+     "action": "blocked",
+     "time": "at 10:42",
+     "headline": "blocked a fake prize message at 10:42"
+    },
+    {
+     "label": "  ",
+     "category": "fake_prize",
+     "action": "blocked",
+     "time": "",
+     "headline": "blocked a fake prize message"
+    },
+    {
+     "label": "  ",
+     "category": "fake_prize",
+     "action": "blocked",
+     "time": "yesterday at 9:05",
+     "headline": "blocked a fake prize message yesterday at 9:05"
+    },
+    {
+     "label": "  ",
+     "category": "fake_prize",
+     "action": "blocked",
+     "time": "on 3 Nov",
+     "headline": "blocked a fake prize message on 3 Nov"
+    },
+    {
+     "label": "  ",
+     "category": "fake_prize",
+     "action": "flagged",
+     "time": "at 10:42",
+     "headline": "flagged a fake prize message at 10:42"
+    },
+    {
+     "label": "  ",
+     "category": "fake_prize",
+     "action": "flagged",
+     "time": "",
+     "headline": "flagged a fake prize message"
+    },
+    {
+     "label": "  ",
+     "category": "fake_prize",
+     "action": "flagged",
+     "time": "yesterday at 9:05",
+     "headline": "flagged a fake prize message yesterday at 9:05"
+    },
+    {
+     "label": "  ",
+     "category": "fake_prize",
+     "action": "flagged",
+     "time": "on 3 Nov",
+     "headline": "flagged a fake prize message on 3 Nov"
+    },
+    {
+     "label": "  ",
+     "category": "account_blocked",
+     "action": "blocked",
+     "time": "at 10:42",
+     "headline": "blocked a fake “account blocked” message at 10:42"
+    },
+    {
+     "label": "  ",
+     "category": "account_blocked",
+     "action": "blocked",
+     "time": "",
+     "headline": "blocked a fake “account blocked” message"
+    },
+    {
+     "label": "  ",
+     "category": "account_blocked",
+     "action": "blocked",
+     "time": "yesterday at 9:05",
+     "headline": "blocked a fake “account blocked” message yesterday at 9:05"
+    },
+    {
+     "label": "  ",
+     "category": "account_blocked",
+     "action": "blocked",
+     "time": "on 3 Nov",
+     "headline": "blocked a fake “account blocked” message on 3 Nov"
+    },
+    {
+     "label": "  ",
+     "category": "account_blocked",
+     "action": "flagged",
+     "time": "at 10:42",
+     "headline": "flagged a fake “account blocked” message at 10:42"
+    },
+    {
+     "label": "  ",
+     "category": "account_blocked",
+     "action": "flagged",
+     "time": "",
+     "headline": "flagged a fake “account blocked” message"
+    },
+    {
+     "label": "  ",
+     "category": "account_blocked",
+     "action": "flagged",
+     "time": "yesterday at 9:05",
+     "headline": "flagged a fake “account blocked” message yesterday at 9:05"
+    },
+    {
+     "label": "  ",
+     "category": "account_blocked",
+     "action": "flagged",
+     "time": "on 3 Nov",
+     "headline": "flagged a fake “account blocked” message on 3 Nov"
+    },
+    {
+     "label": "  ",
+     "category": "family_emergency",
+     "action": "blocked",
+     "time": "at 10:42",
+     "headline": "blocked a fake family emergency message at 10:42"
+    },
+    {
+     "label": "  ",
+     "category": "family_emergency",
+     "action": "blocked",
+     "time": "",
+     "headline": "blocked a fake family emergency message"
+    },
+    {
+     "label": "  ",
+     "category": "family_emergency",
+     "action": "blocked",
+     "time": "yesterday at 9:05",
+     "headline": "blocked a fake family emergency message yesterday at 9:05"
+    },
+    {
+     "label": "  ",
+     "category": "family_emergency",
+     "action": "blocked",
+     "time": "on 3 Nov",
+     "headline": "blocked a fake family emergency message on 3 Nov"
+    },
+    {
+     "label": "  ",
+     "category": "family_emergency",
+     "action": "flagged",
+     "time": "at 10:42",
+     "headline": "flagged a fake family emergency message at 10:42"
+    },
+    {
+     "label": "  ",
+     "category": "family_emergency",
+     "action": "flagged",
+     "time": "",
+     "headline": "flagged a fake family emergency message"
+    },
+    {
+     "label": "  ",
+     "category": "family_emergency",
+     "action": "flagged",
+     "time": "yesterday at 9:05",
+     "headline": "flagged a fake family emergency message yesterday at 9:05"
+    },
+    {
+     "label": "  ",
+     "category": "family_emergency",
+     "action": "flagged",
+     "time": "on 3 Nov",
+     "headline": "flagged a fake family emergency message on 3 Nov"
+    },
+    {
+     "label": "  ",
+     "category": "courier_fee",
+     "action": "blocked",
+     "time": "at 10:42",
+     "headline": "blocked a fake courier fee message at 10:42"
+    },
+    {
+     "label": "  ",
+     "category": "courier_fee",
+     "action": "blocked",
+     "time": "",
+     "headline": "blocked a fake courier fee message"
+    },
+    {
+     "label": "  ",
+     "category": "courier_fee",
+     "action": "blocked",
+     "time": "yesterday at 9:05",
+     "headline": "blocked a fake courier fee message yesterday at 9:05"
+    },
+    {
+     "label": "  ",
+     "category": "courier_fee",
+     "action": "blocked",
+     "time": "on 3 Nov",
+     "headline": "blocked a fake courier fee message on 3 Nov"
+    },
+    {
+     "label": "  ",
+     "category": "courier_fee",
+     "action": "flagged",
+     "time": "at 10:42",
+     "headline": "flagged a fake courier fee message at 10:42"
+    },
+    {
+     "label": "  ",
+     "category": "courier_fee",
+     "action": "flagged",
+     "time": "",
+     "headline": "flagged a fake courier fee message"
+    },
+    {
+     "label": "  ",
+     "category": "courier_fee",
+     "action": "flagged",
+     "time": "yesterday at 9:05",
+     "headline": "flagged a fake courier fee message yesterday at 9:05"
+    },
+    {
+     "label": "  ",
+     "category": "courier_fee",
+     "action": "flagged",
+     "time": "on 3 Nov",
+     "headline": "flagged a fake courier fee message on 3 Nov"
+    },
+    {
+     "label": "  ",
+     "category": "fake_job",
+     "action": "blocked",
+     "time": "at 10:42",
+     "headline": "blocked a fake job offer at 10:42"
+    },
+    {
+     "label": "  ",
+     "category": "fake_job",
+     "action": "blocked",
+     "time": "",
+     "headline": "blocked a fake job offer"
+    },
+    {
+     "label": "  ",
+     "category": "fake_job",
+     "action": "blocked",
+     "time": "yesterday at 9:05",
+     "headline": "blocked a fake job offer yesterday at 9:05"
+    },
+    {
+     "label": "  ",
+     "category": "fake_job",
+     "action": "blocked",
+     "time": "on 3 Nov",
+     "headline": "blocked a fake job offer on 3 Nov"
+    },
+    {
+     "label": "  ",
+     "category": "fake_job",
+     "action": "flagged",
+     "time": "at 10:42",
+     "headline": "flagged a fake job offer at 10:42"
+    },
+    {
+     "label": "  ",
+     "category": "fake_job",
+     "action": "flagged",
+     "time": "",
+     "headline": "flagged a fake job offer"
+    },
+    {
+     "label": "  ",
+     "category": "fake_job",
+     "action": "flagged",
+     "time": "yesterday at 9:05",
+     "headline": "flagged a fake job offer yesterday at 9:05"
+    },
+    {
+     "label": "  ",
+     "category": "fake_job",
+     "action": "flagged",
+     "time": "on 3 Nov",
+     "headline": "flagged a fake job offer on 3 Nov"
+    },
+    {
+     "label": "  ",
+     "category": "fake_payment",
+     "action": "blocked",
+     "time": "at 10:42",
+     "headline": "blocked a fake payment screenshot at 10:42"
+    },
+    {
+     "label": "  ",
+     "category": "fake_payment",
+     "action": "blocked",
+     "time": "",
+     "headline": "blocked a fake payment screenshot"
+    },
+    {
+     "label": "  ",
+     "category": "fake_payment",
+     "action": "blocked",
+     "time": "yesterday at 9:05",
+     "headline": "blocked a fake payment screenshot yesterday at 9:05"
+    },
+    {
+     "label": "  ",
+     "category": "fake_payment",
+     "action": "blocked",
+     "time": "on 3 Nov",
+     "headline": "blocked a fake payment screenshot on 3 Nov"
+    },
+    {
+     "label": "  ",
+     "category": "fake_payment",
+     "action": "flagged",
+     "time": "at 10:42",
+     "headline": "flagged a fake payment screenshot at 10:42"
+    },
+    {
+     "label": "  ",
+     "category": "fake_payment",
+     "action": "flagged",
+     "time": "",
+     "headline": "flagged a fake payment screenshot"
+    },
+    {
+     "label": "  ",
+     "category": "fake_payment",
+     "action": "flagged",
+     "time": "yesterday at 9:05",
+     "headline": "flagged a fake payment screenshot yesterday at 9:05"
+    },
+    {
+     "label": "  ",
+     "category": "fake_payment",
+     "action": "flagged",
+     "time": "on 3 Nov",
+     "headline": "flagged a fake payment screenshot on 3 Nov"
+    },
+    {
+     "label": "  ",
+     "category": "investment",
+     "action": "blocked",
+     "time": "at 10:42",
+     "headline": "blocked a fake investment offer at 10:42"
+    },
+    {
+     "label": "  ",
+     "category": "investment",
+     "action": "blocked",
+     "time": "",
+     "headline": "blocked a fake investment offer"
+    },
+    {
+     "label": "  ",
+     "category": "investment",
+     "action": "blocked",
+     "time": "yesterday at 9:05",
+     "headline": "blocked a fake investment offer yesterday at 9:05"
+    },
+    {
+     "label": "  ",
+     "category": "investment",
+     "action": "blocked",
+     "time": "on 3 Nov",
+     "headline": "blocked a fake investment offer on 3 Nov"
+    },
+    {
+     "label": "  ",
+     "category": "investment",
+     "action": "flagged",
+     "time": "at 10:42",
+     "headline": "flagged a fake investment offer at 10:42"
+    },
+    {
+     "label": "  ",
+     "category": "investment",
+     "action": "flagged",
+     "time": "",
+     "headline": "flagged a fake investment offer"
+    },
+    {
+     "label": "  ",
+     "category": "investment",
+     "action": "flagged",
+     "time": "yesterday at 9:05",
+     "headline": "flagged a fake investment offer yesterday at 9:05"
+    },
+    {
+     "label": "  ",
+     "category": "investment",
+     "action": "flagged",
+     "time": "on 3 Nov",
+     "headline": "flagged a fake investment offer on 3 Nov"
+    },
+    {
+     "label": "  ",
+     "category": "phishing_link",
+     "action": "blocked",
+     "time": "at 10:42",
+     "headline": "blocked a dangerous link at 10:42"
+    },
+    {
+     "label": "  ",
+     "category": "phishing_link",
+     "action": "blocked",
+     "time": "",
+     "headline": "blocked a dangerous link"
+    },
+    {
+     "label": "  ",
+     "category": "phishing_link",
+     "action": "blocked",
+     "time": "yesterday at 9:05",
+     "headline": "blocked a dangerous link yesterday at 9:05"
+    },
+    {
+     "label": "  ",
+     "category": "phishing_link",
+     "action": "blocked",
+     "time": "on 3 Nov",
+     "headline": "blocked a dangerous link on 3 Nov"
+    },
+    {
+     "label": "  ",
+     "category": "phishing_link",
+     "action": "flagged",
+     "time": "at 10:42",
+     "headline": "flagged a dangerous link at 10:42"
+    },
+    {
+     "label": "  ",
+     "category": "phishing_link",
+     "action": "flagged",
+     "time": "",
+     "headline": "flagged a dangerous link"
+    },
+    {
+     "label": "  ",
+     "category": "phishing_link",
+     "action": "flagged",
+     "time": "yesterday at 9:05",
+     "headline": "flagged a dangerous link yesterday at 9:05"
+    },
+    {
+     "label": "  ",
+     "category": "phishing_link",
+     "action": "flagged",
+     "time": "on 3 Nov",
+     "headline": "flagged a dangerous link on 3 Nov"
+    },
+    {
+     "label": "  ",
+     "category": "other",
+     "action": "blocked",
+     "time": "at 10:42",
+     "headline": "blocked a scam message at 10:42"
+    },
+    {
+     "label": "  ",
+     "category": "other",
+     "action": "blocked",
+     "time": "",
+     "headline": "blocked a scam message"
+    },
+    {
+     "label": "  ",
+     "category": "other",
+     "action": "blocked",
+     "time": "yesterday at 9:05",
+     "headline": "blocked a scam message yesterday at 9:05"
+    },
+    {
+     "label": "  ",
+     "category": "other",
+     "action": "blocked",
+     "time": "on 3 Nov",
+     "headline": "blocked a scam message on 3 Nov"
+    },
+    {
+     "label": "  ",
+     "category": "other",
+     "action": "flagged",
+     "time": "at 10:42",
+     "headline": "flagged a scam message at 10:42"
+    },
+    {
+     "label": "  ",
+     "category": "other",
+     "action": "flagged",
+     "time": "",
+     "headline": "flagged a scam message"
+    },
+    {
+     "label": "  ",
+     "category": "other",
+     "action": "flagged",
+     "time": "yesterday at 9:05",
+     "headline": "flagged a scam message yesterday at 9:05"
+    },
+    {
+     "label": "  ",
+     "category": "other",
+     "action": "flagged",
+     "time": "on 3 Nov",
+     "headline": "flagged a scam message on 3 Nov"
+    },
+    {
+     "label": "  ",
+     "category": "none",
+     "action": "blocked",
+     "time": "at 10:42",
+     "headline": "blocked a scam message at 10:42"
+    },
+    {
+     "label": "  ",
+     "category": "none",
+     "action": "blocked",
+     "time": "",
+     "headline": "blocked a scam message"
+    },
+    {
+     "label": "  ",
+     "category": "none",
+     "action": "blocked",
+     "time": "yesterday at 9:05",
+     "headline": "blocked a scam message yesterday at 9:05"
+    },
+    {
+     "label": "  ",
+     "category": "none",
+     "action": "blocked",
+     "time": "on 3 Nov",
+     "headline": "blocked a scam message on 3 Nov"
+    },
+    {
+     "label": "  ",
+     "category": "none",
+     "action": "flagged",
+     "time": "at 10:42",
+     "headline": "flagged a scam message at 10:42"
+    },
+    {
+     "label": "  ",
+     "category": "none",
+     "action": "flagged",
+     "time": "",
+     "headline": "flagged a scam message"
+    },
+    {
+     "label": "  ",
+     "category": "none",
+     "action": "flagged",
+     "time": "yesterday at 9:05",
+     "headline": "flagged a scam message yesterday at 9:05"
+    },
+    {
+     "label": "  ",
+     "category": "none",
+     "action": "flagged",
+     "time": "on 3 Nov",
+     "headline": "flagged a scam message on 3 Nov"
+    },
+    {
+     "label": "Abbu",
+     "category": "fake_prize",
+     "action": "blocked",
+     "time": "at 10:42",
+     "headline": "Abbu blocked a fake prize message at 10:42"
+    },
+    {
+     "label": "Abbu",
+     "category": "fake_prize",
+     "action": "blocked",
+     "time": "",
+     "headline": "Abbu blocked a fake prize message"
+    },
+    {
+     "label": "Abbu",
+     "category": "fake_prize",
+     "action": "blocked",
+     "time": "yesterday at 9:05",
+     "headline": "Abbu blocked a fake prize message yesterday at 9:05"
+    },
+    {
+     "label": "Abbu",
+     "category": "fake_prize",
+     "action": "blocked",
+     "time": "on 3 Nov",
+     "headline": "Abbu blocked a fake prize message on 3 Nov"
+    },
+    {
+     "label": "Abbu",
+     "category": "fake_prize",
+     "action": "flagged",
+     "time": "at 10:42",
+     "headline": "Abbu flagged a fake prize message at 10:42"
+    },
+    {
+     "label": "Abbu",
+     "category": "fake_prize",
+     "action": "flagged",
+     "time": "",
+     "headline": "Abbu flagged a fake prize message"
+    },
+    {
+     "label": "Abbu",
+     "category": "fake_prize",
+     "action": "flagged",
+     "time": "yesterday at 9:05",
+     "headline": "Abbu flagged a fake prize message yesterday at 9:05"
+    },
+    {
+     "label": "Abbu",
+     "category": "fake_prize",
+     "action": "flagged",
+     "time": "on 3 Nov",
+     "headline": "Abbu flagged a fake prize message on 3 Nov"
+    },
+    {
+     "label": "Abbu",
+     "category": "account_blocked",
+     "action": "blocked",
+     "time": "at 10:42",
+     "headline": "Abbu blocked a fake “account blocked” message at 10:42"
+    },
+    {
+     "label": "Abbu",
+     "category": "account_blocked",
+     "action": "blocked",
+     "time": "",
+     "headline": "Abbu blocked a fake “account blocked” message"
+    },
+    {
+     "label": "Abbu",
+     "category": "account_blocked",
+     "action": "blocked",
+     "time": "yesterday at 9:05",
+     "headline": "Abbu blocked a fake “account blocked” message yesterday at 9:05"
+    },
+    {
+     "label": "Abbu",
+     "category": "account_blocked",
+     "action": "blocked",
+     "time": "on 3 Nov",
+     "headline": "Abbu blocked a fake “account blocked” message on 3 Nov"
+    },
+    {
+     "label": "Abbu",
+     "category": "account_blocked",
+     "action": "flagged",
+     "time": "at 10:42",
+     "headline": "Abbu flagged a fake “account blocked” message at 10:42"
+    },
+    {
+     "label": "Abbu",
+     "category": "account_blocked",
+     "action": "flagged",
+     "time": "",
+     "headline": "Abbu flagged a fake “account blocked” message"
+    },
+    {
+     "label": "Abbu",
+     "category": "account_blocked",
+     "action": "flagged",
+     "time": "yesterday at 9:05",
+     "headline": "Abbu flagged a fake “account blocked” message yesterday at 9:05"
+    },
+    {
+     "label": "Abbu",
+     "category": "account_blocked",
+     "action": "flagged",
+     "time": "on 3 Nov",
+     "headline": "Abbu flagged a fake “account blocked” message on 3 Nov"
+    },
+    {
+     "label": "Abbu",
+     "category": "family_emergency",
+     "action": "blocked",
+     "time": "at 10:42",
+     "headline": "Abbu blocked a fake family emergency message at 10:42"
+    },
+    {
+     "label": "Abbu",
+     "category": "family_emergency",
+     "action": "blocked",
+     "time": "",
+     "headline": "Abbu blocked a fake family emergency message"
+    },
+    {
+     "label": "Abbu",
+     "category": "family_emergency",
+     "action": "blocked",
+     "time": "yesterday at 9:05",
+     "headline": "Abbu blocked a fake family emergency message yesterday at 9:05"
+    },
+    {
+     "label": "Abbu",
+     "category": "family_emergency",
+     "action": "blocked",
+     "time": "on 3 Nov",
+     "headline": "Abbu blocked a fake family emergency message on 3 Nov"
+    },
+    {
+     "label": "Abbu",
+     "category": "family_emergency",
+     "action": "flagged",
+     "time": "at 10:42",
+     "headline": "Abbu flagged a fake family emergency message at 10:42"
+    },
+    {
+     "label": "Abbu",
+     "category": "family_emergency",
+     "action": "flagged",
+     "time": "",
+     "headline": "Abbu flagged a fake family emergency message"
+    },
+    {
+     "label": "Abbu",
+     "category": "family_emergency",
+     "action": "flagged",
+     "time": "yesterday at 9:05",
+     "headline": "Abbu flagged a fake family emergency message yesterday at 9:05"
+    },
+    {
+     "label": "Abbu",
+     "category": "family_emergency",
+     "action": "flagged",
+     "time": "on 3 Nov",
+     "headline": "Abbu flagged a fake family emergency message on 3 Nov"
+    },
+    {
+     "label": "Abbu",
+     "category": "courier_fee",
+     "action": "blocked",
+     "time": "at 10:42",
+     "headline": "Abbu blocked a fake courier fee message at 10:42"
+    },
+    {
+     "label": "Abbu",
+     "category": "courier_fee",
+     "action": "blocked",
+     "time": "",
+     "headline": "Abbu blocked a fake courier fee message"
+    },
+    {
+     "label": "Abbu",
+     "category": "courier_fee",
+     "action": "blocked",
+     "time": "yesterday at 9:05",
+     "headline": "Abbu blocked a fake courier fee message yesterday at 9:05"
+    },
+    {
+     "label": "Abbu",
+     "category": "courier_fee",
+     "action": "blocked",
+     "time": "on 3 Nov",
+     "headline": "Abbu blocked a fake courier fee message on 3 Nov"
+    },
+    {
+     "label": "Abbu",
+     "category": "courier_fee",
+     "action": "flagged",
+     "time": "at 10:42",
+     "headline": "Abbu flagged a fake courier fee message at 10:42"
+    },
+    {
+     "label": "Abbu",
+     "category": "courier_fee",
+     "action": "flagged",
+     "time": "",
+     "headline": "Abbu flagged a fake courier fee message"
+    },
+    {
+     "label": "Abbu",
+     "category": "courier_fee",
+     "action": "flagged",
+     "time": "yesterday at 9:05",
+     "headline": "Abbu flagged a fake courier fee message yesterday at 9:05"
+    },
+    {
+     "label": "Abbu",
+     "category": "courier_fee",
+     "action": "flagged",
+     "time": "on 3 Nov",
+     "headline": "Abbu flagged a fake courier fee message on 3 Nov"
+    },
+    {
+     "label": "Abbu",
+     "category": "fake_job",
+     "action": "blocked",
+     "time": "at 10:42",
+     "headline": "Abbu blocked a fake job offer at 10:42"
+    },
+    {
+     "label": "Abbu",
+     "category": "fake_job",
+     "action": "blocked",
+     "time": "",
+     "headline": "Abbu blocked a fake job offer"
+    },
+    {
+     "label": "Abbu",
+     "category": "fake_job",
+     "action": "blocked",
+     "time": "yesterday at 9:05",
+     "headline": "Abbu blocked a fake job offer yesterday at 9:05"
+    },
+    {
+     "label": "Abbu",
+     "category": "fake_job",
+     "action": "blocked",
+     "time": "on 3 Nov",
+     "headline": "Abbu blocked a fake job offer on 3 Nov"
+    },
+    {
+     "label": "Abbu",
+     "category": "fake_job",
+     "action": "flagged",
+     "time": "at 10:42",
+     "headline": "Abbu flagged a fake job offer at 10:42"
+    },
+    {
+     "label": "Abbu",
+     "category": "fake_job",
+     "action": "flagged",
+     "time": "",
+     "headline": "Abbu flagged a fake job offer"
+    },
+    {
+     "label": "Abbu",
+     "category": "fake_job",
+     "action": "flagged",
+     "time": "yesterday at 9:05",
+     "headline": "Abbu flagged a fake job offer yesterday at 9:05"
+    },
+    {
+     "label": "Abbu",
+     "category": "fake_job",
+     "action": "flagged",
+     "time": "on 3 Nov",
+     "headline": "Abbu flagged a fake job offer on 3 Nov"
+    },
+    {
+     "label": "Abbu",
+     "category": "fake_payment",
+     "action": "blocked",
+     "time": "at 10:42",
+     "headline": "Abbu blocked a fake payment screenshot at 10:42"
+    },
+    {
+     "label": "Abbu",
+     "category": "fake_payment",
+     "action": "blocked",
+     "time": "",
+     "headline": "Abbu blocked a fake payment screenshot"
+    },
+    {
+     "label": "Abbu",
+     "category": "fake_payment",
+     "action": "blocked",
+     "time": "yesterday at 9:05",
+     "headline": "Abbu blocked a fake payment screenshot yesterday at 9:05"
+    },
+    {
+     "label": "Abbu",
+     "category": "fake_payment",
+     "action": "blocked",
+     "time": "on 3 Nov",
+     "headline": "Abbu blocked a fake payment screenshot on 3 Nov"
+    },
+    {
+     "label": "Abbu",
+     "category": "fake_payment",
+     "action": "flagged",
+     "time": "at 10:42",
+     "headline": "Abbu flagged a fake payment screenshot at 10:42"
+    },
+    {
+     "label": "Abbu",
+     "category": "fake_payment",
+     "action": "flagged",
+     "time": "",
+     "headline": "Abbu flagged a fake payment screenshot"
+    },
+    {
+     "label": "Abbu",
+     "category": "fake_payment",
+     "action": "flagged",
+     "time": "yesterday at 9:05",
+     "headline": "Abbu flagged a fake payment screenshot yesterday at 9:05"
+    },
+    {
+     "label": "Abbu",
+     "category": "fake_payment",
+     "action": "flagged",
+     "time": "on 3 Nov",
+     "headline": "Abbu flagged a fake payment screenshot on 3 Nov"
+    },
+    {
+     "label": "Abbu",
+     "category": "investment",
+     "action": "blocked",
+     "time": "at 10:42",
+     "headline": "Abbu blocked a fake investment offer at 10:42"
+    },
+    {
+     "label": "Abbu",
+     "category": "investment",
+     "action": "blocked",
+     "time": "",
+     "headline": "Abbu blocked a fake investment offer"
+    },
+    {
+     "label": "Abbu",
+     "category": "investment",
+     "action": "blocked",
+     "time": "yesterday at 9:05",
+     "headline": "Abbu blocked a fake investment offer yesterday at 9:05"
+    },
+    {
+     "label": "Abbu",
+     "category": "investment",
+     "action": "blocked",
+     "time": "on 3 Nov",
+     "headline": "Abbu blocked a fake investment offer on 3 Nov"
+    },
+    {
+     "label": "Abbu",
+     "category": "investment",
+     "action": "flagged",
+     "time": "at 10:42",
+     "headline": "Abbu flagged a fake investment offer at 10:42"
+    },
+    {
+     "label": "Abbu",
+     "category": "investment",
+     "action": "flagged",
+     "time": "",
+     "headline": "Abbu flagged a fake investment offer"
+    },
+    {
+     "label": "Abbu",
+     "category": "investment",
+     "action": "flagged",
+     "time": "yesterday at 9:05",
+     "headline": "Abbu flagged a fake investment offer yesterday at 9:05"
+    },
+    {
+     "label": "Abbu",
+     "category": "investment",
+     "action": "flagged",
+     "time": "on 3 Nov",
+     "headline": "Abbu flagged a fake investment offer on 3 Nov"
+    },
+    {
+     "label": "Abbu",
+     "category": "phishing_link",
+     "action": "blocked",
+     "time": "at 10:42",
+     "headline": "Abbu blocked a dangerous link at 10:42"
+    },
+    {
+     "label": "Abbu",
+     "category": "phishing_link",
+     "action": "blocked",
+     "time": "",
+     "headline": "Abbu blocked a dangerous link"
+    },
+    {
+     "label": "Abbu",
+     "category": "phishing_link",
+     "action": "blocked",
+     "time": "yesterday at 9:05",
+     "headline": "Abbu blocked a dangerous link yesterday at 9:05"
+    },
+    {
+     "label": "Abbu",
+     "category": "phishing_link",
+     "action": "blocked",
+     "time": "on 3 Nov",
+     "headline": "Abbu blocked a dangerous link on 3 Nov"
+    },
+    {
+     "label": "Abbu",
+     "category": "phishing_link",
+     "action": "flagged",
+     "time": "at 10:42",
+     "headline": "Abbu flagged a dangerous link at 10:42"
+    },
+    {
+     "label": "Abbu",
+     "category": "phishing_link",
+     "action": "flagged",
+     "time": "",
+     "headline": "Abbu flagged a dangerous link"
+    },
+    {
+     "label": "Abbu",
+     "category": "phishing_link",
+     "action": "flagged",
+     "time": "yesterday at 9:05",
+     "headline": "Abbu flagged a dangerous link yesterday at 9:05"
+    },
+    {
+     "label": "Abbu",
+     "category": "phishing_link",
+     "action": "flagged",
+     "time": "on 3 Nov",
+     "headline": "Abbu flagged a dangerous link on 3 Nov"
+    },
+    {
+     "label": "Abbu",
+     "category": "other",
+     "action": "blocked",
+     "time": "at 10:42",
+     "headline": "Abbu blocked a scam message at 10:42"
+    },
+    {
+     "label": "Abbu",
+     "category": "other",
+     "action": "blocked",
+     "time": "",
+     "headline": "Abbu blocked a scam message"
+    },
+    {
+     "label": "Abbu",
+     "category": "other",
+     "action": "blocked",
+     "time": "yesterday at 9:05",
+     "headline": "Abbu blocked a scam message yesterday at 9:05"
+    },
+    {
+     "label": "Abbu",
+     "category": "other",
+     "action": "blocked",
+     "time": "on 3 Nov",
+     "headline": "Abbu blocked a scam message on 3 Nov"
+    },
+    {
+     "label": "Abbu",
+     "category": "other",
+     "action": "flagged",
+     "time": "at 10:42",
+     "headline": "Abbu flagged a scam message at 10:42"
+    },
+    {
+     "label": "Abbu",
+     "category": "other",
+     "action": "flagged",
+     "time": "",
+     "headline": "Abbu flagged a scam message"
+    },
+    {
+     "label": "Abbu",
+     "category": "other",
+     "action": "flagged",
+     "time": "yesterday at 9:05",
+     "headline": "Abbu flagged a scam message yesterday at 9:05"
+    },
+    {
+     "label": "Abbu",
+     "category": "other",
+     "action": "flagged",
+     "time": "on 3 Nov",
+     "headline": "Abbu flagged a scam message on 3 Nov"
+    },
+    {
+     "label": "Abbu",
+     "category": "none",
+     "action": "blocked",
+     "time": "at 10:42",
+     "headline": "Abbu blocked a scam message at 10:42"
+    },
+    {
+     "label": "Abbu",
+     "category": "none",
+     "action": "blocked",
+     "time": "",
+     "headline": "Abbu blocked a scam message"
+    },
+    {
+     "label": "Abbu",
+     "category": "none",
+     "action": "blocked",
+     "time": "yesterday at 9:05",
+     "headline": "Abbu blocked a scam message yesterday at 9:05"
+    },
+    {
+     "label": "Abbu",
+     "category": "none",
+     "action": "blocked",
+     "time": "on 3 Nov",
+     "headline": "Abbu blocked a scam message on 3 Nov"
+    },
+    {
+     "label": "Abbu",
+     "category": "none",
+     "action": "flagged",
+     "time": "at 10:42",
+     "headline": "Abbu flagged a scam message at 10:42"
+    },
+    {
+     "label": "Abbu",
+     "category": "none",
+     "action": "flagged",
+     "time": "",
+     "headline": "Abbu flagged a scam message"
+    },
+    {
+     "label": "Abbu",
+     "category": "none",
+     "action": "flagged",
+     "time": "yesterday at 9:05",
+     "headline": "Abbu flagged a scam message yesterday at 9:05"
+    },
+    {
+     "label": "Abbu",
+     "category": "none",
+     "action": "flagged",
+     "time": "on 3 Nov",
+     "headline": "Abbu flagged a scam message on 3 Nov"
+    }
+   ]
+  },
+  "ur": {
+   "lang": "ur",
+   "dir": "rtl",
+   "meta": {
+    "lang": "ur",
+    "dir": "rtl",
+    "nativeName": "اردو"
+   },
+   "categoryLabel": [
+    [
+     "fake_prize",
+     "جعلی انعام کا پیغام"
+    ],
+    [
+     "account_blocked",
+     "اکاؤنٹ بند ہونے کا جعلی پیغام"
+    ],
+    [
+     "family_emergency",
+     "گھر کی ایمرجنسی کے نام پر پیسوں کا تقاضا"
+    ],
+    [
+     "courier_fee",
+     "جعلی کوریئر یا کسٹم فیس"
+    ],
+    [
+     "fake_job",
+     "نوکری کی جعلی پیشکش"
+    ],
+    [
+     "fake_payment",
+     "ادائیگی کا جعلی ثبوت"
+    ],
+    [
+     "investment",
+     "ناقابلِ یقین منافع والی سرمایہ کاری"
+    ],
+    [
+     "phishing_link",
+     "جعلی ویب سائٹ کا لنک"
+    ],
+    [
+     "other",
+     "خطرے کی نشانیاں ملی ہیں"
+    ],
+    [
+     "none",
+     "عام پیغام"
+    ]
+   ],
+   "verdictStamp": [
+    [
+     "safe",
+     "محفوظ لگتا ہے"
+    ],
+    [
+     "suspicious",
+     "پہلے تصدیق کریں"
+    ],
+    [
+     "scam",
+     "فراڈ"
+    ]
+   ],
+   "stampFor": [
+    {
+     "verdict": "safe",
+     "confidence": 0,
+     "tone": "green",
+     "big": "محفوظ لگتا ہے",
+     "small": "خطرے کی کوئی نشانی نہیں"
+    },
+    {
+     "verdict": "safe",
+     "confidence": 0.1,
+     "tone": "green",
+     "big": "محفوظ لگتا ہے",
+     "small": "خطرے کی کوئی نشانی نہیں"
+    },
+    {
+     "verdict": "safe",
+     "confidence": 0.3,
+     "tone": "green",
+     "big": "محفوظ لگتا ہے",
+     "small": "خطرے کی کوئی نشانی نہیں"
+    },
+    {
+     "verdict": "safe",
+     "confidence": 0.5,
+     "tone": "green",
+     "big": "محفوظ لگتا ہے",
+     "small": "خطرے کی کوئی نشانی نہیں"
+    },
+    {
+     "verdict": "safe",
+     "confidence": 0.59,
+     "tone": "green",
+     "big": "محفوظ لگتا ہے",
+     "small": "خطرے کی کوئی نشانی نہیں"
+    },
+    {
+     "verdict": "safe",
+     "confidence": 0.6,
+     "tone": "green",
+     "big": "محفوظ لگتا ہے",
+     "small": "خطرے کی کوئی نشانی نہیں"
+    },
+    {
+     "verdict": "safe",
+     "confidence": 0.61,
+     "tone": "green",
+     "big": "محفوظ لگتا ہے",
+     "small": "خطرے کی کوئی نشانی نہیں"
+    },
+    {
+     "verdict": "safe",
+     "confidence": 0.7,
+     "tone": "green",
+     "big": "محفوظ لگتا ہے",
+     "small": "خطرے کی کوئی نشانی نہیں"
+    },
+    {
+     "verdict": "safe",
+     "confidence": 0.84,
+     "tone": "green",
+     "big": "محفوظ لگتا ہے",
+     "small": "خطرے کی کوئی نشانی نہیں"
+    },
+    {
+     "verdict": "safe",
+     "confidence": 0.849,
+     "tone": "green",
+     "big": "محفوظ لگتا ہے",
+     "small": "خطرے کی کوئی نشانی نہیں"
+    },
+    {
+     "verdict": "safe",
+     "confidence": 0.85,
+     "tone": "green",
+     "big": "محفوظ لگتا ہے",
+     "small": "خطرے کی کوئی نشانی نہیں"
+    },
+    {
+     "verdict": "safe",
+     "confidence": 0.86,
+     "tone": "green",
+     "big": "محفوظ لگتا ہے",
+     "small": "خطرے کی کوئی نشانی نہیں"
+    },
+    {
+     "verdict": "safe",
+     "confidence": 0.9,
+     "tone": "green",
+     "big": "محفوظ لگتا ہے",
+     "small": "خطرے کی کوئی نشانی نہیں"
+    },
+    {
+     "verdict": "safe",
+     "confidence": 0.99,
+     "tone": "green",
+     "big": "محفوظ لگتا ہے",
+     "small": "خطرے کی کوئی نشانی نہیں"
+    },
+    {
+     "verdict": "safe",
+     "confidence": 1,
+     "tone": "green",
+     "big": "محفوظ لگتا ہے",
+     "small": "خطرے کی کوئی نشانی نہیں"
+    },
+    {
+     "verdict": "suspicious",
+     "confidence": 0,
+     "tone": "amber",
+     "big": "پہلے تصدیق کریں",
+     "small": "کچھ خطرے کی نشانیاں"
+    },
+    {
+     "verdict": "suspicious",
+     "confidence": 0.1,
+     "tone": "amber",
+     "big": "پہلے تصدیق کریں",
+     "small": "کچھ خطرے کی نشانیاں"
+    },
+    {
+     "verdict": "suspicious",
+     "confidence": 0.3,
+     "tone": "amber",
+     "big": "پہلے تصدیق کریں",
+     "small": "کچھ خطرے کی نشانیاں"
+    },
+    {
+     "verdict": "suspicious",
+     "confidence": 0.5,
+     "tone": "amber",
+     "big": "پہلے تصدیق کریں",
+     "small": "کچھ خطرے کی نشانیاں"
+    },
+    {
+     "verdict": "suspicious",
+     "confidence": 0.59,
+     "tone": "amber",
+     "big": "پہلے تصدیق کریں",
+     "small": "کچھ خطرے کی نشانیاں"
+    },
+    {
+     "verdict": "suspicious",
+     "confidence": 0.6,
+     "tone": "amber",
+     "big": "پہلے تصدیق کریں",
+     "small": "کچھ خطرے کی نشانیاں"
+    },
+    {
+     "verdict": "suspicious",
+     "confidence": 0.61,
+     "tone": "amber",
+     "big": "پہلے تصدیق کریں",
+     "small": "کچھ خطرے کی نشانیاں"
+    },
+    {
+     "verdict": "suspicious",
+     "confidence": 0.7,
+     "tone": "amber",
+     "big": "پہلے تصدیق کریں",
+     "small": "کچھ خطرے کی نشانیاں"
+    },
+    {
+     "verdict": "suspicious",
+     "confidence": 0.84,
+     "tone": "amber",
+     "big": "پہلے تصدیق کریں",
+     "small": "کچھ خطرے کی نشانیاں"
+    },
+    {
+     "verdict": "suspicious",
+     "confidence": 0.849,
+     "tone": "amber",
+     "big": "پہلے تصدیق کریں",
+     "small": "کچھ خطرے کی نشانیاں"
+    },
+    {
+     "verdict": "suspicious",
+     "confidence": 0.85,
+     "tone": "amber",
+     "big": "پہلے تصدیق کریں",
+     "small": "کچھ خطرے کی نشانیاں"
+    },
+    {
+     "verdict": "suspicious",
+     "confidence": 0.86,
+     "tone": "amber",
+     "big": "پہلے تصدیق کریں",
+     "small": "کچھ خطرے کی نشانیاں"
+    },
+    {
+     "verdict": "suspicious",
+     "confidence": 0.9,
+     "tone": "amber",
+     "big": "پہلے تصدیق کریں",
+     "small": "کچھ خطرے کی نشانیاں"
+    },
+    {
+     "verdict": "suspicious",
+     "confidence": 0.99,
+     "tone": "amber",
+     "big": "پہلے تصدیق کریں",
+     "small": "کچھ خطرے کی نشانیاں"
+    },
+    {
+     "verdict": "suspicious",
+     "confidence": 1,
+     "tone": "amber",
+     "big": "پہلے تصدیق کریں",
+     "small": "کچھ خطرے کی نشانیاں"
+    },
+    {
+     "verdict": "scam",
+     "confidence": 0,
+     "tone": "red",
+     "big": "فراڈ",
+     "small": "امکان ہے"
+    },
+    {
+     "verdict": "scam",
+     "confidence": 0.1,
+     "tone": "red",
+     "big": "فراڈ",
+     "small": "امکان ہے"
+    },
+    {
+     "verdict": "scam",
+     "confidence": 0.3,
+     "tone": "red",
+     "big": "فراڈ",
+     "small": "امکان ہے"
+    },
+    {
+     "verdict": "scam",
+     "confidence": 0.5,
+     "tone": "red",
+     "big": "فراڈ",
+     "small": "امکان ہے"
+    },
+    {
+     "verdict": "scam",
+     "confidence": 0.59,
+     "tone": "red",
+     "big": "فراڈ",
+     "small": "امکان ہے"
+    },
+    {
+     "verdict": "scam",
+     "confidence": 0.6,
+     "tone": "red",
+     "big": "فراڈ",
+     "small": "امکان ہے"
+    },
+    {
+     "verdict": "scam",
+     "confidence": 0.61,
+     "tone": "red",
+     "big": "فراڈ",
+     "small": "امکان ہے"
+    },
+    {
+     "verdict": "scam",
+     "confidence": 0.7,
+     "tone": "red",
+     "big": "فراڈ",
+     "small": "امکان ہے"
+    },
+    {
+     "verdict": "scam",
+     "confidence": 0.84,
+     "tone": "red",
+     "big": "فراڈ",
+     "small": "امکان ہے"
+    },
+    {
+     "verdict": "scam",
+     "confidence": 0.849,
+     "tone": "red",
+     "big": "فراڈ",
+     "small": "امکان ہے"
+    },
+    {
+     "verdict": "scam",
+     "confidence": 0.85,
+     "tone": "red",
+     "big": "فراڈ",
+     "small": "قوی امکان"
+    },
+    {
+     "verdict": "scam",
+     "confidence": 0.86,
+     "tone": "red",
+     "big": "فراڈ",
+     "small": "قوی امکان"
+    },
+    {
+     "verdict": "scam",
+     "confidence": 0.9,
+     "tone": "red",
+     "big": "فراڈ",
+     "small": "قوی امکان"
+    },
+    {
+     "verdict": "scam",
+     "confidence": 0.99,
+     "tone": "red",
+     "big": "فراڈ",
+     "small": "قوی امکان"
+    },
+    {
+     "verdict": "scam",
+     "confidence": 1,
+     "tone": "red",
+     "big": "فراڈ",
+     "small": "قوی امکان"
+    }
+   ],
+   "confidenceLabel": [
+    [
+     0,
+     "یقین نہیں"
+    ],
+    [
+     0.1,
+     "یقین نہیں"
+    ],
+    [
+     0.3,
+     "یقین نہیں"
+    ],
+    [
+     0.5,
+     "یقین نہیں"
+    ],
+    [
+     0.59,
+     "یقین نہیں"
+    ],
+    [
+     0.6,
+     "کافی حد تک یقین"
+    ],
+    [
+     0.61,
+     "کافی حد تک یقین"
+    ],
+    [
+     0.7,
+     "کافی حد تک یقین"
+    ],
+    [
+     0.84,
+     "کافی حد تک یقین"
+    ],
+    [
+     0.849,
+     "کافی حد تک یقین"
+    ],
+    [
+     0.85,
+     "پورا یقین"
+    ],
+    [
+     0.86,
+     "پورا یقین"
+    ],
+    [
+     0.9,
+     "پورا یقین"
+    ],
+    [
+     0.99,
+     "پورا یقین"
+    ],
+    [
+     1,
+     "پورا یقین"
+    ]
+   ],
+   "defaultNextStep": [
+    [
+     "safe",
+     null
+    ],
+    [
+     "suspicious",
+     "ابھی نہ پیسے بھیجیں، نہ کوئی کوڈ بتائیں۔ پہلے اُس شخص یا کمپنی سے خود اُس نمبر پر بات کریں جس پر آپ کو پہلے سے بھروسا ہے۔"
+    ],
+    [
+     "scam",
+     "اسے ڈیلیٹ کر دیں اور جواب نہ دیں۔ اگر فکر ہو تو اُس کمپنی یا شخص سے خود اُس نمبر پر رابطہ کریں جس پر آپ کو پہلے سے بھروسا ہے۔"
+    ]
+   ],
+   "nextStepFor": [
+    {
+     "verdict": "safe",
+     "category": "fake_prize",
+     "text": null
+    },
+    {
+     "verdict": "safe",
+     "category": "account_blocked",
+     "text": null
+    },
+    {
+     "verdict": "safe",
+     "category": "family_emergency",
+     "text": null
+    },
+    {
+     "verdict": "safe",
+     "category": "courier_fee",
+     "text": null
+    },
+    {
+     "verdict": "safe",
+     "category": "fake_job",
+     "text": null
+    },
+    {
+     "verdict": "safe",
+     "category": "fake_payment",
+     "text": null
+    },
+    {
+     "verdict": "safe",
+     "category": "investment",
+     "text": null
+    },
+    {
+     "verdict": "safe",
+     "category": "phishing_link",
+     "text": null
+    },
+    {
+     "verdict": "safe",
+     "category": "other",
+     "text": null
+    },
+    {
+     "verdict": "safe",
+     "category": "none",
+     "text": null
+    },
+    {
+     "verdict": "suspicious",
+     "category": "fake_prize",
+     "text": "اسے ڈیلیٹ کر دیں۔ اصلی انعام یا رقم کے لیے کبھی میسج پر فیس، کوڈ یا آپ کا CNIC نہیں مانگا جاتا۔"
+    },
+    {
+     "verdict": "suspicious",
+     "category": "account_blocked",
+     "text": "اسے ڈیلیٹ کر دیں۔ اگر فکر ہو تو اپنی موبائل والٹ یا بینک ایپ خود کھولیں، یا اپنے کارڈ پر لکھی ہیلپ لائن پر فون کریں۔"
+    },
+    {
+     "verdict": "suspicious",
+     "category": "family_emergency",
+     "text": "انہیں اُس نمبر پر فون کریں جو آپ کے پاس پہلے سے ہے۔ کوئی ایسی بات پوچھیں جو صرف وہی جانتے ہوں۔"
+    },
+    {
+     "verdict": "suspicious",
+     "category": "courier_fee",
+     "text": "اسے ڈیلیٹ کر دیں۔ پارسل کا پتا خود کوریئر کی اپنی ایپ یا ویب سائٹ پر کریں۔"
+    },
+    {
+     "verdict": "suspicious",
+     "category": "fake_job",
+     "text": "کوئی فیس نہ دیں۔ اصلی نوکری دینے والے کام شروع کروانے کے پیسے نہیں لیتے۔"
+    },
+    {
+     "verdict": "suspicious",
+     "category": "fake_payment",
+     "text": "اپنی موبائل والٹ یا بینک ایپ کھول کر اپنا بیلنس دیکھیں۔ اسکرین شاٹ کبھی بھی ادائیگی کا ثبوت نہیں ہوتا۔"
+    },
+    {
+     "verdict": "suspicious",
+     "category": "investment",
+     "text": "پیسے نہ بھیجیں۔ پکے منافع کا وعدہ فراڈ کی پرانی نشانی ہے۔"
+    },
+    {
+     "verdict": "suspicious",
+     "category": "phishing_link",
+     "text": "لنک نہ کھولیں۔ اگر وہ ویب سائٹ چاہیے تو اس کا پتا خود ٹائپ کریں۔"
+    },
+    {
+     "verdict": "suspicious",
+     "category": "other",
+     "text": "ابھی نہ پیسے بھیجیں، نہ کوئی کوڈ بتائیں۔ پہلے اُس شخص یا کمپنی سے خود اُس نمبر پر بات کریں جس پر آپ کو پہلے سے بھروسا ہے۔"
+    },
+    {
+     "verdict": "suspicious",
+     "category": "none",
+     "text": "ابھی نہ پیسے بھیجیں، نہ کوئی کوڈ بتائیں۔ پہلے اُس شخص یا کمپنی سے خود اُس نمبر پر بات کریں جس پر آپ کو پہلے سے بھروسا ہے۔"
+    },
+    {
+     "verdict": "scam",
+     "category": "fake_prize",
+     "text": "اسے ڈیلیٹ کر دیں۔ اصلی انعام یا رقم کے لیے کبھی میسج پر فیس، کوڈ یا آپ کا CNIC نہیں مانگا جاتا۔"
+    },
+    {
+     "verdict": "scam",
+     "category": "account_blocked",
+     "text": "اسے ڈیلیٹ کر دیں۔ اگر فکر ہو تو اپنی موبائل والٹ یا بینک ایپ خود کھولیں، یا اپنے کارڈ پر لکھی ہیلپ لائن پر فون کریں۔"
+    },
+    {
+     "verdict": "scam",
+     "category": "family_emergency",
+     "text": "انہیں اُس نمبر پر فون کریں جو آپ کے پاس پہلے سے ہے۔ کوئی ایسی بات پوچھیں جو صرف وہی جانتے ہوں۔"
+    },
+    {
+     "verdict": "scam",
+     "category": "courier_fee",
+     "text": "اسے ڈیلیٹ کر دیں۔ پارسل کا پتا خود کوریئر کی اپنی ایپ یا ویب سائٹ پر کریں۔"
+    },
+    {
+     "verdict": "scam",
+     "category": "fake_job",
+     "text": "کوئی فیس نہ دیں۔ اصلی نوکری دینے والے کام شروع کروانے کے پیسے نہیں لیتے۔"
+    },
+    {
+     "verdict": "scam",
+     "category": "fake_payment",
+     "text": "اپنی موبائل والٹ یا بینک ایپ کھول کر اپنا بیلنس دیکھیں۔ اسکرین شاٹ کبھی بھی ادائیگی کا ثبوت نہیں ہوتا۔"
+    },
+    {
+     "verdict": "scam",
+     "category": "investment",
+     "text": "پیسے نہ بھیجیں۔ پکے منافع کا وعدہ فراڈ کی پرانی نشانی ہے۔"
+    },
+    {
+     "verdict": "scam",
+     "category": "phishing_link",
+     "text": "لنک نہ کھولیں۔ اگر وہ ویب سائٹ چاہیے تو اس کا پتا خود ٹائپ کریں۔"
+    },
+    {
+     "verdict": "scam",
+     "category": "other",
+     "text": "اسے ڈیلیٹ کر دیں اور جواب نہ دیں۔ اگر فکر ہو تو اُس کمپنی یا شخص سے خود اُس نمبر پر رابطہ کریں جس پر آپ کو پہلے سے بھروسا ہے۔"
+    },
+    {
+     "verdict": "scam",
+     "category": "none",
+     "text": "اسے ڈیلیٹ کر دیں اور جواب نہ دیں۔ اگر فکر ہو تو اُس کمپنی یا شخص سے خود اُس نمبر پر رابطہ کریں جس پر آپ کو پہلے سے بھروسا ہے۔"
+    }
+   ],
+   "signalLabel": [
+    [
+     "credential_ask",
+     "کوڈ، PIN یا پاس ورڈ مانگتا ہے۔"
+    ],
+    [
+     "cnic_ask",
+     "آپ کا CNIC یا شناختی کارڈ نمبر مانگتا ہے۔"
+    ],
+    [
+     "details_ask",
+     "آپ کے بینک، کارڈ یا اکاؤنٹ کی تفصیلات مانگتا ہے۔"
+    ],
+    [
+     "prize",
+     "کہتا ہے کہ آپ نے انعام جیتا ہے یا آپ کے لیے رقم منظور ہوئی ہے۔"
+    ],
+    [
+     "threat_block",
+     "آپ کا اکاؤنٹ بند کرنے کی دھمکی دیتا ہے۔"
+    ],
+    [
+     "urgency",
+     "فوراً کچھ کرنے کی جلدی ڈالتا ہے۔"
+    ],
+    [
+     "money_request",
+     "آپ سے پیسے بھیجنے کو کہتا ہے۔"
+    ],
+    [
+     "money_to_number",
+     "کسی نمبر یا اکاؤنٹ پر پیسے بھیجنے کو کہتا ہے۔"
+    ],
+    [
+     "money_need",
+     "کہتا ہے کہ اسے فوراً پیسوں کی ضرورت ہے۔"
+    ],
+    [
+     "new_number",
+     "کہتا ہے کہ یہ نیا نمبر ہے یا کسی دوست کا فون ہے۔"
+    ],
+    [
+     "dont_call",
+     "کہتا ہے کہ فون نہ کریں۔"
+    ],
+    [
+     "fee_to_release",
+     "پارسل چھڑوانے کے لیے فیس مانگتا ہے۔"
+    ],
+    [
+     "job_easy_money",
+     "آسان کام کے بدلے آسانی سے پیسے کمانے کی پیشکش کرتا ہے۔"
+    ],
+    [
+     "upfront_fee",
+     "کچھ ملنے سے پہلے ہی فیس مانگتا ہے۔"
+    ],
+    [
+     "fake_payment",
+     "ادائیگی کے ثبوت کے طور پر اسکرین شاٹ دکھاتا ہے۔"
+    ],
+    [
+     "payment_claim",
+     "کہتا ہے کہ اس نے آپ کو پیسے بھیج دیے ہیں۔"
+    ],
+    [
+     "loan_offer",
+     "کہتا ہے کہ قرض منظور ہو گیا ہے، اور اکثر اس کے بعد فیس مانگتا ہے۔"
+    ],
+    [
+     "stranger_friendly",
+     "کوئی اجنبی ضرورت سے زیادہ میٹھی باتیں کر رہا ہے۔"
+    ],
+    [
+     "account_alert",
+     "آپ کے اکاؤنٹ پر کسی غیر معمولی سرگرمی کی خبر دیتا ہے۔"
+    ],
+    [
+     "reassurance",
+     "بتاتا ہے کہ رقم پہلے ہی منتقل ہو چکی ہے، اور آپ سے کچھ نہیں مانگتا۔"
+    ],
+    [
+     "too_good",
+     "اتنا اچھا ہے کہ سچ نہیں لگتا۔"
+    ],
+    [
+     "investment",
+     "پکے یا بہت زیادہ منافع کا وعدہ کرتا ہے۔"
+    ],
+    [
+     "scarcity",
+     "کہتا ہے کہ بس چند جگہیں باقی ہیں۔"
+    ],
+    [
+     "impersonate_official",
+     "کسی سرکاری ادارے، بینک یا ہیلپ لائن کا نام استعمال کرتا ہے۔"
+    ],
+    [
+     "verify_update",
+     "آپ سے اپنی تفصیلات کی تصدیق یا اپڈیٹ کرنے کو کہتا ہے۔"
+    ],
+    [
+     "unknown_contact",
+     "کسی ایسے شخص کی طرف سے ہے جسے آپ نہیں جانتے۔"
+    ],
+    [
+     "has_link",
+     "اس میں ایک لنک ہے۔"
+    ],
+    [
+     "short_link",
+     "چھوٹا لنک ہے جو یہ چھپاتا ہے کہ وہ کہاں لے جاتا ہے۔"
+    ],
+    [
+     "suspicious_domain",
+     "لنک کا پتا ایسے آخری حصے پر ختم ہوتا ہے جو اکثر فراڈ ویب سائٹس استعمال کرتی ہیں۔"
+    ],
+    [
+     "lookalike_domain",
+     "لنک کسی اصلی نام کی نقل ہے، ساتھ میں فالتو الفاظ یا نمبر لگے ہیں۔"
+    ],
+    [
+     "safety_notice",
+     "یہ ایک اصلی “اپنا کوڈ کسی کو نہ بتائیں” والی ہدایت جیسا لگتا ہے۔"
+    ],
+    [
+     "keyword:inaam",
+     "اس میں “inaam” لکھا ہے، یہ لفظ حال ہی کے فراڈ پیغامات میں دیکھا گیا ہے۔"
+    ],
+    [
+     "keyword:BISP qurandazi",
+     "اس میں “BISP qurandazi” لکھا ہے، یہ لفظ حال ہی کے فراڈ پیغامات میں دیکھا گیا ہے۔"
+    ],
+    [
+     "keyword:",
+     "اس میں “” لکھا ہے، یہ لفظ حال ہی کے فراڈ پیغامات میں دیکھا گیا ہے۔"
+    ],
+    [
+     "low_risk_link",
+     "اس میں خطرے کی ایک نشانی ہے۔"
+    ],
+    [
+     "not_a_signal",
+     "اس میں خطرے کی ایک نشانی ہے۔"
+    ]
+   ],
+   "languageLabel": [
+    [
+     "en",
+     "انگریزی"
+    ],
+    [
+     "roman_urdu",
+     "رومن اردو"
+    ],
+    [
+     "urdu",
+     "اردو"
+    ],
+    [
+     "other",
+     "کوئی اور زبان"
+    ]
+   ],
+   "siteLabel": [
+    [
+     "whatsapp",
+     "WhatsApp"
+    ],
+    [
+     "sms",
+     "SMS"
+    ],
+    [
+     "gmail",
+     "ای میل"
+    ],
+    [
+     "web",
+     "ویب سائٹس"
+    ],
+    [
+     "other",
+     "دیگر"
+    ]
+   ],
+   "communityLabel": [
+    [
+     "fake_prize",
+     {
+      "title": "جعلی انعامی قرعہ اندازی",
+      "subtitle": "CNIC اور کوڈ مانگتے ہیں"
+     }
+    ],
+    [
+     "account_blocked",
+     {
+      "title": "اکاؤنٹ بند",
+      "subtitle": "جعلی لنک، PIN مانگتے ہیں"
+     }
+    ],
+    [
+     "family_emergency",
+     {
+      "title": "گھر کی ایمرجنسی",
+      "subtitle": "نیا نمبر، فوراً پیسے چاہییں"
+     }
+    ],
+    [
+     "courier_fee",
+     {
+      "title": "کوریئر فیس",
+      "subtitle": "پارسل چھڑوانے کے پیسے"
+     }
+    ],
+    [
+     "fake_job",
+     {
+      "title": "جعلی نوکری",
+      "subtitle": "جوائننگ فیس مانگتے ہیں"
+     }
+    ],
+    [
+     "fake_payment",
+     {
+      "title": "ادائیگی کا جعلی ثبوت",
+      "subtitle": "پیسوں کی جگہ اسکرین شاٹ"
+     }
+    ],
+    [
+     "investment",
+     {
+      "title": "ناقابلِ یقین سرمایہ کاری",
+      "subtitle": "پکے منافع کا وعدہ"
+     }
+    ],
+    [
+     "phishing_link",
+     {
+      "title": "جعلی لاگ اِن لنک",
+      "subtitle": "پاس ورڈ اور کارڈ کی تفصیلات چراتا ہے"
+     }
+    ],
+    [
+     "other",
+     {
+      "title": "دوسرے فراڈ",
+      "subtitle": "کسی جانے پہچانے طریقے جیسا نہیں"
+     }
+    ]
+   ],
+   "screenshotAreaLabel": [
+    [
+     "amount",
+     "رقم"
+    ],
+    [
+     "time",
+     "وقت"
+    ],
+    [
+     "date",
+     "تاریخ"
+    ],
+    [
+     "name",
+     "نام"
+    ],
+    [
+     "reference",
+     "ریفرنس نمبر"
+    ],
+    [
+     "status_bar",
+     "فون کی گھڑی"
+    ],
+    [
+     "logo",
+     "لوگو"
+    ],
+    [
+     "layout",
+     "بناوٹ"
+    ],
+    [
+     "other",
+     "دیگر"
+    ]
+   ],
+   "screenshotStamp": [
+    [
+     "looks_edited",
+     {
+      "tone": "amber",
+      "big": "پہلے تصدیق کریں",
+      "small": "ایڈٹ کیا ہوا لگتا ہے"
+     }
+    ],
+    [
+     "cant_confirm",
+     {
+      "tone": "amber",
+      "big": "پہلے تصدیق کریں",
+      "small": "تصدیق نہیں ہو سکی"
+     }
+    ],
+    [
+     "no_edits_found",
+     {
+      "tone": "amber",
+      "big": "پہلے تصدیق کریں",
+      "small": "کوئی ایڈٹ نہیں ملا"
+     }
+    ]
+   ],
+   "formatLatency": [
+    [
+     -1,
+     ""
+    ],
+    [
+     0,
+     "0.1 سیکنڈ سے کم"
+    ],
+    [
+     1,
+     "0.1 سیکنڈ سے کم"
+    ],
+    [
+     50,
+     "0.1 سیکنڈ سے کم"
+    ],
+    [
+     99,
+     "0.1 سیکنڈ سے کم"
+    ],
+    [
+     99.9,
+     "0.1 سیکنڈ سے کم"
+    ],
+    [
+     100,
+     "0.1 سیکنڈ"
+    ],
+    [
+     149,
+     "0.1 سیکنڈ"
+    ],
+    [
+     150,
+     "0.1 سیکنڈ"
+    ],
+    [
+     151,
+     "0.2 سیکنڈ"
+    ],
+    [
+     250,
+     "0.3 سیکنڈ"
+    ],
+    [
+     949,
+     "0.9 سیکنڈ"
+    ],
+    [
+     950,
+     "0.9 سیکنڈ"
+    ],
+    [
+     1000,
+     "1.0 سیکنڈ"
+    ],
+    [
+     2100,
+     "2.1 سیکنڈ"
+    ],
+    [
+     2149,
+     "2.1 سیکنڈ"
+    ],
+    [
+     2150,
+     "2.1 سیکنڈ"
+    ],
+    [
+     4321,
+     "4.3 سیکنڈ"
+    ],
+    [
+     14249,
+     "14.2 سیکنڈ"
+    ],
+    [
+     14250,
+     "14.3 سیکنڈ"
+    ],
+    [
+     59999,
+     "60.0 سیکنڈ"
+    ],
+    [
+     99949,
+     "99.9 سیکنڈ"
+    ],
+    [
+     99950,
+     "100.0 سیکنڈ"
+    ],
+    [
+     99999,
+     "100.0 سیکنڈ"
+    ],
+    [
+     100000,
+     "100 سیکنڈ"
+    ],
+    [
+     100499,
+     "100 سیکنڈ"
+    ],
+    [
+     100500,
+     "101 سیکنڈ"
+    ],
+    [
+     123456,
+     "123 سیکنڈ"
+    ],
+    [
+     3600000,
+     "3600 سیکنڈ"
+    ]
+   ],
+   "formatLatencyIn": [
+    [
+     -1,
+     ""
+    ],
+    [
+     0,
+     "0.1 سیکنڈ سے کم میں"
+    ],
+    [
+     1,
+     "0.1 سیکنڈ سے کم میں"
+    ],
+    [
+     50,
+     "0.1 سیکنڈ سے کم میں"
+    ],
+    [
+     99,
+     "0.1 سیکنڈ سے کم میں"
+    ],
+    [
+     99.9,
+     "0.1 سیکنڈ سے کم میں"
+    ],
+    [
+     100,
+     "0.1 سیکنڈ میں"
+    ],
+    [
+     149,
+     "0.1 سیکنڈ میں"
+    ],
+    [
+     150,
+     "0.1 سیکنڈ میں"
+    ],
+    [
+     151,
+     "0.2 سیکنڈ میں"
+    ],
+    [
+     250,
+     "0.3 سیکنڈ میں"
+    ],
+    [
+     949,
+     "0.9 سیکنڈ میں"
+    ],
+    [
+     950,
+     "0.9 سیکنڈ میں"
+    ],
+    [
+     1000,
+     "1.0 سیکنڈ میں"
+    ],
+    [
+     2100,
+     "2.1 سیکنڈ میں"
+    ],
+    [
+     2149,
+     "2.1 سیکنڈ میں"
+    ],
+    [
+     2150,
+     "2.1 سیکنڈ میں"
+    ],
+    [
+     4321,
+     "4.3 سیکنڈ میں"
+    ],
+    [
+     14249,
+     "14.2 سیکنڈ میں"
+    ],
+    [
+     14250,
+     "14.3 سیکنڈ میں"
+    ],
+    [
+     59999,
+     "60.0 سیکنڈ میں"
+    ],
+    [
+     99949,
+     "99.9 سیکنڈ میں"
+    ],
+    [
+     99950,
+     "100.0 سیکنڈ میں"
+    ],
+    [
+     99999,
+     "100.0 سیکنڈ میں"
+    ],
+    [
+     100000,
+     "100 سیکنڈ میں"
+    ],
+    [
+     100499,
+     "100 سیکنڈ میں"
+    ],
+    [
+     100500,
+     "101 سیکنڈ میں"
+    ],
+    [
+     123456,
+     "123 سیکنڈ میں"
+    ],
+    [
+     3600000,
+     "3600 سیکنڈ میں"
+    ]
+   ],
+   "placeholderLabel": [
+    [
+     "[PERSON_1]",
+     "شخص 1"
+    ],
+    [
+     "[PERSON_12]",
+     "شخص 12"
+    ],
+    [
+     "[PHONE_2]",
+     "فون 2"
+    ],
+    [
+     "[ACCOUNT_1]",
+     "اکاؤنٹ 1"
+    ],
+    [
+     "[CNIC_1]",
+     "CNIC 1"
+    ],
+    [
+     "[CARD_3]",
+     "کارڈ 3"
+    ],
+    [
+     "[EMAIL_1]",
+     "ای میل 1"
+    ],
+    [
+     "[IBAN_1]",
+     "IBAN 1"
+    ],
+    [
+     "[HIDDEN_4]",
+     "چھپا لفظ 4"
+    ],
+    [
+     "[LINK_1]",
+     "[LINK_1]"
+    ],
+    [
+     "[OTHER_1]",
+     "[OTHER_1]"
+    ],
+    [
+     "[link: bisp-inaam.site/…]",
+     "لنک: bisp-inaam.site"
+    ],
+    [
+     "[link: x.top]",
+     "لنک: x.top"
+    ],
+    [
+     "[link: a/b]",
+     "[link: a/b]"
+    ],
+    [
+     "PERSON_1",
+     "PERSON_1"
+    ],
+    [
+     "[person_1]",
+     "[person_1]"
+    ],
+    [
+     "plain text",
+     "plain text"
+    ],
+    [
+     "",
+     ""
+    ]
+   ],
+   "placeholderAria": [
+    [
+     "PERSON",
+     "چھپایا گیا نام"
+    ],
+    [
+     "PHONE",
+     "چھپایا گیا فون نمبر"
+    ],
+    [
+     "ACCOUNT",
+     "چھپایا گیا اکاؤنٹ نمبر"
+    ],
+    [
+     "CNIC",
+     "چھپایا گیا CNIC نمبر"
+    ],
+    [
+     "CARD",
+     "چھپایا گیا کارڈ نمبر"
+    ],
+    [
+     "EMAIL",
+     "چھپایا گیا ای میل ایڈریس"
+    ],
+    [
+     "IBAN",
+     "چھپایا گیا بینک اکاؤنٹ (IBAN)"
+    ],
+    [
+     "HIDDEN",
+     "چھپایا گیا لفظ"
+    ],
+    [
+     "LINK",
+     "لنک، صرف ویب سائٹ کا نام"
+    ],
+    [
+     "OTHER",
+     "چھپائی گئی تفصیل"
+    ],
+    [
+     "fallback",
+     "چھپائی گئی تفصیل"
+    ],
+    [
+     "",
+     "چھپائی گئی تفصیل"
+    ]
+   ],
+   "splitMasked": [
+    {
+     "masked": "Dear [PERSON_1], send Rs 5,000 to [PHONE_1] or [ACCOUNT_2] now. [link: wallet-verify-pk.top/…]",
+     "parts": [
+      {
+       "text": "Dear "
+      },
+      {
+       "text": "[PERSON_1]",
+       "kind": "PERSON",
+       "label": "شخص 1",
+       "aria": "چھپایا گیا نام"
+      },
+      {
+       "text": ", send Rs 5,000 to "
+      },
+      {
+       "text": "[PHONE_1]",
+       "kind": "PHONE",
+       "label": "فون 1",
+       "aria": "چھپایا گیا فون نمبر"
+      },
+      {
+       "text": " or "
+      },
+      {
+       "text": "[ACCOUNT_2]",
+       "kind": "ACCOUNT",
+       "label": "اکاؤنٹ 2",
+       "aria": "چھپایا گیا اکاؤنٹ نمبر"
+      },
+      {
+       "text": " now. "
+      },
+      {
+       "text": "[link: wallet-verify-pk.top/…]",
+       "kind": "LINK",
+       "label": "لنک: wallet-verify-pk.top",
+       "aria": "لنک، صرف ویب سائٹ کا نام"
+      }
+     ]
+    },
+    {
+     "masked": "[CNIC_1][CARD_1] and [EMAIL_1], [IBAN_1], [HIDDEN_1].",
+     "parts": [
+      {
+       "text": "[CNIC_1]",
+       "kind": "CNIC",
+       "label": "CNIC 1",
+       "aria": "چھپایا گیا CNIC نمبر"
+      },
+      {
+       "text": "[CARD_1]",
+       "kind": "CARD",
+       "label": "کارڈ 1",
+       "aria": "چھپایا گیا کارڈ نمبر"
+      },
+      {
+       "text": " and "
+      },
+      {
+       "text": "[EMAIL_1]",
+       "kind": "EMAIL",
+       "label": "ای میل 1",
+       "aria": "چھپایا گیا ای میل ایڈریس"
+      },
+      {
+       "text": ", "
+      },
+      {
+       "text": "[IBAN_1]",
+       "kind": "IBAN",
+       "label": "IBAN 1",
+       "aria": "چھپایا گیا بینک اکاؤنٹ (IBAN)"
+      },
+      {
+       "text": ", "
+      },
+      {
+       "text": "[HIDDEN_1]",
+       "kind": "HIDDEN",
+       "label": "چھپا لفظ 1",
+       "aria": "چھپایا گیا لفظ"
+      },
+      {
+       "text": "."
+      }
+     ]
+    },
+    {
+     "masked": "Nothing to hide here.",
+     "parts": [
+      {
+       "text": "Nothing to hide here."
+      }
+     ]
+    },
+    {
+     "masked": "",
+     "parts": []
+    },
+    {
+     "masked": "[link: x.top] only",
+     "parts": [
+      {
+       "text": "[link: x.top]",
+       "kind": "LINK",
+       "label": "لنک: x.top",
+       "aria": "لنک، صرف ویب سائٹ کا نام"
+      },
+      {
+       "text": " only"
+      }
+     ]
+    },
+    {
+     "masked": "Odd [OTHER_1] token and [PERSON_1] end",
+     "parts": [
+      {
+       "text": "Odd "
+      },
+      {
+       "text": "[OTHER_1]",
+       "kind": "OTHER",
+       "label": "[OTHER_1]",
+       "aria": "چھپائی گئی تفصیل"
+      },
+      {
+       "text": " token and "
+      },
+      {
+       "text": "[PERSON_1]",
+       "kind": "PERSON",
+       "label": "شخص 1",
+       "aria": "چھپایا گیا نام"
+      },
+      {
+       "text": " end"
+      }
+     ]
+    }
+   ],
+   "categoryPhrase": [
+    [
+     "fake_prize",
+     "ایک جعلی انعام کا پیغام"
+    ],
+    [
+     "account_blocked",
+     "اکاؤنٹ بند ہونے کا ایک جعلی پیغام"
+    ],
+    [
+     "family_emergency",
+     "گھر کی ایمرجنسی کا ایک جعلی پیغام"
+    ],
+    [
+     "courier_fee",
+     "کوریئر فیس کا ایک جعلی پیغام"
+    ],
+    [
+     "fake_job",
+     "نوکری کی ایک جعلی پیشکش"
+    ],
+    [
+     "fake_payment",
+     "ادائیگی کا ایک جعلی اسکرین شاٹ"
+    ],
+    [
+     "investment",
+     "سرمایہ کاری کی ایک جعلی پیشکش"
+    ],
+    [
+     "phishing_link",
+     "ایک خطرناک لنک"
+    ],
+    [
+     "other",
+     "ایک فراڈ پیغام"
+    ],
+    [
+     "none",
+     "ایک فراڈ پیغام"
+    ]
+   ],
+   "alertHeadline": [
+    {
+     "label": " Ammi’s  phone",
+     "category": "fake_prize",
+     "action": "blocked",
+     "time": "10:42 بجے",
+     "headline": "Ammi’s phone: 10:42 بجے ایک جعلی انعام کا پیغام روک دیا گیا"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "fake_prize",
+     "action": "blocked",
+     "time": "",
+     "headline": "Ammi’s phone: ایک جعلی انعام کا پیغام روک دیا گیا"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "fake_prize",
+     "action": "blocked",
+     "time": "کل 9:05 بجے",
+     "headline": "Ammi’s phone: کل 9:05 بجے ایک جعلی انعام کا پیغام روک دیا گیا"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "fake_prize",
+     "action": "flagged",
+     "time": "10:42 بجے",
+     "headline": "Ammi’s phone: 10:42 بجے ایک جعلی انعام کا پیغام پکڑا گیا"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "fake_prize",
+     "action": "flagged",
+     "time": "",
+     "headline": "Ammi’s phone: ایک جعلی انعام کا پیغام پکڑا گیا"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "fake_prize",
+     "action": "flagged",
+     "time": "کل 9:05 بجے",
+     "headline": "Ammi’s phone: کل 9:05 بجے ایک جعلی انعام کا پیغام پکڑا گیا"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "account_blocked",
+     "action": "blocked",
+     "time": "10:42 بجے",
+     "headline": "Ammi’s phone: 10:42 بجے اکاؤنٹ بند ہونے کا ایک جعلی پیغام روک دیا گیا"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "account_blocked",
+     "action": "blocked",
+     "time": "",
+     "headline": "Ammi’s phone: اکاؤنٹ بند ہونے کا ایک جعلی پیغام روک دیا گیا"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "account_blocked",
+     "action": "blocked",
+     "time": "کل 9:05 بجے",
+     "headline": "Ammi’s phone: کل 9:05 بجے اکاؤنٹ بند ہونے کا ایک جعلی پیغام روک دیا گیا"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "account_blocked",
+     "action": "flagged",
+     "time": "10:42 بجے",
+     "headline": "Ammi’s phone: 10:42 بجے اکاؤنٹ بند ہونے کا ایک جعلی پیغام پکڑا گیا"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "account_blocked",
+     "action": "flagged",
+     "time": "",
+     "headline": "Ammi’s phone: اکاؤنٹ بند ہونے کا ایک جعلی پیغام پکڑا گیا"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "account_blocked",
+     "action": "flagged",
+     "time": "کل 9:05 بجے",
+     "headline": "Ammi’s phone: کل 9:05 بجے اکاؤنٹ بند ہونے کا ایک جعلی پیغام پکڑا گیا"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "family_emergency",
+     "action": "blocked",
+     "time": "10:42 بجے",
+     "headline": "Ammi’s phone: 10:42 بجے گھر کی ایمرجنسی کا ایک جعلی پیغام روک دیا گیا"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "family_emergency",
+     "action": "blocked",
+     "time": "",
+     "headline": "Ammi’s phone: گھر کی ایمرجنسی کا ایک جعلی پیغام روک دیا گیا"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "family_emergency",
+     "action": "blocked",
+     "time": "کل 9:05 بجے",
+     "headline": "Ammi’s phone: کل 9:05 بجے گھر کی ایمرجنسی کا ایک جعلی پیغام روک دیا گیا"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "family_emergency",
+     "action": "flagged",
+     "time": "10:42 بجے",
+     "headline": "Ammi’s phone: 10:42 بجے گھر کی ایمرجنسی کا ایک جعلی پیغام پکڑا گیا"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "family_emergency",
+     "action": "flagged",
+     "time": "",
+     "headline": "Ammi’s phone: گھر کی ایمرجنسی کا ایک جعلی پیغام پکڑا گیا"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "family_emergency",
+     "action": "flagged",
+     "time": "کل 9:05 بجے",
+     "headline": "Ammi’s phone: کل 9:05 بجے گھر کی ایمرجنسی کا ایک جعلی پیغام پکڑا گیا"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "courier_fee",
+     "action": "blocked",
+     "time": "10:42 بجے",
+     "headline": "Ammi’s phone: 10:42 بجے کوریئر فیس کا ایک جعلی پیغام روک دیا گیا"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "courier_fee",
+     "action": "blocked",
+     "time": "",
+     "headline": "Ammi’s phone: کوریئر فیس کا ایک جعلی پیغام روک دیا گیا"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "courier_fee",
+     "action": "blocked",
+     "time": "کل 9:05 بجے",
+     "headline": "Ammi’s phone: کل 9:05 بجے کوریئر فیس کا ایک جعلی پیغام روک دیا گیا"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "courier_fee",
+     "action": "flagged",
+     "time": "10:42 بجے",
+     "headline": "Ammi’s phone: 10:42 بجے کوریئر فیس کا ایک جعلی پیغام پکڑا گیا"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "courier_fee",
+     "action": "flagged",
+     "time": "",
+     "headline": "Ammi’s phone: کوریئر فیس کا ایک جعلی پیغام پکڑا گیا"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "courier_fee",
+     "action": "flagged",
+     "time": "کل 9:05 بجے",
+     "headline": "Ammi’s phone: کل 9:05 بجے کوریئر فیس کا ایک جعلی پیغام پکڑا گیا"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "fake_job",
+     "action": "blocked",
+     "time": "10:42 بجے",
+     "headline": "Ammi’s phone: 10:42 بجے نوکری کی ایک جعلی پیشکش روک دی گئی"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "fake_job",
+     "action": "blocked",
+     "time": "",
+     "headline": "Ammi’s phone: نوکری کی ایک جعلی پیشکش روک دی گئی"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "fake_job",
+     "action": "blocked",
+     "time": "کل 9:05 بجے",
+     "headline": "Ammi’s phone: کل 9:05 بجے نوکری کی ایک جعلی پیشکش روک دی گئی"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "fake_job",
+     "action": "flagged",
+     "time": "10:42 بجے",
+     "headline": "Ammi’s phone: 10:42 بجے نوکری کی ایک جعلی پیشکش پکڑی گئی"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "fake_job",
+     "action": "flagged",
+     "time": "",
+     "headline": "Ammi’s phone: نوکری کی ایک جعلی پیشکش پکڑی گئی"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "fake_job",
+     "action": "flagged",
+     "time": "کل 9:05 بجے",
+     "headline": "Ammi’s phone: کل 9:05 بجے نوکری کی ایک جعلی پیشکش پکڑی گئی"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "fake_payment",
+     "action": "blocked",
+     "time": "10:42 بجے",
+     "headline": "Ammi’s phone: 10:42 بجے ادائیگی کا ایک جعلی اسکرین شاٹ روک دیا گیا"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "fake_payment",
+     "action": "blocked",
+     "time": "",
+     "headline": "Ammi’s phone: ادائیگی کا ایک جعلی اسکرین شاٹ روک دیا گیا"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "fake_payment",
+     "action": "blocked",
+     "time": "کل 9:05 بجے",
+     "headline": "Ammi’s phone: کل 9:05 بجے ادائیگی کا ایک جعلی اسکرین شاٹ روک دیا گیا"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "fake_payment",
+     "action": "flagged",
+     "time": "10:42 بجے",
+     "headline": "Ammi’s phone: 10:42 بجے ادائیگی کا ایک جعلی اسکرین شاٹ پکڑا گیا"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "fake_payment",
+     "action": "flagged",
+     "time": "",
+     "headline": "Ammi’s phone: ادائیگی کا ایک جعلی اسکرین شاٹ پکڑا گیا"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "fake_payment",
+     "action": "flagged",
+     "time": "کل 9:05 بجے",
+     "headline": "Ammi’s phone: کل 9:05 بجے ادائیگی کا ایک جعلی اسکرین شاٹ پکڑا گیا"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "investment",
+     "action": "blocked",
+     "time": "10:42 بجے",
+     "headline": "Ammi’s phone: 10:42 بجے سرمایہ کاری کی ایک جعلی پیشکش روک دی گئی"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "investment",
+     "action": "blocked",
+     "time": "",
+     "headline": "Ammi’s phone: سرمایہ کاری کی ایک جعلی پیشکش روک دی گئی"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "investment",
+     "action": "blocked",
+     "time": "کل 9:05 بجے",
+     "headline": "Ammi’s phone: کل 9:05 بجے سرمایہ کاری کی ایک جعلی پیشکش روک دی گئی"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "investment",
+     "action": "flagged",
+     "time": "10:42 بجے",
+     "headline": "Ammi’s phone: 10:42 بجے سرمایہ کاری کی ایک جعلی پیشکش پکڑی گئی"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "investment",
+     "action": "flagged",
+     "time": "",
+     "headline": "Ammi’s phone: سرمایہ کاری کی ایک جعلی پیشکش پکڑی گئی"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "investment",
+     "action": "flagged",
+     "time": "کل 9:05 بجے",
+     "headline": "Ammi’s phone: کل 9:05 بجے سرمایہ کاری کی ایک جعلی پیشکش پکڑی گئی"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "phishing_link",
+     "action": "blocked",
+     "time": "10:42 بجے",
+     "headline": "Ammi’s phone: 10:42 بجے ایک خطرناک لنک روک دیا گیا"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "phishing_link",
+     "action": "blocked",
+     "time": "",
+     "headline": "Ammi’s phone: ایک خطرناک لنک روک دیا گیا"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "phishing_link",
+     "action": "blocked",
+     "time": "کل 9:05 بجے",
+     "headline": "Ammi’s phone: کل 9:05 بجے ایک خطرناک لنک روک دیا گیا"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "phishing_link",
+     "action": "flagged",
+     "time": "10:42 بجے",
+     "headline": "Ammi’s phone: 10:42 بجے ایک خطرناک لنک پکڑا گیا"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "phishing_link",
+     "action": "flagged",
+     "time": "",
+     "headline": "Ammi’s phone: ایک خطرناک لنک پکڑا گیا"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "phishing_link",
+     "action": "flagged",
+     "time": "کل 9:05 بجے",
+     "headline": "Ammi’s phone: کل 9:05 بجے ایک خطرناک لنک پکڑا گیا"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "other",
+     "action": "blocked",
+     "time": "10:42 بجے",
+     "headline": "Ammi’s phone: 10:42 بجے ایک فراڈ پیغام روک دیا گیا"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "other",
+     "action": "blocked",
+     "time": "",
+     "headline": "Ammi’s phone: ایک فراڈ پیغام روک دیا گیا"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "other",
+     "action": "blocked",
+     "time": "کل 9:05 بجے",
+     "headline": "Ammi’s phone: کل 9:05 بجے ایک فراڈ پیغام روک دیا گیا"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "other",
+     "action": "flagged",
+     "time": "10:42 بجے",
+     "headline": "Ammi’s phone: 10:42 بجے ایک فراڈ پیغام پکڑا گیا"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "other",
+     "action": "flagged",
+     "time": "",
+     "headline": "Ammi’s phone: ایک فراڈ پیغام پکڑا گیا"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "other",
+     "action": "flagged",
+     "time": "کل 9:05 بجے",
+     "headline": "Ammi’s phone: کل 9:05 بجے ایک فراڈ پیغام پکڑا گیا"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "none",
+     "action": "blocked",
+     "time": "10:42 بجے",
+     "headline": "Ammi’s phone: 10:42 بجے ایک فراڈ پیغام روک دیا گیا"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "none",
+     "action": "blocked",
+     "time": "",
+     "headline": "Ammi’s phone: ایک فراڈ پیغام روک دیا گیا"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "none",
+     "action": "blocked",
+     "time": "کل 9:05 بجے",
+     "headline": "Ammi’s phone: کل 9:05 بجے ایک فراڈ پیغام روک دیا گیا"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "none",
+     "action": "flagged",
+     "time": "10:42 بجے",
+     "headline": "Ammi’s phone: 10:42 بجے ایک فراڈ پیغام پکڑا گیا"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "none",
+     "action": "flagged",
+     "time": "",
+     "headline": "Ammi’s phone: ایک فراڈ پیغام پکڑا گیا"
+    },
+    {
+     "label": " Ammi’s  phone",
+     "category": "none",
+     "action": "flagged",
+     "time": "کل 9:05 بجے",
+     "headline": "Ammi’s phone: کل 9:05 بجے ایک فراڈ پیغام پکڑا گیا"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "fake_prize",
+     "action": "blocked",
+     "time": "10:42 بجے",
+     "headline": "امی کا فون: 10:42 بجے ایک جعلی انعام کا پیغام روک دیا گیا"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "fake_prize",
+     "action": "blocked",
+     "time": "",
+     "headline": "امی کا فون: ایک جعلی انعام کا پیغام روک دیا گیا"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "fake_prize",
+     "action": "blocked",
+     "time": "کل 9:05 بجے",
+     "headline": "امی کا فون: کل 9:05 بجے ایک جعلی انعام کا پیغام روک دیا گیا"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "fake_prize",
+     "action": "flagged",
+     "time": "10:42 بجے",
+     "headline": "امی کا فون: 10:42 بجے ایک جعلی انعام کا پیغام پکڑا گیا"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "fake_prize",
+     "action": "flagged",
+     "time": "",
+     "headline": "امی کا فون: ایک جعلی انعام کا پیغام پکڑا گیا"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "fake_prize",
+     "action": "flagged",
+     "time": "کل 9:05 بجے",
+     "headline": "امی کا فون: کل 9:05 بجے ایک جعلی انعام کا پیغام پکڑا گیا"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "account_blocked",
+     "action": "blocked",
+     "time": "10:42 بجے",
+     "headline": "امی کا فون: 10:42 بجے اکاؤنٹ بند ہونے کا ایک جعلی پیغام روک دیا گیا"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "account_blocked",
+     "action": "blocked",
+     "time": "",
+     "headline": "امی کا فون: اکاؤنٹ بند ہونے کا ایک جعلی پیغام روک دیا گیا"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "account_blocked",
+     "action": "blocked",
+     "time": "کل 9:05 بجے",
+     "headline": "امی کا فون: کل 9:05 بجے اکاؤنٹ بند ہونے کا ایک جعلی پیغام روک دیا گیا"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "account_blocked",
+     "action": "flagged",
+     "time": "10:42 بجے",
+     "headline": "امی کا فون: 10:42 بجے اکاؤنٹ بند ہونے کا ایک جعلی پیغام پکڑا گیا"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "account_blocked",
+     "action": "flagged",
+     "time": "",
+     "headline": "امی کا فون: اکاؤنٹ بند ہونے کا ایک جعلی پیغام پکڑا گیا"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "account_blocked",
+     "action": "flagged",
+     "time": "کل 9:05 بجے",
+     "headline": "امی کا فون: کل 9:05 بجے اکاؤنٹ بند ہونے کا ایک جعلی پیغام پکڑا گیا"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "family_emergency",
+     "action": "blocked",
+     "time": "10:42 بجے",
+     "headline": "امی کا فون: 10:42 بجے گھر کی ایمرجنسی کا ایک جعلی پیغام روک دیا گیا"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "family_emergency",
+     "action": "blocked",
+     "time": "",
+     "headline": "امی کا فون: گھر کی ایمرجنسی کا ایک جعلی پیغام روک دیا گیا"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "family_emergency",
+     "action": "blocked",
+     "time": "کل 9:05 بجے",
+     "headline": "امی کا فون: کل 9:05 بجے گھر کی ایمرجنسی کا ایک جعلی پیغام روک دیا گیا"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "family_emergency",
+     "action": "flagged",
+     "time": "10:42 بجے",
+     "headline": "امی کا فون: 10:42 بجے گھر کی ایمرجنسی کا ایک جعلی پیغام پکڑا گیا"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "family_emergency",
+     "action": "flagged",
+     "time": "",
+     "headline": "امی کا فون: گھر کی ایمرجنسی کا ایک جعلی پیغام پکڑا گیا"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "family_emergency",
+     "action": "flagged",
+     "time": "کل 9:05 بجے",
+     "headline": "امی کا فون: کل 9:05 بجے گھر کی ایمرجنسی کا ایک جعلی پیغام پکڑا گیا"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "courier_fee",
+     "action": "blocked",
+     "time": "10:42 بجے",
+     "headline": "امی کا فون: 10:42 بجے کوریئر فیس کا ایک جعلی پیغام روک دیا گیا"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "courier_fee",
+     "action": "blocked",
+     "time": "",
+     "headline": "امی کا فون: کوریئر فیس کا ایک جعلی پیغام روک دیا گیا"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "courier_fee",
+     "action": "blocked",
+     "time": "کل 9:05 بجے",
+     "headline": "امی کا فون: کل 9:05 بجے کوریئر فیس کا ایک جعلی پیغام روک دیا گیا"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "courier_fee",
+     "action": "flagged",
+     "time": "10:42 بجے",
+     "headline": "امی کا فون: 10:42 بجے کوریئر فیس کا ایک جعلی پیغام پکڑا گیا"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "courier_fee",
+     "action": "flagged",
+     "time": "",
+     "headline": "امی کا فون: کوریئر فیس کا ایک جعلی پیغام پکڑا گیا"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "courier_fee",
+     "action": "flagged",
+     "time": "کل 9:05 بجے",
+     "headline": "امی کا فون: کل 9:05 بجے کوریئر فیس کا ایک جعلی پیغام پکڑا گیا"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "fake_job",
+     "action": "blocked",
+     "time": "10:42 بجے",
+     "headline": "امی کا فون: 10:42 بجے نوکری کی ایک جعلی پیشکش روک دی گئی"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "fake_job",
+     "action": "blocked",
+     "time": "",
+     "headline": "امی کا فون: نوکری کی ایک جعلی پیشکش روک دی گئی"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "fake_job",
+     "action": "blocked",
+     "time": "کل 9:05 بجے",
+     "headline": "امی کا فون: کل 9:05 بجے نوکری کی ایک جعلی پیشکش روک دی گئی"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "fake_job",
+     "action": "flagged",
+     "time": "10:42 بجے",
+     "headline": "امی کا فون: 10:42 بجے نوکری کی ایک جعلی پیشکش پکڑی گئی"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "fake_job",
+     "action": "flagged",
+     "time": "",
+     "headline": "امی کا فون: نوکری کی ایک جعلی پیشکش پکڑی گئی"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "fake_job",
+     "action": "flagged",
+     "time": "کل 9:05 بجے",
+     "headline": "امی کا فون: کل 9:05 بجے نوکری کی ایک جعلی پیشکش پکڑی گئی"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "fake_payment",
+     "action": "blocked",
+     "time": "10:42 بجے",
+     "headline": "امی کا فون: 10:42 بجے ادائیگی کا ایک جعلی اسکرین شاٹ روک دیا گیا"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "fake_payment",
+     "action": "blocked",
+     "time": "",
+     "headline": "امی کا فون: ادائیگی کا ایک جعلی اسکرین شاٹ روک دیا گیا"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "fake_payment",
+     "action": "blocked",
+     "time": "کل 9:05 بجے",
+     "headline": "امی کا فون: کل 9:05 بجے ادائیگی کا ایک جعلی اسکرین شاٹ روک دیا گیا"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "fake_payment",
+     "action": "flagged",
+     "time": "10:42 بجے",
+     "headline": "امی کا فون: 10:42 بجے ادائیگی کا ایک جعلی اسکرین شاٹ پکڑا گیا"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "fake_payment",
+     "action": "flagged",
+     "time": "",
+     "headline": "امی کا فون: ادائیگی کا ایک جعلی اسکرین شاٹ پکڑا گیا"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "fake_payment",
+     "action": "flagged",
+     "time": "کل 9:05 بجے",
+     "headline": "امی کا فون: کل 9:05 بجے ادائیگی کا ایک جعلی اسکرین شاٹ پکڑا گیا"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "investment",
+     "action": "blocked",
+     "time": "10:42 بجے",
+     "headline": "امی کا فون: 10:42 بجے سرمایہ کاری کی ایک جعلی پیشکش روک دی گئی"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "investment",
+     "action": "blocked",
+     "time": "",
+     "headline": "امی کا فون: سرمایہ کاری کی ایک جعلی پیشکش روک دی گئی"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "investment",
+     "action": "blocked",
+     "time": "کل 9:05 بجے",
+     "headline": "امی کا فون: کل 9:05 بجے سرمایہ کاری کی ایک جعلی پیشکش روک دی گئی"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "investment",
+     "action": "flagged",
+     "time": "10:42 بجے",
+     "headline": "امی کا فون: 10:42 بجے سرمایہ کاری کی ایک جعلی پیشکش پکڑی گئی"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "investment",
+     "action": "flagged",
+     "time": "",
+     "headline": "امی کا فون: سرمایہ کاری کی ایک جعلی پیشکش پکڑی گئی"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "investment",
+     "action": "flagged",
+     "time": "کل 9:05 بجے",
+     "headline": "امی کا فون: کل 9:05 بجے سرمایہ کاری کی ایک جعلی پیشکش پکڑی گئی"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "phishing_link",
+     "action": "blocked",
+     "time": "10:42 بجے",
+     "headline": "امی کا فون: 10:42 بجے ایک خطرناک لنک روک دیا گیا"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "phishing_link",
+     "action": "blocked",
+     "time": "",
+     "headline": "امی کا فون: ایک خطرناک لنک روک دیا گیا"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "phishing_link",
+     "action": "blocked",
+     "time": "کل 9:05 بجے",
+     "headline": "امی کا فون: کل 9:05 بجے ایک خطرناک لنک روک دیا گیا"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "phishing_link",
+     "action": "flagged",
+     "time": "10:42 بجے",
+     "headline": "امی کا فون: 10:42 بجے ایک خطرناک لنک پکڑا گیا"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "phishing_link",
+     "action": "flagged",
+     "time": "",
+     "headline": "امی کا فون: ایک خطرناک لنک پکڑا گیا"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "phishing_link",
+     "action": "flagged",
+     "time": "کل 9:05 بجے",
+     "headline": "امی کا فون: کل 9:05 بجے ایک خطرناک لنک پکڑا گیا"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "other",
+     "action": "blocked",
+     "time": "10:42 بجے",
+     "headline": "امی کا فون: 10:42 بجے ایک فراڈ پیغام روک دیا گیا"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "other",
+     "action": "blocked",
+     "time": "",
+     "headline": "امی کا فون: ایک فراڈ پیغام روک دیا گیا"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "other",
+     "action": "blocked",
+     "time": "کل 9:05 بجے",
+     "headline": "امی کا فون: کل 9:05 بجے ایک فراڈ پیغام روک دیا گیا"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "other",
+     "action": "flagged",
+     "time": "10:42 بجے",
+     "headline": "امی کا فون: 10:42 بجے ایک فراڈ پیغام پکڑا گیا"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "other",
+     "action": "flagged",
+     "time": "",
+     "headline": "امی کا فون: ایک فراڈ پیغام پکڑا گیا"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "other",
+     "action": "flagged",
+     "time": "کل 9:05 بجے",
+     "headline": "امی کا فون: کل 9:05 بجے ایک فراڈ پیغام پکڑا گیا"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "none",
+     "action": "blocked",
+     "time": "10:42 بجے",
+     "headline": "امی کا فون: 10:42 بجے ایک فراڈ پیغام روک دیا گیا"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "none",
+     "action": "blocked",
+     "time": "",
+     "headline": "امی کا فون: ایک فراڈ پیغام روک دیا گیا"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "none",
+     "action": "blocked",
+     "time": "کل 9:05 بجے",
+     "headline": "امی کا فون: کل 9:05 بجے ایک فراڈ پیغام روک دیا گیا"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "none",
+     "action": "flagged",
+     "time": "10:42 بجے",
+     "headline": "امی کا فون: 10:42 بجے ایک فراڈ پیغام پکڑا گیا"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "none",
+     "action": "flagged",
+     "time": "",
+     "headline": "امی کا فون: ایک فراڈ پیغام پکڑا گیا"
+    },
+    {
+     "label": "امی کا فون",
+     "category": "none",
+     "action": "flagged",
+     "time": "کل 9:05 بجے",
+     "headline": "امی کا فون: کل 9:05 بجے ایک فراڈ پیغام پکڑا گیا"
+    },
+    {
+     "label": "  ",
+     "category": "fake_prize",
+     "action": "blocked",
+     "time": "10:42 بجے",
+     "headline": ": 10:42 بجے ایک جعلی انعام کا پیغام روک دیا گیا"
+    },
+    {
+     "label": "  ",
+     "category": "fake_prize",
+     "action": "blocked",
+     "time": "",
+     "headline": ": ایک جعلی انعام کا پیغام روک دیا گیا"
+    },
+    {
+     "label": "  ",
+     "category": "fake_prize",
+     "action": "blocked",
+     "time": "کل 9:05 بجے",
+     "headline": ": کل 9:05 بجے ایک جعلی انعام کا پیغام روک دیا گیا"
+    },
+    {
+     "label": "  ",
+     "category": "fake_prize",
+     "action": "flagged",
+     "time": "10:42 بجے",
+     "headline": ": 10:42 بجے ایک جعلی انعام کا پیغام پکڑا گیا"
+    },
+    {
+     "label": "  ",
+     "category": "fake_prize",
+     "action": "flagged",
+     "time": "",
+     "headline": ": ایک جعلی انعام کا پیغام پکڑا گیا"
+    },
+    {
+     "label": "  ",
+     "category": "fake_prize",
+     "action": "flagged",
+     "time": "کل 9:05 بجے",
+     "headline": ": کل 9:05 بجے ایک جعلی انعام کا پیغام پکڑا گیا"
+    },
+    {
+     "label": "  ",
+     "category": "account_blocked",
+     "action": "blocked",
+     "time": "10:42 بجے",
+     "headline": ": 10:42 بجے اکاؤنٹ بند ہونے کا ایک جعلی پیغام روک دیا گیا"
+    },
+    {
+     "label": "  ",
+     "category": "account_blocked",
+     "action": "blocked",
+     "time": "",
+     "headline": ": اکاؤنٹ بند ہونے کا ایک جعلی پیغام روک دیا گیا"
+    },
+    {
+     "label": "  ",
+     "category": "account_blocked",
+     "action": "blocked",
+     "time": "کل 9:05 بجے",
+     "headline": ": کل 9:05 بجے اکاؤنٹ بند ہونے کا ایک جعلی پیغام روک دیا گیا"
+    },
+    {
+     "label": "  ",
+     "category": "account_blocked",
+     "action": "flagged",
+     "time": "10:42 بجے",
+     "headline": ": 10:42 بجے اکاؤنٹ بند ہونے کا ایک جعلی پیغام پکڑا گیا"
+    },
+    {
+     "label": "  ",
+     "category": "account_blocked",
+     "action": "flagged",
+     "time": "",
+     "headline": ": اکاؤنٹ بند ہونے کا ایک جعلی پیغام پکڑا گیا"
+    },
+    {
+     "label": "  ",
+     "category": "account_blocked",
+     "action": "flagged",
+     "time": "کل 9:05 بجے",
+     "headline": ": کل 9:05 بجے اکاؤنٹ بند ہونے کا ایک جعلی پیغام پکڑا گیا"
+    },
+    {
+     "label": "  ",
+     "category": "family_emergency",
+     "action": "blocked",
+     "time": "10:42 بجے",
+     "headline": ": 10:42 بجے گھر کی ایمرجنسی کا ایک جعلی پیغام روک دیا گیا"
+    },
+    {
+     "label": "  ",
+     "category": "family_emergency",
+     "action": "blocked",
+     "time": "",
+     "headline": ": گھر کی ایمرجنسی کا ایک جعلی پیغام روک دیا گیا"
+    },
+    {
+     "label": "  ",
+     "category": "family_emergency",
+     "action": "blocked",
+     "time": "کل 9:05 بجے",
+     "headline": ": کل 9:05 بجے گھر کی ایمرجنسی کا ایک جعلی پیغام روک دیا گیا"
+    },
+    {
+     "label": "  ",
+     "category": "family_emergency",
+     "action": "flagged",
+     "time": "10:42 بجے",
+     "headline": ": 10:42 بجے گھر کی ایمرجنسی کا ایک جعلی پیغام پکڑا گیا"
+    },
+    {
+     "label": "  ",
+     "category": "family_emergency",
+     "action": "flagged",
+     "time": "",
+     "headline": ": گھر کی ایمرجنسی کا ایک جعلی پیغام پکڑا گیا"
+    },
+    {
+     "label": "  ",
+     "category": "family_emergency",
+     "action": "flagged",
+     "time": "کل 9:05 بجے",
+     "headline": ": کل 9:05 بجے گھر کی ایمرجنسی کا ایک جعلی پیغام پکڑا گیا"
+    },
+    {
+     "label": "  ",
+     "category": "courier_fee",
+     "action": "blocked",
+     "time": "10:42 بجے",
+     "headline": ": 10:42 بجے کوریئر فیس کا ایک جعلی پیغام روک دیا گیا"
+    },
+    {
+     "label": "  ",
+     "category": "courier_fee",
+     "action": "blocked",
+     "time": "",
+     "headline": ": کوریئر فیس کا ایک جعلی پیغام روک دیا گیا"
+    },
+    {
+     "label": "  ",
+     "category": "courier_fee",
+     "action": "blocked",
+     "time": "کل 9:05 بجے",
+     "headline": ": کل 9:05 بجے کوریئر فیس کا ایک جعلی پیغام روک دیا گیا"
+    },
+    {
+     "label": "  ",
+     "category": "courier_fee",
+     "action": "flagged",
+     "time": "10:42 بجے",
+     "headline": ": 10:42 بجے کوریئر فیس کا ایک جعلی پیغام پکڑا گیا"
+    },
+    {
+     "label": "  ",
+     "category": "courier_fee",
+     "action": "flagged",
+     "time": "",
+     "headline": ": کوریئر فیس کا ایک جعلی پیغام پکڑا گیا"
+    },
+    {
+     "label": "  ",
+     "category": "courier_fee",
+     "action": "flagged",
+     "time": "کل 9:05 بجے",
+     "headline": ": کل 9:05 بجے کوریئر فیس کا ایک جعلی پیغام پکڑا گیا"
+    },
+    {
+     "label": "  ",
+     "category": "fake_job",
+     "action": "blocked",
+     "time": "10:42 بجے",
+     "headline": ": 10:42 بجے نوکری کی ایک جعلی پیشکش روک دی گئی"
+    },
+    {
+     "label": "  ",
+     "category": "fake_job",
+     "action": "blocked",
+     "time": "",
+     "headline": ": نوکری کی ایک جعلی پیشکش روک دی گئی"
+    },
+    {
+     "label": "  ",
+     "category": "fake_job",
+     "action": "blocked",
+     "time": "کل 9:05 بجے",
+     "headline": ": کل 9:05 بجے نوکری کی ایک جعلی پیشکش روک دی گئی"
+    },
+    {
+     "label": "  ",
+     "category": "fake_job",
+     "action": "flagged",
+     "time": "10:42 بجے",
+     "headline": ": 10:42 بجے نوکری کی ایک جعلی پیشکش پکڑی گئی"
+    },
+    {
+     "label": "  ",
+     "category": "fake_job",
+     "action": "flagged",
+     "time": "",
+     "headline": ": نوکری کی ایک جعلی پیشکش پکڑی گئی"
+    },
+    {
+     "label": "  ",
+     "category": "fake_job",
+     "action": "flagged",
+     "time": "کل 9:05 بجے",
+     "headline": ": کل 9:05 بجے نوکری کی ایک جعلی پیشکش پکڑی گئی"
+    },
+    {
+     "label": "  ",
+     "category": "fake_payment",
+     "action": "blocked",
+     "time": "10:42 بجے",
+     "headline": ": 10:42 بجے ادائیگی کا ایک جعلی اسکرین شاٹ روک دیا گیا"
+    },
+    {
+     "label": "  ",
+     "category": "fake_payment",
+     "action": "blocked",
+     "time": "",
+     "headline": ": ادائیگی کا ایک جعلی اسکرین شاٹ روک دیا گیا"
+    },
+    {
+     "label": "  ",
+     "category": "fake_payment",
+     "action": "blocked",
+     "time": "کل 9:05 بجے",
+     "headline": ": کل 9:05 بجے ادائیگی کا ایک جعلی اسکرین شاٹ روک دیا گیا"
+    },
+    {
+     "label": "  ",
+     "category": "fake_payment",
+     "action": "flagged",
+     "time": "10:42 بجے",
+     "headline": ": 10:42 بجے ادائیگی کا ایک جعلی اسکرین شاٹ پکڑا گیا"
+    },
+    {
+     "label": "  ",
+     "category": "fake_payment",
+     "action": "flagged",
+     "time": "",
+     "headline": ": ادائیگی کا ایک جعلی اسکرین شاٹ پکڑا گیا"
+    },
+    {
+     "label": "  ",
+     "category": "fake_payment",
+     "action": "flagged",
+     "time": "کل 9:05 بجے",
+     "headline": ": کل 9:05 بجے ادائیگی کا ایک جعلی اسکرین شاٹ پکڑا گیا"
+    },
+    {
+     "label": "  ",
+     "category": "investment",
+     "action": "blocked",
+     "time": "10:42 بجے",
+     "headline": ": 10:42 بجے سرمایہ کاری کی ایک جعلی پیشکش روک دی گئی"
+    },
+    {
+     "label": "  ",
+     "category": "investment",
+     "action": "blocked",
+     "time": "",
+     "headline": ": سرمایہ کاری کی ایک جعلی پیشکش روک دی گئی"
+    },
+    {
+     "label": "  ",
+     "category": "investment",
+     "action": "blocked",
+     "time": "کل 9:05 بجے",
+     "headline": ": کل 9:05 بجے سرمایہ کاری کی ایک جعلی پیشکش روک دی گئی"
+    },
+    {
+     "label": "  ",
+     "category": "investment",
+     "action": "flagged",
+     "time": "10:42 بجے",
+     "headline": ": 10:42 بجے سرمایہ کاری کی ایک جعلی پیشکش پکڑی گئی"
+    },
+    {
+     "label": "  ",
+     "category": "investment",
+     "action": "flagged",
+     "time": "",
+     "headline": ": سرمایہ کاری کی ایک جعلی پیشکش پکڑی گئی"
+    },
+    {
+     "label": "  ",
+     "category": "investment",
+     "action": "flagged",
+     "time": "کل 9:05 بجے",
+     "headline": ": کل 9:05 بجے سرمایہ کاری کی ایک جعلی پیشکش پکڑی گئی"
+    },
+    {
+     "label": "  ",
+     "category": "phishing_link",
+     "action": "blocked",
+     "time": "10:42 بجے",
+     "headline": ": 10:42 بجے ایک خطرناک لنک روک دیا گیا"
+    },
+    {
+     "label": "  ",
+     "category": "phishing_link",
+     "action": "blocked",
+     "time": "",
+     "headline": ": ایک خطرناک لنک روک دیا گیا"
+    },
+    {
+     "label": "  ",
+     "category": "phishing_link",
+     "action": "blocked",
+     "time": "کل 9:05 بجے",
+     "headline": ": کل 9:05 بجے ایک خطرناک لنک روک دیا گیا"
+    },
+    {
+     "label": "  ",
+     "category": "phishing_link",
+     "action": "flagged",
+     "time": "10:42 بجے",
+     "headline": ": 10:42 بجے ایک خطرناک لنک پکڑا گیا"
+    },
+    {
+     "label": "  ",
+     "category": "phishing_link",
+     "action": "flagged",
+     "time": "",
+     "headline": ": ایک خطرناک لنک پکڑا گیا"
+    },
+    {
+     "label": "  ",
+     "category": "phishing_link",
+     "action": "flagged",
+     "time": "کل 9:05 بجے",
+     "headline": ": کل 9:05 بجے ایک خطرناک لنک پکڑا گیا"
+    },
+    {
+     "label": "  ",
+     "category": "other",
+     "action": "blocked",
+     "time": "10:42 بجے",
+     "headline": ": 10:42 بجے ایک فراڈ پیغام روک دیا گیا"
+    },
+    {
+     "label": "  ",
+     "category": "other",
+     "action": "blocked",
+     "time": "",
+     "headline": ": ایک فراڈ پیغام روک دیا گیا"
+    },
+    {
+     "label": "  ",
+     "category": "other",
+     "action": "blocked",
+     "time": "کل 9:05 بجے",
+     "headline": ": کل 9:05 بجے ایک فراڈ پیغام روک دیا گیا"
+    },
+    {
+     "label": "  ",
+     "category": "other",
+     "action": "flagged",
+     "time": "10:42 بجے",
+     "headline": ": 10:42 بجے ایک فراڈ پیغام پکڑا گیا"
+    },
+    {
+     "label": "  ",
+     "category": "other",
+     "action": "flagged",
+     "time": "",
+     "headline": ": ایک فراڈ پیغام پکڑا گیا"
+    },
+    {
+     "label": "  ",
+     "category": "other",
+     "action": "flagged",
+     "time": "کل 9:05 بجے",
+     "headline": ": کل 9:05 بجے ایک فراڈ پیغام پکڑا گیا"
+    },
+    {
+     "label": "  ",
+     "category": "none",
+     "action": "blocked",
+     "time": "10:42 بجے",
+     "headline": ": 10:42 بجے ایک فراڈ پیغام روک دیا گیا"
+    },
+    {
+     "label": "  ",
+     "category": "none",
+     "action": "blocked",
+     "time": "",
+     "headline": ": ایک فراڈ پیغام روک دیا گیا"
+    },
+    {
+     "label": "  ",
+     "category": "none",
+     "action": "blocked",
+     "time": "کل 9:05 بجے",
+     "headline": ": کل 9:05 بجے ایک فراڈ پیغام روک دیا گیا"
+    },
+    {
+     "label": "  ",
+     "category": "none",
+     "action": "flagged",
+     "time": "10:42 بجے",
+     "headline": ": 10:42 بجے ایک فراڈ پیغام پکڑا گیا"
+    },
+    {
+     "label": "  ",
+     "category": "none",
+     "action": "flagged",
+     "time": "",
+     "headline": ": ایک فراڈ پیغام پکڑا گیا"
+    },
+    {
+     "label": "  ",
+     "category": "none",
+     "action": "flagged",
+     "time": "کل 9:05 بجے",
+     "headline": ": کل 9:05 بجے ایک فراڈ پیغام پکڑا گیا"
+    },
+    {
+     "label": "Abbu",
+     "category": "fake_prize",
+     "action": "blocked",
+     "time": "10:42 بجے",
+     "headline": "Abbu: 10:42 بجے ایک جعلی انعام کا پیغام روک دیا گیا"
+    },
+    {
+     "label": "Abbu",
+     "category": "fake_prize",
+     "action": "blocked",
+     "time": "",
+     "headline": "Abbu: ایک جعلی انعام کا پیغام روک دیا گیا"
+    },
+    {
+     "label": "Abbu",
+     "category": "fake_prize",
+     "action": "blocked",
+     "time": "کل 9:05 بجے",
+     "headline": "Abbu: کل 9:05 بجے ایک جعلی انعام کا پیغام روک دیا گیا"
+    },
+    {
+     "label": "Abbu",
+     "category": "fake_prize",
+     "action": "flagged",
+     "time": "10:42 بجے",
+     "headline": "Abbu: 10:42 بجے ایک جعلی انعام کا پیغام پکڑا گیا"
+    },
+    {
+     "label": "Abbu",
+     "category": "fake_prize",
+     "action": "flagged",
+     "time": "",
+     "headline": "Abbu: ایک جعلی انعام کا پیغام پکڑا گیا"
+    },
+    {
+     "label": "Abbu",
+     "category": "fake_prize",
+     "action": "flagged",
+     "time": "کل 9:05 بجے",
+     "headline": "Abbu: کل 9:05 بجے ایک جعلی انعام کا پیغام پکڑا گیا"
+    },
+    {
+     "label": "Abbu",
+     "category": "account_blocked",
+     "action": "blocked",
+     "time": "10:42 بجے",
+     "headline": "Abbu: 10:42 بجے اکاؤنٹ بند ہونے کا ایک جعلی پیغام روک دیا گیا"
+    },
+    {
+     "label": "Abbu",
+     "category": "account_blocked",
+     "action": "blocked",
+     "time": "",
+     "headline": "Abbu: اکاؤنٹ بند ہونے کا ایک جعلی پیغام روک دیا گیا"
+    },
+    {
+     "label": "Abbu",
+     "category": "account_blocked",
+     "action": "blocked",
+     "time": "کل 9:05 بجے",
+     "headline": "Abbu: کل 9:05 بجے اکاؤنٹ بند ہونے کا ایک جعلی پیغام روک دیا گیا"
+    },
+    {
+     "label": "Abbu",
+     "category": "account_blocked",
+     "action": "flagged",
+     "time": "10:42 بجے",
+     "headline": "Abbu: 10:42 بجے اکاؤنٹ بند ہونے کا ایک جعلی پیغام پکڑا گیا"
+    },
+    {
+     "label": "Abbu",
+     "category": "account_blocked",
+     "action": "flagged",
+     "time": "",
+     "headline": "Abbu: اکاؤنٹ بند ہونے کا ایک جعلی پیغام پکڑا گیا"
+    },
+    {
+     "label": "Abbu",
+     "category": "account_blocked",
+     "action": "flagged",
+     "time": "کل 9:05 بجے",
+     "headline": "Abbu: کل 9:05 بجے اکاؤنٹ بند ہونے کا ایک جعلی پیغام پکڑا گیا"
+    },
+    {
+     "label": "Abbu",
+     "category": "family_emergency",
+     "action": "blocked",
+     "time": "10:42 بجے",
+     "headline": "Abbu: 10:42 بجے گھر کی ایمرجنسی کا ایک جعلی پیغام روک دیا گیا"
+    },
+    {
+     "label": "Abbu",
+     "category": "family_emergency",
+     "action": "blocked",
+     "time": "",
+     "headline": "Abbu: گھر کی ایمرجنسی کا ایک جعلی پیغام روک دیا گیا"
+    },
+    {
+     "label": "Abbu",
+     "category": "family_emergency",
+     "action": "blocked",
+     "time": "کل 9:05 بجے",
+     "headline": "Abbu: کل 9:05 بجے گھر کی ایمرجنسی کا ایک جعلی پیغام روک دیا گیا"
+    },
+    {
+     "label": "Abbu",
+     "category": "family_emergency",
+     "action": "flagged",
+     "time": "10:42 بجے",
+     "headline": "Abbu: 10:42 بجے گھر کی ایمرجنسی کا ایک جعلی پیغام پکڑا گیا"
+    },
+    {
+     "label": "Abbu",
+     "category": "family_emergency",
+     "action": "flagged",
+     "time": "",
+     "headline": "Abbu: گھر کی ایمرجنسی کا ایک جعلی پیغام پکڑا گیا"
+    },
+    {
+     "label": "Abbu",
+     "category": "family_emergency",
+     "action": "flagged",
+     "time": "کل 9:05 بجے",
+     "headline": "Abbu: کل 9:05 بجے گھر کی ایمرجنسی کا ایک جعلی پیغام پکڑا گیا"
+    },
+    {
+     "label": "Abbu",
+     "category": "courier_fee",
+     "action": "blocked",
+     "time": "10:42 بجے",
+     "headline": "Abbu: 10:42 بجے کوریئر فیس کا ایک جعلی پیغام روک دیا گیا"
+    },
+    {
+     "label": "Abbu",
+     "category": "courier_fee",
+     "action": "blocked",
+     "time": "",
+     "headline": "Abbu: کوریئر فیس کا ایک جعلی پیغام روک دیا گیا"
+    },
+    {
+     "label": "Abbu",
+     "category": "courier_fee",
+     "action": "blocked",
+     "time": "کل 9:05 بجے",
+     "headline": "Abbu: کل 9:05 بجے کوریئر فیس کا ایک جعلی پیغام روک دیا گیا"
+    },
+    {
+     "label": "Abbu",
+     "category": "courier_fee",
+     "action": "flagged",
+     "time": "10:42 بجے",
+     "headline": "Abbu: 10:42 بجے کوریئر فیس کا ایک جعلی پیغام پکڑا گیا"
+    },
+    {
+     "label": "Abbu",
+     "category": "courier_fee",
+     "action": "flagged",
+     "time": "",
+     "headline": "Abbu: کوریئر فیس کا ایک جعلی پیغام پکڑا گیا"
+    },
+    {
+     "label": "Abbu",
+     "category": "courier_fee",
+     "action": "flagged",
+     "time": "کل 9:05 بجے",
+     "headline": "Abbu: کل 9:05 بجے کوریئر فیس کا ایک جعلی پیغام پکڑا گیا"
+    },
+    {
+     "label": "Abbu",
+     "category": "fake_job",
+     "action": "blocked",
+     "time": "10:42 بجے",
+     "headline": "Abbu: 10:42 بجے نوکری کی ایک جعلی پیشکش روک دی گئی"
+    },
+    {
+     "label": "Abbu",
+     "category": "fake_job",
+     "action": "blocked",
+     "time": "",
+     "headline": "Abbu: نوکری کی ایک جعلی پیشکش روک دی گئی"
+    },
+    {
+     "label": "Abbu",
+     "category": "fake_job",
+     "action": "blocked",
+     "time": "کل 9:05 بجے",
+     "headline": "Abbu: کل 9:05 بجے نوکری کی ایک جعلی پیشکش روک دی گئی"
+    },
+    {
+     "label": "Abbu",
+     "category": "fake_job",
+     "action": "flagged",
+     "time": "10:42 بجے",
+     "headline": "Abbu: 10:42 بجے نوکری کی ایک جعلی پیشکش پکڑی گئی"
+    },
+    {
+     "label": "Abbu",
+     "category": "fake_job",
+     "action": "flagged",
+     "time": "",
+     "headline": "Abbu: نوکری کی ایک جعلی پیشکش پکڑی گئی"
+    },
+    {
+     "label": "Abbu",
+     "category": "fake_job",
+     "action": "flagged",
+     "time": "کل 9:05 بجے",
+     "headline": "Abbu: کل 9:05 بجے نوکری کی ایک جعلی پیشکش پکڑی گئی"
+    },
+    {
+     "label": "Abbu",
+     "category": "fake_payment",
+     "action": "blocked",
+     "time": "10:42 بجے",
+     "headline": "Abbu: 10:42 بجے ادائیگی کا ایک جعلی اسکرین شاٹ روک دیا گیا"
+    },
+    {
+     "label": "Abbu",
+     "category": "fake_payment",
+     "action": "blocked",
+     "time": "",
+     "headline": "Abbu: ادائیگی کا ایک جعلی اسکرین شاٹ روک دیا گیا"
+    },
+    {
+     "label": "Abbu",
+     "category": "fake_payment",
+     "action": "blocked",
+     "time": "کل 9:05 بجے",
+     "headline": "Abbu: کل 9:05 بجے ادائیگی کا ایک جعلی اسکرین شاٹ روک دیا گیا"
+    },
+    {
+     "label": "Abbu",
+     "category": "fake_payment",
+     "action": "flagged",
+     "time": "10:42 بجے",
+     "headline": "Abbu: 10:42 بجے ادائیگی کا ایک جعلی اسکرین شاٹ پکڑا گیا"
+    },
+    {
+     "label": "Abbu",
+     "category": "fake_payment",
+     "action": "flagged",
+     "time": "",
+     "headline": "Abbu: ادائیگی کا ایک جعلی اسکرین شاٹ پکڑا گیا"
+    },
+    {
+     "label": "Abbu",
+     "category": "fake_payment",
+     "action": "flagged",
+     "time": "کل 9:05 بجے",
+     "headline": "Abbu: کل 9:05 بجے ادائیگی کا ایک جعلی اسکرین شاٹ پکڑا گیا"
+    },
+    {
+     "label": "Abbu",
+     "category": "investment",
+     "action": "blocked",
+     "time": "10:42 بجے",
+     "headline": "Abbu: 10:42 بجے سرمایہ کاری کی ایک جعلی پیشکش روک دی گئی"
+    },
+    {
+     "label": "Abbu",
+     "category": "investment",
+     "action": "blocked",
+     "time": "",
+     "headline": "Abbu: سرمایہ کاری کی ایک جعلی پیشکش روک دی گئی"
+    },
+    {
+     "label": "Abbu",
+     "category": "investment",
+     "action": "blocked",
+     "time": "کل 9:05 بجے",
+     "headline": "Abbu: کل 9:05 بجے سرمایہ کاری کی ایک جعلی پیشکش روک دی گئی"
+    },
+    {
+     "label": "Abbu",
+     "category": "investment",
+     "action": "flagged",
+     "time": "10:42 بجے",
+     "headline": "Abbu: 10:42 بجے سرمایہ کاری کی ایک جعلی پیشکش پکڑی گئی"
+    },
+    {
+     "label": "Abbu",
+     "category": "investment",
+     "action": "flagged",
+     "time": "",
+     "headline": "Abbu: سرمایہ کاری کی ایک جعلی پیشکش پکڑی گئی"
+    },
+    {
+     "label": "Abbu",
+     "category": "investment",
+     "action": "flagged",
+     "time": "کل 9:05 بجے",
+     "headline": "Abbu: کل 9:05 بجے سرمایہ کاری کی ایک جعلی پیشکش پکڑی گئی"
+    },
+    {
+     "label": "Abbu",
+     "category": "phishing_link",
+     "action": "blocked",
+     "time": "10:42 بجے",
+     "headline": "Abbu: 10:42 بجے ایک خطرناک لنک روک دیا گیا"
+    },
+    {
+     "label": "Abbu",
+     "category": "phishing_link",
+     "action": "blocked",
+     "time": "",
+     "headline": "Abbu: ایک خطرناک لنک روک دیا گیا"
+    },
+    {
+     "label": "Abbu",
+     "category": "phishing_link",
+     "action": "blocked",
+     "time": "کل 9:05 بجے",
+     "headline": "Abbu: کل 9:05 بجے ایک خطرناک لنک روک دیا گیا"
+    },
+    {
+     "label": "Abbu",
+     "category": "phishing_link",
+     "action": "flagged",
+     "time": "10:42 بجے",
+     "headline": "Abbu: 10:42 بجے ایک خطرناک لنک پکڑا گیا"
+    },
+    {
+     "label": "Abbu",
+     "category": "phishing_link",
+     "action": "flagged",
+     "time": "",
+     "headline": "Abbu: ایک خطرناک لنک پکڑا گیا"
+    },
+    {
+     "label": "Abbu",
+     "category": "phishing_link",
+     "action": "flagged",
+     "time": "کل 9:05 بجے",
+     "headline": "Abbu: کل 9:05 بجے ایک خطرناک لنک پکڑا گیا"
+    },
+    {
+     "label": "Abbu",
+     "category": "other",
+     "action": "blocked",
+     "time": "10:42 بجے",
+     "headline": "Abbu: 10:42 بجے ایک فراڈ پیغام روک دیا گیا"
+    },
+    {
+     "label": "Abbu",
+     "category": "other",
+     "action": "blocked",
+     "time": "",
+     "headline": "Abbu: ایک فراڈ پیغام روک دیا گیا"
+    },
+    {
+     "label": "Abbu",
+     "category": "other",
+     "action": "blocked",
+     "time": "کل 9:05 بجے",
+     "headline": "Abbu: کل 9:05 بجے ایک فراڈ پیغام روک دیا گیا"
+    },
+    {
+     "label": "Abbu",
+     "category": "other",
+     "action": "flagged",
+     "time": "10:42 بجے",
+     "headline": "Abbu: 10:42 بجے ایک فراڈ پیغام پکڑا گیا"
+    },
+    {
+     "label": "Abbu",
+     "category": "other",
+     "action": "flagged",
+     "time": "",
+     "headline": "Abbu: ایک فراڈ پیغام پکڑا گیا"
+    },
+    {
+     "label": "Abbu",
+     "category": "other",
+     "action": "flagged",
+     "time": "کل 9:05 بجے",
+     "headline": "Abbu: کل 9:05 بجے ایک فراڈ پیغام پکڑا گیا"
+    },
+    {
+     "label": "Abbu",
+     "category": "none",
+     "action": "blocked",
+     "time": "10:42 بجے",
+     "headline": "Abbu: 10:42 بجے ایک فراڈ پیغام روک دیا گیا"
+    },
+    {
+     "label": "Abbu",
+     "category": "none",
+     "action": "blocked",
+     "time": "",
+     "headline": "Abbu: ایک فراڈ پیغام روک دیا گیا"
+    },
+    {
+     "label": "Abbu",
+     "category": "none",
+     "action": "blocked",
+     "time": "کل 9:05 بجے",
+     "headline": "Abbu: کل 9:05 بجے ایک فراڈ پیغام روک دیا گیا"
+    },
+    {
+     "label": "Abbu",
+     "category": "none",
+     "action": "flagged",
+     "time": "10:42 بجے",
+     "headline": "Abbu: 10:42 بجے ایک فراڈ پیغام پکڑا گیا"
+    },
+    {
+     "label": "Abbu",
+     "category": "none",
+     "action": "flagged",
+     "time": "",
+     "headline": "Abbu: ایک فراڈ پیغام پکڑا گیا"
+    },
+    {
+     "label": "Abbu",
+     "category": "none",
+     "action": "flagged",
+     "time": "کل 9:05 بجے",
+     "headline": "Abbu: کل 9:05 بجے ایک فراڈ پیغام پکڑا گیا"
+    }
+   ]
+  }
+ }
+}

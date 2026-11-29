@@ -1,5 +1,6 @@
 package com.scamshield.app.ui
 
+import com.scamshield.app.i18n.tr
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -31,6 +32,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import com.scamshield.app.check.CheckUiState
 import com.scamshield.app.check.Copy
+import com.scamshield.app.i18n.L
 import com.scamshield.app.check.OpinionError
 import com.scamshield.app.check.OpinionUi
 import com.scamshield.app.check.curly
@@ -54,6 +56,7 @@ import com.scamshield.app.ui.components.TagKind
 import com.scamshield.app.ui.components.VerdictStamp
 import com.scamshield.app.ui.theme.LocalScamShieldColors
 import com.scamshield.app.ui.theme.SsType
+import com.scamshield.app.ui.theme.forContent
 import com.scamshield.core.CATEGORY_LABEL
 import com.scamshield.core.Redaction
 import com.scamshield.core.SecondOpinion
@@ -116,7 +119,7 @@ fun ExplainScreen(s: CheckUiState, actions: CheckActions) {
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     Text(Copy.NOTHING_SENT, style = SsType.label, color = c.ink)
-                    Text("We stopped before sending, because not every name and number could be hidden.", style = SsType.body, color = c.ink2)
+                    Text(tr("explain.refused"), style = SsType.body, color = c.ink2)
                 }
             } else {
                 CloudBox(if (op is OpinionUi.Ready) Copy.SENT else Copy.WOULD_SEND, payload)
@@ -134,12 +137,14 @@ private fun Legend() {
     val c = LocalScamShieldColors.current
     FlowRow(Modifier.padding(start = 4.dp), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            BandedText(AnnotatedString(" Yellow "), listOf(Band(0, 8, c.pii, BandStyle.BOX)), SsType.meta, c.ink, Modifier.semantics { hideFromAccessibility() })
-            Text(" ${Copy.LEGEND_PII}", style = SsType.meta, color = c.ink2, modifier = Modifier.semantics { contentDescription = "Yellow: ${Copy.LEGEND_PII}" })
+            val yellow = " ${tr("legend.yellow")} "
+            BandedText(AnnotatedString(yellow), listOf(Band(0, yellow.length, c.pii, BandStyle.BOX)), SsType.meta, c.ink, Modifier.semantics { hideFromAccessibility() })
+            Text(" ${Copy.LEGEND_PII}", style = SsType.meta, color = c.ink2, modifier = Modifier.semantics { contentDescription = tr("legend.yellowA11y", "what" to Copy.LEGEND_PII) })
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
-            BandedText(AnnotatedString(" Blue "), listOf(Band(0, 6, c.cloudWash, BandStyle.BOX)), SsType.meta, c.cloud, Modifier.semantics { hideFromAccessibility() })
-            Text(" ${Copy.LEGEND_MASK}", style = SsType.meta, color = c.ink2, modifier = Modifier.semantics { contentDescription = "Blue: ${Copy.LEGEND_MASK}" })
+            val blue = " ${tr("legend.blue")} "
+            BandedText(AnnotatedString(blue), listOf(Band(0, blue.length, c.cloudWash, BandStyle.BOX)), SsType.meta, c.cloud, Modifier.semantics { hideFromAccessibility() })
+            Text(" ${Copy.LEGEND_MASK}", style = SsType.meta, color = c.ink2, modifier = Modifier.semantics { contentDescription = tr("legend.blueA11y", "what" to Copy.LEGEND_MASK) })
         }
     }
 }
@@ -158,7 +163,7 @@ private fun Answer(s: CheckUiState, op: OpinionUi, redaction: Redaction, linkOnl
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                     CircularProgressIndicator(modifier = Modifier.size(20.dp), color = c.cloud, strokeWidth = 2.5.dp, trackColor = c.sunk)
                     Text(Copy.OPINION_LOADING, style = SsType.body, color = c.ink, modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite })
-                    Text("$secs s", style = SsType.bodyMedium, color = c.ink2, modifier = Modifier.semantics { hideFromAccessibility() })
+                    Text(tr("check.secs", "n" to secs), style = SsType.bodyMedium, color = c.ink2, modifier = Modifier.semantics { hideFromAccessibility() })
                 }
                 if (secs >= 8) Text(Copy.OPINION_SLOW, style = SsType.meta, color = c.ink2)
             }
@@ -182,13 +187,13 @@ private fun Ready(s: CheckUiState, op: SecondOpinion, redaction: Redaction, link
         Tag(Copy.OPINION_TAG, TagKind.CLOUD, icon = SsIcons.Cloud)
         VerdictStamp(op.verdict, op.confidence, size = StampSize.MINI, modifier = Modifier.padding(8.dp))
     }
-    Text("Answered in ${formatLatency(op.latencyMs.toDouble())} · ${CATEGORY_LABEL.getValue(op.category)}", style = SsType.meta, color = c.ink2)
+    Text(tr("explain.answered", "in" to L.formatLatencyIn(op.latencyMs.toDouble()), "category" to L.categoryLabel(op.category)), style = SsType.meta, color = c.ink2)
     if (first != null && op.verdict != first.verdict) {
-        val thinks = when (op.verdict) { Verdict.SCAM -> "this is a scam"; Verdict.SUSPICIOUS -> "you should check first"; Verdict.SAFE -> "this looks safe" }
-        Text("On your phone this was marked “${VERDICT_STAMP.getValue(first.verdict)}”. Gemini in the cloud thinks $thinks.", style = SsType.body, color = c.ink)
+        val key = when (op.verdict) { Verdict.SCAM -> "explain.thinksScam"; Verdict.SUSPICIOUS -> "explain.thinksCheck"; Verdict.SAFE -> "explain.thinksSafe" }
+        Text(tr(key, "first" to L.verdictStamp(first.verdict)), style = SsType.body, color = c.ink)
     }
-    Text(curly(op.title), style = SsType.h2, color = c.ink, modifier = Modifier.semantics { heading(); liveRegion = LiveRegionMode.Polite })
-    if (op.explanation.isNotBlank()) Text(curly(op.explanation), style = SsType.body, color = c.ink2)
+    Text(curly(op.title), style = SsType.h2.forContent(op.title), color = c.ink, modifier = Modifier.semantics { heading(); liveRegion = LiveRegionMode.Polite })
+    if (op.explanation.isNotBlank()) Text(curly(op.explanation), style = SsType.body.forContent(op.explanation), color = c.ink2)
     if (op.steps.isNotEmpty()) {
         Text(Copy.STEPS_HEADING.getValue(op.verdict), style = SsType.h3, color = c.ink, modifier = Modifier.semantics { heading() })
         Column {
@@ -234,7 +239,7 @@ private fun Failed(s: CheckUiState, e: OpinionError, actions: CheckActions) {
     val first = s.result
     // Never end on the error alone: the phone's verdict and its next step still stand (web QA1-P0-04).
     if (first != null && first.verdict != Verdict.SAFE) {
-        Text("Your phone’s verdict still stands: ${VERDICT_STAMP.getValue(first.verdict)}. ${curly(headlineFor(first))}", style = SsType.bodyMedium, color = c.ink)
+        Text(tr("explain.stillStands", "verdict" to L.verdictStamp(first.verdict), "next" to curly(headlineFor(first))), style = SsType.bodyMedium, color = c.ink)
     }
     // A daily limit gets no retry button (no retry loop); a busy or failed call can be tried again by hand.
     if (e == OpinionError.BUSY || e == OpinionError.CLOUD || (e == OpinionError.OFFLINE && s.online)) {

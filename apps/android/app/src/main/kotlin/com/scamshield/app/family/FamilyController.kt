@@ -1,5 +1,7 @@
 package com.scamshield.app.family
 
+import com.scamshield.app.i18n.L
+import com.scamshield.app.i18n.tr
 import com.scamshield.core.isValidDeviceLabel
 import com.scamshield.core.normalizeJoinCode
 import kotlinx.coroutines.CoroutineScope
@@ -26,38 +28,39 @@ data class FamilyUi(
 
 /** Same words as the extension's "Join a family circle" (laptop -> phone). */
 object FamilyCopy {
-    const val TITLE = "Family circle"
-    const val ROW_BODY_OFF = "Not linked. Let a family member see a masked alert when ScamShield catches a scam on this phone."
-    const val JOIN_TITLE = "Join a family circle"
-    const val JOIN_BODY = "Type the code your family member gave you."
-    const val CODE_LABEL = "Code"
+    val TITLE: String get() = tr("family.title")
+    val ROW_BODY_OFF: String get() = tr("family.rowBodyOff")
+    val JOIN_TITLE: String get() = tr("family.joinTitle")
+    val JOIN_BODY: String get() = tr("family.joinBody")
+    val CODE_LABEL: String get() = tr("family.codeLabel")
     const val CODE_PLACEHOLDER = "K7Q-4MP"
-    const val CONTINUE = "Continue"
-    const val NOT_NOW = "Not now"
-    const val CONSENT_BODY = "When ScamShield catches a scam on this phone, your family will see:"
-    val CONSENT_LIST = listOf("The type of scam", "A short snippet with names and numbers hidden", "The time", "This phone’s name")
-    const val CONSENT_NEVER = "They will never see your chats, your contacts or messages that aren’t scams."
-    const val EXAMPLE_HEAD = "Ammi’s phone flagged a fake prize message at 10:42"
+    val CONTINUE: String get() = tr("family.continue")
+    val NOT_NOW: String get() = tr("family.notNow")
+    val CONSENT_BODY: String get() = tr("family.consentBody")
+    val CONSENT_LIST: List<String> get() = listOf(tr("family.consent1"), tr("family.consent2"), tr("family.consent3"), tr("family.consent4"))
+    val CONSENT_NEVER: String get() = tr("family.consentNever")
+    /** "Ammi’s phone flagged a fake prize message at 10:42", built by core alertHeadline in the UI language. */
+    val EXAMPLE_HEAD: String get() = L.alertHeadline(tr("family.exampleLabel"), com.scamshield.core.ScamCategory.FAKE_PRIZE, com.scamshield.core.AlertAction.FLAGGED, tr("family.exampleTime"))
     const val EXAMPLE_SNIPPET = "Mubarak ho! Aap ka number BISP qurandazi mein Rs 50,000 jeet gaya hai…"
-    const val LABEL_FIELD = "What should your family call this phone?"
-    const val LABEL_PLACEHOLDER = "For example, Ammi’s phone"
-    const val JOIN = "Join and send alerts"
-    const val ALERTS_SWITCH = "Send a masked alert to my family when ScamShield catches a scam"
-    const val ALERTS_ON_HINT = "Only the type of scam, a masked snippet, the time and this phone’s name."
-    const val ALERTS_PAUSED_HINT = "Paused. Nothing is sent while this is off."
-    const val LEAVE = "Leave family circle"
-    const val LEAVE_YES = "Leave"
-    const val LEAVE_NO = "Stay"
-    fun joinedTitle(name: String) = "You’re in the $name circle"
-    fun joinedBody(name: String) = "This phone is now in the $name circle."
-    fun leaveTitle(name: String) = "Leave ${name.ifBlank { "this family circle" }}?"
-    const val LEAVE_BODY = "Your family will stop getting alerts from this phone."
+    val LABEL_FIELD: String get() = tr("family.labelField")
+    val LABEL_PLACEHOLDER: String get() = tr("family.labelPlaceholder")
+    val JOIN: String get() = tr("family.join")
+    val ALERTS_SWITCH: String get() = tr("family.alertsSwitch")
+    val ALERTS_ON_HINT: String get() = tr("family.alertsOnHint")
+    val ALERTS_PAUSED_HINT: String get() = tr("family.alertsPausedHint")
+    val LEAVE: String get() = tr("family.leave")
+    val LEAVE_YES: String get() = tr("family.leaveYes")
+    val LEAVE_NO: String get() = tr("family.leaveNo")
+    fun joinedTitle(name: String) = tr("family.joinedTitle", "name" to name)
+    fun joinedBody(name: String) = tr("family.joinedBody", "name" to name)
+    fun leaveTitle(name: String) = tr("family.leaveTitle", "name" to name.ifBlank { tr("family.leaveThis") })
+    val LEAVE_BODY: String get() = tr("family.leaveBody")
 
     fun error(e: FamilyError): String = when (e) {
-        FamilyError.BAD_CODE, FamilyError.EXPIRED, FamilyError.DENIED -> "That code didn’t work. Check it with your family member, or ask them for a new one."
-        FamilyError.OFFLINE -> "You’re offline. Try again when you’re back online."
-        FamilyError.BAD_LABEL -> "Use up to 30 letters for the phone’s name, without long numbers or an email address."
-        FamilyError.NOT_MEMBER, FamilyError.ERROR -> "Something went wrong. Please try again."
+        FamilyError.BAD_CODE, FamilyError.EXPIRED, FamilyError.DENIED -> tr("family.errCode")
+        FamilyError.OFFLINE -> tr("family.errOffline")
+        FamilyError.BAD_LABEL -> tr("family.errLabel")
+        FamilyError.NOT_MEMBER, FamilyError.ERROR -> tr("family.errOther")
     }
 }
 

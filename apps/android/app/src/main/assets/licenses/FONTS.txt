@@ -5,3 +5,6 @@ Fonts bundled in res/font (SIL Open Font License 1.1, see the OFL files next to 
   fontTools varLib.instancer. Font name unchanged ("Bitter"); the Reserved Font Name "Bitter Pro" is not used.
 - Fira Sans (The Mozilla Foundation and Telefonica S.A.). fira_sans_regular.ttf, fira_sans_medium.ttf and
   fira_sans_semibold.ttf, unmodified, from github.com/google/fonts (ofl/firasans).
+- Noto Nastaliq Urdu (The Noto Project Authors, github.com/notofonts/nastaliq). noto_nastaliq_urdu.ttf is
+  NotoNastaliqUrdu[wght].ttf (variable, wght 400..700), unmodified, from github.com/google/fonts (ofl/notonastaliqurdu).
+  Used for Urdu text only (Phase 9.1). Licence: NotoNastaliqUrdu-OFL.txt.

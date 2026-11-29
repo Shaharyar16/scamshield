@@ -123,17 +123,31 @@ object SmsProtection {
         runCatching { app.familyAlerts.onScam(caught) }.onFailure { Log.w("SmsProtection", "Family alert failed", it) }
     }
 
+    /** "From WhatsApp" / "WhatsApp سے" (with the Urdu slot isolates) -> "WhatsApp…", for [alertSiteFor]. */
+    private fun appOfSubText(subText: String?): String? {
+        val s = subText?.replace(Regex("[⁦-⁩]"), "")?.removePrefix("From ") ?: return null
+        return if (s.contains("WhatsApp")) s.substring(s.indexOf("WhatsApp")) else s
+    }
+
     /** What a background warning hands to the family circle: scams only, and never for a sample message. */
     fun backgroundScamCaught(text: String, warning: SmsWarning, subText: String?, origin: String): ScamCaught? {
         if (warning.verdict != Verdict.SCAM || origin == ORIGIN_SAMPLE) return null
         val o = if (origin == ORIGIN_NOTIFICATION) CheckOrigin.NOTIFICATION else CheckOrigin.SMS
-        return ScamCaught(text, warning.verdict, warning.category, Source.RULES, emptyList(), alertSiteFor(o, subText?.removePrefix("From ")), o)
+        return ScamCaught(text, warning.verdict, warning.category, Source.RULES, emptyList(), alertSiteFor(o, appOfSubText(subText)), o)
     }
 
     fun ensureChannel(context: Context) {
         val nm = context.getSystemService(NotificationManager::class.java) ?: return
         if (nm.getNotificationChannel(OLD_CHANNEL_ID) != null) nm.deleteNotificationChannel(OLD_CHANNEL_ID)
-        if (nm.getNotificationChannel(CHANNEL_ID) != null) return
+        // An existing channel keeps the user's own sound and importance; this only renames it in the UI language.
+        nm.getNotificationChannel(CHANNEL_ID)?.let { ch ->
+            if (ch.name != SMS_CHANNEL_NAME || ch.description != SMS_CHANNEL_DESCRIPTION) {
+                ch.name = SMS_CHANNEL_NAME
+                ch.description = SMS_CHANNEL_DESCRIPTION
+                nm.createNotificationChannel(ch)
+            }
+            return
+        }
         val ch = NotificationChannel(CHANNEL_ID, SMS_CHANNEL_NAME, NotificationManager.IMPORTANCE_HIGH).apply {
             description = SMS_CHANNEL_DESCRIPTION
             lockscreenVisibility = Notification.VISIBILITY_PRIVATE

@@ -1,5 +1,6 @@
 package com.scamshield.app.community
 
+import com.scamshield.app.i18n.tr
 import com.scamshield.app.check.ErrorLog
 import com.scamshield.app.history.CheckOrigin
 import com.scamshield.core.Language
@@ -77,41 +78,41 @@ data class ReportUi(
 }
 
 object ReportCopy {
-    const val BUTTON = "Report this scam"
-    const val BUTTON_MESSAGE = "Report this message"
+    val BUTTON: String get() = tr("report.button")
+    val BUTTON_MESSAGE: String get() = tr("report.buttonMessage")
     /** As on the web (reportLabel): "Report this scam" for a scam only; a "check first" message is "Report this message". */
     fun buttonFor(verdict: com.scamshield.core.Verdict) = if (verdict == com.scamshield.core.Verdict.SCAM) BUTTON else BUTTON_MESSAGE
-    const val OFF_TITLE = "Sharing reports is turned off."
-    const val OFF_BODY = "To share it, open Privacy and turn on “Share masked scam reports with the community”. You’ll still see the masked copy before anything is shared. Nothing has been shared."
-    const val OPEN_PRIVACY = "Open privacy settings"
-    const val CLOSE = "Close"
-    const val TITLE = "Check what will be shared"
-    const val CAPTION = "This is all that will be shared"
-    const val LEGEND = "Blue boxes hide names, numbers and accounts. Links keep only the website name."
-    const val KIND = "Kind of scam"
-    const val WHERE = "Where you got it"
-    const val LANGUAGE = "Language"
-    const val NEVER = "Your name, number and account are never included. Nobody can see who reported it."
-    const val HIDE_LABEL = "Anything else to hide?"
-    const val HIDE_PLACEHOLDER = "Type a name or word"
-    const val HIDE_BUTTON = "Hide it"
-    const val TOO_LONG = "Long messages are shortened to the first part."
-    const val LONG_NUMBER = "This still has a long number in it. Type it into “Anything else to hide?” first."
-    const val SHARE = "Share this report"
-    const val SHARING = "Sharing…"
-    const val DONT = "Don’t share"
-    const val SUCCESS_TITLE = "Thank you. Your report is shared."
-    const val SUCCESS_BODY = "It will appear on Scams this week with the details hidden."
-    const val SEE_BOARD = "See scams this week"
-    const val DONE = "Done"
-    const val ALREADY = "You’ve already shared this one. Thank you."
-    const val OFFLINE = "You’re offline. Connect to the internet to share this report."
-    const val DENIED = "We couldn’t share this because it may still contain private details. Hide any names or numbers and try again."
-    const val NOT_SIGNED_IN = "We couldn’t connect to ScamShield right now. Try again in a minute."
-    const val ERROR = "Something went wrong while sharing. Nothing was shared. Try again."
-    const val TRY_AGAIN = "Try again"
-    const val REFUSED = "We couldn’t prepare a safe copy of this message, so it can’t be shared. Nothing has been shared."
-    const val PICK_WHERE = "Choose where you got it to share the report."
+    val OFF_TITLE: String get() = tr("report.offTitle")
+    val OFF_BODY: String get() = tr("report.offBody")
+    val OPEN_PRIVACY: String get() = tr("report.openPrivacy")
+    val CLOSE: String get() = tr("report.close")
+    val TITLE: String get() = tr("report.title")
+    val CAPTION: String get() = tr("report.caption")
+    val LEGEND: String get() = tr("report.legend")
+    val KIND: String get() = tr("report.kind")
+    val WHERE: String get() = tr("report.where")
+    val LANGUAGE: String get() = tr("report.language")
+    val NEVER: String get() = tr("report.never")
+    val HIDE_LABEL: String get() = tr("report.hideLabel")
+    val HIDE_PLACEHOLDER: String get() = tr("report.hidePlaceholder")
+    val HIDE_BUTTON: String get() = tr("report.hideButton")
+    val TOO_LONG: String get() = tr("report.tooLong")
+    val LONG_NUMBER: String get() = tr("report.longNumber")
+    val SHARE: String get() = tr("report.share")
+    val SHARING: String get() = tr("report.sharing")
+    val DONT: String get() = tr("report.dont")
+    val SUCCESS_TITLE: String get() = tr("report.successTitle")
+    val SUCCESS_BODY: String get() = tr("report.successBody")
+    val SEE_BOARD: String get() = tr("report.seeBoard")
+    val DONE: String get() = tr("report.done")
+    val ALREADY: String get() = tr("report.already")
+    val OFFLINE: String get() = tr("report.offline")
+    val DENIED: String get() = tr("report.denied")
+    val NOT_SIGNED_IN: String get() = tr("report.notSignedIn")
+    val ERROR: String get() = tr("report.error")
+    val TRY_AGAIN: String get() = tr("report.tryAgain")
+    val REFUSED: String get() = tr("report.refused")
+    val PICK_WHERE: String get() = tr("report.pickWhere")
 
     fun error(e: ReportWriteError) = when (e) {
         ReportWriteError.OFFLINE -> OFFLINE
@@ -122,8 +123,8 @@ object ReportCopy {
 }
 
 /** "Where you got it" chips (web wording). */
-val REPORT_SITE_CHIPS: List<Pair<ReportSite, String>> = listOf(
-    ReportSite.WHATSAPP to "WhatsApp", ReportSite.SMS to "SMS", ReportSite.GMAIL to "Email", ReportSite.WEB to "A website", ReportSite.OTHER to "Somewhere else",
+val REPORT_SITE_CHIPS: List<Pair<ReportSite, String>> get() = listOf(
+    ReportSite.WHATSAPP to tr("report.site.whatsapp"), ReportSite.SMS to tr("report.site.sms"), ReportSite.GMAIL to tr("report.site.email"), ReportSite.WEB to tr("report.site.web"), ReportSite.OTHER to tr("report.site.other"),
 )
 
 /**

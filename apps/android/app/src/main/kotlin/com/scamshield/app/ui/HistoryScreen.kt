@@ -1,5 +1,6 @@
 package com.scamshield.app.ui
 
+import com.scamshield.app.i18n.tr
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -43,6 +44,10 @@ import com.scamshield.app.history.CheckOrigin
 import com.scamshield.app.history.CheckRecord
 import com.scamshield.app.history.HistoryFilter
 import com.scamshield.app.history.NOT_KEPT
+import com.scamshield.app.history.SCREENSHOT_SNIPPET
+import com.scamshield.app.history.stampSmallInUiLang
+import com.scamshield.app.i18n.L
+import com.scamshield.app.ui.theme.inUiLang
 import com.scamshield.app.history.categoryLabel
 import com.scamshield.app.history.filtered
 import com.scamshield.app.history.flags
@@ -73,6 +78,7 @@ import com.scamshield.app.ui.components.toneColor
 import com.scamshield.app.ui.theme.Bitter
 import com.scamshield.app.ui.theme.LocalScamShieldColors
 import com.scamshield.app.ui.theme.SsType
+import com.scamshield.app.ui.theme.forContent
 import com.scamshield.core.Source
 import com.scamshield.core.VERDICT_STAMP
 import com.scamshield.core.VERDICT_TONE
@@ -84,9 +90,9 @@ import com.scamshield.core.formatLatency
 @Composable
 private fun now(): Long = LocalFixedNow.current ?: System.currentTimeMillis()
 
-private val VERDICTS = listOf<Pair<Verdict?, String>>(null to "All", Verdict.SCAM to "Scam", Verdict.SUSPICIOUS to "Check first", Verdict.SAFE to "Looks safe")
-private val SOURCES = listOf<Pair<Source?, String>>(null to "Any", Source.ON_DEVICE to "On this phone", Source.CLOUD to "Cloud, masked", Source.RULES to "Quick check")
-private val ORIGINS = listOf<Pair<CheckOrigin?, String>>(null to "Anywhere") + CheckOrigin.entries.map { it to it.label }
+private val VERDICTS: List<Pair<Verdict?, String>> get() = listOf<Pair<Verdict?, String>>(null to tr("filter.all")) + listOf(Verdict.SCAM, Verdict.SUSPICIOUS, Verdict.SAFE).map { it to L.verdictStamp(it) }
+private val SOURCES: List<Pair<Source?, String>> get() = listOf(null to tr("filter.any"), Source.ON_DEVICE to tr("tag.onThisPhone"), Source.CLOUD to tr("tag.cloudMasked"), Source.RULES to tr("stamp.quickCheck"))
+private val ORIGINS: List<Pair<CheckOrigin?, String>> get() = listOf<Pair<CheckOrigin?, String>>(null to tr("filter.anywhere")) + CheckOrigin.entries.map { it to it.label }
 
 @Composable
 fun HistoryScreen(h: HistoryUi, nano: NanoStatus, actions: CheckActions) {
@@ -101,9 +107,9 @@ fun HistoryScreen(h: HistoryUi, nano: NanoStatus, actions: CheckActions) {
             contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp, vertical = 20.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            item { PageTitle("Your past checks", "Saved only on this phone. Nothing here is sent anywhere.") }
+            item { PageTitle(tr("history.title"), tr("history.sub")) }
             if (h.deleted && h.records.isEmpty()) {
-                item { Text("Your history was deleted.", style = SsType.bodyMedium, color = c.ink, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }) }
+                item { Text(tr("history.deleted"), style = SsType.bodyMedium, color = c.ink, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }) }
             }
             if (h.records.isEmpty()) {
                 item { EmptyHistory(actions) }
@@ -114,26 +120,26 @@ fun HistoryScreen(h: HistoryUi, nano: NanoStatus, actions: CheckActions) {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     QuietButton(
                         when {
-                            h.filtersOpen -> "Hide filters"
-                            h.filter.active > 0 -> "Show filters (${h.filter.active} on)"
-                            else -> "Show filters"
+                            h.filtersOpen -> tr("history.hideFilters")
+                            h.filter.active > 0 -> tr("history.showFiltersOn", "n" to h.filter.active)
+                            else -> tr("history.showFilters")
                         },
                         onClick = actions::onToggleFilters, icon = SsIcons.Gears,
                     )
                     if (h.filtersOpen) {
-                        ChipGroup("Verdict", VERDICTS, h.filter.verdict) { actions.onHistoryFilter(h.filter.copy(verdict = it)) }
-                        ChipGroup("Where checked", SOURCES, h.filter.source) { actions.onHistoryFilter(h.filter.copy(source = it)) }
-                        ChipGroup("Came from", ORIGINS, h.filter.origin) { actions.onHistoryFilter(h.filter.copy(origin = it)) }
+                        ChipGroup(tr("history.fVerdict"), VERDICTS, h.filter.verdict) { actions.onHistoryFilter(h.filter.copy(verdict = it)) }
+                        ChipGroup(tr("history.fWhere"), SOURCES, h.filter.source) { actions.onHistoryFilter(h.filter.copy(source = it)) }
+                        ChipGroup(tr("history.fFrom"), ORIGINS, h.filter.origin) { actions.onHistoryFilter(h.filter.copy(origin = it)) }
                     }
                 }
             }
             item {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                     Text(
-                        if (shown.size == 1) "1 check" else "${shown.size} checks", style = SsType.bodyMedium, color = c.ink,
+                        if (shown.size == 1) tr("history.countOne") else tr("history.countMany", "n" to shown.size), style = SsType.bodyMedium, color = c.ink,
                         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                     )
-                    QuietButton("Delete all history", onClick = actions::onAskDeleteAll, color = c.red)
+                    QuietButton(tr("history.deleteAll"), onClick = actions::onAskDeleteAll, color = c.red)
                 }
             }
             if (shown.isEmpty()) {
@@ -142,13 +148,13 @@ fun HistoryScreen(h: HistoryUi, nano: NanoStatus, actions: CheckActions) {
                         val q = h.filter.query.trim()
                         if (q.isNotEmpty() && h.filter.active == 0) {
                             Text(
-                                "Nothing matches “$q”. Names and numbers are hidden in your history, so try a word from the message instead.",
+                                tr("history.noMatch", "q" to q),
                                 style = SsType.body, color = c.ink,
                             )
                         } else {
-                            Text("No checks match these filters.", style = SsType.body, color = c.ink)
+                            Text(tr("history.noFilterMatch"), style = SsType.body, color = c.ink)
                         }
-                        GhostButton("Clear filters", onClick = { actions.onHistoryFilter(HistoryFilter()) })
+                        GhostButton(tr("history.clearFilters"), onClick = { actions.onHistoryFilter(HistoryFilter()) })
                     }
                 }
             } else {
@@ -185,8 +191,8 @@ private fun UndoBar(actions: CheckActions, modifier: Modifier = Modifier) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Text("Check deleted.", style = SsType.bodyMedium, color = c.surface, modifier = Modifier.weight(1f))
-        QuietButton("Undo", onClick = actions::onUndoDelete, color = c.surface)
+        Text(tr("history.undoLine"), style = SsType.bodyMedium, color = c.surface, modifier = Modifier.weight(1f))
+        QuietButton(tr("history.undo"), onClick = actions::onUndoDelete, color = c.surface)
     }
 }
 
@@ -194,14 +200,14 @@ private fun UndoBar(actions: CheckActions, modifier: Modifier = Modifier) {
 private fun EmptyHistory(actions: CheckActions) {
     val c = LocalScamShieldColors.current
     Card {
-        Text("No checks yet", style = SsType.h2, color = c.ink, modifier = Modifier.semantics { heading() })
+        Text(tr("history.emptyTitle"), style = SsType.h2, color = c.ink, modifier = Modifier.semantics { heading() })
         VSpace(8.dp)
         Text(
-            "Messages you check here, and warnings about text messages and notifications, will show up here. They stay on this phone.",
+            tr("history.emptyBody"),
             style = SsType.body, color = c.ink2,
         )
         VSpace(14.dp)
-        PrimaryButton("Check a message", onClick = { actions.onTab(Tab.CHECK) }, modifier = Modifier.fillMaxWidth())
+        PrimaryButton(tr("board.checkAMessage"), onClick = { actions.onTab(Tab.CHECK) }, modifier = Modifier.fillMaxWidth())
     }
 }
 
@@ -209,14 +215,14 @@ private fun EmptyHistory(actions: CheckActions) {
 private fun SearchBox(value: String, onChange: (String) -> Unit) {
     val c = LocalScamShieldColors.current
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text("Search your checks", style = SsType.label, color = c.ink)
+        Text(tr("history.search"), style = SsType.label, color = c.ink)
         BasicTextField(
             value = value,
             onValueChange = onChange,
             singleLine = true,
             textStyle = SsType.body.copy(color = c.ink),
             cursorBrush = SolidColor(c.ink),
-            modifier = Modifier.fillMaxWidth().semantics { contentDescription = "Search your checks" },
+            modifier = Modifier.fillMaxWidth().semantics { contentDescription = tr("history.search") },
             decorationBox = { inner ->
                 Row(
                     Modifier.fillMaxWidth().heightIn(min = 52.dp).background(c.surface, RoundedCornerShape(10.dp))
@@ -226,7 +232,7 @@ private fun SearchBox(value: String, onChange: (String) -> Unit) {
                 ) {
                     SsIcon(SsIcons.Quick, tint = c.ink2, size = 18.dp)
                     Box(Modifier.weight(1f)) {
-                        if (value.isEmpty()) Text("Search", style = SsType.body, color = c.ink3, modifier = Modifier.semantics { hideFromAccessibility() })
+                        if (value.isEmpty()) Text(tr("history.searchHint"), style = SsType.body, color = c.ink3, modifier = Modifier.semantics { hideFromAccessibility() })
                         inner()
                     }
                 }
@@ -238,15 +244,15 @@ private fun SearchBox(value: String, onChange: (String) -> Unit) {
 /** Where it was checked, as a tag (never colour alone). */
 @Composable
 internal fun SourceTag(r: CheckRecord) = when (r.sourceValue) {
-    Source.ON_DEVICE -> Tag("Checked on this phone", TagKind.LOCAL, icon = SsIcons.Phone)
-    Source.CLOUD -> Tag("Cloud, masked", TagKind.CLOUD, icon = SsIcons.Cloud)
-    Source.RULES -> Tag("Quick check", TagKind.NEUTRAL, icon = SsIcons.Quick)
+    Source.ON_DEVICE -> Tag(tr("tag.checkedOnPhone"), TagKind.LOCAL, icon = SsIcons.Phone)
+    Source.CLOUD -> Tag(tr("tag.cloudMasked"), TagKind.CLOUD, icon = SsIcons.Cloud)
+    Source.RULES -> Tag(tr("stamp.quickCheck"), TagKind.NEUTRAL, icon = SsIcons.Quick)
 }
 
 private fun sourceWords(r: CheckRecord) = when (r.sourceValue) {
-    Source.ON_DEVICE -> "checked on this phone"
-    Source.CLOUD -> "checked in the cloud, masked"
-    Source.RULES -> "quick check"
+    Source.ON_DEVICE -> tr("history.srcDevice")
+    Source.CLOUD -> tr("history.srcCloud")
+    Source.RULES -> tr("history.srcQuick")
 }
 
 /** Not a real verdict: the quick check was kept although a model should have read the message. */
@@ -254,7 +260,7 @@ private fun unchecked(r: CheckRecord) = notCheckedYet(r.toResult(), r.quickReaso
 
 @Composable
 private fun RowStamp(r: CheckRecord) {
-    if (unchecked(r)) Tag("Not checked yet", TagKind.NEUTRAL)
+    if (unchecked(r)) Tag(tr("tag.notCheckedYet"), TagKind.NEUTRAL)
     else VerdictStamp(r.verdictValue, r.confidence, size = StampSize.MINI, modifier = Modifier.padding(6.dp))
 }
 
@@ -262,24 +268,25 @@ private fun RowStamp(r: CheckRecord) {
 private fun HistoryRow(r: CheckRecord, nowMs: Long, onOpen: () -> Unit) {
     val c = LocalScamShieldColors.current
     val whenText = formatWhen(r.createdAt, nowMs, use24Hour = use24Hour())
-    val verdictWord = if (unchecked(r)) "Not checked yet" else VERDICT_STAMP.getValue(r.verdictValue)
-    val a11y = "$verdictWord. ${r.categoryLabel}. $whenText, ${r.originValue.label.lowercase()}, ${sourceWords(r)}."
+    val verdictWord = if (unchecked(r)) tr("tag.notCheckedYet") else L.verdictStamp(r.verdictValue)
+    val a11y = tr("history.rowA11y", "verdict" to verdictWord, "category" to r.categoryLabel, "when" to whenText, "origin" to r.originValue.label.lowercase(), "source" to sourceWords(r))
     Column(
         Modifier
             .fillMaxWidth()
-            .clickable(role = Role.Button, onClickLabel = "Open this check", onClick = onOpen)
+            .clickable(role = Role.Button, onClickLabel = tr("history.openA11y"), onClick = onOpen)
             .clearAndSetSemantics { contentDescription = a11y }
             .padding(vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             RowStamp(r)
-            Text(r.categoryLabel, style = SsType.h3.copy(fontFamily = Bitter), color = c.ink, modifier = Modifier.weight(1f))
+            Text(r.categoryLabel, style = SsType.h3.copy(fontFamily = Bitter).inUiLang(), color = c.ink, modifier = Modifier.weight(1f))
         }
-        if (r.snippet == NOT_KEPT) Text(r.snippet, style = SsType.meta, color = c.ink2)
-        else MaskedText(r.snippet, style = SsType.meta.copy(color = c.ink2))
+        if (r.snippet == NOT_KEPT) Text(Copy.NOT_KEPT, style = SsType.meta, color = c.ink2)
+        else if (r.snippet == SCREENSHOT_SNIPPET) Text(tr("history.shotSnippet"), style = SsType.meta, color = c.ink2)
+        else MaskedText(r.snippet, style = SsType.contentMeta.copy(color = c.ink2))
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("$whenText · ${r.originValue.label}", style = SsType.meta, color = c.ink2, modifier = Modifier.weight(1f, fill = false))
+            Text(tr("history.whenOrigin", "when" to whenText, "origin" to r.originValue.label), style = SsType.meta, color = c.ink2, modifier = Modifier.weight(1f, fill = false))
             SourceTag(r)
         }
     }
@@ -299,26 +306,26 @@ fun HistoryDetail(r: CheckRecord, nano: NanoStatus, actions: CheckActions, commu
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
-            QuietButton("Back to history", onClick = actions::onCloseRecord, icon = SsIcons.Back)
+            QuietButton(tr("history.back"), onClick = actions::onCloseRecord, icon = SsIcons.Back)
             Text(
-                "Checked ${formatWhen(r.createdAt, now(), use24Hour = use24Hour()).replaceFirstChar { it.lowercase() }} · ${r.originValue.label}",
+                tr("history.checkedAt", "when" to formatWhen(r.createdAt, now(), use24Hour = use24Hour()).replaceFirstChar { it.lowercase() }, "origin" to r.originValue.label),
                 style = SsType.meta, color = c.ink2,
             )
             Slip(accent) {
                 if (unchecked) {
-                    Tag("Not checked yet", TagKind.NEUTRAL, icon = SsIcons.Quick)
+                    Tag(tr("tag.notCheckedYet"), TagKind.NEUTRAL, icon = SsIcons.Quick)
                 } else {
-                    val small = r.stampSmall ?: if (r.sourceValue == Source.RULES) "Quick check" else null
+                    val small = r.stampSmall?.let(::stampSmallInUiLang) ?: if (r.sourceValue == Source.RULES) tr("stamp.quickCheck") else null
                     VerdictStamp(r.verdictValue, r.confidence, small = small, landKey = r.id, modifier = Modifier.padding(start = 10.dp, top = 8.dp, bottom = 10.dp))
                 }
                 Text(r.categoryLabel, style = SsType.meta, color = c.ink2)
                 Text(
-                    curly(if (unchecked) Copy.NOT_CHECKED else headlineFor(result)), style = SsType.h2, color = c.ink,
+                    curly(if (unchecked) Copy.NOT_CHECKED else headlineFor(result)), style = SsType.h2.forContent(if (unchecked) Copy.NOT_CHECKED else headlineFor(result)), color = c.ink,
                     modifier = Modifier.semantics { heading() },
                 )
-                if (r.quickReasonValue != null) Text("This was the quick check only. No AI read this message.", style = SsType.body, color = c.ink2)
+                if (r.quickReasonValue != null) Text(tr("history.quickOnly"), style = SsType.body, color = c.ink2)
                 if (r.sourceValue != Source.RULES && r.verdictValue != Verdict.SAFE) {
-                    Meter(r.confidence, accent, if (r.verdictValue == Verdict.SUSPICIOUS) "Not sure, check first" else confidenceLabel(r.confidence))
+                    Meter(r.confidence, accent, if (r.verdictValue == Verdict.SUSPICIOUS) tr("meter.notSure") else L.confidenceLabel(r.confidence))
                 }
                 if (flags.isNotEmpty()) {
                     Column {
@@ -331,34 +338,34 @@ fun HistoryDetail(r: CheckRecord, nano: NanoStatus, actions: CheckActions, commu
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                     SourceTag(r)
-                    Text(if (r.sourceValue == Source.RULES) "instantly" else "in ${formatLatency(r.latencyMs.toDouble())}", style = SsType.meta, color = c.ink2)
+                    Text(if (r.sourceValue == Source.RULES) tr("check.instantly") else L.formatLatencyIn(r.latencyMs.toDouble()), style = SsType.meta, color = c.ink2)
                 }
             }
             r.opinionTitle?.let { title ->
-                Notice("Second opinion from Gemini", tone = NoticeTone.CLOUD, body = curly(title))
+                Notice(tr("check.opinionTag"), tone = NoticeTone.CLOUD, body = curly(title))
             }
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("The message, with names and numbers hidden", style = SsType.label, color = c.ink, modifier = Modifier.semantics { heading() })
+                Text(tr("history.maskedHeading"), style = SsType.label, color = c.ink, modifier = Modifier.semantics { heading() })
                 Box(
                     Modifier.fillMaxWidth().background(c.surface, RoundedCornerShape(12.dp)).border(1.dp, c.line2, RoundedCornerShape(12.dp))
                         .padding(horizontal = 18.dp, vertical = 16.dp),
                 ) {
                     when {
                         r.maskedText.isNotEmpty() -> MaskedText(r.maskedText, style = SsType.message)
-                        r.originValue == CheckOrigin.SCREENSHOT -> Text("Payment screenshot. The picture is never kept.", style = SsType.body, color = c.ink2)
-                        else -> Text(NOT_KEPT, style = SsType.body, color = c.ink2)
+                        r.originValue == CheckOrigin.SCREENSHOT -> Text(tr("history.shotKept"), style = SsType.body, color = c.ink2)
+                        else -> Text(Copy.NOT_KEPT, style = SsType.body, color = c.ink2)
                     }
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
                 SsIcon(SsIcons.Phone, tint = c.green, size = 18.dp, modifier = Modifier.padding(top = 2.dp))
-                Text("Saved only on this phone. Names and numbers were hidden before it was saved.", style = SsType.meta, color = c.ink2)
+                Text(tr("history.savedOnly"), style = SsType.meta, color = c.ink2)
             }
             // Report a past scam: its masked copy (History never kept the raw message). Hidden while the board is off.
             if (communityEnabled && r.verdictValue != Verdict.SAFE && r.maskedText.isNotEmpty() && !unchecked && r.originValue != CheckOrigin.SAMPLE) {
                 GhostButton(com.scamshield.app.community.ReportCopy.buttonFor(r.verdictValue), onClick = { actions.onReportRecord(r.id) }, modifier = Modifier.fillMaxWidth())
             }
-            GhostButton("Delete this check", onClick = { actions.onDeleteRecord(r.id) }, modifier = Modifier.fillMaxWidth())
+            GhostButton(tr("history.deleteThis"), onClick = { actions.onDeleteRecord(r.id) }, modifier = Modifier.fillMaxWidth())
         }
     }
 }

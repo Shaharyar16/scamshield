@@ -41,7 +41,11 @@ import com.scamshield.app.ui.theme.FiraSans
 import com.scamshield.app.ui.theme.LocalScamShieldColors
 import com.scamshield.core.Tone
 import com.scamshield.core.Verdict
-import com.scamshield.core.stampFor
+import com.scamshield.app.i18n.AppLang
+import com.scamshield.app.i18n.L
+import com.scamshield.app.i18n.tr
+import com.scamshield.app.ui.theme.NastaliqUrdu
+import com.scamshield.app.ui.theme.inUiLang
 import kotlin.math.floor
 
 enum class StampSize { BIG, MINI }
@@ -74,7 +78,7 @@ fun VerdictStamp(
     small: String? = null,
     landKey: Any? = verdict,
 ) {
-    val st = stampFor(verdict, confidence)
+    val st = L.stampFor(verdict, confidence)
     val color = toneColor(st.tone)
     val smallText = if (size == StampSize.MINI) "" else small ?: st.small
     val ctx = LocalContext.current
@@ -90,7 +94,7 @@ fun VerdictStamp(
     // Follows the font scale, but the big word is capped at 1.15x so a long stamp ("Check first") still fits a phone.
     val scale = LocalDensity.current.fontScale
     val bigSize = (if (mini) 17f else 36f) / maxOf(1f, scale / 1.15f)
-    val desc = "Verdict: ${st.big}." + if (smallText.isNotEmpty()) " $smallText." else ""
+    val desc = if (smallText.isNotEmpty()) tr("stamp.descSmall", "big" to st.big, "small" to smallText) else tr("stamp.desc", "big" to st.big)
 
     Box(
         modifier
@@ -121,19 +125,24 @@ fun VerdictStamp(
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Text(
-                    st.big.uppercase(), // all caps only inside the stamp
+                    if (AppLang.rtl) st.big else st.big.uppercase(), // all caps only inside the stamp (Urdu has no capitals)
                     color = color,
-                    style = TextStyle(
-                        fontFamily = Bitter, fontWeight = FontWeight.Black, fontSize = bigSize.sp,
-                        lineHeight = 1.0.em, letterSpacing = 0.08.em,
-                    ),
+                    style = if (AppLang.rtl) {
+                        // Urdu: Nastaliq Bold, a little smaller (the joined words are wide), with room for the tall letters.
+                        TextStyle(fontFamily = NastaliqUrdu, fontWeight = FontWeight.Bold, fontSize = (bigSize * 0.86f).sp, lineHeight = 1.75.em)
+                    } else {
+                        TextStyle(
+                            fontFamily = Bitter, fontWeight = FontWeight.Black, fontSize = bigSize.sp,
+                            lineHeight = 1.0.em, letterSpacing = 0.08.em,
+                        )
+                    },
                 )
                 if (smallText.isNotEmpty()) {
                     Text(
                         smallText,
                         color = color,
-                        modifier = Modifier.padding(top = 6.dp),
-                        style = TextStyle(fontFamily = FiraSans, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, lineHeight = 16.sp, letterSpacing = 0.02.em),
+                        modifier = Modifier.padding(top = if (AppLang.rtl) 0.dp else 6.dp),
+                        style = TextStyle(fontFamily = FiraSans, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, lineHeight = 16.sp, letterSpacing = 0.02.em).inUiLang(),
                     )
                 }
             }

@@ -1,5 +1,6 @@
 package com.scamshield.app.ui.components
 
+import com.scamshield.app.i18n.tr
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -52,6 +53,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.scamshield.app.ui.theme.LocalScamShieldColors
 import com.scamshield.app.ui.theme.SsType
+import com.scamshield.app.ui.theme.forContent
 
 // Quiet building blocks: flat surfaces, 1 dp lines, no gradients, no shadows. Every touch target is at least 48 dp.
 
@@ -136,14 +138,14 @@ fun Meter(value: Double, color: Color, label: String, modifier: Modifier = Modif
     val c = LocalScamShieldColors.current
     Row(
         modifier.fillMaxWidth().semantics(mergeDescendants = true) {
-            contentDescription = "How sure we are"
+            contentDescription = tr("meter.label")
             stateDescription = label
             progressBarRangeInfo = ProgressBarRangeInfo(value.toFloat().coerceIn(0f, 1f), 0f..1f)
         },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text("How sure we are", color = c.ink2, style = SsType.meta)
+        Text(tr("meter.label"), color = c.ink2, style = SsType.meta)
         Box(
             Modifier
                 .weight(1f)
@@ -172,8 +174,8 @@ fun Notice(title: String, modifier: Modifier = Modifier, tone: NoticeTone = Noti
         modifier.fillMaxWidth().background(bg, RoundedCornerShape(10.dp)).border(1.dp, line, RoundedCornerShape(10.dp)).padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        Text(title, color = fg, style = SsType.bodyMedium)
-        if (body != null) Text(body, color = fg, style = SsType.body)
+        Text(title, color = fg, style = SsType.bodyMedium.forContent(title))
+        if (body != null) Text(body, color = fg, style = SsType.body.forContent(body))
         content()
     }
 }
@@ -195,13 +197,13 @@ fun NumberedRow(n: Int, text: String, color: Color, circle: Boolean = false, mod
     Row(modifier.fillMaxWidth().padding(vertical = 10.dp), verticalAlignment = Alignment.Top) {
         if (circle) {
             Box(Modifier.padding(top = 1.dp).size(26.dp).background(c.ink, CircleShape), contentAlignment = Alignment.Center) {
-                Text("$n", color = c.surface, style = SsType.meta.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold))
+                Text("$n", color = c.surface, style = SsType.Latin.meta.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold))
             }
             Box(Modifier.width(12.dp))
         } else {
-            Text("$n", color = color, style = SsType.label.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold), modifier = Modifier.widthIn(min = 28.dp))
+            Text("$n", color = color, style = SsType.Latin.label.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold), modifier = Modifier.widthIn(min = 28.dp))
         }
-        Text(text, color = c.ink, style = SsType.body, modifier = Modifier.weight(1f))
+        Text(text, color = c.ink, style = SsType.body.forContent(text), modifier = Modifier.weight(1f))
     }
 }
 

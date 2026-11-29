@@ -1,5 +1,6 @@
 package com.scamshield.app.notif
 
+import com.scamshield.app.i18n.tr
 import com.scamshield.app.sms.SmsWarning
 import com.scamshield.app.sms.triageSms
 import java.security.MessageDigest
@@ -28,7 +29,7 @@ object MessagingApps {
     /** The app's name for the warning's sub-text, or null when the package is not on the list. */
     fun label(packageName: String, allowShell: Boolean): String? = when {
         ALLOWED.containsKey(packageName) -> ALLOWED.getValue(packageName)
-        allowShell && packageName == SHELL -> "a test notification"
+        allowShell && packageName == SHELL -> tr("warn.testNotification")
         else -> null
     }
 }
@@ -175,7 +176,7 @@ class NotificationChecker(
             val warning = triageSms(text)
             if (warning == null) { record(false); continue }
             if (outcome == NotifOutcome.WARNED) { record(true); continue } // one warning per notification
-            val shown = RecentMessages.claimNotificationWarning(text, now) && warn(text, warning, "From $label")
+            val shown = RecentMessages.claimNotificationWarning(text, now) && warn(text, warning, tr("warn.fromApp", "app" to label))
             record(true)
             outcome = if (shown) NotifOutcome.WARNED else NotifOutcome.ALREADY_WARNED
         }

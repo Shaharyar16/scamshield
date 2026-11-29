@@ -1,5 +1,6 @@
 package com.scamshield.app.sms
 
+import com.scamshield.app.i18n.tr
 import com.scamshield.core.ScamCategory
 import com.scamshield.core.Verdict
 import com.scamshield.core.analyzeHeuristics
@@ -14,36 +15,30 @@ import com.scamshield.core.rulesVerdict
 data class SmsWarning(val verdict: Verdict, val category: ScamCategory, val title: String, val text: String)
 
 /** Lock-screen version of every warning (VISIBILITY_PRIVATE public version): no title detail, no message, no number. */
-const val SMS_PUBLIC_TITLE = "ScamShield found a message to check"
+val SMS_PUBLIC_TITLE: String get() = tr("warn.publicTitle")
 
 /** Notification channel name and description, as shown in the phone's settings. */
-const val SMS_CHANNEL_NAME = "Scam warnings"
-const val SMS_CHANNEL_DESCRIPTION = "Warnings about text messages that look like scams."
+val SMS_CHANNEL_NAME: String get() = tr("warn.channelName")
+val SMS_CHANNEL_DESCRIPTION: String get() = tr("warn.channelDescription")
 
-private const val TAP = " Tap to see why."
+private val TAP: String get() = " " + tr("warn.tap")
 
-/** Plain words per kind of scam, for an older relative. Scam wording; "check first" softens "looks like" to "may be". */
-private val SCAM_COPY: Map<ScamCategory, Pair<String, String>> = mapOf(
-    ScamCategory.FAKE_PRIZE to ("This looks like a fake prize message" to "Don’t share any code or pay a fee."),
-    ScamCategory.ACCOUNT_BLOCKED to ("This looks like a fake “account blocked” message" to "Don’t share your PIN or any code."),
-    ScamCategory.FAMILY_EMERGENCY to ("This may be a fake family emergency" to "Call them on the number you already have before you send money."),
-    ScamCategory.COURIER_FEE to ("This looks like a fake delivery fee message" to "Don’t pay the fee or open the link."),
-    ScamCategory.FAKE_JOB to ("This looks like a fake job offer" to "Don’t pay any fee to start a job."),
-    ScamCategory.FAKE_PAYMENT to ("This looks like a fake payment message" to "Check your own bank or wallet app before you send anything back."),
-    ScamCategory.INVESTMENT to ("This looks like a risky money offer" to "Don’t send money for promised profits."),
-    ScamCategory.PHISHING_LINK to ("This message has a link that may be fake" to "Don’t open the link or type in any details."),
+/** Kinds of scam with their own warning words (Strings: warn.<category>.scam / .check / .text). */
+private val WARN_CATEGORIES: Set<ScamCategory> = setOf(
+    ScamCategory.FAKE_PRIZE, ScamCategory.ACCOUNT_BLOCKED, ScamCategory.FAMILY_EMERGENCY, ScamCategory.COURIER_FEE,
+    ScamCategory.FAKE_JOB, ScamCategory.FAKE_PAYMENT, ScamCategory.INVESTMENT, ScamCategory.PHISHING_LINK,
 )
-private val SCAM_DEFAULT = "This message looks like a scam" to "Don’t reply, pay or share any code."
-private val CHECK_FIRST_DEFAULT = "Check this message before you reply" to "Don’t send money or codes until you have checked."
 
-/** Title and text for a warning. Never contains anything from the message itself. */
+/**
+ * Title and text for a warning. Never contains anything from the message itself. Plain words per kind of scam, for an
+ * older relative; "check first" softens "looks like" to "may be".
+ */
 fun smsWarningCopy(verdict: Verdict, category: ScamCategory): Pair<String, String> {
-    val known = SCAM_COPY[category]
-    val (title, text) = when {
-        known == null -> if (verdict == Verdict.SCAM) SCAM_DEFAULT else CHECK_FIRST_DEFAULT
-        verdict == Verdict.SCAM -> known
-        else -> known.first.replace("This looks like", "This may be") to known.second
+    if (category in WARN_CATEGORIES) {
+        val k = "warn.${category.wire}"
+        return tr(if (verdict == Verdict.SCAM) "$k.scam" else "$k.check") to tr("$k.text") + TAP
     }
+    val (title, text) = if (verdict == Verdict.SCAM) tr("warn.default.scam") to tr("warn.default.scamText") else tr("warn.default.check") to tr("warn.default.checkText")
     return title to text + TAP
 }
 
@@ -68,5 +63,5 @@ fun triageSms(text: String, extraKeywords: List<String> = emptyList()): SmsWarni
 fun maskedSenderLabel(sender: String?): String? {
     if (sender.isNullOrBlank()) return null
     val digits = sender.filter { it in '0'..'9' }
-    return if (digits.length >= 4) "From a number ending in ${digits.takeLast(2)}" else "From a named sender"
+    return if (digits.length >= 4) tr("warn.fromNumber", "n" to digits.takeLast(2)) else tr("warn.fromNamed")
 }

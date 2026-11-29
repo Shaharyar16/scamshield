@@ -1,5 +1,6 @@
 package com.scamshield.app.ui
 
+import com.scamshield.app.i18n.tr
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -38,6 +39,8 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.scamshield.app.check.Copy
+import com.scamshield.app.i18n.L
+import com.scamshield.core.SCREENSHOT_FALLBACK_ADVICE
 import com.scamshield.app.check.NanoStatus
 import com.scamshield.app.check.curly
 import com.scamshield.app.shot.ScreenshotUiState
@@ -53,6 +56,7 @@ import com.scamshield.app.ui.components.TagKind
 import com.scamshield.app.ui.components.VerdictStamp
 import com.scamshield.app.ui.theme.LocalScamShieldColors
 import com.scamshield.app.ui.theme.SsType
+import com.scamshield.app.ui.theme.forContent
 import com.scamshield.core.ScreenshotResult
 import com.scamshield.core.Verdict
 import com.scamshield.core.formatLatency
@@ -118,7 +122,7 @@ fun ScreenshotThumb(bitmap: ImageBitmap, modifier: Modifier = Modifier, maxHeigh
         contentAlignment = Alignment.Center,
     ) {
         Image(
-            bitmap, contentDescription = "Your screenshot", contentScale = ContentScale.Fit,
+            bitmap, contentDescription = tr("shot.a11y"), contentScale = ContentScale.Fit,
             modifier = Modifier.heightIn(max = maxHeight).clip(RoundedCornerShape(6.dp)),
         )
     }
@@ -135,20 +139,20 @@ private fun Working(line: String, startedAtMs: Long, local: Boolean) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
             CircularProgressIndicator(modifier = Modifier.size(20.dp), color = c.green, strokeWidth = 2.5.dp, trackColor = c.sunk)
             Text(line, style = SsType.body, color = c.ink, modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite })
-            if (secs >= 3) Text("$secs s", style = SsType.bodyMedium, color = c.ink2, modifier = Modifier.semantics { hideFromAccessibility() })
+            if (secs >= 3) Text(tr("check.secs", "n" to secs), style = SsType.bodyMedium, color = c.ink2, modifier = Modifier.semantics { hideFromAccessibility() })
         }
-        Tag(if (local) "Gemini Nano, on this phone" else "On this phone", TagKind.LOCAL, icon = SsIcons.Phone)
+        Tag(if (local) tr("shot.tagNano") else tr("tag.onThisPhone"), TagKind.LOCAL, icon = SsIcons.Phone)
     }
 }
 
 @Composable
 private fun ShotResult(r: ScreenshotResult, actions: CheckActions) {
     val c = LocalScamShieldColors.current
-    val stamp = screenshotStamp(r.editSignal)
+    val stamp = L.screenshotStamp(r.editSignal)
     // Always the amber stamp: the verdict passed in is SUSPICIOUS only to pick "Check first" in amber.
     VerdictStamp(Verdict.SUSPICIOUS, r.confidence, small = stamp.small, landKey = r, modifier = Modifier.padding(start = 10.dp, top = 8.dp, bottom = 4.dp))
     Text(
-        curly(if (r.verdict == Verdict.SAFE) Copy.SHOT_SAFE_HEADING else r.advice), style = SsType.h2, color = c.ink,
+        curly(if (r.verdict == Verdict.SAFE) Copy.SHOT_SAFE_HEADING else if (r.advice == SCREENSHOT_FALLBACK_ADVICE) Copy.SHOT_FALLBACK_ADVICE else r.advice), style = SsType.h2.forContent(if (r.verdict == Verdict.SAFE) Copy.SHOT_SAFE_HEADING else if (r.advice == SCREENSHOT_FALLBACK_ADVICE) Copy.SHOT_FALLBACK_ADVICE else r.advice), color = c.ink,
         modifier = Modifier.semantics { heading(); liveRegion = LiveRegionMode.Polite },
     )
     if (r.findings.isNotEmpty()) {
@@ -158,12 +162,12 @@ private fun ShotResult(r: ScreenshotResult, actions: CheckActions) {
                 Row(Modifier.fillMaxWidth().padding(vertical = 12.dp).semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.Top) {
                     // Ink on amber: the white of the mockup is too faint (about 2.2:1) for older eyes.
                     Box(Modifier.padding(top = 1.dp).size(26.dp).background(c.amberInk, CircleShape), contentAlignment = Alignment.Center) {
-                        Text("${i + 1}", color = c.ink, style = SsType.meta.copy(fontWeight = FontWeight.SemiBold))
+                        Text("${i + 1}", color = c.ink, style = SsType.Latin.meta.copy(fontWeight = FontWeight.SemiBold))
                     }
                     Box(Modifier.width(12.dp))
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(curly(f.finding), style = SsType.body, color = c.ink)
-                        if (f.why.isNotEmpty()) Text(curly(f.why), style = SsType.meta, color = c.ink2)
+                        Text(curly(f.finding), style = SsType.body.forContent(f.finding), color = c.ink)
+                        if (f.why.isNotEmpty()) Text(curly(f.why), style = SsType.meta.forContent(f.why), color = c.ink2)
                     }
                 }
                 Divider()
@@ -172,12 +176,12 @@ private fun ShotResult(r: ScreenshotResult, actions: CheckActions) {
     }
     DoThisInstead()
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-        Tag("Checked on this phone", TagKind.LOCAL, icon = SsIcons.Phone)
-        Text("in ${formatLatency(r.latencyMs.toDouble())}", style = SsType.meta, color = c.ink2)
+        Tag(tr("tag.checkedOnPhone"), TagKind.LOCAL, icon = SsIcons.Phone)
+        Text(L.formatLatencyIn(r.latencyMs.toDouble()), style = SsType.meta, color = c.ink2)
     }
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
         SsIcon(SsIcons.Phone, tint = c.green, size = 18.dp, modifier = Modifier.padding(top = 2.dp))
-        Text("Picture checked on this phone by Gemini Nano. It never left your phone.", style = SsType.meta, color = c.ink2)
+        Text(tr("shot.neverLeft"), style = SsType.meta, color = c.ink2)
     }
     GhostButton(Copy.SHOT_ANOTHER, onClick = actions::onShotClose, modifier = Modifier.fillMaxWidth())
 }

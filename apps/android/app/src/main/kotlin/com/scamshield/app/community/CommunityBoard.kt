@@ -1,5 +1,6 @@
 package com.scamshield.app.community
 
+import com.scamshield.app.i18n.tr
 import com.scamshield.core.CommunitySummary
 import com.scamshield.core.Language
 import com.scamshield.core.ReportLite
@@ -26,8 +27,10 @@ interface CommunitySource {
 }
 
 /** Filter chips (single select), same as the web. */
-enum class BoardFilter(val label: String) {
-    ALL("All"), WHATSAPP("WhatsApp"), SMS("SMS"), EMAIL("Email"), ROMAN_URDU("Roman Urdu");
+enum class BoardFilter(private val key: String) {
+    ALL("board.f.all"), WHATSAPP("board.f.whatsapp"), SMS("board.f.sms"), EMAIL("board.f.email"), ROMAN_URDU("board.f.romanUrdu");
+
+    val label: String get() = tr(key)
 
     fun matches(r: ReportLite): Boolean = when (this) {
         ALL -> true
@@ -40,10 +43,10 @@ enum class BoardFilter(val label: String) {
     /** "No reports from {WhatsApp / SMS / email / Roman Urdu messages} in the last two weeks." */
     val emptyWords: String get() = when (this) {
         ALL -> ""
-        WHATSAPP -> "WhatsApp"
-        SMS -> "SMS"
-        EMAIL -> "email"
-        ROMAN_URDU -> "Roman Urdu messages"
+        WHATSAPP -> tr("board.fe.whatsapp")
+        SMS -> tr("board.fe.sms")
+        EMAIL -> tr("board.fe.email")
+        ROMAN_URDU -> tr("board.fe.romanUrdu")
     }
 }
 
@@ -65,26 +68,38 @@ data class BoardUi(
 }
 
 object BoardCopy {
-    const val TITLE = "Scams going around this week"
-    const val SUB = "Shared by ScamShield users with names, numbers and accounts masked. Show this to your parents."
-    const val ROW_TITLE = "Scams this week"
-    const val ROW_BODY = "Which scams are going around right now, with names and numbers masked."
-    const val EMPTY = "No scams reported in the last two weeks. That’s good news, but stay careful."
-    const val REPORT_A_SCAM = "Report a scam"
-    const val SHOW_ALL = "Show all"
-    const val OFFLINE_STALE = "You’re offline. Showing the reports we loaded earlier."
-    const val OFFLINE_EMPTY = "You’re offline. The scams board needs the internet. Checking messages still works on this phone."
-    const val CHECK_A_MESSAGE = "Check a message"
-    const val ERROR = "We couldn’t load the scams board. Try again in a minute."
-    const val TRY_AGAIN = "Try again"
-    const val OFF = "The scams board is turned off for now. Checking messages still works."
-    const val WHERE = "Where they arrive"
-    const val GOT_ONE = "Got one we haven’t seen?"
-    const val GOT_ONE_BODY = "Share it and ScamShield hides names, numbers and accounts on your phone first. Your own name and number are never included."
-    const val REPORT_HINT = "Check the message first. Then you can share a masked copy with “Report this scam”."
-    fun filterEmpty(f: BoardFilter) = "No reports from ${f.emptyWords} in the last two weeks."
-    fun seedNote(n: Int) = "Includes $n example reports added by the ScamShield team to show how the board works."
-    fun reportsLine(n: Int, trend: String) = (if (n == 1) "1 report" else "$n reports") + ", $trend"
+    val TITLE: String get() = tr("board.title")
+    val SUB: String get() = tr("board.sub")
+    val ROW_TITLE: String get() = tr("board.rowTitle")
+    val ROW_BODY: String get() = tr("board.rowBody")
+    val EMPTY: String get() = tr("board.empty")
+    val REPORT_A_SCAM: String get() = tr("board.reportAScam")
+    val SHOW_ALL: String get() = tr("board.showAll")
+    val OFFLINE_STALE: String get() = tr("board.offlineStale")
+    val OFFLINE_EMPTY: String get() = tr("board.offlineEmpty")
+    val CHECK_A_MESSAGE: String get() = tr("board.checkAMessage")
+    val ERROR: String get() = tr("board.error")
+    val TRY_AGAIN: String get() = tr("board.tryAgain")
+    val OFF: String get() = tr("board.off")
+    val WHERE: String get() = tr("board.where")
+    val GOT_ONE: String get() = tr("board.gotOne")
+    val GOT_ONE_BODY: String get() = tr("board.gotOneBody")
+    val REPORT_HINT: String get() = tr("board.reportHint")
+    fun filterEmpty(f: BoardFilter) = tr("board.filterEmpty", "name" to f.emptyWords)
+    fun seedNote(n: Int) = if (n == 1) tr("board.seedOne") else tr("board.seedMany", "n" to n)
+        /**
+     * Core trendFor() words in the UI language. Same thresholds as core (Community.kt trendFor, kept English for parity).
+     */
+    fun trendWords(trend: com.scamshield.core.Trend, thisWeek: Int, lastWeek: Int): String = when {
+        trend == com.scamshield.core.Trend.NEW -> tr("board.trendNew")
+        trend == com.scamshield.core.Trend.SAME -> tr("board.trendSame")
+        thisWeek >= 3 && lastWeek >= 3 -> tr(
+            if (trend == com.scamshield.core.Trend.UP) "board.trendUpPct" else "board.trendDownPct",
+            "p" to kotlin.math.floor((Math.abs(thisWeek - lastWeek).toDouble() / lastWeek) * 100 + 0.5).toLong(),
+        )
+        else -> tr(if (trend == com.scamshield.core.Trend.UP) "board.trendUpFrom" else "board.trendDownFrom", "n" to lastWeek)
+    }
+    fun reportsLine(n: Int, trend: String) = tr("board.reportsLine", "reports" to (if (n == 1) tr("board.reportOne") else tr("board.reportMany", "n" to n)), "trend" to trend)
 }
 
 /**

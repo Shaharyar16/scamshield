@@ -9,6 +9,8 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.stringPreferencesKey
+import com.scamshield.core.UiLang
 import androidx.datastore.preferences.preferencesDataStore
 import com.google.firebase.ai.OnDeviceModelStatus
 import com.scamshield.app.ai.FirebaseModels
@@ -36,6 +38,7 @@ class DataStoreSettings(private val store: DataStore<Preferences>) : SettingsSto
     private val largeTextKey = booleanPreferencesKey("large_text")
     private val shareReportsKey = booleanPreferencesKey("share_reports")
     private val onboardingDoneKey = booleanPreferencesKey("onboarding_done")
+    private val uiLangKey = stringPreferencesKey("ui_lang")
 
     override val askBeforeCloud: Flow<Boolean?> = store.data.map { it[askKey] }
 
@@ -47,6 +50,13 @@ class DataStoreSettings(private val store: DataStore<Preferences>) : SettingsSto
 
     /** First-run onboarding finished or skipped (7g). Default false: shown on the first normal launch. */
     override val onboardingDone: Flow<Boolean> = store.data.map { it[onboardingDoneKey] ?: false }
+
+    /** The UI language (Phase 9.1): "en" (default) or "ur". Unknown or unset values are English. */
+    val uiLang: Flow<UiLang> = store.data.map { UiLang.of(it[uiLangKey]) ?: UiLang.DEFAULT }
+
+    suspend fun setUiLang(value: UiLang) {
+        store.edit { it[uiLangKey] = value.wire }
+    }
 
     override suspend fun setOnboardingDone(value: Boolean) {
         store.edit { it[onboardingDoneKey] = value }

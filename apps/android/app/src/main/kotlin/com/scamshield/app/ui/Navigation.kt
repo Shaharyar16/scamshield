@@ -1,5 +1,6 @@
 package com.scamshield.app.ui
 
+import com.scamshield.app.i18n.tr
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -42,6 +43,10 @@ import com.scamshield.app.ui.components.SsIcon
 import com.scamshield.app.ui.components.SsIcons
 import com.scamshield.app.ui.theme.LocalScamShieldColors
 import com.scamshield.app.ui.theme.SsType
+import com.scamshield.app.ui.theme.urdu
+import com.scamshield.core.UiLang
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.contentDescription
 
 /** Bar labels follow the font size up to this scale, so four labels always fit side by side. */
 private const val BAR_MAX_FONT_SCALE = 1.6f
@@ -126,6 +131,41 @@ fun <T> ChipGroup(label: String, options: List<Pair<T, String>>, selected: T, on
     }
 }
 
+/**
+ * "English | اردو" (Phase 9.1). Each language is written in its own script and font, so someone who reads only Urdu
+ * can find it. Two radio buttons, each at least 48 dp; switching is live (no restart).
+ */
+@Composable
+fun LanguageSwitch(current: UiLang, onSelect: (UiLang) -> Unit, modifier: Modifier = Modifier, showHint: Boolean = true) {
+    val c = LocalScamShieldColors.current
+    val shape = RoundedCornerShape(24.dp)
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(tr("lang.label"), style = SsType.bodyMedium, color = c.ink, modifier = Modifier.semantics { heading() })
+        Row(Modifier.fillMaxWidth().selectableGroup().clip(shape).border(1.dp, c.ink, shape)) {
+            for (l in listOf(UiLang.EN, UiLang.UR)) {
+                val on = l == current
+                Box(
+                    Modifier
+                        .weight(1f)
+                        .heightIn(min = 52.dp)
+                        .background(if (on) c.ink else c.surface)
+                        .selectable(selected = on, role = Role.RadioButton, onClick = { onSelect(l) })
+                        .semantics { contentDescription = tr(if (l == UiLang.UR) "lang.urA11y" else "lang.enA11y") }
+                        .padding(horizontal = 12.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        l.nativeName,
+                        style = if (l == UiLang.UR) SsType.Latin.label.urdu() else SsType.Latin.label,
+                        color = if (on) c.surface else c.ink,
+                    )
+                }
+            }
+        }
+        if (showHint) Text(tr("lang.hint"), style = SsType.meta, color = c.ink2)
+    }
+}
+
 /** "Delete all {n} checks?": "Keep them" is the safe, first-focused choice. */
 @Composable
 fun DeleteAllDialog(count: Int, actions: CheckActions) {
@@ -134,8 +174,8 @@ fun DeleteAllDialog(count: Int, actions: CheckActions) {
         onDismissRequest = actions::onCancelDeleteAll,
         containerColor = c.surface,
         shape = RoundedCornerShape(14.dp),
-        title = { Text(if (count == 1) "Delete your 1 check?" else "Delete all $count checks?", style = SsType.h2, color = c.ink) },
-        text = { Text("This removes your history from this phone. It can’t be undone.", style = SsType.body, color = c.ink2) },
+        title = { Text(if (count == 1) tr("history.deleteOneTitle") else tr("history.deleteAllTitle", "count" to count), style = SsType.h2, color = c.ink) },
+        text = { Text(tr("history.deleteAllBody"), style = SsType.body, color = c.ink2) },
         dismissButton = {
             OutlinedButton(
                 onClick = actions::onConfirmDeleteAll,
@@ -143,11 +183,11 @@ fun DeleteAllDialog(count: Int, actions: CheckActions) {
                 shape = RoundedCornerShape(8.dp),
                 border = BorderStroke(1.dp, c.redLine),
                 colors = ButtonDefaults.outlinedButtonColors(contentColor = c.red),
-            ) { Text("Delete all checks", style = SsType.button) }
+            ) { Text(tr("history.deleteAllYes"), style = SsType.button) }
         },
         confirmButton = {
             TextButton(onClick = actions::onCancelDeleteAll, modifier = Modifier.heightIn(min = 52.dp)) {
-                Text("Keep them", style = SsType.button, color = c.ink)
+                Text(tr("history.deleteAllNo"), style = SsType.button, color = c.ink)
             }
         },
     )

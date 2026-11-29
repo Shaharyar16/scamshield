@@ -1,5 +1,6 @@
 package com.scamshield.app.ui
 
+import com.scamshield.app.i18n.tr
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -53,7 +54,7 @@ import com.scamshield.app.ui.components.SsIcons
 import com.scamshield.app.ui.components.VSpace
 import com.scamshield.app.ui.theme.LocalScamShieldColors
 import com.scamshield.app.ui.theme.SsType
-import com.scamshield.core.CATEGORY_LABEL
+import com.scamshield.app.i18n.L
 import com.scamshield.core.LANGUAGE_LABEL
 import com.scamshield.core.ReportSite
 
@@ -156,10 +157,10 @@ private fun Preview(r: ReportUi, actions: CheckActions) {
     Text(ReportCopy.LEGEND, style = SsType.meta, color = c.ink2)
     if (r.truncated) Text(ReportCopy.TOO_LONG, style = SsType.meta, color = c.ink2)
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        DetailLine(ReportCopy.KIND, CATEGORY_LABEL.getValue(r.category))
+        DetailLine(ReportCopy.KIND, L.categoryLabel(r.category))
         if (r.siteFixed) DetailLine(ReportCopy.WHERE, REPORT_SITE_CHIPS.first { it.first == r.site }.second)
         else ChipGroup<ReportSite?>(ReportCopy.WHERE, REPORT_SITE_CHIPS, r.site) { it?.let(actions::onReportSite) }
-        DetailLine(ReportCopy.LANGUAGE, LANGUAGE_LABEL.getValue(r.language))
+        DetailLine(ReportCopy.LANGUAGE, L.languageLabel(r.language))
     }
     Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         SsTextField(
@@ -169,7 +170,7 @@ private fun Preview(r: ReportUi, actions: CheckActions) {
         GhostButton(ReportCopy.HIDE_BUTTON, onClick = actions::onReportHide, enabled = r.hideField.trim().length >= 2)
     }
     if (r.residual.isNotEmpty()) {
-        Text("Words that may be names: " + r.residual.joinToString(", ") + ". Hide any that are.", style = SsType.meta, color = c.ink2)
+        Text(tr("report.residual", "words" to r.residual.joinToString(", ")), style = SsType.meta, color = c.ink2)
     }
     Text(ReportCopy.NEVER, style = SsType.meta, color = c.ink3)
     val status = when {
@@ -194,7 +195,7 @@ private fun Preview(r: ReportUi, actions: CheckActions) {
 private fun DetailLine(key: String, value: String) {
     val c = LocalScamShieldColors.current
     Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("$key:", style = SsType.meta, color = c.ink2)
+        Text(tr("report.detailKey", "key" to key), style = SsType.meta, color = c.ink2)
         Text(value, style = SsType.meta.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Medium), color = c.ink)
     }
 }

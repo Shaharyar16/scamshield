@@ -1,5 +1,6 @@
 package com.scamshield.app.check
 
+import com.scamshield.app.i18n.tr
 import com.scamshield.core.CheckResult
 import com.scamshield.core.EditSignal
 import com.scamshield.core.RedFlag
@@ -30,8 +31,8 @@ data class PaymentShot(val edit: EditSignal)
 fun paymentScreenshotFloor(text: String, r: CheckResult): Pair<CheckResult, PaymentShot?> {
     if (!looksLikePaymentReceipt(text)) return r to null
     val found = buildList {
-        impossibleTimeMatch(text)?.let { add(it.range to RedFlag(it.value, "The time ${it.value} doesn’t exist on a real clock. Edited receipts often get this wrong.")) }
-        impossibleDateMatch(text)?.let { add(it.range to RedFlag(it.value, "The date ${it.value} doesn’t exist on a real calendar.")) }
+        impossibleTimeMatch(text)?.let { add(it.range to RedFlag(it.value, tr("shotText.time", "time" to it.value))) }
+        impossibleDateMatch(text)?.let { add(it.range to RedFlag(it.value, tr("shotText.date", "date" to it.value))) }
     }
     fun overlaps(f: RedFlag): Boolean {
         val at = text.indexOf(f.quote)

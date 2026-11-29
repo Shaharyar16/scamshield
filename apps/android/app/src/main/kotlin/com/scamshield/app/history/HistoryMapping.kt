@@ -1,10 +1,14 @@
 package com.scamshield.app.history
 
+import com.scamshield.app.i18n.tr
 import com.scamshield.app.check.CallTrace
 import com.scamshield.app.check.ModeTag
 import com.scamshield.app.check.NanoStatus
 import com.scamshield.app.check.QuickReason
-import com.scamshield.core.CATEGORY_LABEL
+import com.scamshield.app.i18n.AppLang
+import com.scamshield.app.i18n.L
+import com.scamshield.app.i18n.trIn
+import com.scamshield.core.UiLang
 import com.scamshield.core.CheckResult
 import com.scamshield.core.InferenceSourceTag
 import com.scamshield.core.Language
@@ -34,14 +38,16 @@ import java.util.Locale
 // Pure Kotlin (no android.*): how a finished check becomes a History row, and how the list is filtered.
 
 /** Where a check came from. */
-enum class CheckOrigin(val wire: String, val label: String) {
-    TYPED("typed", "Typed or pasted"),
-    SHARED("shared", "Shared"),
-    SMS("sms", "Text message"),
-    NOTIFICATION("notification", "Notification"),
-    SCREENSHOT("screenshot", "Screenshot"),
+enum class CheckOrigin(val wire: String, private val key: String) {
+    TYPED("typed", "origin.typed"),
+    SHARED("shared", "origin.shared"),
+    SMS("sms", "origin.sms"),
+    NOTIFICATION("notification", "origin.notification"),
+    SCREENSHOT("screenshot", "origin.screenshot"),
     /** "Try it with a sample scam" (7g2): an invented message, never a family alert or a community report. */
-    SAMPLE("sample", "Sample");
+    SAMPLE("sample", "origin.sample");
+
+    val label: String get() = tr(key)
 
     companion object { fun of(s: String?): CheckOrigin = entries.firstOrNull { it.wire == s } ?: TYPED }
 }
@@ -56,7 +62,15 @@ private val CALLS = ListSerializer(CallTrace.serializer())
 const val SNIPPET_CHARS = 120
 
 /** Shown instead of the message when it could not be masked safely: then nothing of the message is kept. */
+/** Stored in History rows (English, a marker); shown through Copy.NOT_KEPT in the UI language. */
 const val NOT_KEPT = "The message itself was not kept, because we could not hide every personal detail in it."
+
+/** The stored snippet of a screenshot row (a marker, like [NOT_KEPT]). */
+const val SCREENSHOT_SNIPPET = "Payment screenshot"
+
+/** A stored stamp line ("Looks edited", written in English when the check ran) in the UI language. */
+fun stampSmallInUiLang(stored: String): String =
+    com.scamshield.core.EditSignal.entries.firstOrNull { com.scamshield.core.screenshotStamp(it).small == stored }?.let { L.screenshotStamp(it).small } ?: stored
 
 /** Everything [buildRecord] needs. The raw [text] is used only to mask it here, on the phone; it is never stored. */
 data class HistoryInput(
@@ -185,7 +199,7 @@ fun buildScreenshotRecord(
         // Screenshots always show the amber "Check first" stamp, and are filed under it.
         verdict = Verdict.SUSPICIOUS.wire, confidence = result.confidence, category = ScamCategory.FAKE_PAYMENT.wire,
         source = result.source.wire, latencyMs = result.latencyMs, stage = result.stage,
-        maskedText = "", snippet = "Payment screenshot", flagsJson = json.encodeToString(FLAGS, flags),
+        maskedText = "", snippet = SCREENSHOT_SNIPPET, flagsJson = json.encodeToString(FLAGS, flags),
         advice = clean(result.advice) ?: "", signals = "", quickReason = null, callsJson = json.encodeToString(CALLS, calls),
         bytesSent = 0, sentPayload = null, opinionTitle = null, opinionPayload = null,
         nanoStatus = nano.name, cloudModel = cloudModel, promptVersion = promptVersion, stampSmall = stampSmall,
@@ -201,7 +215,7 @@ val CheckRecord.originValue: CheckOrigin get() = CheckOrigin.of(origin)
 val CheckRecord.flags: List<StoredFlag> get() = runCatching { json.decodeFromString(FLAGS, flagsJson) }.getOrDefault(emptyList())
 val CheckRecord.calls: List<CallTrace> get() = runCatching { json.decodeFromString(CALLS, callsJson) }.getOrDefault(emptyList())
 val CheckRecord.quickReasonValue: QuickReason? get() = quickReason?.let { q -> QuickReason.entries.firstOrNull { it.name == q } }
-val CheckRecord.categoryLabel: String get() = CATEGORY_LABEL[categoryValue] ?: "Message"
+val CheckRecord.categoryLabel: String get() = categoryValue?.let(L::categoryLabel) ?: tr("history.message")
 
 /** A read-only CheckResult for the slip (masked text and masked flags). */
 fun CheckRecord.toResult(): CheckResult = CheckResult(
@@ -211,12 +225,14 @@ fun CheckRecord.toResult(): CheckResult = CheckResult(
 )
 
 /** How far the check went, in the words of the Under the hood legend. */
-enum class Route(val label: String) {
-    RULES("Quick check (rules)"),
-    ON_DEVICE("On this phone (Gemini Nano)"),
-    HYBRID_ON_DEVICE("Hybrid, ran on this phone"),
-    HYBRID_CLOUD("Hybrid, went to the cloud (masked)"),
-    CLOUD("Second opinion in the cloud (masked)"),
+enum class Route(private val key: String) {
+    RULES("route.rules"),
+    ON_DEVICE("route.onDevice"),
+    HYBRID_ON_DEVICE("route.hybridOnDevice"),
+    HYBRID_CLOUD("route.hybridCloud"),
+    CLOUD("route.cloud");
+
+    val label: String get() = tr(key)
 }
 
 fun CheckRecord.route(): Route {
@@ -272,21 +288,28 @@ private val DAY_YEAR = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.ENGLISH)
  * "Today, 10:42", "Yesterday, 18:05", "12 Nov, 09:10" (with the year when it is not this year). [use24Hour] follows the
  * phone's 12/24-hour setting (QA7-P2-05): "Today, 6:24 PM" when it is off.
  */
-fun formatWhen(atMs: Long, nowMs: Long, zone: ZoneId = ZoneId.systemDefault(), use24Hour: Boolean = true): String {
+fun formatWhen(atMs: Long, nowMs: Long, zone: ZoneId = ZoneId.systemDefault(), use24Hour: Boolean = true, lang: UiLang = AppLang.current): String {
     val at = Instant.ofEpochMilli(atMs).atZone(zone)
     val today = Instant.ofEpochMilli(nowMs).atZone(zone).toLocalDate()
     val d: LocalDate = at.toLocalDate()
     val t = at.format(if (use24Hour) TIME else TIME_12)
     return when {
-        d == today -> "Today, $t"
-        d == today.minusDays(1) -> "Yesterday, $t"
-        d.year == today.year -> "${at.format(DAY)}, $t"
-        else -> "${at.format(DAY_YEAR)}, $t"
+        d == today -> trIn(lang, "when.today", "time" to t)
+        d == today.minusDays(1) -> trIn(lang, "when.yesterday", "time" to t)
+        d.year == today.year -> trIn(lang, "when.day", "day" to dayName(at, false, lang), "time" to t)
+        else -> trIn(lang, "when.day", "day" to dayName(at, true, lang), "time" to t)
     }
 }
 
+/** Urdu month names for dates in History (Western digits, as everywhere in the app). */
+private val UR_MONTHS = listOf("جنوری", "فروری", "مارچ", "اپریل", "مئی", "جون", "جولائی", "اگست", "ستمبر", "اکتوبر", "نومبر", "دسمبر")
+
+private fun dayName(at: java.time.ZonedDateTime, withYear: Boolean, lang: UiLang): String =
+    if (lang == UiLang.UR) "${at.dayOfMonth} ${UR_MONTHS[at.monthValue - 1]}" + (if (withYear) " ${at.year}" else "")
+    else at.format(if (withYear) DAY_YEAR else DAY)
+
 /** "1.2 KB" / "412 bytes". */
 fun formatBytes(n: Long): String = when {
-    n < 1000 -> if (n == 1L) "1 byte" else "$n bytes"
-    else -> String.format(Locale.ENGLISH, "%.1f KB", n / 1000.0)
+    n < 1000 -> if (n == 1L) tr("bytes.one") else tr("bytes.many", "n" to n)
+    else -> tr("bytes.kb", "n" to String.format(Locale.ENGLISH, "%.1f", n / 1000.0))
 }

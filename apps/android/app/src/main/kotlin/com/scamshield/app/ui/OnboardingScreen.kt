@@ -1,5 +1,6 @@
 package com.scamshield.app.ui
 
+import com.scamshield.app.i18n.tr
 import com.scamshield.app.sample.SampleCopy
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -33,6 +34,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.scamshield.app.check.CheckUiState
 import com.scamshield.app.check.Copy
+import com.scamshield.app.i18n.L
 import com.scamshield.app.check.NanoStatus
 import com.scamshield.app.notif.NotifSettingUi
 import com.scamshield.app.onboarding.NotifPermState
@@ -97,7 +99,7 @@ fun OnboardingScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             when (o.step) {
-                OnbStep.WHAT -> WhatStep()
+                OnbStep.WHAT -> WhatStep(prefs, actions)
                 OnbStep.NANO -> NanoStep(s, prefs.download, actions)
                 OnbStep.SMS -> SmsStep(smsState, actions)
                 OnbStep.NOTIF -> NotifStep(notifState, partOf = if (sms.available) 2 else null, actions)
@@ -174,8 +176,10 @@ private fun StepHeading(text: String, big: Boolean = false) {
 // ---- Step 1: what it does ----
 
 @Composable
-private fun WhatStep() {
+private fun WhatStep(prefs: PrefsUi, actions: CheckActions) {
     val c = LocalScamShieldColors.current
+    // 9.1: the language choice comes first, so someone who reads only Urdu can switch before reading on.
+    LanguageSwitch(prefs.lang, actions::onLanguage, showHint = false)
     StepHeading(OnbCopy.WHAT_TITLE, big = true)
     // The stamped example, read by TalkBack as one item: "Example. Congratulations … Verdict: Scam. Fake prize message."
     Column(
@@ -188,11 +192,11 @@ private fun WhatStep() {
     ) {
         Text(OnbCopy.EXAMPLE, style = SsType.meta, color = c.ink2)
         Text(
-            OnbCopy.SAMPLE, style = SsType.body, color = c.ink,
+            OnbCopy.SAMPLE, style = SsType.content, color = c.ink,
             modifier = Modifier.fillMaxWidth().background(Color(0xFFF3F5F4), RoundedCornerShape(4.dp, 12.dp, 12.dp, 12.dp)).padding(14.dp),
         )
         Box(Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 6.dp, end = 8.dp), contentAlignment = Alignment.CenterEnd) {
-            VerdictStamp(Verdict.SCAM, 0.95, small = "Fake prize message")
+            VerdictStamp(Verdict.SCAM, 0.95, small = L.categoryLabel(com.scamshield.core.ScamCategory.FAKE_PRIZE))
         }
     }
     WhatRow(SsIcons.Phone, c.green, OnbCopy.WHAT_1, OnbCopy.WHAT_1_BODY)
@@ -226,7 +230,7 @@ private fun NanoStep(s: CheckUiState, d: NanoDownloadUi, actions: CheckActions) 
     StepHeading(titleFor(OnbStep.NANO, nano))
     when {
         nano == NanoStatus.AVAILABLE -> {
-            Tag("Gemini Nano ready", TagKind.LOCAL, icon = SsIcons.Phone)
+            Tag(tr("tag.nanoReady"), TagKind.LOCAL, icon = SsIcons.Phone)
             TickLine(OnbCopy.NANO_READY)
         }
         downloading -> {
@@ -261,7 +265,7 @@ private fun NanoStep(s: CheckUiState, d: NanoDownloadUi, actions: CheckActions) 
 @Composable
 private fun PartLabel(part: Int?) {
     if (part == null) return
-    Text("Permission $part of 2. You can say no.", style = SsType.meta, color = LocalScamShieldColors.current.ink2)
+    Text(tr("onb.permPart", "n" to part), style = SsType.meta, color = LocalScamShieldColors.current.ink2)
 }
 
 @Composable
@@ -320,21 +324,21 @@ private fun DoneStep(s: CheckUiState, sms: SmsSettingUi, notif: NotifSettingUi, 
     Text(OnbCopy.DONE_BODY, style = SsType.body, color = c.ink2)
     Column(Modifier.fillMaxWidth().background(c.surface, RoundedCornerShape(12.dp)).padding(horizontal = 16.dp, vertical = 4.dp)) {
         val nanoWord = when (s.nano) {
-            NanoStatus.AVAILABLE -> "Ready"
-            NanoStatus.DOWNLOADING -> "Downloading"
-            NanoStatus.DOWNLOADABLE -> "Not downloaded"
-            NanoStatus.UNAVAILABLE -> "Not on this phone"
-            NanoStatus.CHECKING -> "Checking"
+            NanoStatus.AVAILABLE -> tr("nano.ready")
+            NanoStatus.DOWNLOADING -> tr("nano.downloading")
+            NanoStatus.DOWNLOADABLE -> tr("nano.notDownloaded")
+            NanoStatus.UNAVAILABLE -> tr("nano.notOnPhone")
+            NanoStatus.CHECKING -> tr("hood.nanoChecking")
         }
-        SummaryRow("Gemini Nano", nanoWord)
+        SummaryRow(tr("hood.kNano"), nanoWord)
         Divider()
         SummaryRow(Copy.ASK_SETTING, if (s.askBeforeCloud) OnbCopy.ON else OnbCopy.OFF)
         if (sms.available) {
             Divider()
-            SummaryRow("Text message warnings", if (sms.on) OnbCopy.ON else OnbCopy.OFF)
+            SummaryRow(tr("onb.sumSms"), if (sms.on) OnbCopy.ON else OnbCopy.OFF)
         }
         Divider()
-        SummaryRow("Message notification checks", if (notif.on) OnbCopy.ON else OnbCopy.OFF)
+        SummaryRow(tr("onb.sumNotif"), if (notif.on) OnbCopy.ON else OnbCopy.OFF)
     }
     Text(OnbCopy.DONE_LATER, style = SsType.body, color = c.ink)
     // 7g2: the secondary choice (the primary "Check a message" stays in the bottom row).

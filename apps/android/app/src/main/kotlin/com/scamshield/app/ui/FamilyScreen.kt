@@ -1,5 +1,6 @@
 package com.scamshield.app.ui
 
+import com.scamshield.app.i18n.tr
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -54,7 +55,7 @@ fun FamilyScreen(f: FamilyUi, nano: NanoStatus, actions: CheckActions) {
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            QuietButton("Back to More", onClick = actions::onCloseFamily, icon = SsIcons.Back)
+            QuietButton(tr("nav.backToMore"), onClick = actions::onCloseFamily, icon = SsIcons.Back)
             when (f.stage) {
                 FamilyStage.CODE -> CodeStep(f, actions)
                 FamilyStage.CONSENT -> ConsentStep(f, actions)
@@ -76,10 +77,10 @@ private fun CodeStep(f: FamilyUi, actions: CheckActions) {
         style = SsType.h2.copy(fontWeight = FontWeight.ExtraBold), caps = KeyboardCapitalization.Characters, imeAction = ImeAction.Go,
         onDone = actions::onFamilyContinue,
     )
-    PrimaryButton(if (f.busy) "Checking the code…" else FamilyCopy.CONTINUE, onClick = actions::onFamilyContinue, enabled = !f.busy && f.code.isNotBlank(), modifier = Modifier.fillMaxWidth())
+    PrimaryButton(if (f.busy) tr("family.checkingCode") else FamilyCopy.CONTINUE, onClick = actions::onFamilyContinue, enabled = !f.busy && f.code.isNotBlank(), modifier = Modifier.fillMaxWidth())
     GhostButton(FamilyCopy.NOT_NOW, onClick = actions::onCloseFamily, modifier = Modifier.fillMaxWidth())
     Text(
-        "A family member makes the code on the ScamShield website (Family circle, after signing in with Google). It works for 24 hours.",
+        tr("family.codeHelp"),
         style = SsType.meta, color = c.ink2,
     )
 }
@@ -87,7 +88,7 @@ private fun CodeStep(f: FamilyUi, actions: CheckActions) {
 @Composable
 private fun ConsentStep(f: FamilyUi, actions: CheckActions) {
     val c = LocalScamShieldColors.current
-    PageTitle("Join ${f.familyName}?", FamilyCopy.CONSENT_BODY)
+    PageTitle(tr("family.joinName", "name" to f.familyName), FamilyCopy.CONSENT_BODY)
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         for (item in FamilyCopy.CONSENT_LIST) {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.Top) {
@@ -102,12 +103,12 @@ private fun ConsentStep(f: FamilyUi, actions: CheckActions) {
             .semantics(mergeDescendants = true) {},
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Text("Example alert", style = SsType.meta, color = c.ink2)
+        Text(tr("family.exampleAlert"), style = SsType.meta, color = c.ink2)
         Text(FamilyCopy.EXAMPLE_HEAD, style = SsType.bodyMedium, color = c.ink)
-        MaskedText(FamilyCopy.EXAMPLE_SNIPPET, style = SsType.meta.copy(color = c.ink2))
+        MaskedText(FamilyCopy.EXAMPLE_SNIPPET, style = SsType.contentMeta.copy(color = c.ink2))
     }
     SsTextField(FamilyCopy.LABEL_FIELD, f.label, actions::onFamilyLabel, FamilyCopy.LABEL_PLACEHOLDER, onDone = actions::onFamilyJoin)
-    PrimaryButton(if (f.busy) "Joining…" else FamilyCopy.JOIN, onClick = actions::onFamilyJoin, enabled = !f.busy && f.label.isNotBlank(), modifier = Modifier.fillMaxWidth())
+    PrimaryButton(if (f.busy) tr("family.joining") else FamilyCopy.JOIN, onClick = actions::onFamilyJoin, enabled = !f.busy && f.label.isNotBlank(), modifier = Modifier.fillMaxWidth())
     GhostButton(FamilyCopy.NOT_NOW, onClick = actions::onFamilyNotNow, modifier = Modifier.fillMaxWidth())
 }
 
@@ -121,13 +122,13 @@ private fun JoinedStep(f: FamilyUi, actions: CheckActions) {
             f.alertsEnabled, actions::onFamilyAlerts,
         )
         VSpace(6.dp)
-        Text("Your family sees this phone as “${f.label}”.", style = SsType.meta, color = c.ink2)
+        Text(tr("family.seenAs", "label" to f.label), style = SsType.meta, color = c.ink2)
         Text(FamilyCopy.CONSENT_NEVER, style = SsType.meta, color = c.ink2)
     }
     if (f.confirmLeave) {
         Notice(FamilyCopy.leaveTitle(f.familyName), tone = NoticeTone.PLAIN, body = FamilyCopy.LEAVE_BODY, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
             VSpace(8.dp)
-            PrimaryButton(if (f.busy) "Leaving…" else FamilyCopy.LEAVE_YES, onClick = actions::onFamilyLeaveConfirm, enabled = !f.busy, modifier = Modifier.fillMaxWidth())
+            PrimaryButton(if (f.busy) tr("family.leaving") else FamilyCopy.LEAVE_YES, onClick = actions::onFamilyLeaveConfirm, enabled = !f.busy, modifier = Modifier.fillMaxWidth())
             VSpace(4.dp)
             GhostButton(FamilyCopy.LEAVE_NO, onClick = actions::onFamilyLeaveCancel, modifier = Modifier.fillMaxWidth())
         }

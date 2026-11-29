@@ -242,6 +242,7 @@ class MainActivity : ComponentActivity() {
         override fun onOpenHood() = vm.openHood()
         override fun onCloseHood() = vm.closeHood()
         override fun onLargeText(value: Boolean) = vm.setLargeText(value)
+        override fun onLanguage(lang: com.scamshield.core.UiLang) = vm.setLanguage(lang)
         override fun onShareReports(value: Boolean) = vm.setShareReports(value)
         override fun onDownloadNano() = vm.downloadNano()
 

@@ -1,5 +1,6 @@
 package com.scamshield.app.ui
 
+import com.scamshield.app.i18n.tr
 import com.scamshield.app.history.CheckOrigin
 import com.scamshield.app.sample.SampleCopy
 import androidx.compose.foundation.background
@@ -80,7 +81,8 @@ import com.scamshield.app.ui.components.placedFlags
 import com.scamshield.app.ui.components.toneColor
 import com.scamshield.app.ui.theme.LocalScamShieldColors
 import com.scamshield.app.ui.theme.SsType
-import com.scamshield.core.CATEGORY_LABEL
+import com.scamshield.app.ui.theme.forContent
+import com.scamshield.app.i18n.L
 import com.scamshield.core.SCREENSHOT_FALLBACK_ADVICE
 import com.scamshield.core.screenshotStamp
 import com.scamshield.app.sms.SmsSettingUi
@@ -134,12 +136,12 @@ fun CheckScreen(s: CheckUiState, actions: CheckActions, sms: SmsSettingUi = SmsS
 private fun SettingsPointer(s: CheckUiState, sms: SmsSettingUi, notif: NotifSettingUi, actions: CheckActions) {
     val c = LocalScamShieldColors.current
     val on = buildList {
-        if (sms.available && sms.on) add("text messages")
-        if (notif.on) add("message notifications")
+        if (sms.available && sms.on) add(tr("check.ptr.textMessages"))
+        if (notif.on) add(tr("check.ptr.notifications"))
     }
     val line = buildString {
-        append(if (s.askBeforeCloud) "We ask you before anything goes to the cloud." else "Masked copies go to the cloud without asking.")
-        if (on.isNotEmpty()) append(" ScamShield also checks your ${on.joinToString(" and ")}.")
+        append(if (s.askBeforeCloud) tr("check.ptr.askFirst") else tr("check.ptr.noAsk"))
+        if (on.isNotEmpty()) append(" " + if (on.size == 1) tr("check.ptr.alsoOne", "what" to on[0]) else tr("check.ptr.alsoBoth", "a" to on[0], "b" to on[1]))
     }
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(line, style = SsType.meta, color = c.ink2)
@@ -178,7 +180,7 @@ private fun Editing(s: CheckUiState, actions: CheckActions) {
             },
         )
         if (s.text.length > Copy.COUNTER_FROM) {
-            Text("%,d of 4,000 characters".format(s.text.length), style = SsType.meta, color = if (s.tooLong) c.red else c.ink2)
+            Text(tr("check.counter", "count" to "%,d".format(java.util.Locale.US, s.text.length)), style = SsType.meta, color = if (s.tooLong) c.red else c.ink2)
         }
         if (s.tooLong) Text(Copy.TOO_LONG, style = SsType.body, color = c.ink)
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -223,17 +225,17 @@ private fun EmptySlip(s: CheckUiState) {
     Card {
         Text(Copy.EMPTY_SLIP, style = SsType.h3, color = c.ink)
         VSpace(10.dp)
-        StepLine(1, "A quick check runs instantly on this phone.", SsIcons.Quick, c.ink2)
+        StepLine(1, tr("check.step1"), SsIcons.Quick, c.ink2)
         StepLine(
             2,
-            if (nano) "Gemini Nano reads it on this phone. Nothing is sent."
-            else "This phone can’t run Gemini Nano, so names and numbers are masked on this phone first.",
+            if (nano) tr("check.step2nano")
+            else tr("check.step2mask"),
             SsIcons.Phone, c.green,
         )
         StepLine(
             3,
-            if (s.askBeforeCloud) "Gemini in the cloud only sees the masked copy, and only after you say yes."
-            else "Gemini in the cloud only sees the masked copy, and only when it’s needed.",
+            if (s.askBeforeCloud) tr("check.step3ask")
+            else tr("check.step3auto"),
             SsIcons.Cloud, c.cloud,
         )
     }
@@ -244,7 +246,7 @@ private fun StepLine(n: Int, text: String, icon: androidx.compose.ui.graphics.ve
     val c = LocalScamShieldColors.current
     Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top) {
         Box(Modifier.size(28.dp).background(c.sunk, CircleShape), contentAlignment = Alignment.Center) { SsIcon(icon, tint = tint, size = 16.dp) }
-        Text("$n. $text", style = SsType.body, color = c.ink, modifier = Modifier.weight(1f))
+        Text(tr("check.stepLine", "n" to n, "text" to text), style = SsType.body, color = c.ink, modifier = Modifier.weight(1f))
     }
 }
 
@@ -263,7 +265,7 @@ private fun Checking(s: CheckUiState, actions: CheckActions) {
             Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
                 // No green stamp before a model has read it (web QA2W-P1-01).
                 if (q.verdict != Verdict.SAFE) VerdictStamp(q.verdict, q.confidence, size = StampSize.MINI, modifier = Modifier.padding(6.dp))
-                Tag("Quick check, no AI", TagKind.NEUTRAL, icon = SsIcons.Quick)
+                Tag(tr("tag.quickNoAi"), TagKind.NEUTRAL, icon = SsIcons.Quick)
             }
             Text(
                 Copy.QUICK_TITLE.getValue(q.verdict), style = SsType.h2, color = c.ink,
@@ -279,14 +281,14 @@ private fun Checking(s: CheckUiState, actions: CheckActions) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
             CircularProgressIndicator(modifier = Modifier.size(20.dp), color = if (cloud) c.cloud else c.green, strokeWidth = 2.5.dp, trackColor = c.sunk)
             Text(line, style = SsType.body, color = c.ink, modifier = Modifier.weight(1f))
-            Text("$secs s", style = SsType.bodyMedium, color = c.ink2, modifier = Modifier.semantics { hideFromAccessibility() })
+            Text(tr("check.secs", "n" to secs), style = SsType.bodyMedium, color = c.ink2, modifier = Modifier.semantics { hideFromAccessibility() })
         }
         val slow = if (onDevice && secs >= 12) Copy.SLOW_DEVICE else if (cloud && secs >= 10) Copy.SLOW_CLOUD else null
         if (slow != null) Text(slow, style = SsType.meta, color = c.ink2)
         Row(verticalAlignment = Alignment.CenterVertically) {
             when {
-                cloud -> Tag("Cloud, masked", TagKind.CLOUD, icon = SsIcons.Cloud)
-                onDevice -> Tag("On this phone", TagKind.LOCAL, icon = SsIcons.Phone)
+                cloud -> Tag(tr("tag.cloudMasked"), TagKind.CLOUD, icon = SsIcons.Cloud)
+                onDevice -> Tag(tr("tag.onThisPhone"), TagKind.LOCAL, icon = SsIcons.Phone)
             }
         }
         if (q != null) QuietButton(Copy.STOP_WAITING, onClick = actions::onStopWaiting)
@@ -298,14 +300,14 @@ private fun Checking(s: CheckUiState, actions: CheckActions) {
 @Composable
 private fun QuickSigns(q: CheckResult) {
     val c = LocalScamShieldColors.current
-    val labels = q.redFlags.map { it.reason }.ifEmpty { q.signals.filter { it != "low_risk_link" }.map(::signalLabel) }.distinct()
+    val labels = q.redFlags.map { it.reason }.ifEmpty { q.signals.filter { it != "low_risk_link" }.map(L::signalLabel) }.distinct()
     if (labels.isEmpty()) return
     Column {
         Divider()
         for (l in labels) {
             Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Box(Modifier.padding(top = 10.dp).size(6.dp).background(c.ink2, CircleShape))
-                Text(l, style = SsType.body, color = c.ink)
+                Text(l, style = SsType.body.forContent(l), color = c.ink)
             }
         }
     }
@@ -328,18 +330,19 @@ private fun Result(s: CheckUiState, actions: CheckActions) {
     val canAskCloud = quickOnly && s.quickReason in setOf(QuickReason.ASK_FIRST, QuickReason.TIMEOUT, QuickReason.CLOUD_ERROR, QuickReason.DEVICE_ERROR, QuickReason.STOPPED, QuickReason.CLOUD_BUSY) &&
         s.cloudEnabled && s.online
     val showExplain = !canAskCloud && r.verdict != Verdict.SAFE && !unchecked
+    val headline = curly(if (unchecked) Copy.NOT_CHECKED else if (s.payment != null) Copy.SHOT_FALLBACK_ADVICE else headlineFor(r))
     Slip(accent) {
         if (unchecked) {
-            Tag("Not checked yet", TagKind.NEUTRAL, icon = SsIcons.Quick)
+            Tag(tr("tag.notCheckedYet"), TagKind.NEUTRAL, icon = SsIcons.Quick)
         } else {
             VerdictStamp(
-                r.verdict, r.confidence, small = s.payment?.let { screenshotStamp(it.edit).small } ?: if (r.source == Source.RULES) "Quick check" else null, landKey = r,
+                r.verdict, r.confidence, small = s.payment?.let { L.screenshotStamp(it.edit).small } ?: if (r.source == Source.RULES) tr("stamp.quickCheck") else null, landKey = r,
                 modifier = Modifier.padding(start = 10.dp, top = 8.dp, bottom = 10.dp),
             )
         }
-        Text(CATEGORY_LABEL.getValue(r.category), style = SsType.meta, color = c.ink2)
+        Text(L.categoryLabel(r.category), style = SsType.meta, color = c.ink2)
         Text(
-            curly(if (unchecked) Copy.NOT_CHECKED else if (s.payment != null) SCREENSHOT_FALLBACK_ADVICE else headlineFor(r)), style = SsType.h2, color = c.ink,
+            headline, style = SsType.h2.forContent(headline), color = c.ink,
             modifier = Modifier.semantics { heading(); liveRegion = LiveRegionMode.Polite },
         )
         if (quickOnly) {
@@ -353,7 +356,7 @@ private fun Result(s: CheckUiState, actions: CheckActions) {
             Notice(Copy.OPINION_DONE_TITLE, tone = NoticeTone.CLOUD, body = curly(opinion.opinion.title))
         }
         if (r.source != Source.RULES && r.verdict != Verdict.SAFE) {
-            Meter(r.confidence, accent, if (r.verdict == Verdict.SUSPICIOUS) "Not sure, check first" else confidenceLabel(r.confidence))
+            Meter(r.confidence, accent, if (r.verdict == Verdict.SUSPICIOUS) tr("meter.notSure") else L.confidenceLabel(r.confidence))
         }
         if (flags.isNotEmpty()) {
             Column {
@@ -388,7 +391,7 @@ private fun Result(s: CheckUiState, actions: CheckActions) {
             val hint = when {
                 opinion != null -> Copy.OPINION_READY_HINT
                 !s.online -> Copy.NEEDS_INTERNET
-                s.quickReason == QuickReason.CLOUD_LIMIT -> "Second opinions are back when the daily limit resets."
+                s.quickReason == QuickReason.CLOUD_LIMIT -> tr("check.limitHint")
                 else -> Copy.EXPLAIN_HINT
             }
             Text(hint, style = SsType.meta, color = c.ink2)
@@ -419,14 +422,14 @@ private fun ProvenanceTag(r: CheckResult, quickOnly: Boolean, opinionReady: Bool
     val c = LocalScamShieldColors.current
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
         when {
-            r.source == Source.ON_DEVICE -> Tag("Checked on this phone", TagKind.LOCAL, icon = SsIcons.Phone)
-            r.source == Source.CLOUD -> Tag("Cloud, masked", TagKind.CLOUD, icon = SsIcons.Cloud)
+            r.source == Source.ON_DEVICE -> Tag(tr("tag.checkedOnPhone"), TagKind.LOCAL, icon = SsIcons.Phone)
+            r.source == Source.CLOUD -> Tag(tr("tag.cloudMasked"), TagKind.CLOUD, icon = SsIcons.Cloud)
             // The quick verdict, then Gemini's masked second opinion (QA7-P1-02).
-            opinionReady -> Tag("Quick check, then Gemini (masked)", TagKind.CLOUD, icon = SsIcons.Cloud)
-            else -> Tag(if (quickOnly) "Quick check only" else "Quick check", TagKind.NEUTRAL, icon = SsIcons.Quick)
+            opinionReady -> Tag(tr("tag.quickThenGemini"), TagKind.CLOUD, icon = SsIcons.Cloud)
+            else -> Tag(if (quickOnly) tr("tag.quickOnly") else tr("stamp.quickCheck"), TagKind.NEUTRAL, icon = SsIcons.Quick)
         }
         if (!(opinionReady && r.source == Source.RULES)) {
-            Text(if (r.source == Source.RULES) "instantly" else "in ${formatLatency(r.latencyMs.toDouble())}", style = SsType.meta, color = c.ink2)
+            Text(if (r.source == Source.RULES) tr("check.instantly") else L.formatLatencyIn(r.latencyMs.toDouble()), style = SsType.meta, color = c.ink2)
         }
     }
 }
@@ -437,8 +440,8 @@ private fun OpinionLine(s: CheckUiState) {
     if (!s.autoOpinion) return
     val c = LocalScamShieldColors.current
     when (s.opinion) {
-        is OpinionUi.Loading -> Notice(Copy.GETTING_OPINION, tone = NoticeTone.CLOUD, body = "Gemini in the cloud is reading the masked copy.")
-        is OpinionUi.Ready -> Text("A second opinion from Gemini is ready.", style = SsType.body, color = c.cloud)
+        is OpinionUi.Loading -> Notice(Copy.GETTING_OPINION, tone = NoticeTone.CLOUD, body = tr("check.opinionReading"))
+        is OpinionUi.Ready -> Text(tr("check.opinionReadyLine"), style = SsType.body, color = c.cloud)
         else -> Unit
     }
 }
@@ -468,17 +471,17 @@ private fun MessageCard(text: String, flags: List<com.scamshield.core.PlacedFlag
 @Composable
 private fun WhereLine(r: CheckResult, q: QuickReason?, opinion: OpinionUi.Ready? = null) {
     val c = LocalScamShieldColors.current
-    val s = formatLatency(r.latencyMs.toDouble())
+    val s = L.formatLatencyIn(r.latencyMs.toDouble())
     val (icon, tint, text) = when {
         opinion != null && r.source != Source.CLOUD -> Triple(
             SsIcons.Cloud, c.cloud,
-            (if (r.source == Source.ON_DEVICE) "Checked on this phone in $s" else "Quick check on this phone") +
-                ", then a second opinion from Gemini in the cloud. Numbers and the names we recognised were masked first.",
+                if (r.source == Source.ON_DEVICE) tr("where.deviceThenCloud", "in" to s) else tr("where.quickThenCloud"),
+                
         )
-        r.source == Source.CLOUD -> Triple(SsIcons.Cloud, c.cloud, "Checked in the cloud in $s. Numbers and the names we recognised were masked first.")
-        r.source == Source.ON_DEVICE -> Triple(SsIcons.Phone, c.green, "Checked on this phone in $s. Nothing was sent.")
-        cloudTried(q) -> Triple(SsIcons.Quick, c.ink2, "This is the quick check from this phone. Only a masked copy went to the cloud, and no answer came back.")
-        else -> Triple(SsIcons.Quick, c.ink2, "Checked instantly on this phone. Nothing was sent.")
+        r.source == Source.CLOUD -> Triple(SsIcons.Cloud, c.cloud, tr("where.cloud", "in" to s))
+        r.source == Source.ON_DEVICE -> Triple(SsIcons.Phone, c.green, tr("where.device", "in" to s))
+        cloudTried(q) -> Triple(SsIcons.Quick, c.ink2, tr("where.cloudTried"))
+        else -> Triple(SsIcons.Quick, c.ink2, tr("where.instant"))
     }
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
         SsIcon(icon, tint = tint, size = 18.dp, modifier = Modifier.padding(top = 2.dp))
@@ -494,22 +497,22 @@ private fun Provenance(r: CheckResult, flagCount: Int, q: QuickReason?, opinion:
     var showSent by rememberSaveable(sent) { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth()) {
         Divider()
-        Stat("$flagCount", if (flagCount == 1) "warning sign found in the message" else "warning signs found in the message")
+        Stat("$flagCount", if (flagCount == 1) tr("stat.flagsOne") else tr("stat.flagsMany"))
         Divider()
         if ((r.source == Source.CLOUD || opinion != null) && sent != null) {
             val n = utf8Bytes(sent)
-            Stat("$n bytes", "of masked text sent to Gemini")
-            QuietButton(if (showSent) "Hide what was sent" else "See what was sent", onClick = { showSent = !showSent }, color = c.cloud)
-            if (showSent) { CloudBox("Sent to Gemini (masked)", sent); VSpace(10.dp) }
+            Stat(tr("stat.bytes", "n" to n), tr("stat.bytesSent"))
+            QuietButton(if (showSent) tr("stat.hideSent") else tr("stat.seeSent"), onClick = { showSent = !showSent }, color = c.cloud)
+            if (showSent) { CloudBox(Copy.SENT, sent); VSpace(10.dp) }
         } else if (!cloudTried(q)) {
-            Stat("0 bytes", "sent to any server for this check")
+            Stat(tr("stat.bytes", "n" to 0), tr("stat.zeroSent"))
         } else {
-            Stat("Masked", "copy sent to Gemini, no answer")
+            Stat(tr("stat.masked"), tr("stat.maskedNoAnswer"))
         }
         Divider()
         Stat(
-            if (r.source == Source.RULES) "Instant" else formatLatency(r.latencyMs.toDouble()),
-            when (r.source) { Source.ON_DEVICE -> "to check, on this phone"; Source.CLOUD -> "to check, in the cloud"; Source.RULES -> "quick check on this phone" },
+            if (r.source == Source.RULES) tr("stat.instant") else L.formatLatency(r.latencyMs.toDouble()),
+            when (r.source) { Source.ON_DEVICE -> tr("stat.timeDevice"); Source.CLOUD -> tr("stat.timeCloud"); Source.RULES -> tr("stat.timeQuick") },
         )
     }
 }
