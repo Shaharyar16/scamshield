@@ -84,6 +84,7 @@ After every task: `pnpm typecheck && pnpm test && pnpm build`, screenshots to `d
 - [x] 7e Notification listener (optional, off by default, clear privacy explanation)
 - [x] 7f History (Room, local only), community board (Firestore read), report flow (masked write), family alerts (masked write to families/), settings (ask before cloud, large text), Under the hood
 - [ ] 7g Onboarding (what it does, permissions one at a time, model status)
+- [ ] 7g2 "Try it with a sample scam" (onboarding last step, Check, Under the hood): rotating invented fixture (fake prize / account blocked / family emergency) through the SAME pipeline as an incoming SMS, real warning notification labelled "Sample message"
 - [ ] 7h qa-reviewer on Android; fix P0/P1
 - [ ] 7i Signed release APK in a GitHub Release; "Get the Android app (APK)" on landing + /judges; README, SUBMISSION, architecture SVG show three surfaces
 
