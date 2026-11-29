@@ -92,12 +92,14 @@ describe("community helpers", () => {
 });
 
 describe("community board render", () => {
-  it("shows six rows, sparkline labels, mask chips and the seed footnote", () => {
+  it("shows the five rows with reports this week, sparkline labels, mask chips and the seed footnote", () => {
     const html = render({});
     expect(html).toContain("Scams going around this week");
-    expect((html.match(/<td class="cm-kind">/g) ?? []).length).toBe(6);
+    // investment has 0 this week (1 last week): hidden from a "this week" board (QA1-P2-17).
+    expect((html.match(/<td class="cm-kind">/g) ?? []).length).toBe(5);
+    expect(html).not.toContain("Too-good investment");
     expect(html.indexOf("Fake prize draw")).toBeLessThan(html.indexOf("Account blocked"));
-    expect((html.match(/aria-label="Reports per day this week: [\d, ]+"/g) ?? []).length).toBe(6);
+    expect((html.match(/aria-label="Reports per day this week: [\d, ]+"/g) ?? []).length).toBe(5);
     expect(html).toContain('<span class="mask"');
     expect(html).toContain("Includes 12 example reports added by the ScamShield team");
     expect(html).toContain("<b>59%</b>");
@@ -107,7 +109,7 @@ describe("community board render", () => {
 
   it("filter with no matches shows the filter-empty copy", () => {
     const html = render({ reports: seeds.filter((r) => r.site !== "sms"), filter: "sms" });
-    expect(html).toContain("No reports from SMS in the last two weeks.");
+    expect(html).toContain("No reports from SMS this week.");
     expect(html).toContain("Show all");
   });
 

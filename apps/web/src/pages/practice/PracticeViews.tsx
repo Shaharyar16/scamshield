@@ -79,9 +79,12 @@ export function PracticeMessage({ item, reveal }: { item: PracticeItem; reveal: 
   return (
     <div className="pr-msg">
       <MessageWithFlags text={item.text} redFlags={reveal ? item.redFlags : []} from={`From ${item.sender}`} />
-      <div className="pr-msg-foot">
-        <OriginTag origin={item.origin} />
-      </div>
+      {/* After answering, the slip carries the origin tag; showing it twice was noise (QA1-P2-21). */}
+      {!reveal && (
+        <div className="pr-msg-foot">
+          <OriginTag origin={item.origin} />
+        </div>
+      )}
     </div>
   );
 }

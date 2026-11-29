@@ -42,7 +42,11 @@ export function HistoryRow({ record: r, now, open, onToggle, onDelete }: History
           <Stamp variant={variantFor(r.verdict)} size="sm" />
         </span>
         <span className="hrow-body">
-          <span className="hrow-cat">{category}</span>
+          {/* The amber stamp alone is low contrast: say it in text too (QA1-P2-30). */}
+          <span className="hrow-cat">
+            {r.verdict === "suspicious" && <span className="hrow-verdict">Check first</span>}
+            {category}
+          </span>
           <span className="hrow-preview" id={previewId}>
             <MaskedText text={r.preview} />
           </span>

@@ -17,6 +17,7 @@ import {
 } from "../lib/family";
 import { readLocalFamily } from "../lib/familyDocs";
 import { ConfirmDialog, CreateView, DeviceView, FamilyError, FamilyHeader, GuardianView, JoinFlow, SignedOutView } from "./family/FamilyViews";
+import { FamilyExample } from "./family/FamilyExample";
 import { useFamily } from "./family/useFamily";
 import "./family/family.css";
 
@@ -24,18 +25,20 @@ import "./family/family.css";
 const FamilyPreview = import.meta.env.DEV ? lazy(() => import("./family/FamilyPreview").then((m) => ({ default: m.FamilyPreview }))) : null;
 
 export default function FamilyPage() {
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
   const preview = import.meta.env.DEV ? params.get("preview") : null;
+  // Shipped: a clearly labelled example dashboard with invented data (/family?example=1).
+  if (params.get("example") === "1") return <FamilyExample onBack={() => setParams({})} />;
   if (preview && FamilyPreview)
     return (
       <Suspense fallback={null}>
         <FamilyPreview kind={preview} />
       </Suspense>
     );
-  return <FamilyLive />;
+  return <FamilyLive onExample={() => setParams({ example: "1" })} />;
 }
 
-function FamilyLive() {
+function FamilyLive({ onExample }: { onExample: () => void }) {
   const f = useFamily();
   const [joining, setJoining] = useState(false);
   const [justJoined, setJustJoined] = useState(false);
@@ -65,7 +68,18 @@ function FamilyLive() {
   async function signIn() {
     setSigning(true);
     setSignFailed(false);
+    // If the popup is closed, the SDK may not notice (Cross-Origin-Opener-Policy blocks window.closed). When this
+    // window gets focus back and nothing resolved within 2 s, return the button to normal; a late success still
+    // switches the page through the auth watcher.
+    let settled = false;
+    const onFocus = () =>
+      setTimeout(() => {
+        if (!settled) setSigning(false);
+      }, 2000);
+    window.addEventListener("focus", onFocus);
     const r = await signInWithGoogle();
+    settled = true;
+    window.removeEventListener("focus", onFocus);
     setSigning(false);
     if (!r.ok) setSignFailed(true);
   }
@@ -134,7 +148,7 @@ function FamilyLive() {
         />
       </div>
     ) : (
-      <SignedOutView busy={signing} failed={signFailed} onSignIn={() => void signIn()} onHaveCode={() => setJoining(true)} />
+      <SignedOutView busy={signing} failed={signFailed} onSignIn={() => void signIn()} onHaveCode={() => setJoining(true)} onExample={onExample} />
     );
   } else if (f.view === "create") {
     body = <CreateView busy={creating} error={createError} onCreate={(n) => void create(n)} />;

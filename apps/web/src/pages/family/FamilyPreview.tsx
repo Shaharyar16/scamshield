@@ -3,7 +3,7 @@
 // ?preview=signed-out | signin-failed | create | code | dashboard | empty | offline | join | consent | bad-code | joined | paused | error | remove
 import { useState } from "react";
 import { Button } from "../../components/Button";
-import type { FamilyAlert, FamilyDoc, JoinCodeInfo } from "../../lib/familyDocs";
+import { EXAMPLE_CODE_INFO, EXAMPLE_FAMILY, EXAMPLE_OWNER, exampleAlerts } from "./exampleData";
 import {
   ConfirmDialog,
   CreateView,
@@ -16,51 +16,10 @@ import {
   type JoinApi,
 } from "./FamilyViews";
 
-const OWNER = "preview-owner";
-const AMMI = "preview-ammi";
-const ABBU = "preview-abbu";
-const MIN = 60_000;
-
-const FAMILY: FamilyDoc = {
-  name: "Khan family",
-  ownerUid: OWNER,
-  members: [OWNER, AMMI, ABBU],
-  labels: { [AMMI]: "Ammi’s laptop", [ABBU]: "Abbu’s laptop" },
-  createdAtMs: Date.now() - 6 * 86_400_000,
-};
-
-function sampleAlerts(now: number): FamilyAlert[] {
-  const a = (id: string, mins: number, x: Partial<FamilyAlert>): FamilyAlert => ({
-    id,
-    category: "fake_prize",
-    maskedSnippet: "",
-    deviceLabel: "Ammi’s laptop",
-    site: "whatsapp",
-    action: "blocked",
-    source: "on-device",
-    uid: AMMI,
-    caughtAtMs: now - mins * MIN,
-    createdAtMs: now - mins * MIN,
-    ...x,
-  });
-  return [
-    a("a1", 18, { maskedSnippet: "Mubarak ho! Aap ka number BISP qurandazi mein Rs 50,000 jeet gaya hai. CNIC aur 6-digit code reply karein…" }),
-    a("a2", 26 * 60, {
-      category: "family_emergency",
-      maskedSnippet: "Abbu main [PERSON_1], mera naya number hai ye. Accident ho gaya hai, foran Rs 40,000 bhej dein [PHONE_1]…",
-      deviceLabel: "Abbu’s laptop",
-      uid: ABBU,
-      source: "cloud",
-    }),
-    a("a3", 3 * 24 * 60, {
-      category: "account_blocked",
-      maskedSnippet: "Dear customer, your mobile wallet account will be BLOCKED in 2 hours. Update now: [link: wallet-verify-pk.top/…]",
-      site: "gmail",
-    }),
-  ];
-}
-
-const CODE_INFO: JoinCodeInfo = { familyId: "preview", familyName: "Khan family", createdBy: OWNER, expiresAtMs: Date.now() + 20 * 3_600_000 };
+const OWNER = EXAMPLE_OWNER;
+const FAMILY = EXAMPLE_FAMILY;
+const sampleAlerts = exampleAlerts;
+const CODE_INFO = EXAMPLE_CODE_INFO;
 
 const fakeApi = (fail?: boolean): JoinApi => ({
   lookup: async (c) => (fail ? { ok: false, error: "bad_code" } : { ok: true, code: c.replace(/[\s-]/g, "").toUpperCase(), info: CODE_INFO }),
@@ -104,7 +63,7 @@ export function FamilyPreview({ kind }: { kind: string }) {
     case "remove":
       header = <FamilyHeader>{who}</FamilyHeader>;
       body = (
-        <GuardianView family={FAMILY} alerts={sampleAlerts(now)} alertsLoaded freshIds={new Set(kind === "dashboard" ? ["a1"] : [])} offline={kind === "offline"}
+        <GuardianView family={FAMILY} alerts={sampleAlerts(now)} alertsLoaded freshIds={new Set(kind === "dashboard" ? ["ex1"] : [])} offline={kind === "offline"}
           now={now} code={code.code} codeExpiresAt={code.expiresAtMs} codeBusy={false} onNewCode={noop} onRemove={() => setRemoveOpen(true)} />
       );
       break;

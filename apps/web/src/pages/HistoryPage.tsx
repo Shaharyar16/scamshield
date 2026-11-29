@@ -32,7 +32,6 @@ type Status = "loading" | "ready" | "unavailable";
 const COPY = {
   title: "Your past checks",
   sub: "Saved only on this laptop. Nothing here is sent anywhere.",
-  privacy: "Saved only in this browser. Delete it any time.",
   emptyTitle: "No checks yet",
   emptyBody: "Messages you check here, and warnings from the ScamShield extension, will show up here. They stay on this laptop.",
   filteredEmpty: "No checks match these filters.",
@@ -287,13 +286,10 @@ export default function HistoryPage() {
         <h1 ref={titleRef} tabIndex={-1}>
           {COPY.title}
         </h1>
-        <p className="sub">{COPY.sub}</p>
-        {status !== "unavailable" && (
-          <p className="where hist-where">
-            <LaptopIcon />
-            {COPY.privacy}
-          </p>
-        )}
+        <p className="sub where hist-where">
+          <LaptopIcon />
+          {COPY.sub}
+        </p>
       </header>
       {content}
       <p className="vh hist-announce" role="status" aria-live="polite">

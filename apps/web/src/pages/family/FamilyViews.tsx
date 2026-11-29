@@ -4,7 +4,6 @@ import { Button } from "../../components/Button";
 import { CheckIcon, CloudIcon, LaptopIcon, PeopleIcon } from "../../components/Icons";
 import { MaskedText } from "../../components/MaskedText";
 import { EmptyState } from "../../components/States";
-import { Stamp } from "../../components/Stamp";
 import { Toggle } from "../../components/Toggle";
 import {
   FAMILY_NAME_MAX,
@@ -129,7 +128,7 @@ export function AlertRow({ alert, newest, fresh, now }: { alert: FamilyAlert; ne
   return (
     <li className={`fam-alert${newest ? " newest" : ""}${fresh ? " fresh" : ""}`}>
       <div className="fam-alert-top">
-        {newest ? <Stamp variant="scam" size="sm" /> : <span className="tag red">Scam</span>}
+        <span className="tag red">Scam</span>
         <p className="fam-alert-head">
           {head} <time dateTime={new Date(alert.caughtAtMs).toISOString()}>{time}</time>
         </p>
@@ -150,7 +149,19 @@ export function AlertRow({ alert, newest, fresh, now }: { alert: FamilyAlert; ne
 // ---------------------------------------------------------------------------------------------
 // Signed out / create
 
-export function SignedOutView({ busy, failed, onSignIn, onHaveCode }: { busy: boolean; failed: boolean; onSignIn: () => void; onHaveCode: () => void }) {
+export function SignedOutView({
+  busy,
+  failed,
+  onSignIn,
+  onHaveCode,
+  onExample,
+}: {
+  busy: boolean;
+  failed: boolean;
+  onSignIn: () => void;
+  onHaveCode: () => void;
+  onExample?: () => void;
+}) {
   return (
     <div className="fam-intro">
       <div className="fam-card">
@@ -178,6 +189,14 @@ export function SignedOutView({ busy, failed, onSignIn, onHaveCode }: { busy: bo
             I have a code from my family
           </Button>
         </div>
+        {onExample && (
+          <p className="fam-example-link">
+            Not ready to sign in?{" "}
+            <Button variant="text" size="sm" onClick={onExample}>
+              See an example dashboard
+            </Button>
+          </p>
+        )}
         {failed && (
           <p className="fam-error" role="alert">
             {FAMILY_COPY.signInFailed}
@@ -270,12 +289,15 @@ export function CodeCard({
   busy,
   onNewCode,
   prominent,
+  example,
 }: {
   code: string | null;
   expiresAtMs: number | null;
   busy: boolean;
   onNewCode: () => void;
   prominent?: boolean;
+  /** Example dashboard: show the code but no actions (it isn't a real code). */
+  example?: boolean;
 }) {
   const [copied, setCopied] = useState(false);
   const valid = !!code && !!expiresAtMs && expiresAtMs > Date.now();
@@ -302,11 +324,12 @@ export function CodeCard({
           <p className="fam-code-value" aria-label={`Join code ${code!.split("").join(" ")}`}>
             {formatJoinCode(code!)}
           </p>
-          <p className="fam-code-note">The code works for 24 hours.</p>
+          <p className="fam-code-note">{example ? "Example code. It won’t link a real laptop." : "The code works for 24 hours."}</p>
         </>
       ) : (
         <p className="fam-code-note">Make a code to link a laptop. Each code works for 24 hours.</p>
       )}
+      {!example && (
       <div className="fam-acts">
         {valid && (
           <Button size="sm" onClick={() => void copy()}>
@@ -317,6 +340,7 @@ export function CodeCard({
           {busy ? "Making a code…" : "Make a new code"}
         </Button>
       </div>
+      )}
       <p className="vh" role="status" aria-live="polite">
         {copied ? "Code copied" : ""}
       </p>
@@ -336,6 +360,7 @@ export function GuardianView({
   codeBusy,
   onNewCode,
   onRemove,
+  example,
 }: {
   family: FamilyDoc;
   alerts: FamilyAlert[];
@@ -348,6 +373,8 @@ export function GuardianView({
   codeBusy: boolean;
   onNewCode: () => void;
   onRemove: (uid: string, label: string) => void;
+  /** Read-only example dashboard with invented data. */
+  example?: boolean;
 }) {
   const laptops = linkedLaptops(family);
   const newestFresh = alerts.find((a) => freshIds.has(a.id));
@@ -359,7 +386,7 @@ export function GuardianView({
           Alerts
         </h2>
         {laptops.length === 0 ? (
-          <CodeCard code={code} expiresAtMs={codeExpiresAt} busy={codeBusy} onNewCode={onNewCode} prominent />
+          <CodeCard code={code} expiresAtMs={codeExpiresAt} busy={codeBusy} onNewCode={onNewCode} prominent example={example} />
         ) : !alertsLoaded ? (
           <div className="fam-card fam-loading" aria-busy="true">
             Loading alerts…
@@ -390,9 +417,13 @@ export function GuardianView({
                     <LaptopIcon />
                     {l.label}
                   </span>
-                  <Button size="sm" variant="ghost" onClick={() => onRemove(l.uid, l.label)}>
-                    Remove
-                  </Button>
+                  {example ? (
+                    <span className="fam-muted">Sending alerts</span>
+                  ) : (
+                    <Button size="sm" variant="ghost" onClick={() => onRemove(l.uid, l.label)}>
+                      Remove
+                    </Button>
+                  )}
                 </li>
               ))}
             </ul>
@@ -400,7 +431,7 @@ export function GuardianView({
             <p className="fam-muted">None yet. Use the code to link one.</p>
           )}
         </section>
-        {laptops.length > 0 && <CodeCard code={code} expiresAtMs={codeExpiresAt} busy={codeBusy} onNewCode={onNewCode} />}
+        {laptops.length > 0 && <CodeCard code={code} expiresAtMs={codeExpiresAt} busy={codeBusy} onNewCode={onNewCode} example={example} />}
       </aside>
     </div>
   );

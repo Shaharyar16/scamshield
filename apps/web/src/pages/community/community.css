@@ -11,10 +11,10 @@
 .cm-recent-head p{font-size:14.5px;color:var(--ink-2);margin-top:4px;max-width:620px}
 
 .cm-table{width:100%;border-collapse:collapse;margin-top:18px}
-.cm-table th{text-align:left;font-weight:500;font-size:13.5px;color:var(--ink-3);padding:10px 12px 10px 0;border-bottom:1px solid var(--line-2)}
+.cm-table th{text-align:left;font-weight:500;font-size:13.5px;color:var(--ink-2);padding:10px 12px 10px 0;border-bottom:1px solid var(--line-2)}
 .cm-table td{padding:16px 12px 16px 0;border-bottom:1px solid var(--line);vertical-align:top;font-size:15px}
 .cm-table td.cm-kind b{display:block;font-family:var(--serif);font-size:17px;font-weight:700}
-.cm-table td.cm-kind span{font-size:13px;color:var(--ink-3)}
+.cm-table td.cm-kind span{font-size:13px;color:var(--ink-2)}
 .cm-table td.cm-ex{color:var(--ink-2);font-size:14.5px;max-width:420px;line-height:1.55;overflow-wrap:anywhere}
 .cm-table td.cm-ex .mask{white-space:nowrap}
 .cm-table td.cm-n{font-family:var(--serif);font-size:22px;font-weight:700;white-space:nowrap}
@@ -39,7 +39,7 @@ svg.spark.same{color:var(--ink-3)}
 /* aside */
 .cm-aside .cm-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px}
 .cm-aside .cm-card + .cm-card{margin-top:16px}
-.cm-aside h3{font-size:19px}
+.cm-aside h2{font-size:19px}
 .cm-aside p{font-size:14px;color:var(--ink-2);margin-top:6px}
 .cm-aside .btn{margin-top:14px;width:100%;justify-content:center}
 .cm-hb{margin-top:16px;list-style:none}
@@ -92,3 +92,6 @@ svg.spark.same{color:var(--ink-3)}
 @media (prefers-reduced-motion:reduce){
   .cm-hb i{transition:none}
 }
+
+/* Tighter placeholder chips so punctuation sits close (QA1-P2-14; the shared .mask lives in tokens.css). */
+.cm .mask{padding:1px 4px}

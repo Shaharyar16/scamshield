@@ -32,6 +32,7 @@ Owners: `web-check-side` (/check, /check/explain, report sheet, screenshot check
     2. Add the probe strings above to the privacy test.
     3. On the masked path when Nano is unavailable, default "Ask me before getting a second opinion" to ON, or show the masked preview with "Anything else to hide?" (already built for reports) before the first cloud call.
     4. Soften the absolute copy: "Names we find are masked", and drop "Never sent: Names" in favour of "Masked before anything leaves".
+  - **Fixed (web, 2026-11-29):** "Ask me before using the cloud" is ON by default (`lib/settings.ts`), so without Nano the user sees the exact masked text before anything is sent. Privacy copy made honest everywhere in apps/web ("numbers and the names we recognise are masked"; explain page no longer says "removed everything that could identify you"; privacy columns list "Names we recognise (you see the text before it goes)" instead of "Names"). **Still open:** core name detection (names.ts) and `residualNameRisk` (not exported yet, so no "these words might be names" list), and an "Anything else to hide?" field before the first cloud check needs core `CheckOptions` extra names.
 - [ ] **QA1-P0-02: Judges cannot get the extension** (docs, extension)
   - **What:** Every page's top bar has "Install the extension", and the landing has "Get the Chrome extension". Both go to `/#install`, which says "The download link is coming soon. See the README on GitHub." The README has no install steps either. The WhatsApp and Gmail extension is the Tier 1 core demo and the Web/Chrome track entry.
   - **Evidence:** `docs/screenshots/qa/qa-landing-1440.png` (bottom section).
@@ -49,29 +50,34 @@ Owners: `web-check-side` (/check, /check/explain, report sheet, screenshot check
     3. Cache second opinions per masked text in sessionStorage, so retries and back-navigation don't re-spend quota.
     4. Make sure the quota error state keeps the first verdict's next step visible, so the page never ends on just "We couldn't get a second opinion".
     5. Re-test once the quota resets.
+  - **Fixed (web, 2026-11-29):** daily-limit copy ("Gemini in the cloud has hit its daily limit. The check on this laptop still works."), no retry button for the daily limit, and the page keeps "Your laptop's verdict still stands" + its next step. Deep→fast model fallback on 429 and Remote Config model names (`lib/cloudFallback.ts`). **Still open:** caching second opinions per masked text; re-test after the quota resets.
 
 ### P1: visible to judges
 
-- [ ] **QA1-P1-05: Under the hood reports a failed second opinion as a success, and says nothing was sent** (web-pages)
+- [x] **QA1-P1-05: Under the hood reports a failed second opinion as a success, and says nothing was sent** (web-pages)
   - **What:** The row for the 429 call shows a SCAM stamp, "Second opinion", "Cloud, masked", "under 0.1 s" and "2.0 KB, masked". Only the expanded details show "Failed: ... 429". The expanded panel also says "Stayed on your laptop: Nothing left this laptop for this check." That contradicts the 2.0 KB that was sent. This is the judges' page, so it must be exactly right.
   - **Evidence:** `docs/screenshots/qa/qa-under-the-hood-failed-row-1440.png`. `UnderTheHoodPage.tsx:544` derives `sent` from `e.maskedPayload`, which `checkSession.ts:317` only sets on success.
   - **Fix:**
     1. Log the masked payload when the call is attempted, not when it succeeds.
     2. For failed calls, show "Failed (daily limit)" in the "Furthest step" column instead of a verdict stamp.
     3. Show the real request time, not the parent row's latency.
-- [ ] **QA1-P1-06: On mobile the verdict comes after the message and stats** (web-check-side)
+  - **Fixed (2026-11-29):** failed second opinions are logged with `failed`, the masked text that was attempted, and the real request time; the row shows "Failed (daily limit)" / "Failed (busy)" instead of a verdict stamp, the panel says "Sent to Gemini (masked), no answer came back", and "0 bytes" reads "Nothing sent".
+- [x] **QA1-P1-06: On mobile the verdict comes after the message and stats** (web-check-side)
   - **What:** At 390px the order is message, "Check another message", stats, and only then the verdict slip. The verdict is below the fold. The design-system "Responsive" section says the verdict slip comes first after a check.
   - **Evidence:** `docs/screenshots/qa/qa-check-result-safe-rules-390.jpeg`.
   - **Fix:** Below 1000px, after a result, move the slip first (`order:-1` on the aside, or render order), and scroll or focus it (focus already moves to the h2).
-- [ ] **QA1-P1-07: The "Looks safe" stamp is oversized and collides with the category label** (web-check-side)
+  - **Fixed (2026-11-29):** below 1100px the slip comes first after a check (`.check-grid.has-result .check-side{order:-1}`). Screenshot `check-result-safe-mobile-390.png`.
+- [x] **QA1-P1-07: The "Looks safe" stamp is oversized and collides with the category label** (web-check-side)
   - **What:** The green stamp (two words, 44px) is wider than the slip's text column would suggest. Its rotated outline touches the "Ordinary message" `.kind` line beneath it. It is also louder for a safe result than the SCAM stamp is for a scam.
   - **Evidence:** `docs/screenshots/qa/qa-check-result-safe-rules-1440.png` and `-390.jpeg`.
   - **Fix:** Add `margin-bottom` of about 18px to the slip's stamp row. Consider a smaller `.big` size for multi-word stamps (Looks safe, Check first) so all three verdicts carry similar visual weight.
-- [ ] **QA1-P1-08: Two different "next steps" on one verdict** (web-check-side, core)
+  - **Fixed (2026-11-29):** two-word stamps in the slip are 36px (28px ≤400px) with 26px below, so they clear the category line and weigh the same as SCAM.
+- [x] **QA1-P1-08: Two different "next steps" on one verdict** (web-check-side, core)
   - **What:** The family-emergency result headline reads "Do not send any money. Call your family member on their known, original number to verify." Directly below it, the "What to do" box says "Delete it and don't reply. If you're worried, contact the company or person yourself…". The rule is "one plain next step". "Company" is also wrong for a family emergency.
   - **Evidence:** `docs/screenshots/qa/qa-check-result-cloud-1440.png`.
   - **Fix:** Make the "What to do" text category-specific (family_emergency: "Call them on the number you already have. Ask something only they would know."), or drop the box when the h2 already is the next step.
-- [ ] **QA1-P1-09: Text contrast fails AA wherever `--ink-3` carries meaning** (web-pages, web-check-side)
+  - **Fixed (web, 2026-11-29):** "What to do" is category-specific (`NEXT_STEP_BY_CATEGORY` in `lib/verdictLabels.ts`; family emergency: "Call them on the number you already have. Ask something only they would know."), generic only when the category has none.
+- [x] **QA1-P1-09: Text contrast fails AA wherever `--ink-3` carries meaning** (web-pages, web-check-side)
   - **What:** `#7F8C97` measures 3.02:1 on paper and 3.44:1 on white. Lighthouse flags:
     - the community table headers and the category sub-labels ("Asks for CNIC and a code");
     - the landing `.fine` line and "Not in your contacts".
@@ -82,14 +88,18 @@ Owners: `web-check-side` (/check, /check/explain, report sheet, screenshot check
     - `.msg .from`.
   - **Evidence:** the Lighthouse reports (community 95, landing 95). `apps/web/src/styles/components.css:66,75,79,89`.
   - **Fix:** As `design-system.md` already recommends, use `--ink-2` for any text that must be read. Keep `--ink-3` for icons and decorative rules only.
-- [ ] **QA1-P1-10: Under the hood, Spot the scam and Family circle can only be reached from the footer** (web-pages)
+  - **Fixed (2026-11-29):** `--ink-3` is now `#5D6973` (4.9:1 on paper, 5.6:1 on white, ≥4.5:1 on sunk and the washes) in `styles/tokens.css`.
+  - **Fixed (web-pages):** community table headers and category sub-labels now use `--ink-2` (`pages/community/community.css`). History, practice and family page text already used `--ink-2`; `--ink-3` remains only on input placeholders, the history row chevron and the "same" sparkline stroke (decorative).
+- [x] **QA1-P1-10: Under the hood, Spot the scam and Family circle can only be reached from the footer** (web-pages)
   - **What:** The page built for judges ("makes the hybrid inference visible") is not in the top bar or the mobile menu, and nothing on a /check result links to it.
   - **Evidence:** the top bar in every screenshot.
   - **Fix:** Add "Under the hood" to the top nav, or add a quiet "See every step of this check" link next to the slip's "Where this was checked" tag. Consider a "More" group for Practice and Family.
-- [ ] **QA1-P1-11: The family dashboard can't be seen without Google sign-in** (web-pages)
+  - **Fixed (2026-11-29):** a "More" disclosure in the top bar (Under the hood, Spot the scam, Family circle; `layout/MoreMenu.tsx`), already in the mobile menu, plus "See every step of this check" under each /check result. The bar switches to the menu at ≤1240px so nothing scrolls sideways.
+- [x] **QA1-P1-11: The family dashboard can't be seen without Google sign-in** (web-pages)
   - **What:** Hosted /family offers only "Sign in with Google" and "I have a code from my family". The full dashboard (alerts, linked laptops, code) exists only behind `?preview=` in DEV builds (`FamilyPreview.tsx:1`). Clicking sign-in opened the Google account page. The button stays on "Signing in…" while the popup is open, and the console logs `Cross-Origin-Opener-Policy policy would block the window.closed call`. Google sign-in is still a "Needs human" item.
   - **Evidence:** `docs/screenshots/qa/qa-family-signedout-1440.png`, `qa-family-signin-click-1440.png`, `qa-family-dashboard-devpreview-1440.png`.
   - **Fix:** Ship a clearly labelled read-only example ("See an example dashboard", with invented data and an "Example" tag) in production. Also confirm that closing the popup returns the button to its idle state.
+  - **Fixed (web-pages):** shipped a read-only example dashboard at `/family?example=1` (`pages/family/FamilyExample.tsx`, data in `pages/family/exampleData.ts`), reached from the signed-out view ("Not ready to sign in? See an example dashboard"). An amber banner says "Example — not real alerts… The family, laptops and messages are made up." and has "Back to family circle". It makes no Firestore reads or writes, has no Remove buttons, and the code card says "Example code. It won't link a real laptop." The sign-in button no longer stays on "Signing in…": when the window regains focus and the popup hasn't resolved within 2 s, it goes back to idle and shows "Sign-in didn't finish…" (a late success still switches the page through the auth watcher). Screenshots: `family-example.png`, `family-mobile-390.png`, `family-signed-out.png`. Real Google sign-in is still "Needs human".
 - [ ] **QA1-P1-12: Extension warning-card copy is raw Gemini Nano output** (extension, core)
   - **What:** The card body is `r.advice` verbatim (`card.ts:84`). Examples:
     - Scam card: "Be cautious of unsolicited messages claiming lottery winnings; do not share personal information."
@@ -108,23 +118,37 @@ Owners: `web-check-side` (/check, /check/explain, report sheet, screenshot check
 
 ### P2: polish
 
-- [ ] **QA1-P2-14** (web-check-side, web-pages): Mask chips leave a visible gap before punctuation ("Person 1 . My phone", "Phone 1 . I'm"). Evidence: `qa-explain-error429-1440.png`, community rows. Fix: no margin on the chip's right side, or `margin-inline:0 .1em`, and no whitespace in the JSX around the chip.
-- [ ] **QA1-P2-15** (web-pages): Under the hood cards wrap code mid-token: `LanguageModel.availability(` / `)` on two lines, `gemini-3.5-` / `flash-lite`. Evidence: `qa-under-the-hood-1440.png`. Fix: `white-space:nowrap` on short `code` chips, or `overflow-wrap:anywhere` only for long ones.
-- [ ] **QA1-P2-16** (web-pages): History has two near-duplicate subtitles: "Saved only on this laptop. Nothing here is sent anywhere." and "Saved only in this browser. Delete it any time." At 375px the filter chip rows scroll sideways and cut off "Quick loo…" and "Gmail" with no affordance. Evidence: `qa-history-390.jpeg`, `qa-history-list-1440.png`. Fix: keep one line, and let chip groups wrap.
+- [x] **QA1-P2-14** (web-check-side, web-pages): Mask chips leave a visible gap before punctuation ("Person 1 . My phone", "Phone 1 . I'm"). Evidence: `qa-explain-error429-1440.png`, community rows. Fix: no margin on the chip's right side, or `margin-inline:0 .1em`, and no whitespace in the JSX around the chip.
+  - **Fixed (2026-11-29):** mask chips use core `splitMasked`, no whitespace around them, and tighter padding.
+  - **Fixed (web-pages):** on /community, /history and /family the chips are tighter (`padding:1px 4px`, page CSS). Measured in the DOM, the closing quote or punctuation starts exactly at the chip edge; the JSX has no whitespace around chips.
+- [x] **QA1-P2-15** (web-pages): Under the hood cards wrap code mid-token: `LanguageModel.availability(` / `)` on two lines, `gemini-3.5-` / `flash-lite`. Evidence: `qa-under-the-hood-1440.png`. Fix: `white-space:nowrap` on short `code` chips, or `overflow-wrap:anywhere` only for long ones.
+  - **Fixed (2026-11-29):** short `code` in Under the hood cards no longer wraps mid-token; model names come from Remote Config.
+- [x] **QA1-P2-16** (web-pages): History has two near-duplicate subtitles: "Saved only on this laptop. Nothing here is sent anywhere." and "Saved only in this browser. Delete it any time." At 375px the filter chip rows scroll sideways and cut off "Quick loo…" and "Gmail" with no affordance. Evidence: `qa-history-390.jpeg`, `qa-history-list-1440.png`. Fix: keep one line, and let chip groups wrap.
+  - **Fixed (web-pages):** kept one subtitle line ("Saved only on this laptop. Nothing here is sent anywhere.", with the laptop icon). Below 768px the history chip groups wrap instead of scrolling, so every option is visible (`.hist .chips{flex-wrap:wrap}`). Screenshot: `history-mobile-390.png`.
 - [ ] **QA1-P2-17** (web-pages, core): The community board shows a row with **0 reports** ("Too-good investment, down from 1") under "Scams going around this week". With only 12 seeds, the counts (3, 2, 1, 1, 1) look thin next to the design's 312/241. There is a stray space before the closing quote after a link chip. Evidence: `qa-community-dev-1440.png`. Fix: hide rows with 0 reports this week; seed about 40 to 60 invented reports spread over 7 days (keep the "example reports" note).
-- [ ] **QA1-P2-18** (web-pages): Heading order skips levels: the community aside "Where they arrive" is an h3 after the h1, and the landing sheet uses an h3 inside the figure after the h1. Evidence: Lighthouse heading-order. Fix: use h2 elements, or styled `p` elements.
-- [ ] **QA1-P2-19** (web-pages): `/robots.txt` returns index.html (SPA rewrite), and Lighthouse reports 14 errors. Fix: add `apps/web/public/robots.txt`.
-- [ ] **QA1-P2-20** (web-pages): Large text scales `main` but not the top bar or the footer. Evidence: `qa-privacy-largetext-1440.png`. Fix: apply the root class to the shell too.
-- [ ] **QA1-P2-21** (web-pages): Practice has `progressbar` with an empty `aria-valuetext`, so screen readers announce nothing. Set it to "Message 1 of 10". The "From the practice set" tag appears twice, under the message and in the slip. Evidence: `qa-practice-feedback-1440.png`.
-- [ ] **QA1-P2-22** (web-pages): Family alerts use a rotated mini stamp for the newest alert and a flat red "Scam" pill for the others. Pick one. Evidence: `qa-family-dashboard-devpreview-1440.png`.
+  - **Fixed (web-pages):** rows with 0 reports this week are hidden from the "this week" table ("Where they arrive" still counts 14 days); the filter-empty copy now says "…this week". The stray space after link chips was the chip padding, now tighter (see P2-14). Seeding about 40 to 60 more invented reports is a data task for the orchestrator (`scripts/seed-reports.ts`), not done here. Test updated (`lib/community.test.ts`). Screenshot: `community-1440.png`.
+- [x] **QA1-P2-18** (web-pages): Heading order skips levels: the community aside "Where they arrive" is an h3 after the h1, and the landing sheet uses an h3 inside the figure after the h1. Evidence: Lighthouse heading-order. Fix: use h2 elements, or styled `p` elements.
+  - **Fixed (landing part, 2026-11-29):** the landing figure heading is a styled `p`. Community aside heading left to its owner.
+  - **Fixed (web-pages):** community: the aside headings "Where they arrive" and "Got one we haven't seen?" are now h2, styled the same. The landing part belongs to the other builder.
+- [x] **QA1-P2-19** (web-pages): `/robots.txt` returns index.html (SPA rewrite), and Lighthouse reports 14 errors. Fix: add `apps/web/public/robots.txt`.
+  - **Fixed (2026-11-29):** `apps/web/public/robots.txt`.
+- [x] **QA1-P2-20** (web-pages): Large text scales `main` but not the top bar or the footer. Evidence: `qa-privacy-largetext-1440.png`. Fix: apply the root class to the shell too.
+  - **Fixed (2026-11-29):** large text also scales the footer and the nav text.
+- [x] **QA1-P2-21** (web-pages): Practice has `progressbar` with an empty `aria-valuetext`, so screen readers announce nothing. Set it to "Message 1 of 10". The "From the practice set" tag appears twice, under the message and in the slip. Evidence: `qa-practice-feedback-1440.png`.
+  - **Fixed (web-pages):** `aria-valuetext` is set ("Message 2 of 10", checked in the DOM; QA may have seen an older build). The origin tag under the message is hidden once the answer is shown, so only the slip carries it. Screenshot: `practice-feedback.png`.
+- [x] **QA1-P2-22** (web-pages): Family alerts use a rotated mini stamp for the newest alert and a flat red "Scam" pill for the others. Pick one. Evidence: `qa-family-dashboard-devpreview-1440.png`.
+  - **Fixed (web-pages):** every alert row now uses the same flat red "Scam" tag; the rotated stamp is gone from the list. Screenshot: `family-dashboard.png`.
 - [ ] **QA1-P2-23** (web-pages, firebase): `reports` docs are world-readable (`allow get: if true`, `list` with a limit) and include `uid`. Anyone can group reports by reporter, which goes against "Nobody can see who reported it". Fix: don't store `uid` on the public doc. Use a write-only rate-limit doc, or store a salted hash. Evidence: `firestore.rules` around lines 262-263.
-- [ ] **QA1-P2-24** (web-pages): The dev Under the hood App Check card says "reCAPTCHA Enterprise" while dev runs the debug provider (the console prints the debug token). Fix: show the real `appCheckMode`.
-- [ ] **QA1-P2-25** (web-check-side): A result shows two "Check another message" buttons, one under the message and one in the slip, and on mobile they stack. Keep the one in the slip.
+- [x] **QA1-P2-24** (web-pages): The dev Under the hood App Check card says "reCAPTCHA Enterprise" while dev runs the debug provider (the console prints the debug token). Fix: show the real `appCheckMode`.
+  - **Fixed (2026-11-29):** `appCheckMode` reports "debug" whenever the debug token is set.
+- [x] **QA1-P2-25** (web-check-side): A result shows two "Check another message" buttons, one under the message and one in the slip, and on mobile they stack. Keep the one in the slip.
+  - **Fixed (2026-11-29):** the left "Check another message" is hidden when the slip already has one (safe results).
 - [ ] **QA1-P2-26** (extension): The WhatsApp text fallback selector is the class `.selectable-text` (`whatsappSelectors.ts:10`). CLAUDE.md says never to use class names. It is a long-lived class, but log a warning when the fallback is used and prefer `[data-pre-plain-text]` descendants.
 - [ ] **QA1-P2-27** (docs): Several committed screenshots are stale. `ext-popup-normal.png` shows Gmail as "Coming soon", and the card shots predate calibration. Re-shoot before Devpost.
 - [ ] **QA1-P2-28** (docs): The GitHub repo About has no website URL. Set it to https://scamshield-drgth.web.app. The license (Apache-2.0) shows correctly.
 - [ ] **QA1-P2-29** (docs): Add a post-deploy smoke check to `deploy-clean.ps1`: fetch /community, /practice and /family, and fail if placeholder copy is present. QA saw a stale hosted build for about 10 minutes.
 - [ ] **QA1-P2-30** (web-pages): The amber "Check first" stamp uses `--amber-ink` (about 2.2:1). The design system accepts this because the h2 carries the meaning. Make sure every amber stamp has an h2 or label next to it, including history rows and family alerts.
+  - **Fixed (web-pages):** history rows with the amber "Check first" stamp now also say "Check first" in `--ink-2` text above the category. Family alerts are always scams (red tag with text). Practice only uses red and green stamps next to a right or wrong h2. Other pages belong to the other builder.
 
 ### Hackathon requirements check
 

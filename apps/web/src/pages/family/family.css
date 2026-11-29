@@ -99,3 +99,15 @@
 @media (prefers-reduced-motion:reduce){
   .fam-alert.fresh{animation:none}
 }
+
+/* Example dashboard (QA1-P1-11) */
+.fam-example-link{margin-top:16px;font-size:15px;color:var(--ink-2);display:flex;align-items:center;flex-wrap:wrap;gap:2px}
+.fam-example-link .btn{height:auto;font-size:15px}
+.fam-example-banner{display:flex;align-items:center;justify-content:space-between;gap:12px 20px;flex-wrap:wrap;margin-top:24px;background:var(--amber-wash);border:1px solid #F1DDA8;color:#5E4700;border-radius:10px;padding:12px 16px;font-size:15px}
+.fam-example-banner b{color:#4A3800}
+.fam-example-banner:focus{outline:none}
+.fam-example-banner:focus-visible{outline:none}
+.fam-example-banner + .fam-dash{margin-top:24px}
+/* Tighter placeholder chips so punctuation sits close (QA1-P2-14). */
+.fam .mask{padding:1px 4px}
+.fam-laptops .fam-muted{margin-top:0;font-size:14px}

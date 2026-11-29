@@ -68,7 +68,7 @@ function WhereTheyArrive({ sites }: { sites: { site: ReportLite["site"]; count: 
   const top = Math.max(1, ...sites.map((s) => s.count));
   return (
     <div className="cm-card">
-      <h3 id="cm-where">Where they arrive</h3>
+      <h2 id="cm-where">Where they arrive</h2>
       {sites.length ? (
         <ul className="cm-hb" aria-labelledby="cm-where">
           {sites.map((s) => (
@@ -90,7 +90,7 @@ function WhereTheyArrive({ sites }: { sites: { site: ReportLite["site"]; count: 
 function ReportCard() {
   return (
     <div className="cm-card">
-      <h3>{COMMUNITY_COPY.reportTitle}</h3>
+      <h2>{COMMUNITY_COPY.reportTitle}</h2>
       <p>{COMMUNITY_COPY.reportBody}</p>
       <Button to="/check?report=1">Report a scam</Button>
     </div>
@@ -282,7 +282,7 @@ export function CommunityBoard({ status, mode, reports, offline, now, filter, on
   } else {
     const count = win ? win.rows.length : recent!.items.length;
     const seedCount = win ? win.seedCount : recent!.seedCount;
-    const hasThisWindow = win ? win.total > 0 : count > 0;
+    const hasThisWindow = win ? win.rows.some((r) => r.thisWeek > 0) : count > 0;
     body = hasThisWindow ? (
       <>
         {isRecent && (
@@ -291,13 +291,19 @@ export function CommunityBoard({ status, mode, reports, offline, now, filter, on
             <p>{COMMUNITY_COPY.recentNote}</p>
           </div>
         )}
-        {win ? <WindowTable rows={win.rows} /> : <RecentTable items={recent!.items} now={now} />}
+        {win ? <WindowTable rows={win.rows.filter((r) => r.thisWeek > 0)} /> : <RecentTable items={recent!.items} now={now} />}
         {seedCount > 0 && <p className="cm-seed">{seedNote(seedCount)}</p>}
       </>
     ) : (
       <EmptyState
         tone="plain"
-        title={mode === "recent" ? `No recent reports from ${filterName}.` : `No reports from ${filterName} in the last two weeks.`}
+        title={
+          filter === "all"
+            ? "No scams reported this week. That’s good news, but stay careful."
+            : mode === "recent"
+              ? `No recent reports from ${filterName}.`
+              : `No reports from ${filterName} this week.`
+        }
         actions={
           <Button variant="ghost" size="sm" onClick={() => onFilter("all")}>
             Show all
