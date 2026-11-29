@@ -13,3 +13,4 @@ export * from "./practice.ts";
 export * from "./family.ts";
 export * from "./report.ts";
 export * from "./community.ts";
+export * from "./i18n.ts";

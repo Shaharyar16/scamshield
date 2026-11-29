@@ -23,7 +23,7 @@ The detection engine. Pure TypeScript: it decides what runs where. The apps supp
 | `src/router.ts` | `checkMessage`, `earlyVerdictFields`, `modelCanChangeVerdict`, `secondOpinion`, `shouldEscalate`, `cloudGate`, `rulesOnlyVerdict`, `normalizeVerdict`, `calibrateVerdict`, `hasRuleFloor`, `FLOOR_*`, `CALIBRATED_MAX_CONFIDENCE`, `reconcileFlags`, `addMissingRuleFlags`, `MUST_SHOW_SIGNALS`, `tidySentence`, `reconcileLanguage`, `parseJson`, `PrivacyViolation`, `CloudDisabled`, `CheckOutput` |
 | `test/harness.ts` | Dual-mode `test()` (Vitest global `it` or a Node queue), `assert`/`eq`, `fixtures`, `leaks()`, `messageBlock()`, mock `recorder()` adapters |
 | `test/eval.ts` | `evaluateStage0` (confusion matrix, precision/recall), `evaluateMasking` (PII recall without the model) |
-| `test/*.test.ts` | 18 files (one per module + `privacy`, `accuracy`, `fixes`, `qa2`–`qa4`, `speed`): 182 tests |
+| `test/*.test.ts` | 19 files (one per module + `privacy`, `accuracy`, `fixes`, `qa2`–`qa4`, `speed`, `i18n`): 192 tests |
 | `test/run-node.ts` | Imports every test file and runs the queue under plain Node |
 | `test/fixtures/messages.json` | 120 invented, labelled messages |
 | `scripts/accuracy.ts` | Prints the confusion matrix, precision/recall and PII masking recall. Exits 1 below 90% or on any leak |
@@ -36,6 +36,7 @@ The detection engine. Pure TypeScript: it decides what runs where. The apps supp
 | `src/family.ts` | `buildFamilyAlert`, `alertHeadline`, `alertTimePhrase`, `CATEGORY_PHRASE`, join codes |
 | `src/report.ts` | `buildReport`, `toReportFields`, `reportProblem`, `validateReportDoc` |
 | `src/community.ts` | `aggregateReports`, `trendFor`, `sitePercents`, `sparklinePoints` |
+| `src/i18n.ts` | UI language (Phase 9.1): `UiLang`, `labelsFor(lang)`, `CORE_STRINGS` (en + ur tables), `UR_NOTES`, `UI_LANG_META`, `isUiLang` |
 
 ## Types (contract with the apps)
 ```ts
@@ -173,6 +174,15 @@ What the SDK does per on-device call (`@firebase/ai` 3.1.0 source, `ChromeAdapte
 - **Reports** (`report-flow.md`): `buildReport(text, names, result)` → `ReportDraft` (preview; `hasLongNumber` disables Share) → `toReportFields(draft, site)` → fields or a typed refusal. `validateReportDoc(doc, { extraKeys, forbidden })` for the seed script.
 - **Community** (`community-board.md`): map docs with `reportLiteFrom(doc.data(), doc.get("createdAt")?.toMillis())` (tolerates `seed`/`uid`, drops malformed docs), then `aggregateReports(reports, now, tzOffsetMinutes)` → rows (this/last week, trend words, `daily[7]`, example), sites (percents sum to 100), totals. `tzOffsetMinutes` = minutes ahead of UTC (PKT 300).
 - **Labels**: `CATEGORY_LABEL`, `NEXT_STEP_BY_CATEGORY`, `nextStepFor` (mirror the web), `stampFor`, `confidenceLabel`, `formatLatency`, `DEFAULT_NEXT_STEP` (web copy, identical), `SIGNAL_LABEL`/`signalLabel`, `placeholderLabel`/`splitMasked`/`PLACEHOLDER_ARIA`, `orderFlags`, `COMMUNITY_LABEL`, `SITE_LABEL`, `LANGUAGE_LABEL`, `SCREENSHOT_AREA_LABEL`.
+
+## UI language: English and Urdu (`i18n.ts`, Phase 9.1)
+- `labelsFor(lang: UiLang)` (`"en" | "ur"`) returns `UiLabels`: `{ lang, dir, categoryLabel, verdictStamp, stampFor, confidenceLabel, defaultNextStep, nextStepFor, signalLabel, languageLabel, siteLabel, communityLabel, screenshotAreaLabel, screenshotStamp, formatLatency, formatLatencyIn, placeholderLabel, placeholderAria, splitMasked, categoryPhrase, alertHeadline }`. `"en"` is the existing labels.ts/family.ts functions, unchanged (Android parity depends on them); English stays the default (`DEFAULT_UI_LANG`).
+- Urdu functions reuse the English thresholds (compute the English result, swap the words), so tones, the 0.85/0.6 cut-offs and "safe has no next step" can't drift.
+- `formatLatencyIn(ms)`: "in 2.1 s" / "2.1 سیکنڈ میں" (Urdu puts the postposition after). Western digits.
+- Urdu `alertHeadline(label, category, action, time)` is passive ("{label}: {time} {phrase} روک دیا گیا"), verb agrees with the phrase's gender; `time` must already be Urdu (e.g. "10:42 بجے"). `alertTimePhrase` is English-only.
+- Mask tokens (`[PERSON_1]`) never change; only display labels do ("شخص 1"). Prompts and model output are not translated.
+- `UI_LANG_META[lang]` → `{ lang, dir, nativeName }` for `<html lang dir>` and the switch. RTL and the Urdu font are the apps' job.
+- Edit Urdu in `CORE_STRINGS.ur`; `i18n.test.ts` enforces completeness (every key incl. every `SIGNAL_LABEL` id), Urdu script, no arrows/emoji. Review file: `node --experimental-strip-types scripts/urdu-review.mjs` → `docs/URDU_REVIEW.md` (add other surfaces' string files to `SOURCES` in that script; `--check` fails if stale).
 
 ## What apps must do
 - Pass `{ ...opts, userConfirmed: true }` to `secondOpinion` (and to a re-run of `checkMessage`) after the user confirms a cloud call. Catch `CloudDisabled` (`reason` `disabled` → hide the button; `needs_confirmation` → ask).

@@ -77,6 +77,7 @@ Newest entries at the bottom. One line per finished task: `YYYY-MM-DD HH:MM — 
 - **Real cloud calls since 12:40 Nov 29: 2** (update this running count). #1 14:23 Android emulator, masked courier-fee check via ONLY_IN_CLOUD path (App Check debug token OK, 11.4 s). #2 ~18:10 judge APK (minified, sideload token), masked account-blocked check, 4.3 s.
 
 ## Needs human
+- [ ] **Review the Urdu strings** (native speaker): docs/URDU_REVIEW.md lists every Urdu string with its English source and file, plus the open phrasing questions (فراڈ vs دھوکا, پہلے تصدیق کریں vs پہلے جانچ لیں, والٹ, شخص vs فرد, …). Edit the source file named per row, or write corrections in the notes column and hand the file back. Regenerate: `node --experimental-strip-types scripts/urdu-review.mjs`.
 - [x] ~~Blaze billing~~ — decided 2026-11-29 12:40: stay on the free tier, never enable anything paid. SUBMISSION.md tells judges the cloud second opinion may be briefly unavailable at peak times; on-device and quick checks always work.
 (Anything that needs a console click, a login, a key, or a physical device. Keep it short and actionable.)
 - [x] Firebase console → AI Services → AI Logic → Get started (Gemini Developer API) — done 2026-11-29
