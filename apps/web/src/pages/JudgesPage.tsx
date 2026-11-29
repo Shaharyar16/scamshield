@@ -199,7 +199,15 @@ export default function JudgesPage() {
               <ol className="tour-install">
                 <li>On an Android phone or emulator (Android 8 or newer), download the APK and allow the install.</li>
                 <li>Paste a message into Check, or share one to ScamShield from any app.</li>
-                <li>In Privacy, turn on &ldquo;Check incoming text messages&rdquo;, then text the phone a scam. On an emulator: <code>adb emu sms send 03000000318 &quot;BISP: Your payment of Rs 25,000 is approved. Pay a Rs 500 fee today. Reply with your CNIC.&quot;</code></li>
+                <li>
+                  No second phone? Tap <strong>Try it with a sample scam</strong> (on the Check screen or in Under the hood). An
+                  invented message, clearly labelled &ldquo;Sample message&rdquo;, goes through the same steps as a real text and
+                  shows the real warning notification. Tap the warning to see the check.
+                </li>
+                <li>
+                  To test real texts, turn on &ldquo;Check incoming text messages&rdquo; in Privacy and text the phone a scam. On an
+                  emulator: <code>adb emu sms send 03000000318 &quot;BISP: Your payment of Rs 25,000 is approved. Pay a Rs 500 fee today. Reply with your CNIC.&quot;</code>
+                </li>
                 <li>Open More, then Under the hood, to see where each check ran.</li>
               </ol>
               <div className="tour-acts">
