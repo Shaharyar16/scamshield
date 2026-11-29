@@ -7,6 +7,16 @@ _Rewrite this whole file at the end of every session. Written for a FRESH sessio
 ## Current run (human's brief, 2026-11-29)
 Goal: Grand Prize ("strong consideration" for multi-platform). Track A = Android app (Phase 7), Track B = speed pass (Phase 8). Usage policy: Opus agents for building and privacy-sensitive work, Sonnet `helper` for chores, **max 2 subagents in parallel, 1 while the emulator runs**, no Fable. Free tier only, never enable anything paid; stub the cloud in tests; real cloud calls only to verify a feature (running count in PROGRESS.md "Cloud quota policy"); on a 429 switch to stubs.
 
+## PRIORITY ORDER until the freeze (human, 2026-11-29 ~21:30) — keep going overnight
+1. QA8b fixes → release v1.0.8 (same asset names; verify both latest/download links; README/SUBMISSION scoped to what actually ships).
+2. 9.1b "PRIORITY — review these first" section in docs/URDU_REVIEW.md (~100–150 main-flow/video strings, grouped by screen, English | Urdu | screen) — MUST exist before the human wakes.
+3. Android read aloud (TextToSpeech, spokenSummary port with parity, same no-Urdu-voice handling), then README claims all three surfaces.
+4. 9.2b learned first check (ship gate, honest LEARNED.md).
+5. 9.3 Ask family before you pay.
+6. 9.4 Scam-wave alerts only if done + QA'd before 14:00. DROP 9.5 PWA unless all above done by 12:00.
+- **Hard stops (Mon 30 Nov PKT):** nothing new after 14:00; 14:00–16:00 only bug fixes, final screenshots, README/SUBMISSION/judges accuracy, final release + deploy, full gate run. The last release before the freeze must be recordable. No real cloud calls from 12:00 unless asked.
+- **08:00 PKT: write docs/MORNING.md** (short): what shipped (release version + links), what's left, what needs the human (Urdu review, real-phone test steps, video notes).
+
 ## Where things stand
 - **Phase 8 speed pass:** done and shipped (verdict on screen p50 6.1 s / p90 8.3 s on real Nano, 0 safe→scam).
 - **Phase 7 Android:** DONE. **GitHub release v1.0.7 (latest)** has `scamshield-android.apk` (judge build: not debuggable, minified, sideload App Check token, debug-signed; 47,795,191 B, SHA-256 dbdbc56b…) and `scamshield-extension.zip` (1.0.7, 799,078 B, SHA-256 dbdbdbec…). Both `releases/latest/download/…` links verified. Web deployed with "Get the Android app (APK)" (landing + /judges step 5). QA7 (Android): all P1 fixed; open P2s 01/02/04/07/09/10.
