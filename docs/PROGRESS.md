@@ -19,6 +19,7 @@ Newest entries at the bottom. One line per finished task: `YYYY-MM-DD HH:MM — 
 - 2026-11-29 06:20 — Extension report flow + release packaging (cdf8900); GitHub Release v0.9.0 with scamshield-extension.zip (stable latest/download URL) linked from the landing page (QA1-P0-02 fixed); hosting redeployed.
 - 2026-11-29 07:20 — Security pass (9717e50): rules audit 4/5 no major findings, secret/PII sweep clean, CSP + security headers live and verified (fresh-context reCAPTCHA + masked cloud check 3.0 s).
 - 2026-11-29 08:40 — QA round 2 (extension+docs and web): 0 P0, 12 P1 — all P1 fixed (no unearned green stamp, numbered quick-look flags, on-device timeout → rules, link guard while checking, ask-first setting in extension, hosted practice chat /try/chat.html + /try/email.html). Prompt version single-sourced from core (v5). Visual QA vs designs done. Lighthouse 100 a11y/best-practices/SEO. Tagged **v1.0.0**; GitHub Release v1.0.0 with the extension zip; verified the release build on the hosted practice chat.
+- 2026-11-29 09:10 — Hosted /check verified ON-DEVICE in a normal tab of the dev Chrome (Gemini Nano, CPU-only laptop): BISP prize scam → SCAM "Very likely", 4 numbered flags, "Checked on this laptop in 47.0 s. Nothing was sent.", 0 bytes sent (docs/screenshots/hosted-check-ondevice.png). Note for QA3: the focused advice heading shows a dark focus outline after a programmatic click.
 
 ## Decisions
 (Record every decision made without the human: what, why, alternatives.)

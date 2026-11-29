@@ -6,6 +6,8 @@
 .hero .ctas{display:flex;gap:0.75rem;margin-top:2.25rem;flex-wrap:wrap}
 .hero .ctas .btn{height:3.25rem;padding:0 1.5rem;font-size:1rem}
 .hero .fine{margin-top:1.375rem;font-size:0.875rem;color:var(--ink-3)}
+.hero .judges-link{margin-top:0.5rem;font-size:0.9375rem}
+.hero .judges-link a{color:var(--ink);font-weight:500}
 
 .sheet{background:var(--surface);border:1px solid var(--line);border-radius:1.125rem;padding:1.625rem 1.75rem;position:relative;min-height:27.5rem;display:flex;flex-direction:column;align-self:start}
 .sheet .who{display:flex;align-items:center;gap:0.75rem;padding-bottom:1rem;border-bottom:1px solid var(--line);margin-bottom:1.375rem}

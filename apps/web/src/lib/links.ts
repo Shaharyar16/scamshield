@@ -35,4 +35,5 @@ export const MORE_NAV: NavItem[] = [
   { to: "/under-the-hood", label: "Under the hood" },
   { to: "/practice", label: "Spot the scam" },
   { to: "/family", label: "Family circle" },
+  { to: "/judges", label: "For judges" },
 ];

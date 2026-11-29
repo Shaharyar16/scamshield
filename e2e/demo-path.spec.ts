@@ -139,3 +139,20 @@ test("an ordinary message is answered on this laptop with zero cloud calls", asy
   await page.waitForTimeout(1500);
   expect(calls).toEqual([]);
 });
+
+test("the judges tour starts the example check without sending anything", async ({ page }) => {
+  const calls: CloudCall[] = [];
+  await hideNano(page);
+  await stubCloud(page, calls, 0);
+  await page.goto("/");
+  await page.getByRole("link", { name: "For judges: a 2-minute tour" }).click();
+  await expect(page).toHaveURL(/\/judges$/);
+  await expect(page.getByRole("heading", { level: 1, name: /For judges/ })).toBeVisible();
+  await page.getByRole("button", { name: "Check the example message" }).click();
+  await expect(page).toHaveURL(/\/check$/);
+  // Without Nano, "ask before cloud" is on by default: the quick look, with numbered red flags, and nothing sent.
+  await expect(page.getByRole("img", { name: /Verdict: Scam\. Quick look/ })).toBeVisible();
+  await expect(page.locator("mark.flag").first()).toBeVisible();
+  await page.waitForTimeout(1000);
+  expect(calls).toEqual([]);
+});

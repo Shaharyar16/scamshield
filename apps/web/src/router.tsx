@@ -14,6 +14,7 @@ const PrivacyPage = lazy(() => import("./pages/PrivacyPage"));
 const UnderTheHoodPage = lazy(() => import("./pages/UnderTheHoodPage"));
 const PracticePage = lazy(() => import("./pages/PracticePage"));
 const FamilyPage = lazy(() => import("./pages/FamilyPage"));
+const JudgesPage = lazy(() => import("./pages/JudgesPage"));
 const NotFoundPage = lazy(() => import("./pages/NotFoundPage"));
 
 const pages: RouteObject[] = [
@@ -26,6 +27,7 @@ const pages: RouteObject[] = [
   { path: "under-the-hood", element: <UnderTheHoodPage /> },
   { path: "practice", element: <PracticePage /> },
   { path: "family", element: <FamilyPage /> },
+  { path: "judges", element: <JudgesPage /> },
 ];
 
 // Dev-only component gallery for screenshots and QA. The import sits behind the DEV check,

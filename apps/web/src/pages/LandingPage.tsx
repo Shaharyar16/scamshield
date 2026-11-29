@@ -90,6 +90,9 @@ export default function LandingPage() {
             </Button>
           </div>
           <p className="fine">Free. No account needed to start.</p>
+          <p className="judges-link">
+            <Link to="/judges">For judges: a 2-minute tour</Link>
+          </p>
           <ModelLine />
         </div>
 

@@ -1,0 +1,220 @@
+// /judges: a calm, 2-minute guided tour for hackathon judges. It makes the hybrid inference visible:
+// a check on this laptop (or the masked cloud path), exactly what was sent, every step, and the extension.
+// Same design system as the other inner pages (PageHeader, white cards, numbered circles, source tags).
+import { Link, useNavigate } from "react-router";
+import { Button } from "../components/Button";
+import { ChromeIcon, DownloadIcon } from "../components/Icons";
+import { ModelStatusChip } from "../components/ModelStatusChip";
+import { PageHeader } from "../components/PageHeader";
+import { SourceTag } from "../components/SourceTag";
+import { useModelStatus } from "../hooks/useModelStatus";
+import { EXAMPLES } from "../lib/examples";
+import { EXTENSION_ZIP_URL, REPO_URL } from "../lib/links";
+import { TextSizeButton } from "../layout/TextSizeButton";
+import "./judges.css";
+
+/** The "account blocked" example: a link, a PIN request and a deadline, so every kind of red flag shows. */
+const TOUR_EXAMPLE = EXAMPLES.find((e) => e.id === "s03")!;
+
+/** Same as the landing try box: hand the text to the shared check session, then open /check. */
+async function startExample(text: string, go: (path: string) => void) {
+  await import("../hooks/useCheckSession"); // wires the real adapters
+  const { startCheck } = await import("../lib/checkSession");
+  void startCheck(text);
+  go("/check");
+}
+
+const NANO_LINE = {
+  checking: "Checking whether this browser can run Gemini Nano…",
+  available: "Gemini Nano is ready in this browser, so step 1 runs entirely on this laptop.",
+  downloading: "Chrome is downloading Gemini Nano. Until it finishes, checks take the masked cloud path.",
+  downloadable: "Gemini Nano needs a one-time download in this browser. Use the button to start it, or try the masked cloud path now.",
+  unavailable: "This browser can’t run Gemini Nano, so step 1 shows the masked cloud path. On Chrome 139 or newer on a laptop with Gemini Nano, the same check runs on the laptop.",
+} as const;
+
+export default function JudgesPage() {
+  const navigate = useNavigate();
+  const { status } = useModelStatus();
+  const nano = status === "available";
+
+  return (
+    <div className="page judges">
+      <PageHeader title="For judges: a 2-minute tour">
+        Five short steps that show where each check runs: on this laptop with Gemini Nano, or in the cloud with names and
+        numbers masked first.
+      </PageHeader>
+
+      <div className="judges-grid">
+        <ol className="tour" aria-label="Tour steps">
+          <li className="tour-step">
+            <span className="n" aria-hidden="true">
+              1
+            </span>
+            <div className="tour-body">
+              <h2>Check a scam on this laptop</h2>
+              <p>
+                We&rsquo;ll check an invented &ldquo;account blocked&rdquo; message. The verdict lands as a stamp, the warning
+                signs are underlined and numbered in the message, and the card ends with one plain next step.
+              </p>
+              <div className="tour-look">
+                <h3>What to look for</h3>
+                <ul>
+                  <li>
+                    <SourceTag source="on-device" /> and <b>0 bytes</b> sent: Gemini Nano read it here, through Firebase AI Logic
+                    with <code>ONLY_ON_DEVICE</code>.
+                  </li>
+                  <li>
+                    Without Gemini Nano: an instant quick look, then we ask before anything leaves, then a masked check marked{" "}
+                    <SourceTag source="cloud" />.
+                  </li>
+                </ul>
+              </div>
+              <div className="tour-acts">
+                <Button onClick={() => void startExample(TOUR_EXAMPLE.text, navigate)}>Check the example message</Button>
+                <span className="tour-note">{nano ? "Runs on this laptop. Nothing is sent." : "Nothing is sent until you say so."}</span>
+              </div>
+            </div>
+          </li>
+
+          <li className="tour-step">
+            <span className="n" aria-hidden="true">
+              2
+            </span>
+            <div className="tour-body">
+              <h2>See exactly what was sent</h2>
+              <p>
+                On the result, press <b>Explain in detail</b>. Gemini in the cloud gives a second opinion, and the page shows the
+                message side by side: the yellow words stayed on this laptop, the blue placeholders are all Gemini saw. Real names
+                are put back into the answer on this laptop.
+              </p>
+              <div className="tour-acts">
+                <Button variant="ghost" to="/check/explain">
+                  Open the second opinion
+                </Button>
+                <span className="tour-note">Uses one masked cloud request.</span>
+              </div>
+            </div>
+          </li>
+
+          <li className="tour-step">
+            <span className="n" aria-hidden="true">
+              3
+            </span>
+            <div className="tour-body">
+              <h2>Watch every step</h2>
+              <p>
+                Under the hood lists every check from this session: the stage it reached, the Firebase AI Logic mode (
+                <code>ONLY_ON_DEVICE</code>, <code>PREFER_ON_DEVICE</code> or <code>ONLY_IN_CLOUD</code>), the{" "}
+                <code>inferenceSource</code> the SDK reported, the time taken and the masked text that left. It also shows live
+                Remote Config values and the App Check provider.
+              </p>
+              <div className="tour-acts">
+                <Button variant="ghost" to="/under-the-hood">
+                  Open Under the hood
+                </Button>
+              </div>
+            </div>
+          </li>
+
+          <li className="tour-step">
+            <span className="n" aria-hidden="true">
+              4
+            </span>
+            <div className="tour-body">
+              <h2>Try the Chrome extension</h2>
+              <p>The extension checks new WhatsApp Web and Gmail messages as they arrive and puts a warning under a scam.</p>
+              <ol className="tour-install">
+                <li>Download the extension (.zip) and unzip it.</li>
+                <li>
+                  Open <code>chrome://extensions</code> and switch on Developer mode.
+                </li>
+                <li>Click Load unpacked and choose the unzipped folder.</li>
+                <li>Open the practice chat below and make a message arrive.</li>
+              </ol>
+              <div className="tour-acts">
+                {EXTENSION_ZIP_URL ? (
+                  <Button href={EXTENSION_ZIP_URL} icon={<DownloadIcon />}>
+                    Download the extension
+                  </Button>
+                ) : (
+                  <Button href={REPO_URL} target="_blank" rel="noreferrer" variant="ghost" icon={<ChromeIcon />}>
+                    Get it on GitHub
+                    <span className="vh"> (opens in a new tab)</span>
+                  </Button>
+                )}
+                <Button variant="ghost" href="/try/chat.html">
+                  Open the practice chat
+                </Button>
+                <Button variant="ghost" href="/try/email.html">
+                  Open the practice inbox
+                </Button>
+              </div>
+              <p className="tour-note tour-note-block">
+                The practice pages use invented messages, so you don&rsquo;t need a WhatsApp or Gmail account. Needs Chrome 139 or
+                newer on a laptop or desktop.
+              </p>
+            </div>
+          </li>
+
+          <li className="tour-step">
+            <span className="n" aria-hidden="true">
+              5
+            </span>
+            <div className="tour-body">
+              <h2>Other things to try</h2>
+              <ul className="tour-more">
+                <li>
+                  <Link to="/check?mode=screenshot">Check a payment screenshot</Link>
+                  <span>Only ever on this laptop. Without Gemini Nano, open the example result.</span>
+                </li>
+                <li>
+                  <Link to="/practice">Spot the scam</Link>
+                  <span>Practice messages for older relatives, made on this laptop.</span>
+                </li>
+                <li>
+                  <Link to="/community">Scams this week</Link>
+                  <span>Masked reports people chose to share.</span>
+                </li>
+                <li>
+                  <Link to="/family?example=1">Family circle example</Link>
+                  <span>What a family member sees when a parent&rsquo;s laptop blocks a scam.</span>
+                </li>
+                <li className="tour-more-text">
+                  <TextSizeButton />
+                  <span>Makes every page bigger and easier to read.</span>
+                </li>
+              </ul>
+            </div>
+          </li>
+        </ol>
+
+        <aside className="judges-aside" aria-label="About this browser and the data">
+          <section className="j-card" aria-labelledby="j-nano">
+            <h2 id="j-nano">Gemini Nano on this browser</h2>
+            <div className="j-chip">
+              <ModelStatusChip />
+            </div>
+            <p>{NANO_LINE[status]}</p>
+          </section>
+
+          <section className="j-card" aria-labelledby="j-real">
+            <h2 id="j-real">What&rsquo;s real and what&rsquo;s an example</h2>
+            <ul>
+              <li>
+                <b>Real:</b> every check, the masking, the cloud requests, Remote Config and App Check.
+              </li>
+              <li>
+                <b>Example:</b> the built-in messages, the practice chat and inbox, and the screenshot example. All names and
+                numbers are made up.
+              </li>
+              <li>
+                <b>Labelled:</b> Scams this week includes example reports added by the ScamShield team, and the Family circle
+                example is not real alerts.
+              </li>
+            </ul>
+          </section>
+        </aside>
+      </div>
+    </div>
+  );
+}

@@ -16,6 +16,7 @@ const TITLES: Record<string, string> = {
   "/under-the-hood": "Under the hood · ScamShield",
   "/practice": "Spot the scam · ScamShield",
   "/family": "Family circle · ScamShield",
+  "/judges": "For judges · ScamShield",
   "/dev/components": "Components · ScamShield",
 };
 

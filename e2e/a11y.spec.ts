@@ -63,6 +63,7 @@ const CASES: Case[] = [
   },
   { name: "family /family (signed out)", open: async (p) => { await p.goto("/family"); await expect(p.getByRole("button", { name: "Sign in with Google" })).toBeVisible({ timeout: 30_000 }); } },
   { name: "family /family?example=1", open: async (p) => { await p.goto("/family?example=1"); await expect(p.getByText(/Example — not real alerts/)).toBeVisible(); } },
+  { name: "judges /judges", open: async (p) => { await p.goto("/judges"); await expect(p.getByRole("heading", { level: 1, name: /For judges/ })).toBeVisible(); } },
   { name: "404", open: async (p) => { await p.goto("/this-page-does-not-exist"); await h1(p); } },
 ];
 
