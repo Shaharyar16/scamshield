@@ -1,42 +1,47 @@
 /* Popup layout from docs/design/05-popup.html. Fixed 380px; Chrome caps popup height at 600px. */
 html, body { background: var(--surface); overflow-x: hidden; }
-body { width: 380px; max-height: 600px; }
+/* Fixed popup width in px (380, or 460 in large-text mode); Chrome caps popups at 800 x 600. */
+body { width: 380px; max-height: 600px; overflow-y: auto; }
 .pop { width: 380px; background: var(--surface); }
-.ph { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid var(--line); }
-.ph .mark { font-size: 18px; }
-.ph .mark .seal { width: 26px; height: 26px; }
-.pb { padding: 18px 20px; }
-.big { display: block; font-family: var(--serif); font-weight: 800; font-size: 40px; line-height: 1; white-space: nowrap; }
-.today { display: flex; gap: 28px; align-items: flex-end; }
-.today div span:not(.big) { display: block; font-size: 13.5px; color: var(--ink-2); margin-top: 4px; }
+html[data-text="large"] body, html[data-text="large"] .pop { width: 460px; }
+.pf { position: sticky; bottom: 0; }
+.ph { display: flex; align-items: center; justify-content: space-between; padding: 1rem 1.25rem; border-bottom: 1px solid var(--line); }
+.ph .mark { font-size: 1.125rem; }
+.ph .mark .seal { width: 1.625rem; height: 1.625rem; }
+.pb { padding: 1.125rem 1.25rem; }
+.big { display: block; font-family: var(--serif); font-weight: 800; font-size: 2.5rem; line-height: 1; white-space: nowrap; }
+.today { display: flex; gap: 1.75rem; align-items: flex-end; }
+.today div span:not(.big) { display: block; font-size: 0.8438rem; color: var(--ink-2); margin-top: 0.25rem; }
 .red { color: var(--red); }
-.split { margin-top: 20px; }
-.split .barx { height: 10px; border-radius: 5px; display: flex; overflow: hidden; background: var(--sunk); }
+.split { margin-top: 1.25rem; }
+.split .barx { height: 0.625rem; border-radius: 0.3125rem; display: flex; overflow: hidden; background: var(--sunk); }
 .split .barx i { background: var(--green); }
 .split .barx u { background: var(--cloud); }
-.split .key { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; color: var(--ink-2); margin-top: 8px; }
+.split .key { display: flex; justify-content: space-between; gap: 0.75rem; font-size: 0.8125rem; color: var(--ink-2); margin-top: 0.5rem; }
 .split .key b { font-weight: 600; color: var(--ink); }
-.line, .note { font-size: 14px; color: var(--ink-2); margin-top: 16px; }
+.line, .note { font-size: 0.875rem; color: var(--ink-2); margin-top: 1rem; }
 .pb > .line:first-child { margin-top: 0; }
-.note { background: var(--paper); border-radius: 10px; padding: 10px 12px; }
-.sites { border-top: 1px solid var(--line); margin-top: 18px; }
-.site { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+.note { background: var(--paper); border-radius: 0.625rem; padding: 0.625rem 0.75rem; }
+.sites { border-top: 1px solid var(--line); margin-top: 1.125rem; }
+.site { display: flex; align-items: center; justify-content: space-between; padding: 0.75rem 0; border-bottom: 1px solid var(--line); font-size: 0.9375rem; }
 .site[data-site="whatsapp"], .site[data-site="gmail"] { cursor: pointer; }
-.site span { font-size: 13px; color: var(--ink-2); display: block; }
-.info { font-size: 13px; color: var(--ink-2); padding: 0 20px 12px; }
-.pf { padding: 14px 20px; background: var(--paper); display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 13.5px; color: var(--ink-2); }
-.banner { background: var(--amber-wash); border-bottom: 1px solid #F1DDA8; padding: 14px 20px; font-size: 14px; color: #5E4700; }
-.banner b { display: block; font-weight: 600; margin-bottom: 2px; color: #4A3800; }
-.err p { font-size: 15px; margin-bottom: 12px; }
-.dl h3 { font-size: 22px; }
-.dl p { font-size: 14.5px; color: var(--ink-2); margin-top: 6px; }
-.dl .acts { margin-top: 18px; }
-.prog { height: 8px; border-radius: 4px; background: var(--sunk); margin-top: 20px; overflow: hidden; position: relative; }
+.site span { font-size: 0.8125rem; color: var(--ink-2); display: block; }
+.info { font-size: 0.8125rem; color: var(--ink-2); padding: 0 1.25rem 0.75rem; }
+.pf { padding: 0.875rem 1.25rem; background: var(--paper); display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; font-size: 0.8438rem; color: var(--ink-2); }
+.banner { background: var(--amber-wash); border-bottom: 1px solid #F1DDA8; padding: 0.875rem 1.25rem; font-size: 0.875rem; color: #5E4700; }
+.banner b { display: block; font-weight: 600; margin-bottom: 0.125rem; color: #4A3800; }
+.err p { font-size: 0.9375rem; margin-bottom: 0.75rem; }
+.dl h3 { font-size: 1.375rem; }
+.dl p { font-size: 0.9062rem; color: var(--ink-2); margin-top: 0.375rem; }
+.dl .acts { margin-top: 1.125rem; }
+.prog { height: 0.5rem; border-radius: 0.25rem; background: var(--sunk); margin-top: 1.25rem; overflow: hidden; position: relative; }
 .prog i { display: block; height: 100%; width: 0; background: var(--ink); }
 .prog.indeterminate i { width: 35%; position: absolute; animation: slide 1.4s ease-in-out infinite; }
 @keyframes slide { from { left: -35%; } to { left: 100%; } }
 @media (prefers-reduced-motion: reduce) { .prog.indeterminate i { width: 100%; opacity: .35; animation: none; } }
-.dl .pk { display: flex; justify-content: space-between; font-size: 13px; color: var(--ink-2); margin-top: 8px; }
-.dl ul { list-style: none; margin-top: 20px; border-top: 1px solid var(--line); }
-.dl li { padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px; display: flex; gap: 10px; align-items: flex-start; }
-.dl li svg { width: 16px; height: 16px; flex: none; margin-top: 3px; }
+.dl .pk { display: flex; justify-content: space-between; font-size: 0.8125rem; color: var(--ink-2); margin-top: 0.5rem; }
+.dl ul { list-style: none; margin-top: 1.25rem; border-top: 1px solid var(--line); }
+.dl li { padding: 0.625rem 0; border-bottom: 1px solid var(--line); font-size: 0.875rem; display: flex; gap: 0.625rem; align-items: flex-start; }
+.dl li svg { width: 1rem; height: 1rem; flex: none; margin-top: 0.1875rem; }
+.site.setting { cursor: pointer; }
+.family-row button.link { font-size: 0.8125rem; }

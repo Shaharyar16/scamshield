@@ -98,6 +98,7 @@ describe("service worker routing", () => {
         return { ok: true };
       }) as HandlerDeps["toOffscreen"],
       closeOffscreen: async () => undefined,
+      local: memKV(),
       settings: async () => ({ askBeforeCloud: false }),
       stats: new StatsStore(kv, () => "2026-11-29"),
       sites: async () => ({ whatsapp: true, gmail: false }),

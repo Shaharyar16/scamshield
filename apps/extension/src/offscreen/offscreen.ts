@@ -1,17 +1,26 @@
-// Offscreen document: the one context that runs Firebase AI Logic + Gemini Nano (Prompt API).
-// Created by the service worker with reason WORKERS. Only chrome.runtime messaging is available here.
-// Note: LanguageModel.create() needs user activation while the model is downloadable/downloading, so the
-// download is started from a click in the popup or welcome page, never from here.
+// Offscreen document: the one context that runs Firebase AI Logic + Gemini Nano (Prompt API), Remote Config and
+// the family-circle Firestore writes. Created by the service worker with reason WORKERS; only chrome.runtime
+// messaging is available here. LanguageModel.create() needs user activation while the model is downloadable,
+// so the download is started from a click in the popup or welcome page, never from here.
 
-import { isOffscreenRequest } from "../lib/messages.ts";
-import { adapters, cloudStatus, onDeviceStatus } from "../lib/firebase.ts";
 import { checkMessage } from "@scamshield/core";
+import { isOffscreenRequest } from "../lib/messages.ts";
+import { adapters, app, auth, cloudStatus, onDeviceStatus, ready } from "../lib/firebase.ts";
+import { checkOptionsFrom } from "../lib/remoteValues.ts";
+import { createFamilyBackend } from "./family.ts";
 import { CONFIG_DEFAULTS, createOffscreenHandler } from "./handler.ts";
+import { initRemoteConfig } from "./remoteConfig.ts";
+
+// Every activate is posted to the SW, which keeps it in chrome.storage.local["remoteConfig"] for the pages.
+const rc = initRemoteConfig(app, (snapshot) => void chrome.runtime.sendMessage({ type: "rc:snapshot", snapshot }).catch(() => undefined));
 
 const handler = createOffscreenHandler({
   adapters,
   modelStatus: onDeviceStatus,
   cloudStatus,
+  config: () => checkOptionsFrom(rc.snapshot().values),
+  remoteConfig: rc,
+  family: createFamilyBackend(app, auth, ready),
   // Tell the service worker so the popup's split counts this message as "sent to the cloud, masked".
   onCloudUsed: (from) => void chrome.runtime.sendMessage({ type: "cloud-used", from }).catch(() => undefined),
 });
@@ -21,7 +30,15 @@ const handler = createOffscreenHandler({
 Object.assign(globalThis, {
   scamshieldDebug: {
     checkAsIfNoNano: (text: string) =>
-      checkMessage(text, { ...adapters, isOnDeviceAvailable: async () => false }, CONFIG_DEFAULTS).then((o) => o.result),
+      checkMessage(text, { ...adapters, isOnDeviceAvailable: async () => false }, { ...CONFIG_DEFAULTS, ...checkOptionsFrom(rc.snapshot().values) }).then((o) => o.result),
+    remoteConfig: () => rc.snapshot(),
+    /** One tiny ONLY_IN_CLOUD call (no user text) to check App Check / auth / model end to end. */
+    cloudPing: () => {
+      const t0 = performance.now();
+      return adapters.runCloud("Reply with JSON {\"risk\":\"low\",\"reason\":\"ok\"}", { type: "object", properties: { risk: { type: "string" }, reason: { type: "string" } }, required: ["risk", "reason"] })
+        .then((r) => ({ ok: true, ms: Math.round(performance.now() - t0), text: r.text }))
+        .catch((e: unknown) => ({ ok: false, ms: Math.round(performance.now() - t0), error: String(e) }));
+    },
   },
 });
 

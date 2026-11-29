@@ -5,10 +5,12 @@ import {
   type CheckSettings,
   type OffscreenRequest,
   type OffscreenResponseFor,
+  type RemoteSnapshot,
   type Request,
   type ResponseFor,
 } from "../lib/messages.ts";
-import { addError, addNotScam, addResult, shiftToCloud, type SiteToggles, type StatsStore } from "../lib/stats.ts";
+import { addError, addNotScam, addResult, shiftToCloud, type KV, type SiteToggles, type StatsStore } from "../lib/stats.ts";
+import { ALERT_LOG_KEY, ALERT_QUEUE_KEY, FAMILY_KEY, familyFrom, mayAlert, pruneLog, pruneQueue, type AlertLogEntry, type FamilyState, type QueuedAlert } from "../lib/family.ts";
 
 export interface HandlerDeps {
   /** Ensures the offscreen document exists, then sends it the request. */
@@ -19,16 +21,22 @@ export interface HandlerDeps {
   sites(): Promise<SiteToggles>;
   settings(): Promise<CheckSettings>;
   downloadProgress(): Promise<number | undefined>;
+  /** chrome.storage.local (family state, alert log/queue, Remote Config snapshot). */
+  local: KV;
+  now?: () => number;
 }
 
-/** Where a request came from. Web pages (content scripts) may only check, explain and give feedback. */
+/** Where a request came from. Web pages (content scripts) may only check, explain, give feedback and check links. */
 export type SenderKind = "content" | "extension-page" | "offscreen";
-const CONTENT_ALLOWED: ReadonlySet<Request["type"]> = new Set(["check", "explain", "feedback"]);
+const CONTENT_ALLOWED: ReadonlySet<Request["type"]> = new Set(["check", "explain", "feedback", "link-model-check", "link-cloud-check"]);
+const OFFSCREEN_ONLY: ReadonlySet<Request["type"]> = new Set(["cloud-used", "rc:snapshot"]);
 
 export function allowed(type: Request["type"], from: SenderKind): boolean {
-  if (type === "cloud-used") return from === "offscreen";
+  if (OFFSCREEN_ONLY.has(type)) return from === "offscreen";
   return from !== "content" || CONTENT_ALLOWED.has(type);
 }
+
+export const RC_KEY = "remoteConfig";
 
 export async function handleRequest<R extends Request>(req: R, deps: HandlerDeps): Promise<ResponseFor[R["type"]]> {
   try {
@@ -38,20 +46,49 @@ export async function handleRequest<R extends Request>(req: R, deps: HandlerDeps
   }
 }
 
+async function getFamily(deps: HandlerDeps): Promise<FamilyState | null> {
+  return familyFrom((await deps.local.get(FAMILY_KEY))[FAMILY_KEY]);
+}
+
+/** Throttle, then send (or queue when offline). Only masked alerts built in the offscreen document get here. */
+async function deliverAlert(deps: HandlerDeps, family: FamilyState, msgId: string, alert: QueuedAlert["alert"]): Promise<"sent" | "throttled" | "queued"> {
+  const now = (deps.now ?? Date.now)();
+  const log = pruneLog(((await deps.local.get(ALERT_LOG_KEY))[ALERT_LOG_KEY] as AlertLogEntry[] | undefined) ?? [], now);
+  if (!mayAlert(log, msgId, alert.category, now)) return "throttled";
+  await deps.local.set({ [ALERT_LOG_KEY]: [...log, { id: msgId, category: alert.category, at: now }] });
+  const item: QueuedAlert = { familyId: family.familyId, alert, caughtAt: now };
+  const queue = pruneQueue(((await deps.local.get(ALERT_QUEUE_KEY))[ALERT_QUEUE_KEY] as QueuedAlert[] | undefined) ?? [], now);
+  const pending = [...queue, item];
+  const left: QueuedAlert[] = [];
+  for (const q of pending) {
+    const res = await deps.toOffscreen({ target: "offscreen", type: "offscreen:family-send", familyId: q.familyId, alert: q.alert, caughtAt: q.caughtAt }).catch((e: unknown) => ({ ok: false as const, error: errorMessage(e) }));
+    if (!res.ok && res.error === "offline") left.push(q);
+    else if (!res.ok) console.warn("Family alert not sent", res.error);
+  }
+  await deps.local.set({ [ALERT_QUEUE_KEY]: pruneQueue(left, now) });
+  return left.includes(item) ? "queued" : "sent";
+}
+
 async function route(req: Request, deps: HandlerDeps): Promise<ResponseFor[Request["type"]]> {
   switch (req.type) {
     case "check": {
       if (!(await deps.sites())[req.site]) return { ok: false, error: "site_disabled" };
       if (!req.text.trim()) return { ok: false, error: "empty_message" };
-      const settings = await deps.settings();
-      let res: ResponseFor["check"];
+      const [settings, family] = await Promise.all([deps.settings(), getFamily(deps)]);
+      const familyCtx = family?.alertsEnabled ? { family: { deviceLabel: family.deviceLabel } } : {};
+      let res: OffscreenResponseFor["offscreen:check"];
       try {
-        res = await deps.toOffscreen({ target: "offscreen", type: "offscreen:check", id: req.id, text: req.text, site: req.site, settings });
+        res = await deps.toOffscreen({ target: "offscreen", type: "offscreen:check", id: req.id, text: req.text, site: req.site, settings, ...familyCtx });
       } catch (e) {
         res = { ok: false, error: errorMessage(e) };
       }
       await deps.stats.update((s) => (res.ok ? addResult(s, res.result) : addError(s)));
-      return res;
+      if (!res.ok) return res;
+      // The masked alert never goes back to the content script.
+      if ("alert" in res && res.alert && family?.alertsEnabled) {
+        void deliverAlert(deps, family, req.id, res.alert).catch((e) => console.warn("Family alert failed", e));
+      }
+      return { ok: true, result: res.result };
     }
     case "explain":
       return deps.toOffscreen({
@@ -80,6 +117,38 @@ async function route(req: Request, deps: HandlerDeps): Promise<ResponseFor[Reque
       ]);
       if (!res.ok) return res;
       return { ...res, downloadProgress: res.model === "available" ? 1 : progress };
+    }
+    case "link-model-check":
+      return deps.toOffscreen({ target: "offscreen", type: "offscreen:link-model", domain: req.domain, reasons: req.reasons });
+    case "link-cloud-check":
+      return deps.toOffscreen({ target: "offscreen", type: "offscreen:link-cloud", domain: req.domain, reasons: req.reasons, settings: await deps.settings() });
+    case "rc:get":
+    case "rc:refresh": {
+      const res = await deps.toOffscreen({ target: "offscreen", type: "offscreen:rc", refresh: req.type === "rc:refresh" });
+      if (res.ok) await deps.local.set({ [RC_KEY]: res.snapshot });
+      return res;
+    }
+    case "rc:snapshot":
+      await deps.local.set({ [RC_KEY]: req.snapshot as RemoteSnapshot });
+      return { ok: true };
+    case "family-lookup":
+      return deps.toOffscreen({ target: "offscreen", type: "offscreen:family-lookup", code: req.code });
+    case "family-join": {
+      const res = await deps.toOffscreen({ target: "offscreen", type: "offscreen:family-join", code: req.code, deviceLabel: req.deviceLabel });
+      if (res.ok) {
+        const state: FamilyState = { familyId: res.familyId, familyName: res.familyName, deviceLabel: req.deviceLabel.trim(), joinedAt: (deps.now ?? Date.now)(), alertsEnabled: true };
+        await deps.local.set({ [FAMILY_KEY]: state });
+      }
+      return res;
+    }
+    case "family-leave": {
+      const family = await getFamily(deps);
+      if (family) {
+        const res = await deps.toOffscreen({ target: "offscreen", type: "offscreen:family-leave", familyId: family.familyId });
+        if (!res.ok && res.error !== "not_member") return res;
+      }
+      await deps.local.set({ [FAMILY_KEY]: null, [ALERT_QUEUE_KEY]: [] });
+      return { ok: true };
     }
   }
 }

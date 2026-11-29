@@ -71,6 +71,7 @@ const deps: HandlerDeps = {
   closeOffscreen,
   stats,
   settings: async () => settingsFrom((await chrome.storage.local.get(SETTINGS_KEY))[SETTINGS_KEY]),
+  local,
   sites: async () => siteToggles((await chrome.storage.sync.get(SITES_KEY))[SITES_KEY]),
   downloadProgress: async () => {
     const d = (await chrome.storage.local.get(DOWNLOAD_KEY))[DOWNLOAD_KEY] as { progress?: number } | undefined;

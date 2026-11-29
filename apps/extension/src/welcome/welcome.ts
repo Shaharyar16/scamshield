@@ -3,11 +3,12 @@
 
 import "../lib/base.css";
 import "./welcome.css";
-import type { Site } from "../lib/messages.ts";
+import { send, type Site } from "../lib/messages.ts";
+import { applyTextSize, setSettings } from "../lib/settings.ts";
 import { onDeviceStatus, startModelDownload } from "../lib/model.ts";
 import { DOWNLOAD_KEY, ONBOARDING_KEY, onboardingFrom, SETTINGS_KEY, settingsFrom, siteToggles, SITES_KEY, type OnboardingStep } from "../lib/stats.ts";
 import { WEB_CHECK_URL, WEB_PRIVACY_URL, WHATSAPP_URL } from "../lib/urls.ts";
-import { welcomeHtml, type SitePermission, type WelcomeState } from "./view.ts";
+import { welcomeHtml, type FamilyFlow, type SitePermission, type WelcomeState } from "./view.ts";
 
 const DEV = import.meta.env.MODE === "development";
 const ORIGINS: Record<Site, string> = { whatsapp: "https://web.whatsapp.com/*", gmail: "https://mail.google.com/*" };
@@ -30,6 +31,11 @@ function emulate(x: WelcomeState): WelcomeState {
   else if (e === "downloadable" || e === "downloading" || e === "available" || e === "unavailable") y = { ...y, model: e };
   if (q.has("progress")) y.progress = Number(q.get("progress"));
   if (perm) y.perms = { ...y.perms, whatsapp: perm };
+  if (q.has("large")) y.largeText = true;
+  const fam = q.get("family");
+  if (fam === "consent") y = { ...y, view: "family", family: { stage: "consent", code: "K7Q4MP", label: "Ammi\u2019s laptop", familyName: "Khan family" } };
+  if (fam === "joined") y = { ...y, view: "family", family: { stage: "joined", code: "K7Q4MP", label: "Ammi\u2019s laptop", familyName: "Khan family" } };
+  if (fam === "bad") y = { ...y, view: "family", family: { stage: "code", code: "K7Q4MQ", label: "", error: "bad_code" } };
   return y;
 }
 
@@ -55,12 +61,16 @@ async function load() {
   s = emulate({
     ...s, step, model, online: navigator.onLine, progress: s.downloading ? s.progress : saved,
     cloudWhileDownloading: settingsFrom(local[SETTINGS_KEY]).cloudWhileDownloading,
+    largeText: settingsFrom(local[SETTINGS_KEY]).largeText,
+    view: s.view ?? (location.hash === "#family" ? "family" : "steps"),
+    family: s.family ?? (location.hash === "#family" ? { stage: "code", code: "", label: "" } : undefined),
     sites: siteToggles(sync[SITES_KEY]),
     perms: { whatsapp: s.perms.whatsapp === "declined" ? "declined" : wa, gmail: s.perms.gmail === "declined" ? "declined" : gm },
   });
 }
 
 function render(focus = false) {
+  applyTextSize(document, !!s.largeText);
   root.innerHTML = welcomeHtml(s);
   if (!focus) return;
   const h = document.getElementById("step-heading");
@@ -91,8 +101,51 @@ async function download() {
   if (s.step === 2) render();
 }
 
+function setFamily(patch: Partial<FamilyFlow>, focus = false) {
+  s = { ...s, family: { ...(s.family as FamilyFlow), ...patch } };
+  render(focus);
+}
+
+// Keep typed values in state so re-renders (storage changes) don't lose them.
+root.addEventListener("input", (e) => {
+  const t = e.target as HTMLInputElement;
+  if (!s.family) return;
+  if (t.id === "family-code") s.family.code = t.value;
+  if (t.id === "family-label") s.family.label = t.value;
+});
+
+async function familyAction(act: string) {
+  const f = s.family;
+  if (!f) return;
+  if (act === "family-notnow") {
+    history.replaceState(null, "", location.pathname);
+    s = { ...s, view: "steps", family: undefined };
+    render(true);
+    return;
+  }
+  if (act === "family-continue") {
+    setFamily({ busy: true, error: undefined });
+    const res = await send({ type: "family-lookup", code: f.code }).catch(() => ({ ok: false as const, error: "offline" }));
+    if (res.ok) setFamily({ stage: "consent", familyName: res.familyName, busy: false }, true);
+    else setFamily({ error: res.error, busy: false });
+  }
+  if (act === "family-join") {
+    setFamily({ busy: true, error: undefined });
+    const res = await send({ type: "family-join", code: f.code, deviceLabel: f.label }).catch(() => ({ ok: false as const, error: "offline" }));
+    if (res.ok) setFamily({ stage: "joined", familyName: res.familyName, busy: false }, true);
+    else setFamily({ error: res.error, busy: false });
+  }
+}
+
 root.addEventListener("click", async (e) => {
   const t = e.target as HTMLElement;
+  const famAct = t.closest<HTMLElement>("[data-act^='family-']")?.dataset.act;
+  if (famAct) return familyAction(famAct);
+  const settingKey = (t.closest<HTMLElement>("[data-setting]") ?? t.closest<HTMLElement>("[data-setting-row]"))?.dataset;
+  if (settingKey?.setting === "largeText" || settingKey?.settingRow === "largeText") {
+    await setSettings({ largeText: !s.largeText });
+    return;
+  }
   const allow = t.closest<HTMLElement>("[data-allow]")?.dataset.allow as Site | undefined;
   if (allow) {
     // Must run inside the click: permissions.request needs a user gesture.

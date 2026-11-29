@@ -94,5 +94,11 @@ Web and extension settings are separate stores (different origins). The only bri
 
 ## 8. Status
 
-Not started.
-Notes: cheapest if tokens are written in `rem`/`em` from Phase 1 (shell and shared components); retrofitting px later is the main cost. The `largeText` key is already reserved in `check-message.md`; the toggle row belongs to `privacy-settings.md` too, keep both in sync.
+**Extension done 2026-11-29 (extension-builder); web still to do.**
+- Setting `chrome.storage.local["settings"].largeText` (spec section 4; not sync), helpers `getSettings` / `setSettings` / `onSettingsChange` / `applyTextSize` in `apps/extension/src/lib/settings.ts`.
+- Popup and welcome: CSS in `rem` (`base.css`, `popup.css`, `welcome.css`), `html[data-text="large"] { font-size: 125% }`; popup 380px, or 460px in large mode, scrolls inside 600px with a sticky footer. Toggles: popup row "Large text" / "Bigger words here and in warnings"; welcome step 3 row "Large text" / "You can change this later in the ScamShield popup.". "Check a message" opens the hosted app with `?text=large|normal`.
+- In-page cards (WhatsApp, Gmail, link card, click guard): the host sets 16px or 20px (`data-text="large"`); warning-card sizes use `calc(N * var(--u))` with `--u` 1px or 1.25px (1px lines, accent borders, outlines and shadows stay fixed); link card and guard use `em`. Controllers keep every live card in sync.
+- Verified: live switch on the Gmail mock grew the card from 210 to 262px with no reload (same `performance.timeOrigin`). Screenshots `ext-popup-large.png`, `ext-welcome-step3-large.png`, `ext-gmail-card-normal-text.png`, `ext-gmail-card-large.png`.
+- Tests: `onSettingsChange` fires once per change and unsubscribes; link card host attribute.
+
+Earlier note: cheapest if tokens are written in `rem`/`em` from Phase 1 (shell and shared components); retrofitting px later is the main cost. The `largeText` key is already reserved in `check-message.md`; the toggle row belongs to `privacy-settings.md` too, keep both in sync.

@@ -7,8 +7,22 @@ export type Step2Kind = "downloadable" | "downloading" | "available" | "unavaila
 /** granted = Chrome lets us read the site; withheld = user restricted site access; declined = said no to our request. */
 export type SitePermission = "granted" | "withheld" | "declined";
 
+/** family-circle.md "Protected laptop" join flow (welcome tab #family). */
+export interface FamilyFlow {
+  stage: "code" | "consent" | "joined";
+  code: string;
+  label: string;
+  familyName?: string;
+  error?: string;
+  busy?: boolean;
+}
+
 export interface WelcomeState {
   step: OnboardingStep;
+  /** "family" shows the join flow instead of the 3 steps. */
+  view?: "steps" | "family";
+  family?: FamilyFlow;
+  largeText?: boolean;
   model: ModelStatus;
   /** 0..1 when known (live from our own download, or the last saved value). */
   progress?: number;
@@ -106,8 +120,10 @@ export function step3(s: WelcomeState): string {
     return `<div class="site" data-site="${site}"><div id="site-${site}">${SITE_NAME[site]}<span>${on ? SITE_ON[site] : "Off"}</span></div>
       <button class="toggle" role="switch" aria-checked="${on}" aria-labelledby="site-${site}" data-switch="${site}"${perm === "granted" ? "" : " disabled"}></button></div>${note}`;
   };
+  const large = `<div class="site" data-setting-row="largeText"><div id="set-large">Large text<span>You can change this later in the ScamShield popup.</span></div>
+      <button class="toggle" role="switch" aria-checked="${!!s.largeText}" aria-labelledby="set-large" data-setting="largeText"></button></div>`;
   return `<h2 tabindex="-1" id="step-heading">Where should ScamShield watch?</h2>
-    <div class="sites">${row("whatsapp")}${row("gmail")}</div>
+    <div class="sites">${row("whatsapp")}${row("gmail")}${large}</div>
     <p class="hint">If WhatsApp Web or Gmail is already open, reload that tab once.</p>
     <div class="nav"><button class="btn ghost" data-act="back">Back</button><button class="btn" data-act="finish">Finish</button></div>`;
 }
@@ -119,7 +135,43 @@ function done(): string {
     <p class="tip">Pin ScamShield: click the puzzle piece in Chrome’s toolbar, then the pin next to ScamShield.</p>`;
 }
 
+const ESC = (t: string) => t.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] as string);
+
+export const FAMILY_ERROR: Record<string, string> = {
+  bad_code: "That code didn\u2019t work. Check it with your family member, or ask them for a new one.",
+  expired: "That code didn\u2019t work. Check it with your family member, or ask them for a new one.",
+  denied: "That code didn\u2019t work. Check it with your family member, or ask them for a new one.",
+  offline: "You\u2019re offline. Try again when you\u2019re back online.",
+  bad_label: "Use up to 30 letters for the laptop\u2019s name, without long numbers or an email address.",
+};
+
+export function familyHtml(f: FamilyFlow): string {
+  const err = f.error ? `<p class="perm" role="alert">${ESC(FAMILY_ERROR[f.error] ?? "Something went wrong. Please try again.")}</p>` : "";
+  if (f.stage === "joined")
+    return `<h2 tabindex="-1" id="step-heading">You\u2019re in the ${ESC(f.familyName ?? "")} circle</h2>
+      <p>This laptop is now in the ${ESC(f.familyName ?? "")} circle.</p>
+      <p class="tip">Turn alerts off or leave any time from the ScamShield popup.</p>`;
+  if (f.stage === "consent")
+    return `<h2 tabindex="-1" id="step-heading">Join ${ESC(f.familyName ?? "")}?</h2>
+      <p>When ScamShield catches a scam on this laptop, your family will see:</p>
+      <ul class="checks"><li>${TICK()}<span>The type of scam</span></li><li>${TICK()}<span>A short snippet with names and numbers hidden</span></li>
+        <li>${TICK()}<span>The time</span></li><li>${TICK()}<span>This laptop\u2019s name</span></li></ul>
+      <p>They will never see your chats, your contacts or messages that aren\u2019t scams.</p>
+      <figure class="example" aria-label="Example alert"><p class="alert-head">Ammi\u2019s laptop blocked a fake prize message at 10:42</p>
+        <p class="bub">Mubarak ho! Aap ka number BISP qurandazi mein Rs 50,000 jeet gaya hai\u2026</p></figure>
+      <label class="field">What should your family call this laptop?
+        <input id="family-label" maxlength="30" placeholder="For example, Ammi\u2019s laptop" value="${ESC(f.label)}" autocomplete="off"></label>
+      ${err}
+      <div class="nav"><button class="btn ghost" data-act="family-notnow">Not now</button><button class="btn" data-act="family-join"${f.busy ? " disabled" : ""}>Join and send alerts</button></div>`;
+  return `<h2 tabindex="-1" id="step-heading">Join a family circle</h2>
+    <p>Type the code your family member gave you.</p>
+    <label class="field">Code<input id="family-code" maxlength="8" inputmode="text" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="K7Q-4MP" value="${ESC(f.code)}"></label>
+    ${err}
+    <div class="nav"><button class="btn ghost" data-act="family-notnow">Not now</button><button class="btn" data-act="family-continue"${f.busy ? " disabled" : ""}>Continue</button></div>`;
+}
+
 export function welcomeHtml(s: WelcomeState): string {
+  if (s.view === "family" && s.family) return `<header class="top"><div class="mark">${SEAL}ScamShield</div></header><section class="card">${familyHtml(s.family)}</section>`;
   const body = s.step === 1 ? step1() : s.step === 2 ? step2(s) : s.step === 3 ? step3(s) : done();
   return `${header(s.step)}<section class="card">${body}</section>`;
 }

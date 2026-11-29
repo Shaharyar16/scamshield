@@ -1,37 +1,40 @@
-// WhatsApp Web content script (spec: docs/features/whatsapp-warning.md).
+// WhatsApp Web content script (spec: docs/features/whatsapp-warning.md, link-check.md, large-text.md).
 // Raw message text goes only to the extension's own service worker -> offscreen document. Nothing here talks
 // to a server, and no names or data-id values are stored.
 
 import { send } from "../lib/messages.ts";
-import { settingsFrom, SETTINGS_KEY, siteToggles, SITES_KEY } from "../lib/stats.ts";
 import { injectPageStyles } from "./fonts.ts";
+import { LinkWatcher } from "./linkWatcher.ts";
+import { watchSiteState } from "./siteSettings.ts";
 import { WhatsAppController } from "./whatsappController.ts";
+import { findPanel } from "./whatsappSelectors.ts";
 
 const SITE = "whatsapp" as const;
-let askBeforeCloud = false;
+
+const state = watchSiteState(SITE, (s) => {
+  const on = s.enabled;
+  if (on) injectPageStyles(document);
+  if (on) controller.start();
+  else controller.stop();
+  controller.setLarge(s.settings.largeText);
+  links.setLarge(s.settings.largeText);
+  if (on && s.settings.linkCheck) links.start();
+  else links.stop();
+});
 
 const controller = new WhatsAppController({
   doc: document,
   check: (id, text) => send({ type: "check", id: `${SITE}:${id}`, text, site: SITE }),
   explain: (id, userAsked) => send({ type: "explain", id: `${SITE}:${id}`, ...(userAsked ? { userAsked: true } : {}) }),
   feedback: (id, notScam) => send({ type: "feedback", id: `${SITE}:${id}`, notScam }),
-  askBeforeCloud: () => askBeforeCloud,
+  askBeforeCloud: () => state().settings.askBeforeCloud,
 });
 
-function setEnabled(on: boolean) {
-  if (on) {
-    injectPageStyles(document);
-    controller.start();
-  } else controller.stop();
-}
-
-void (async () => {
-  const [sync, local] = await Promise.all([chrome.storage.sync.get(SITES_KEY), chrome.storage.local.get(SETTINGS_KEY)]);
-  askBeforeCloud = settingsFrom(local[SETTINGS_KEY]).askBeforeCloud;
-  setEnabled(siteToggles(sync[SITES_KEY])[SITE]);
-})();
-
-chrome.storage.onChanged.addListener((changes, area) => {
-  if (area === "sync" && SITES_KEY in changes) setEnabled(siteToggles(changes[SITES_KEY].newValue)[SITE]);
-  if (area === "local" && SETTINGS_KEY in changes) askBeforeCloud = settingsFrom(changes[SETTINGS_KEY].newValue).askBeforeCloud;
+const links = new LinkWatcher({
+  doc: document,
+  inScope: (a) => !!findPanel(document)?.contains(a),
+  modelCheck: (domain, reasons) => send({ type: "link-model-check", domain, reasons }),
+  cloudCheck: (domain, reasons) => send({ type: "link-cloud-check", domain, reasons }),
+  cloudAllowed: () => !state().settings.askBeforeCloud && state().cloudEnabled && navigator.onLine,
+  openUrl: (href) => void window.open(href, "_blank", "noopener"),
 });

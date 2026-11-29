@@ -10,7 +10,7 @@
 // which is the only context that runs the pipeline. Names detected on-device stay in offscreen memory keyed by
 // message id; they never appear in any response, in chrome.storage, or in a content script.
 
-import type { CheckResult, SecondOpinion, Source } from "@scamshield/core";
+import type { CheckResult, FamilyAlertFields, LinkReason, LinkRisk, SecondOpinion, Source } from "@scamshield/core";
 
 export type Site = "whatsapp" | "gmail";
 export const SITES: readonly Site[] = ["whatsapp", "gmail"];
@@ -54,7 +54,65 @@ export interface CloudUsedEvent {
   type: "cloud-used";
   from: Source;
 }
-export type Request = CheckRequest | ExplainRequest | FeedbackRequest | StatusRequest | RestartRequest | CloudUsedEvent;
+/** Link check (link-check.md): only the host and the rule ids, never the path, query or message. */
+export interface LinkModelCheckRequest {
+  type: "link-model-check";
+  domain: string;
+  reasons: LinkReason[];
+}
+/** Only on the user's "Ask Gemini about this address" press. */
+export interface LinkCloudCheckRequest {
+  type: "link-cloud-check";
+  domain: string;
+  reasons: LinkReason[];
+}
+/** Remote Config snapshot (remote-config.md). */
+export interface RcGetRequest {
+  type: "rc:get";
+}
+export interface RcRefreshRequest {
+  type: "rc:refresh";
+}
+/** Offscreen -> SW after every activate: SW stores it in chrome.storage.local["remoteConfig"]. */
+export interface RcSnapshotEvent {
+  type: "rc:snapshot";
+  snapshot: RemoteSnapshot;
+}
+/** Family circle (family-circle.md): look a code up (for the consent screen), join, leave. */
+export interface FamilyLookupRequest {
+  type: "family-lookup";
+  code: string;
+}
+export interface FamilyJoinRequest {
+  type: "family-join";
+  code: string;
+  deviceLabel: string;
+}
+export interface FamilyLeaveRequest {
+  type: "family-leave";
+}
+export type Request =
+  | CheckRequest | ExplainRequest | FeedbackRequest | StatusRequest | RestartRequest | CloudUsedEvent
+  | LinkModelCheckRequest | LinkCloudCheckRequest | RcGetRequest | RcRefreshRequest | RcSnapshotEvent
+  | FamilyLookupRequest | FamilyJoinRequest | FamilyLeaveRequest;
+
+export const REMOTE_KEYS = ["escalation_threshold", "cloud_escalation_enabled", "scam_keywords_extra", "prompt_version", "community_enabled"] as const;
+export type RemoteKey = (typeof REMOTE_KEYS)[number];
+export interface RemoteValues {
+  escalationThreshold: number;
+  cloudEscalationEnabled: boolean;
+  scamKeywordsExtra: string[];
+  promptVersion: string;
+  communityEnabled: boolean;
+}
+export interface RemoteSnapshot {
+  values: RemoteValues;
+  raw: Record<RemoteKey, string>;
+  sources: Record<RemoteKey, "static" | "default" | "remote">;
+  status: "no-fetch-yet" | "fetching" | "success" | "failure" | "throttle";
+  fetchedAt: number | null;
+  activePromptVersion: string;
+}
 
 /** Standard error codes so the UI can pick the right copy. Other strings are shown as "unknown". */
 export type ErrorCode =
@@ -87,6 +145,11 @@ export interface StatusInfo {
   cloud: { auth: boolean; appCheck: boolean; error?: string };
 }
 export type StatusResponse = ({ ok: true } & StatusInfo) | Failure;
+export type LinkModelResponse = { ok: true; risk: LinkRisk; reason: string; latencyMs: number } | Failure;
+export type LinkCloudResponse = { ok: true; risk: LinkRisk; reason: string; latencyMs: number; sent: string } | Failure;
+export type RcResponse = { ok: true; snapshot: RemoteSnapshot } | Failure;
+export type FamilyLookupResponse = { ok: true; familyName: string } | Failure;
+export type FamilyJoinResponse = { ok: true; familyId: string; familyName: string } | Failure;
 
 export interface ResponseFor {
   check: CheckResponse;
@@ -95,21 +158,49 @@ export interface ResponseFor {
   status: StatusResponse;
   restart: FeedbackResponse;
   "cloud-used": FeedbackResponse;
+  "link-model-check": LinkModelResponse;
+  "link-cloud-check": LinkCloudResponse;
+  "rc:get": RcResponse;
+  "rc:refresh": RcResponse;
+  "rc:snapshot": FeedbackResponse;
+  "family-lookup": FamilyLookupResponse;
+  "family-join": FamilyJoinResponse;
+  "family-leave": FeedbackResponse;
+}
+
+/** Sent with offscreen:check when this laptop is in a family circle with alerts on. */
+export interface FamilyContext {
+  deviceLabel: string;
 }
 
 // ---------- service worker -> offscreen document ----------
 
 export type OffscreenRequest =
-  | { target: "offscreen"; type: "offscreen:check"; id: string; text: string; site: Site; settings?: CheckSettings }
+  | { target: "offscreen"; type: "offscreen:check"; id: string; text: string; site: Site; settings?: CheckSettings; family?: FamilyContext }
   | { target: "offscreen"; type: "offscreen:explain"; id: string; userAsked?: boolean; settings?: CheckSettings }
   | { target: "offscreen"; type: "offscreen:forget"; id: string }
-  | { target: "offscreen"; type: "offscreen:status" };
+  | { target: "offscreen"; type: "offscreen:status" }
+  | { target: "offscreen"; type: "offscreen:link-model"; domain: string; reasons: LinkReason[] }
+  | { target: "offscreen"; type: "offscreen:link-cloud"; domain: string; reasons: LinkReason[]; settings?: CheckSettings }
+  | { target: "offscreen"; type: "offscreen:rc"; refresh: boolean }
+  | { target: "offscreen"; type: "offscreen:family-lookup"; code: string }
+  | { target: "offscreen"; type: "offscreen:family-join"; code: string; deviceLabel: string }
+  | { target: "offscreen"; type: "offscreen:family-leave"; familyId: string }
+  | { target: "offscreen"; type: "offscreen:family-send"; familyId: string; alert: FamilyAlertFields; caughtAt: number };
 
 export interface OffscreenResponseFor {
-  "offscreen:check": CheckResponse;
+  /** `alert` (masked, built next to the raw text) is for the SW only; it is stripped before content scripts see it. */
+  "offscreen:check": CheckResponse | { ok: true; result: CheckResult; alert?: FamilyAlertFields };
   "offscreen:explain": ExplainResponse;
   "offscreen:forget": FeedbackResponse;
   "offscreen:status": ({ ok: true } & Omit<StatusInfo, "downloadProgress">) | Failure;
+  "offscreen:link-model": LinkModelResponse;
+  "offscreen:link-cloud": LinkCloudResponse;
+  "offscreen:rc": RcResponse;
+  "offscreen:family-lookup": FamilyLookupResponse;
+  "offscreen:family-join": FamilyJoinResponse;
+  "offscreen:family-leave": FeedbackResponse;
+  "offscreen:family-send": FeedbackResponse;
 }
 
 // ---------- guards ----------
@@ -135,10 +226,34 @@ export function parseRequest(m: unknown): Request | null {
       return { type: "restart" };
     case "cloud-used":
       return m.from === "rules" || m.from === "on-device" || m.from === "cloud" ? { type: "cloud-used", from: m.from } : null;
+    case "link-model-check":
+    case "link-cloud-check": {
+      const reasons = Array.isArray(m.reasons) ? m.reasons.filter((r): r is LinkReason => typeof r === "string" && (LINK_REASONS as readonly string[]).includes(r)) : [];
+      return isDomain(m.domain) ? { type: m.type, domain: m.domain.toLowerCase(), reasons: reasons.slice(0, 15) } : null;
+    }
+    case "rc:get":
+      return { type: "rc:get" };
+    case "rc:refresh":
+      return { type: "rc:refresh" };
+    case "rc:snapshot":
+      return isObj(m.snapshot) ? { type: "rc:snapshot", snapshot: m.snapshot as unknown as RemoteSnapshot } : null;
+    case "family-lookup":
+      return isStr(m.code) && m.code.length <= 12 ? { type: "family-lookup", code: m.code } : null;
+    case "family-join":
+      return isStr(m.code) && m.code.length <= 12 && isStr(m.deviceLabel) && m.deviceLabel.length <= 30
+        ? { type: "family-join", code: m.code, deviceLabel: m.deviceLabel }
+        : null;
+    case "family-leave":
+      return { type: "family-leave" };
     default:
       return null;
   }
 }
+
+const LINK_REASONS = ["shortener", "odd_tld", "ip_host", "punycode", "mixed_script", "lookalike_brand", "digit_swap", "scam_words",
+  "text_mismatch", "at_sign", "app_download", "many_subdomains", "odd_port", "no_https", "bad_url"] as const;
+/** A bare host: no scheme, path, query, "@" or spaces. */
+const isDomain = (v: unknown): v is string => typeof v === "string" && v.length > 0 && v.length <= 253 && !/[\s/?#@\\:]/.test(v);
 
 export function isOffscreenRequest(m: unknown): m is OffscreenRequest {
   return isObj(m) && m.target === "offscreen" && typeof m.type === "string" && m.type.startsWith("offscreen:");

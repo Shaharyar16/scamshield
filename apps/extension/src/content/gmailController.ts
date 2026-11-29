@@ -36,6 +36,8 @@ export class GmailController {
   private timer: ReturnType<typeof setTimeout> | null = null;
   private enabled = false;
 
+  private large = false;
+
   constructor(private deps: GmailDeps) {}
 
   start(): void {
@@ -148,7 +150,10 @@ export class GmailController {
   private show(e: Entry, view: CardView, focus?: CardAction | "report-section") {
     const body = this.body(e);
     if (!body) return;
-    if (!e.card) e.card = new WarningCard(this.deps.doc, `gmail:${e.messageId}`, (a) => void this.act(e, a), "email");
+    if (!e.card) {
+      e.card = new WarningCard(this.deps.doc, `gmail:${e.messageId}`, (a) => void this.act(e, a), "email");
+      e.card.setLarge(this.large);
+    }
     if (body.previousElementSibling !== e.card.host) body.before(e.card.host);
     e.view = { ...view, variant: "email" };
     e.card.render(e.view, focus);
@@ -201,6 +206,12 @@ export class GmailController {
     const now = cur();
     if (!now) return;
     this.show(e, { ...now, opinion: res.ok ? { status: "ready", opinion: res.opinion } : { status: "error", code: errorCode(res.error) } });
+  }
+
+  /** Large-text mode: switch every live card now, and new ones as they appear. */
+  setLarge(large: boolean): void {
+    this.large = large;
+    for (const e of this.entries.values()) e.card?.setLarge(large);
   }
 
   /** For tests. */

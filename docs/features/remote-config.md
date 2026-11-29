@@ -97,5 +97,9 @@ Record each step in Under the hood screenshots (`rc-before.png`, `rc-after-keywo
 - **Privacy (network, manual):** during a Remote Config fetch, the request body to `firebaseremoteconfig.googleapis.com` contains no text from the message being checked.
 
 ## 8. Status
-Not started.
-Notes: core `config.ts` first (core-engineer), then web + extension wiring.
+**Extension done 2026-11-29 (extension-builder); web and core still to do.**
+- Core has no `config.ts` yet, so `apps/extension/src/lib/remoteValues.ts` holds `REMOTE_DEFAULTS`, `parseRemoteValues` (spec parsing rules) and `checkOptionsFrom`; replace with core's when it lands. `RemoteSnapshot` / `REMOTE_KEYS` types are in `src/lib/messages.ts`.
+- `apps/extension/src/offscreen/remoteConfig.ts`: `isSupported()` check (IndexedDB), `rc.settings = { minimumFetchIntervalMillis: 60_000, fetchTimeoutMillis: 10_000 }`, `defaultConfig = REMOTE_DEFAULTS`, `fetchAndActivate` at start and every 5 min; every `checkMessage` in the offscreen document uses the active values (`config: () => checkOptionsFrom(...)`). Each activate is posted to the SW (`rc:snapshot`), which stores `chrome.storage.local["remoteConfig"]`; `rc:get` / `rc:refresh` messages work from extension pages. Content scripts read `values.cloudEscalationEnabled` from that key (link-check cloud button).
+- Verified in dev Chrome: the SDK runs in the offscreen document; `fetchAndActivate` status `success`, all five keys source `remote`, snapshot stored for the pages.
+- Tests: `apps/extension/test/config-family.test.ts` (defaults equal `remoteconfig.template.json`, parsing fallbacks, an extra keyword reaching stage 0 without a rebuild).
+- **Demo note:** the demo message "Sim block notice, reply 1 now" no longer works for step 1: core stage 0 now flags it by itself (`threat_block`, needsModel true). Use a phrase with no signals, e.g. "Golden ticket draw tonight, reply 1" with `scam_keywords_extra = ["golden ticket"]`.

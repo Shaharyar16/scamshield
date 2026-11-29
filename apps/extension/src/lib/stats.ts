@@ -25,8 +25,12 @@ export interface Settings {
   askBeforeCloud: boolean;
   /** Use the masked cloud path while Gemini Nano downloads (privacy-settings.md). */
   cloudWhileDownloading: boolean;
+  /** Bigger text in the popup, welcome tab and in-page cards (large-text.md). */
+  largeText: boolean;
+  /** Link check on hover / focus (link-check.md). */
+  linkCheck: boolean;
 }
-export const DEFAULT_SETTINGS: Settings = { askBeforeCloud: false, cloudWhileDownloading: true };
+export const DEFAULT_SETTINGS: Settings = { askBeforeCloud: false, cloudWhileDownloading: true, largeText: false, linkCheck: true };
 export const SETTINGS_KEY = "settings";
 export function settingsFrom(stored: unknown): Settings {
   const t = typeof stored === "object" && stored !== null ? (stored as Partial<Settings>) : {};
@@ -34,6 +38,8 @@ export function settingsFrom(stored: unknown): Settings {
   return {
     askBeforeCloud: bool(t.askBeforeCloud, DEFAULT_SETTINGS.askBeforeCloud),
     cloudWhileDownloading: bool(t.cloudWhileDownloading, DEFAULT_SETTINGS.cloudWhileDownloading),
+    largeText: bool(t.largeText, DEFAULT_SETTINGS.largeText),
+    linkCheck: bool(t.linkCheck, DEFAULT_SETTINGS.linkCheck),
   };
 }
 

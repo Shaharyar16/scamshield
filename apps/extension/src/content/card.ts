@@ -196,6 +196,12 @@ export class WarningCard {
     });
   }
 
+  /** Large-text mode (large-text.md): the shadow CSS scales from the host attribute. */
+  setLarge(large: boolean) {
+    if (large) this.host.dataset.text = "large";
+    else delete this.host.dataset.text;
+  }
+
   get state(): CardView {
     return this.view;
   }

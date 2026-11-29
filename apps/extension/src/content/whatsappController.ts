@@ -51,6 +51,8 @@ export class WhatsAppController {
   /** Resolves when the current flush and queue are idle (tests). */
   idle: Promise<void> = Promise.resolve();
 
+  private large = false;
+
   constructor(private deps: ControllerDeps) {}
 
   start(): void {
@@ -214,7 +216,10 @@ export class WhatsAppController {
 
   private show(e: Entry, view: CardView, focus?: CardAction | "report-section") {
     const el = this.current(e);
-    if (!e.card) e.card = new WarningCard(this.deps.doc, e.id, (a) => void this.act(e, a));
+    if (!e.card) {
+      e.card = new WarningCard(this.deps.doc, e.id, (a) => void this.act(e, a));
+      e.card.setLarge(this.large);
+    }
     if (el.nextElementSibling !== e.card.host) el.after(e.card.host);
     e.view = view;
     e.card.render(view, focus);
@@ -284,6 +289,12 @@ export class WhatsAppController {
     }
     this.live.textContent = "";
     setTimeout(() => this.live && (this.live.textContent = text), 50);
+  }
+
+  /** Large-text mode: switch every live card now, and new ones as they appear. */
+  setLarge(large: boolean): void {
+    this.large = large;
+    for (const e of this.entries.values()) e.card?.setLarge(large);
   }
 
   /** For tests. */

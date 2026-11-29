@@ -6,7 +6,9 @@ import "./popup.css";
 import { send, type StatusResponse } from "../lib/messages.ts";
 import { startModelDownload } from "../lib/model.ts";
 import { formatCount, plural } from "../lib/labels.ts";
-import { currentStats, dayKey, ONBOARDING_KEY, onboardingFrom, siteToggles, SETTINGS_KEY, settingsFrom, SITES_KEY, STATS_KEY, type DailyStats, type SiteToggles } from "../lib/stats.ts";
+import { currentStats, dayKey, ONBOARDING_KEY, onboardingFrom, siteToggles, SETTINGS_KEY, settingsFrom, SITES_KEY, STATS_KEY, type DailyStats, type Settings, type SiteToggles } from "../lib/stats.ts";
+import { FAMILY_KEY, familyFrom, type FamilyState } from "../lib/family.ts";
+import { applyTextSize, setSettings } from "../lib/settings.ts";
 import { WEB_CHECK_URL, WELCOME_PATH } from "../lib/urls.ts";
 import { modelFooter, popupState, splitWidths, type PopupState } from "./state.ts";
 
@@ -23,6 +25,10 @@ interface Model {
   online: boolean;
   setupDismissed: boolean;
   askBeforeCloud: boolean;
+  settings: Settings;
+  family: FamilyState | null;
+  /** "Leave family circle" asked; waiting for Leave / Stay. */
+  confirmLeave?: boolean;
   onSupportedSite: boolean;
   /** Live progress from a download started in this popup (0..1), or undefined when unknown. */
   liveProgress?: number;
@@ -37,13 +43,14 @@ let m: Model | null = null;
 async function load(): Promise<Model> {
   const [status, local, sync, onSupportedSite] = await Promise.all([
     send({ type: "status" }).catch((e: unknown): StatusResponse => ({ ok: false, error: String(e) })),
-    chrome.storage.local.get([STATS_KEY, DISMISS_KEY, SETTINGS_KEY]),
+    chrome.storage.local.get([STATS_KEY, DISMISS_KEY, SETTINGS_KEY, FAMILY_KEY]),
     chrome.storage.sync.get(SITES_KEY),
     activeTabSupported(),
   ]);
   return {
     status, stats: currentStats(local[STATS_KEY], dayKey()), sites: siteToggles(sync[SITES_KEY]), online: navigator.onLine,
     setupDismissed: local[DISMISS_KEY] === true, askBeforeCloud: settingsFrom(local[SETTINGS_KEY]).askBeforeCloud,
+    settings: settingsFrom(local[SETTINGS_KEY]), family: familyFrom(local[FAMILY_KEY]),
     onSupportedSite, downloading: false,
   };
 }
@@ -58,10 +65,12 @@ async function activeTabSupported(): Promise<boolean> {
   }
 }
 
-/** Dev builds only: ?emulate=offline|downloading|downloadable|unavailable|error|paused|empty&progress=0.62 */
+/** Dev builds only: ?emulate=offline|downloading|downloadable|unavailable|error|paused|empty|cloud-off&progress=0.62&large=1&family=linked */
 function emulate(x: Model): Model {
   if (!DEV) return x;
   const q = new URLSearchParams(location.search);
+  if (q.has("large")) x = { ...x, settings: { ...x.settings, largeText: true } };
+  if (q.get("family") === "linked") x = { ...x, family: { familyId: "demo", familyName: "Khan family", deviceLabel: "Ammi’s laptop", joinedAt: 0, alertsEnabled: true } };
   const e = q.get("emulate");
   if (!e) return x;
   const ok = x.status.ok ? x.status : { ok: true as const, model: "available" as const, cloudEnabled: true, cloud: { auth: true, appCheck: true } };
@@ -122,7 +131,24 @@ function sitesList(x: Model): string {
     return `<div class="site" data-site="${disabled ? "" : site}"><div id="site-${site}">${name}<span>${sub}</span></div>
       <button class="toggle" role="switch" aria-checked="${on}" aria-labelledby="site-${site}" data-switch="${site}"${disabled ? " disabled" : ""}></button></div>`;
   };
-  return `<div class="sites">${row("whatsapp", "WhatsApp Web", "Watching new messages")}${row("gmail", "Gmail", "Watching your inbox")}</div>`;
+  const setting = (key: "linkCheck" | "largeText", name: string, sub: string) =>
+    `<div class="site setting" data-setting-row="${key}"><div id="set-${key}">${name}<span>${sub}</span></div>
+      <button class="toggle" role="switch" aria-checked="${x.settings[key]}" aria-labelledby="set-${key}" data-setting="${key}"></button></div>`;
+  return `<div class="sites">${row("whatsapp", "WhatsApp Web", "Watching new messages")}${row("gmail", "Gmail", "Watching your inbox")}
+    ${setting("linkCheck", "Check links when I point at them", "A quick read of the address, on this laptop")}
+    ${setting("largeText", "Large text", "Bigger words here and in warnings")}
+    ${familyRow(x)}</div>`;
+}
+
+/** family-circle.md: "Family circle: Not linked / Link", "Sending alerts" (toggle), "Paused", "Leave family circle". */
+function familyRow(x: Model): string {
+  const f = x.family;
+  if (!f) return `<div class="site family-row"><div>Family circle<span>Not linked</span></div><button class="btn sm ghost" data-act="family-link">Link</button></div>`;
+  if (x.confirmLeave)
+    return `<div class="site family-row"><div>Leave ${f.familyName || "this family circle"}?<span>Your family will stop getting alerts from this laptop.</span></div>
+      <span class="acts"><button class="btn sm" data-act="family-leave-yes">Leave</button> <button class="btn sm ghost" data-act="family-leave-no">Stay</button></span></div>`;
+  return `<div class="site family-row" data-family-row><div id="fam-label">Family circle<span>${f.alertsEnabled ? "Sending alerts" : "Paused"}${f.familyName ? ` to ${f.familyName}` : ""}. <button class="link" data-act="family-leave">Leave family circle</button></span></div>
+    <button class="toggle" role="switch" aria-checked="${f.alertsEnabled}" aria-labelledby="fam-label" data-act="family-toggle"></button></div>`;
 }
 
 function footer(x: Model, left: string, right: string): string {
@@ -131,6 +157,8 @@ function footer(x: Model, left: string, right: string): string {
 }
 
 const checkLink = `<button class="link" data-act="open-web">Check a message</button>`;
+/** large-text.md: the hosted app matches the extension's text size once via ?text=. */
+const webUrl = (x: Model) => `${WEB_CHECK_URL}?text=${x.settings.largeText ? "large" : "normal"}`;
 
 function setupView(x: Model, state: PopupState): string {
   const status = x.status.ok ? x.status : null;
@@ -156,6 +184,7 @@ function setupView(x: Model, state: PopupState): string {
 function render() {
   if (!m) return;
   const x = m;
+  applyTextSize(document, x.settings.largeText);
   const state = popupState(x);
   root.dataset.state = state;
   if (state === "setup-downloadable" || state === "setup-downloading") {
@@ -192,6 +221,12 @@ function render() {
 
 root.addEventListener("click", async (e) => {
   const t = e.target as HTMLElement;
+  const setting = (t.closest<HTMLElement>("[data-setting]") ?? t.closest<HTMLElement>("[data-setting-row]"))?.dataset;
+  const key = (setting?.setting ?? setting?.settingRow) as "linkCheck" | "largeText" | undefined;
+  if (key && m) {
+    await setSettings({ [key]: !m.settings[key] });
+    return; // storage.onChanged re-renders
+  }
   const sw = t.closest<HTMLElement>("[data-switch]") ?? (t.closest<HTMLElement>(".site[data-site]:not([data-site=''])")?.querySelector<HTMLElement>("[data-switch]") ?? null);
   if (sw && !(sw as HTMLButtonElement).disabled && m) {
     const site = sw.dataset.switch as keyof SiteToggles;
@@ -201,7 +236,18 @@ root.addEventListener("click", async (e) => {
   }
   const act = t.closest<HTMLElement>("[data-act]")?.dataset.act;
   if (!act || !m) return;
-  if (act === "open-web") void chrome.tabs.create({ url: WEB_CHECK_URL });
+  if (act === "open-web") void chrome.tabs.create({ url: webUrl(m) });
+  if (act === "family-link") void chrome.tabs.create({ url: chrome.runtime.getURL(`${WELCOME_PATH}#family`) });
+  if (act === "family-toggle" && m.family) await chrome.storage.local.set({ [FAMILY_KEY]: { ...m.family, alertsEnabled: !m.family.alertsEnabled } });
+  if (act === "family-leave" || act === "family-leave-no") {
+    m = { ...m, confirmLeave: act === "family-leave" };
+    render();
+  }
+  if (act === "family-leave-yes") {
+    await send({ type: "family-leave" }).catch(() => undefined);
+    m = { ...m, confirmLeave: false };
+    await refresh();
+  }
   if (act === "continue") {
     await chrome.storage.local.set({ [DISMISS_KEY]: true });
     // Setup isn't finished: reopen the welcome tab at the saved step.
@@ -229,12 +275,12 @@ root.addEventListener("click", async (e) => {
 });
 
 async function refresh() {
-  m = emulate({ ...(await load()), liveProgress: m?.liveProgress, downloading: m?.downloading ?? false });
+  m = emulate({ ...(await load()), liveProgress: m?.liveProgress, downloading: m?.downloading ?? false, confirmLeave: m?.confirmLeave });
   render();
 }
 
 chrome.storage.onChanged.addListener((changes) => {
-  if (STATS_KEY in changes || SITES_KEY in changes || DISMISS_KEY in changes || SETTINGS_KEY in changes) void refresh();
+  if (STATS_KEY in changes || SITES_KEY in changes || DISMISS_KEY in changes || SETTINGS_KEY in changes || FAMILY_KEY in changes) void refresh();
 });
 addEventListener("online", () => void refresh());
 addEventListener("offline", () => void refresh());

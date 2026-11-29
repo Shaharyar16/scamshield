@@ -99,6 +99,7 @@ body.no-controls #mock-controls{display:none}
   <button data-add="u04">u04 suspicious</button>
   <button data-add="n02">n02 safe</button>
   <button data-add="n04">n04 safe</button>
+  <button data-add="links">links</button>
   <button data-out="1">outgoing</button>
   <button data-rerender="1">re-render rows</button>
   <button data-switch="1">switch chat</button>
@@ -113,6 +114,8 @@ body.no-controls #mock-controls{display:none}
     u04: "I have sent you Rs 25,000 for the phone, check the screenshot. Please hand over the phone to my driver now, I am in a meeting.",
     n02: "Khana kha liya?",
     n04: "Sir, the quiz has been moved to Thursday. Please bring your calculators and the lab manual.",
+    // Link check (invented lookalike domains + one ordinary link).
+    links: "Links from the group: wallet-verify-pk.top/update and https://g00gle.com/forms and https://www.google.com/maps",
   };
   const list = () => document.querySelector('#main [role="application"]');
   const scroller = () => document.getElementById("scroller");

@@ -1,35 +1,38 @@
-// Gmail content script (spec: docs/features/gmail.md). Reads only opened emails; the text goes only to the
-// extension's own service worker -> offscreen document. Nothing from Gmail is stored.
+// Gmail content script (spec: docs/features/gmail.md; link check and large text as on WhatsApp). Reads only
+// opened emails; the text goes only to the extension's own service worker -> offscreen document.
 
 import { send } from "../lib/messages.ts";
-import { settingsFrom, SETTINGS_KEY, siteToggles, SITES_KEY } from "../lib/stats.ts";
 import { injectPageStyles } from "./fonts.ts";
 import { GmailController } from "./gmailController.ts";
+import { SEL } from "./gmailSelectors.ts";
+import { LinkWatcher } from "./linkWatcher.ts";
+import { watchSiteState } from "./siteSettings.ts";
 
-let askBeforeCloud = false;
+const state = watchSiteState("gmail", (s) => {
+  if (s.enabled) {
+    injectPageStyles(document);
+    controller.start();
+  } else controller.stop();
+  controller.setLarge(s.settings.largeText);
+  links.setLarge(s.settings.largeText);
+  if (s.enabled && s.settings.linkCheck) links.start();
+  else links.stop();
+});
 
 const controller = new GmailController({
   doc: document,
   check: (id, text) => send({ type: "check", id, text, site: "gmail" }),
   explain: (id, userAsked) => send({ type: "explain", id, ...(userAsked ? { userAsked: true } : {}) }),
   feedback: (id, notScam) => send({ type: "feedback", id, notScam }),
-  askBeforeCloud: () => askBeforeCloud,
+  askBeforeCloud: () => state().settings.askBeforeCloud,
 });
 
-function setEnabled(on: boolean) {
-  if (on) {
-    injectPageStyles(document);
-    controller.start();
-  } else controller.stop();
-}
-
-void (async () => {
-  const [sync, local] = await Promise.all([chrome.storage.sync.get(SITES_KEY), chrome.storage.local.get(SETTINGS_KEY)]);
-  askBeforeCloud = settingsFrom(local[SETTINGS_KEY]).askBeforeCloud;
-  setEnabled(siteToggles(sync[SITES_KEY]).gmail);
-})();
-
-chrome.storage.onChanged.addListener((changes, area) => {
-  if (area === "sync" && SITES_KEY in changes) setEnabled(siteToggles(changes[SITES_KEY].newValue).gmail);
-  if (area === "local" && SETTINGS_KEY in changes) askBeforeCloud = settingsFrom(changes[SETTINGS_KEY].newValue).askBeforeCloud;
+const links = new LinkWatcher({
+  doc: document,
+  // Links inside opened emails only (not Gmail's own UI).
+  inScope: (a) => !!a.closest(`${SEL.main} ${SEL.message}`),
+  modelCheck: (domain, reasons) => send({ type: "link-model-check", domain, reasons }),
+  cloudCheck: (domain, reasons) => send({ type: "link-cloud-check", domain, reasons }),
+  cloudAllowed: () => !state().settings.askBeforeCloud && state().cloudEnabled && navigator.onLine,
+  openUrl: (href) => void window.open(href, "_blank", "noopener"),
 });
