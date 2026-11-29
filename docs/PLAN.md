@@ -92,3 +92,10 @@ After every task: `pnpm typecheck && pnpm test && pnpm build`, screenshots to `d
 - [x] 8a Measure baseline (20-message real-Nano sample; p50/p90, accuracy)
 - [x] 8b Try: warm session/model, short first-pass prompt + small schema (verdict/category/confidence) with a second pass for flags/advice, streaming into the UI, initialPrompts/prompt caching if supported, smarter stage-0 skipping — keep only changes with no accuracy loss and no safe→scam
 - [ ] 8c Full 120 real-Nano eval once at the end (done: verdict on screen p50 6.1 s / p90 8.3 s, was 13.3 / 25.5; 0 safe→scam; docs/eval/phase8-speed.md); deploy + extension release v1.0.6
+
+## Phase 9 — "Made for the people who get these scams" (after v1.0.7 is released and the web deployed). FEATURE FREEZE Mon 2026-11-30 16:00 PKT; stop wherever the freeze lands. QA (Sonnet) after each item, fix P0/P1; update README, SUBMISSION, /judges, screenshots after each.
+- [ ] 9.1 Urdu language mode (web, extension card + popup, Android): English/اردو switch, RTL (dir="rtl", lang="ur"), bundled Urdu font (Noto Nastaliq Urdu / Noto Naskh Arabic), all UI strings + fixed verdict/advice texts translated, English default, prompts/outputs unchanged; one strings file per surface; docs/URDU_REVIEW.md; Needs human: review Urdu strings
+- [ ] 9.2 Read this to me: on every verdict (Web Speech API on web/extension, TextToSpeech on Android), English + Urdu; stamp, next step, warning signs; honest when no Urdu voice
+- [ ] 9.3 Ask family before you pay: scam/check-first verdicts share a short masked summary (share intent / navigator.share / wa.me) + existing masked family alert if linked; never the raw message
+- [ ] 9.4 Scam-wave alerts: Remote Config–driven banner (web, extension popup, Android) computed from masked community reports; FCM only if it fits the free tier cleanly, else in-app; documented
+- [ ] 9.5 PWA: manifest, icons, service worker, offline check flow; with Nano fully offline, shown honestly
