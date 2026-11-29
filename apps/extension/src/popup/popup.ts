@@ -154,15 +154,16 @@ function sitesList(x: Model): string {
 }
 
 /**
- * QA2-P1-04: "Ask me before using the cloud". Automatic (default) = ask whenever Gemini Nano isn't ready on this
- * laptop; Always = also before "Why is this a scam?" and before any background second opinion; Never = don't ask.
+ * "Ask me before using the cloud" (QA2-P1-04, QA4-P2-07). On by default (stored null or true): the card shows the
+ * exact masked copy and "Send the masked copy" before anything leaves this laptop, as the web app does. Never =
+ * send without asking (the card then says so next to the button).
  */
 function askRow(x: Model): string {
-  const v = x.settings.askBeforeCloud === null ? "auto" : x.settings.askBeforeCloud ? "always" : "never";
+  const v = x.settings.askBeforeCloud === false ? "never" : "always";
   const opt = (value: string, label: string) => `<option value="${value}"${v === value ? " selected" : ""}>${label}</option>`;
-  const sub = v === "auto" ? "Asks when Gemini Nano isn’t ready on this laptop" : v === "always" ? "You see the masked text before anything is sent" : "Masked text is sent without asking";
+  const sub = v === "always" ? "You see the masked text before anything is sent" : "Masked text is sent without asking";
   return `<div class="site setting ask-row"><label for="ask-cloud">Ask me before using the cloud<span>${sub}</span></label>
-    <select id="ask-cloud" data-ask-cloud>${opt("auto", "Automatic")}${opt("always", "Always ask")}${opt("never", "Never ask")}</select></div>`;
+    <select id="ask-cloud" data-ask-cloud>${opt("always", "Always ask")}${opt("never", "Never ask")}</select></div>`;
 }
 
 /** family-circle.md: "Family circle: Not linked / Link", "Sending alerts" (toggle), "Paused", "Leave family circle". */
@@ -248,7 +249,7 @@ function render() {
 root.addEventListener("change", (e) => {
   const sel = (e.target as HTMLElement).closest<HTMLSelectElement>("select[data-ask-cloud]");
   if (!sel) return;
-  const askBeforeCloud = sel.value === "always" ? true : sel.value === "never" ? false : null;
+  const askBeforeCloud = sel.value === "never" ? false : null; // null = the default (ask)
   void setSettings({ askBeforeCloud }); // storage.onChanged re-renders
 });
 

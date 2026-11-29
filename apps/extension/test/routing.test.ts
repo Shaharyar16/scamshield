@@ -192,9 +192,10 @@ describe("offscreen handler", () => {
       runOnDevice: async () => ({ text: JSON.stringify({ verdict: "suspicious", confidence: 0.4, category: "fake_prize", redFlags: [], advice: "Check first.", names: [], language: "en" }) }),
     };
     const h = createOffscreenHandler({ adapters, modelStatus: async () => "available", cloudStatus: async () => ({ auth: true, appCheck: true }), onCloudUsed: (f) => used.push(f) });
-    const res = await h.handle({ target: "offscreen", type: "offscreen:check", id: "m", text: SCAM, site: "whatsapp" });
+    // Only with "Never ask": by default the cloud waits for "Send the masked copy" (QA4-P2-07).
+    const res = await h.handle({ target: "offscreen", type: "offscreen:check", id: "m", text: SCAM, site: "whatsapp", settings: { askBeforeCloud: false } });
     expect(res.ok && res.result.source).toBe("on-device");
-    const ex = await h.handle({ target: "offscreen", type: "offscreen:explain", id: "m" });
+    const ex = await h.handle({ target: "offscreen", type: "offscreen:explain", id: "m", settings: { askBeforeCloud: false } });
     expect(ex.ok).toBe(true);
     expect(seen).toHaveLength(1); // the background opinion was reused
     expect(used).toEqual(["on-device"]);

@@ -4,7 +4,7 @@
 import { LANGUAGE_LABEL, SITE_LABEL, splitMasked, type CheckResult, type SecondOpinion } from "@scamshield/core";
 import type { ErrorCode, ReportPreview } from "../lib/messages.ts";
 import { CLOUD_BUILD, CLOUD_OFF_COPY } from "../lib/build.ts";
-import { CATEGORY_LABEL } from "../lib/labels.ts";
+import { CATEGORY_LABEL, verdictTitle } from "../lib/labels.ts";
 import { CARD_CSS } from "./cardStyles.ts";
 
 export type OpinionState =
@@ -114,12 +114,12 @@ interface Copy {
 const COPY: Record<CardVariant, Copy> = {
   chat: {
     checking: "ScamShield is checking this message\u2026",
-    title: (r) => CATEGORY_LABEL[r.category === "none" ? "other" : r.category],
+    title: (r) => verdictTitle(r),
     body: (r, off, n = 1) => `${cardLine(r)}${r.verdict === "scam" && off ? (n > 1 ? " We\u2019ve turned off the links." : " We\u2019ve turned off the link.") : ""}`,
     reportRows: ["Report the number to PTA."],
     notScam: (restored) => `You marked this as safe.${restored ? " Links are back on." : ""}`,
     loading: "Asking Gemini in the cloud for more detail. Names and numbers are masked first.",
-    ask: { line: "Names and numbers are masked first.", yes: "Ask Gemini for more detail" },
+    ask: { line: "Names and numbers are masked first.", yes: "Send the masked copy", no: "Not now" },
     paused: "",
     region: (label) => `ScamShield warning: ${label}`,
   },
@@ -134,7 +134,7 @@ const COPY: Record<CardVariant, Copy> = {
     reportRows: ["Report it as phishing in Gmail: open the three-dot menu next to Reply, then choose Report phishing."],
     notScam: () => "Thanks. We won\u2019t warn you about this email again.",
     loading: "Asking Gemini for a second opinion, with names and numbers masked\u2026",
-    ask: { line: "Get a second opinion from Gemini with names and numbers masked?", yes: "Get a second opinion", no: "No thanks" },
+    ask: { line: "Names and numbers are masked first.", yes: "Send the masked copy", no: "Not now" },
     paused: "Second opinions are paused right now. Your laptop\u2019s verdict still stands.",
     region: () => "ScamShield warning",
   },
@@ -145,13 +145,17 @@ const COPY: Record<CardVariant, Copy> = {
  * this laptop before the user has seen it (QA1-P0-01).
  */
 function askBlock(c: Copy, preview?: string): string {
-  const yes = `<button class="btn ghost" data-action="ask">Check with Gemini in the cloud (masked)</button>`;
-  const no = c.ask.no ? `<button class="btn ghost" data-action="less">${c.ask.no}</button>` : "";
+  // QA4-P2-07: the same question the web app asks, inline. Nothing leaves this laptop until "Send the masked copy".
+  const yes = `<button class="btn" data-action="ask">Send the masked copy</button>`;
+  const no = `<button class="btn ghost" data-action="less">${c.ask.no ?? "Not now"}</button>`;
   const box = preview
-    ? `<p class="note">${CLOUD_SMALL}This is exactly what Gemini will see:</p><div class="sent ask-preview">${maskedChips(preview)}</div>`
-    : `<p class="note">${c.ask.line}</p>`;
-  return `<div class="opinion">${box}<div class="acts" style="margin-top:0">${yes}${no}</div></div>`;
+    ? `<p class="note" id="ss-ask-q">${CLOUD_SMALL}Send a masked copy to Gemini in the cloud for a second opinion? This is exactly what it will see:</p><div class="sent ask-preview" aria-describedby="ss-ask-q">${maskedChips(preview)}</div>`
+    : `<p class="note" id="ss-ask-q">${CLOUD_SMALL}Send a masked copy to Gemini in the cloud for a second opinion? ${c.ask.line}</p>`;
+  return `<div class="opinion ask" role="group" aria-labelledby="ss-ask-q">${box}<div class="acts" style="margin-top:0">${yes}${no}</div></div>`;
 }
+
+/** Asking is off: say once, next to the button, that it sends a masked copy to the cloud (QA4-P2-07). */
+const CLOUD_HINT = "Gets a second opinion from Gemini in the cloud. Names and numbers are masked first.";
 
 const esc = (s: string) =>
   s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] as string);
@@ -309,6 +313,8 @@ export function cardMarkup(view: CardView): string {
     ? `<div class="advice"><h4${flags ? "" : ' id="ss-more-h" tabindex="-1"'}>What the check on this laptop said</h4><p class="note">${esc(r.advice)}</p></div>`
     : "";
   const report = view.reportable !== false ? (view.report ?? { status: "closed" }) : ({ status: "closed" } as const);
+  // Only when the button itself would call the cloud (asking is off, nothing fetched yet).
+  const hint = !pending && !view.expanded && view.cloudEnabled && !view.askBeforeCloud && view.opinion.status === "idle";
   const reporting = report.status !== "closed";
   // While Gemini Nano is still checking: only the rules' red flags, no cloud, no report yet.
   const opinion = pending ? "" : `<div id="ss-opinion" tabindex="-1" aria-live="polite">${opinionBlock(view, c)}</div>`;
@@ -326,10 +332,11 @@ export function cardMarkup(view: CardView): string {
       <p>${esc(text)}</p>
       ${view.timedOut ? `<p class="note busy">Gemini Nano is busy on this laptop, so this is a quick check only.</p>` : ""}
       <div class="acts">
-        <button class="btn" data-action="explain" aria-expanded="${view.expanded && !reporting}" aria-controls="ss-more">${why}</button>
+        <button class="btn" data-action="explain" aria-expanded="${view.expanded && !reporting}" aria-controls="ss-more"${hint ? ' aria-describedby="ss-cloud-hint"' : ""}>${why}</button>
         ${reportBtn}
         ${pending ? "" : `<button class="btn ghost" data-action="not-scam">${notScam}</button>`}
       </div>
+      ${hint ? `<p class="note hint" id="ss-cloud-hint">${CLOUD_SMALL}${CLOUD_HINT}</p>` : ""}
       ${more}${reportPanel(report)}
       <div class="meta"><span>ScamShield</span><span class="tags">${pending ? PENDING_TAG : sourceTag(r.source)}${secondTag}</span></div>
     </div>

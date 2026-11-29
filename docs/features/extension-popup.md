@@ -103,3 +103,4 @@ Notes: Gmail toggle enabled now that the Gmail script ships (2026-11-29); "Open 
   - The bar has three parts: green for Gemini Nano, grey for quick checks, blue for the cloud.
   - The line "Gemini Nano was busy for N messages, so they got a quick check only." appears after timeouts or errors (`stats.busy` + `stats.errors`).
   - A late Nano answer moves its message from quick check to on-device (`lateUpgrade`).
+- **QA round 4 (P2-07):** "Ask me before using the cloud" offers "Always ask" (the default) or "Never ask". The old "Automatic" choice asked only when Gemini Nano was missing, so it let "Why is this a scam?" send without asking.

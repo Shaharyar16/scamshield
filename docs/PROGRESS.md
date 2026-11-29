@@ -25,6 +25,7 @@ Newest entries at the bottom. One line per finished task: `YYYY-MM-DD HH:MM — 
 
 ## Decisions
 (Record every decision made without the human: what, why, alternatives.)
+- 2026-11-29 09:40 — Extension cloud consent (QA4-P2-07): "ask before sending to the cloud" is now Always ask (default) / Never ask. The old "Automatic" mode asked only when Nano was missing, so "Why is this a scam?" could send a masked copy without a tap. Always ask also stops automatic low-confidence escalation unless the user picks Never ask. Matches the web app's ask-first flow and the privacy story; costs one extra tap.
 - 2026-11-29 08:35 — QA3: on-device budget 90 s everywhere (core default + extension), measured scam verdicts take 16-61 s on this CPU laptop; the quick card already protects the user meanwhile. Late Nano answers still upgrade the card; never auto-escalate to cloud. Calibration may only upgrade suspicious→scam on hard evidence + scam link (rule_floor), never touch safe. Headline is always the hand-written step for the category, not model text.
 - 2026-11-29 — **Starter review fixes (Phase 0):**
   - Upgraded all deps to latest that work together: firebase 13.4.0 (@firebase/ai 3.1.0), TypeScript 7.0.2, Vite 8.4, Vitest 5.1, React 19.3, react-router 8.5, @crxjs/vite-plugin 3.0 (supports Vite 8), @types/chrome 0.3.9. `packageManager` → pnpm@11.28.3, engines node ≥22 (needed for `--experimental-strip-types` runner).

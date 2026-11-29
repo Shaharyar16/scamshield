@@ -80,8 +80,9 @@ describe("email card copy", () => {
     expect(cardMarkup({ kind: "not-scam", variant: "email", linksRestored: true, result: result("scam") })).toContain("Thanks. We won’t warn you about this email again.");
     expect(cardMarkup(view(result("scam"), { expanded: true, cloudEnabled: false }))).toContain("Second opinions are paused right now.");
     const ask = cardMarkup(view(result("scam"), { expanded: true, askBeforeCloud: true }));
-    expect(ask).toContain("Get a second opinion from Gemini with names and numbers masked?");
-    expect(ask).toContain("No thanks");
+    expect(ask).toContain("Send a masked copy to Gemini in the cloud for a second opinion?");
+    expect(ask).toContain("Send the masked copy");
+    expect(ask).toContain("Not now");
     expect(cardMarkup({ kind: "checking", variant: "email" })).toContain("ScamShield is checking this email on your laptop");
   });
 });

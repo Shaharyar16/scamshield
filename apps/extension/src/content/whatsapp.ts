@@ -30,7 +30,7 @@ const controller = new WhatsAppController({
   checkLate: (id) => send({ type: "check-late", id: `${SITE}:${id}` }),
   explain: (id, userAsked) => send({ type: "explain", id: `${SITE}:${id}`, ...(userAsked ? { userAsked: true } : {}) }),
   feedback: (id, notScam) => send({ type: "feedback", id: `${SITE}:${id}`, notScam }),
-  askBeforeCloud: () => state().settings.askBeforeCloud === true,
+  askBeforeCloud: () => state().settings.askBeforeCloud !== false, // asks first unless "Never ask" (QA4-P2-07)
   // report-flow.md: masked preview / hide a word / share, all built in the offscreen document.
   reportable: () => state().communityEnabled && !PRACTICE,
   extraKeywords: () => state().extraKeywords,

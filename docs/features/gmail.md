@@ -109,3 +109,4 @@ Messages: the existing contract in `apps/extension/src/lib/messages.ts` (same as
 - **Needs human:** verify every selector in `gmailSelectors.ts` on a real signed-in Gmail (message containers, sender span, subject h2, account link, body finder on real HTML and plain-text emails, card placement), with a test inbox receiving s03, u03 and n07 text.
 Notes: selectors are unverified until tested on live Gmail; build after the WhatsApp card so the card component and message contract are shared.
 - **QA round 3:** same late-upgrade and high-risk link rules as WhatsApp (`check-late`, `src/content/verdictLinks.ts`; tested in `test/gmail.test.ts` and `test/qa3.test.ts`).
+- **QA round 4:** same ask-first confirm, cloud hint and low-risk link rules as WhatsApp (`test/qa4.test.ts`, `test/gmail.test.ts`).

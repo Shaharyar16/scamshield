@@ -8,7 +8,7 @@ import { isReportAction, runReportAction, type ReportDeps } from "./reportFlow.t
 import { accountEmail, findBody, linksInBody, openedEmails, SEL } from "./gmailSelectors.ts";
 import { clearUnderline, underline } from "./highlights.ts";
 import { disableLinks, restoreLinks } from "./links.ts";
-import { highRiskLinks, withQuickFlags } from "./verdictLinks.ts";
+import { linksToDisable, withoutLowRiskLinkFlags, withQuickFlags } from "./verdictLinks.ts";
 import { PendingLinkGuard, quickScam } from "./quickLook.ts";
 
 export interface GmailDeps extends Partial<ReportDeps> {
@@ -133,7 +133,7 @@ export class GmailController {
       // Re-attach after Gmail re-rendered the message (no second check).
       if (e.card && m.body.previousElementSibling !== e.card.host) {
         if (e.view?.kind === "verdict") {
-          if (e.linksOff) disableLinks(m.body, linksInBody(m.body), { moveHref: true });
+          if (e.linksOff && e.result) disableLinks(m.body, linksToDisable(e.result.verdict, linksInBody(m.body)), { moveHref: true });
           this.underline(e, m.body);
         }
         m.body.before(e.card.host);
@@ -157,9 +157,9 @@ export class GmailController {
     const q = quickScam(e.text, this.deps.extraKeywords?.() ?? []);
     const body = this.body(e);
     if (!q || !body) return;
-    e.quick = q;
-    e.result = q;
-    e.linksOff = disableLinks(body, linksInBody(body), { moveHref: true }) > 0;
+    e.quick = withoutLowRiskLinkFlags(q);
+    e.result = e.quick;
+    e.linksOff = disableLinks(body, linksToDisable("scam", linksInBody(body)), { moveHref: true }) > 0;
     this.underline(e, body);
     this.show(e, this.verdictView(e, { expanded: false, opinion: { status: "idle" } }));
   }
@@ -221,7 +221,7 @@ export class GmailController {
       this.removeCard(e);
       return;
     }
-    e.result = withQuickFlags(res.result, e.quick);
+    e.result = withoutLowRiskLinkFlags(withQuickFlags(res.result, e.quick));
     e.askFirst = res.askFirst;
     e.cloudPreview = res.cloudPreview;
     e.timedOut = timedOut && !late;
@@ -237,12 +237,12 @@ export class GmailController {
   /** As in WhatsApp: high-risk links stay off whatever the verdict (QA3-P1-01). */
   private settleLinks(e: Entry, body: HTMLElement, r: CheckResult) {
     if (r.verdict === "scam") {
-      if (!e.linksOff) e.linksOff = disableLinks(body, linksInBody(body), { moveHref: true }) > 0;
+      if (!e.linksOff) e.linksOff = disableLinks(body, linksToDisable("scam", linksInBody(body)), { moveHref: true }) > 0;
       return;
     }
     if (!e.linksOff) return;
     restoreLinks(body);
-    e.linksOff = disableLinks(body, highRiskLinks(linksInBody(body)), { moveHref: true }) > 0;
+    e.linksOff = disableLinks(body, linksToDisable(r.verdict, linksInBody(body)), { moveHref: true }) > 0;
   }
 
   private removeCard(e: Entry) {
@@ -297,7 +297,7 @@ export class GmailController {
       return;
     }
     if (action === "undo") {
-      if (e.linksOff) disableLinks(body, linksInBody(body), { moveHref: true });
+      if (e.linksOff && e.result) disableLinks(body, linksToDisable(e.result.verdict, linksInBody(body)), { moveHref: true });
       this.underline(e, body);
       this.show(e, this.verdictView(e, { expanded: false, opinion: { status: "idle" } }), "explain");
       await this.deps.feedback(`gmail:${e.messageId}`, false).catch(() => undefined);

@@ -235,9 +235,10 @@ export function createOffscreenHandler(deps: OffscreenDeps) {
   async function route(req: OffscreenRequest): Promise<OffscreenResponseFor[OffscreenRequest["type"]]> {
     switch (req.type) {
       case "offscreen:check": {
-        // Automatic ask-first (default): without Gemini Nano only the local name finder masks names, and it can
-        // miss some, so nothing goes to the cloud until the user has seen the masked text and tapped (QA1-P0-01).
-        let askFirst = req.settings?.askBeforeCloud ?? !(await deps.adapters.isOnDeviceAvailable());
+        // Ask first by default (QA1-P0-01, QA4-P2-07, same as the web app): nothing goes to the cloud, not even a
+        // background second opinion, until the user has seen the masked text and tapped "Send the masked copy".
+        // Only "Never ask" (askBeforeCloud === false) skips the question.
+        let askFirst = req.settings?.askBeforeCloud !== false;
         const askFirstBefore = askFirst;
         const o = opts(req.settings, askFirst ? { askBeforeCloud: true } : {});
         const budget = deps.onDeviceTimeoutMs ?? ON_DEVICE_TIMEOUT_MS;

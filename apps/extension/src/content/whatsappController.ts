@@ -8,7 +8,7 @@ import { isReportAction, runReportAction, type ReportDeps } from "./reportFlow.t
 import { clearUnderline, underline } from "./highlights.ts";
 import { disableLinks, restoreLinks } from "./links.ts";
 import { PendingLinkGuard, quickScam } from "./quickLook.ts";
-import { highRiskLinks, withQuickFlags } from "./verdictLinks.ts";
+import { linksToDisable, withoutLowRiskLinkFlags, withQuickFlags } from "./verdictLinks.ts";
 import { dataIdOf, findPanel, isIncoming, linksIn, messageElements, messageId, messageText, textElement } from "./whatsappSelectors.ts";
 
 export interface ControllerDeps extends Partial<ReportDeps> {
@@ -192,7 +192,7 @@ export class WhatsAppController {
       entry.el = el;
       if (!entry.card || el.nextElementSibling === entry.card.host) continue;
       if (entry.view?.kind === "verdict") {
-        if (entry.linksOff) disableLinks(el, linksIn(el));
+        if (entry.linksOff && entry.result) disableLinks(el, linksToDisable(entry.result.verdict, linksIn(el)));
         this.underline(entry);
       }
       el.after(entry.card.host);
@@ -212,10 +212,10 @@ export class WhatsAppController {
   private quickLook(e: Entry) {
     const q = quickScam(e.text, this.deps.extraKeywords?.() ?? []);
     if (!q) return;
-    e.quick = q;
-    e.result = q;
+    e.quick = withoutLowRiskLinkFlags(q);
+    e.result = e.quick;
     const el = this.current(e);
-    const n = disableLinks(el, linksIn(el));
+    const n = disableLinks(el, linksToDisable("scam", linksIn(el)));
     e.linksOff = n > 0;
     e.linkCount = n;
     this.underline(e);
@@ -299,7 +299,7 @@ export class WhatsAppController {
       this.removeCard(e);
       return;
     }
-    e.result = withQuickFlags(res.result, e.quick);
+    e.result = withoutLowRiskLinkFlags(withQuickFlags(res.result, e.quick));
     e.askFirst = res.askFirst;
     e.cloudPreview = res.cloudPreview;
     e.timedOut = timedOut && !late;
@@ -319,7 +319,7 @@ export class WhatsAppController {
   private settleLinks(e: Entry, el: HTMLElement, r: CheckResult) {
     if (r.verdict === "scam") {
       if (!e.linksOff) {
-        const n = disableLinks(el, linksIn(el));
+        const n = disableLinks(el, linksToDisable("scam", linksIn(el)));
         e.linksOff = n > 0;
         e.linkCount = n;
       }
@@ -327,7 +327,7 @@ export class WhatsAppController {
     }
     if (!e.linksOff) return;
     restoreLinks(el);
-    const n = disableLinks(el, highRiskLinks(linksIn(el)));
+    const n = disableLinks(el, linksToDisable(r.verdict, linksIn(el)));
     e.linksOff = n > 0;
     e.linkCount = n;
   }
@@ -386,7 +386,7 @@ export class WhatsAppController {
     }
     if (action === "undo") {
       const el = this.current(e);
-      if (e.linksOff) disableLinks(el, linksIn(el));
+      if (e.linksOff && e.result) disableLinks(el, linksToDisable(e.result.verdict, linksIn(el)));
       this.underline(e);
       this.show(e, this.verdictView(e, { expanded: false, opinion: { status: "idle" } }), "explain");
       await this.deps.feedback(e.id, false).catch(() => undefined);

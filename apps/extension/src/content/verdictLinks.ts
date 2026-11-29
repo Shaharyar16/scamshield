@@ -18,6 +18,42 @@ export function highRiskLinks(links: HTMLAnchorElement[]): HTMLAnchorElement[] {
   return links.filter(isHighRiskLink);
 }
 
+function riskOf(href: string, text?: string): "low" | "check" | "high" | null {
+  if (!href) return null;
+  try {
+    return analyzeLink(href, text && text !== href ? text : undefined).risk;
+  } catch {
+    return null;
+  }
+}
+
+/** The link rules rate this link low risk (QA4-P1-03): it stays clickable and is never underlined. */
+export function isLowRiskLink(a: HTMLAnchorElement): boolean {
+  return riskOf(a.getAttribute("href") ?? a.getAttribute("data-scamshield-href") ?? "", a.textContent?.trim()) === "low";
+}
+
+/** The links a scam verdict turns off: every link except the ones the link rules rate low risk. */
+export function riskyLinks(links: HTMLAnchorElement[]): HTMLAnchorElement[] {
+  return links.filter((a) => !isLowRiskLink(a));
+}
+
+/** The links to keep off for a verdict: scam = all but low risk; otherwise only high risk (QA3-P1-01). */
+export function linksToDisable(verdict: CheckResult["verdict"], links: HTMLAnchorElement[]): HTMLAnchorElement[] {
+  return verdict === "scam" ? riskyLinks(links) : highRiskLinks(links);
+}
+
+const LINKISH = /^(?:https?:\/\/)?[a-z0-9-]+(?:\.[a-z0-9-]+)+(?:[/?#]\S*)?$/i;
+
+/** Drops red flags whose quote is just a web address the link rules rate low risk (no underline, no number). */
+export function withoutLowRiskLinkFlags(r: CheckResult): CheckResult {
+  const keep = r.redFlags.filter((f) => {
+    const q = f.quote.trim().replace(/[.,;:!?)]+$/, "");
+    if (!LINKISH.test(q)) return true;
+    return riskOf(/^https?:/i.test(q) ? q : `http://${q}`) !== "low";
+  });
+  return keep.length === r.redFlags.length ? r : { ...r, redFlags: keep };
+}
+
 /**
  * When the final verdict is "suspicious" after a quick "scam" look, the stage-0 red flags stay underlined and
  * numbered (added after the model's own, skipping any that overlap them).

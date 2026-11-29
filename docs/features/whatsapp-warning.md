@@ -124,3 +124,10 @@ Storage (keys from `apps/extension/src/lib/stats.ts`):
   - If Nano answers after the timeout, the answer is kept for up to 2 more minutes. The card shows "Quick check, still checking on this laptop" meanwhile, then upgrades to the on-device verdict through the new `check-late` message. Nothing goes to the cloud on its own.
   - A link that the link rules rate high risk is never turned back on, whatever the final verdict. A "Check first" result after a quick "scam" look keeps the stage-0 underlines next to the model's (`src/content/verdictLinks.ts`).
   - Tests: `test/qa3.test.ts`.
+- **QA round 4 (P1-03, P2-07):**
+  - A "Check first" link verdict is titled "Check this link first" (`verdictTitle` in `src/lib/labels.ts`). A scam keeps "Dangerous link".
+  - Links that `analyzeLink` rates low are never struck out, underlined or numbered (`linksToDisable`, `withoutLowRiskLinkFlags` in `src/content/verdictLinks.ts`).
+  - "Ask me before using the cloud" is on by default (stored `null` or `true`). "Why is this a scam?" then opens an inline confirm with the exact masked text and a "Send the masked copy" button, and no background second opinion runs without that tap.
+  - With "Never ask", a line under the buttons says: "Gets a second opinion from Gemini in the cloud. Names and numbers are masked first."
+  - The popup select is now "Always ask" or "Never ask".
+  - Tests: `test/qa4.test.ts`.

@@ -803,7 +803,7 @@ None found in this part. The privacy invariant held everywhere I could observe:
     4. When the model returns fewer flags than the quick look's numbered ones, fill up to 4 from the quick look.
     5. Optionally, put Nano's own wording in a collapsed "What Gemini Nano said".
   - **Files:** `packages/core/src/router.ts` (`addMissingRuleFlags`, `MUST_SHOW_SIGNALS`, `cleanFlags`).
-- [ ] **QA4-P1-03: Extension: "A friend shares a link" (a google.com/maps link) gets "CHECK FIRST / Dangerous link"** (core, extension)
+- [x] **QA4-P1-03: Extension: "A friend shares a link" (a google.com/maps link) gets "CHECK FIRST / Dangerous link"** (core, extension)
   - **Repro:**
     1. With the extension loaded, open `/try/chat.html`.
     2. Click "A friend shares a link". The message is "Here is the place for Sunday lunch, see you at 1: https://www.google.com/maps".
@@ -823,6 +823,12 @@ None found in this part. The privacy invariant held everywhere I could observe:
     3. For a suspicious verdict, use a softer title ("Check this link first").
   - **Files:** `packages/core/src/router.ts` (`calibrateVerdict`), `packages/core/src/heuristics.ts` (link signals), `apps/extension/src/lib/labels.ts:13`.
   - **Evidence:** `qa4-ext-chat-share-ordinary-1280.png`, `qa4-ext-chat-links-75s-1280.png`.
+  - **Fixed (extension part):**
+    - A "Check first" link verdict is titled "Check this link first" (`verdictTitle`, `src/lib/labels.ts`).
+    - Links that `analyzeLink` rates low are never struck out, underlined or numbered (`src/content/verdictLinks.ts`, both controllers; `test/qa4.test.ts`).
+    - Verified live:
+      - "A friend shares a link" gets no card, and the Maps link stays clickable (`qa4fix-ext-chat-share-1280.png`).
+      - In "A message with links", only the two bad links are off (`qa4fix-ext-chat-links-1280.png`).
 - [x] **QA4-P1-04: No-Nano tour, step 2 copy points at a button that isn't there** (web-pages)
   - **Repro:**
     1. In the MCP (no-Nano) context, open `/judges`.
@@ -868,7 +874,7 @@ None found in this part. The privacy invariant held everywhere I could observe:
   - The ask panel says "Gemini will only see the blue version **on the left**". At 390 the boxes are stacked.
   - Also at 390, the h1 "What we sent for a second opinion" sits above Gemini's answer, and the "what was sent" boxes come only after it.
   - **Fix:** say "the blue version" (or "below" or "beside", depending on the breakpoint). At 390, show the two boxes first, or retitle the h1 "Second opinion". File: `ExplainPage.tsx:270`.
-- [ ] **QA4-P2-07 (extension): "Why is this a scam?" sends a masked copy to the cloud with no confirmation and no hint.**
+- [x] **QA4-P2-07 (extension): "Why is this a scam?" sends a masked copy to the cloud with no confirmation and no hint.**
   - With Nano ready and the default "Automatic" ask setting, one click sent the parcel email to `ONLY_IN_CLOUD`. The card then showed "Second opinion, masked".
   - The web app, in the same Chrome with Nano ready, shows the "Send a masked copy to Gemini?" dialog first. The two surfaces disagree.
   - The data was masked, so this is not a privacy breach, but it is a consent and expectations gap.
@@ -878,6 +884,11 @@ None found in this part. The privacy invariant held everywhere I could observe:
     - Or add one line under the button: "Gets a second opinion from Gemini in the cloud. Names and numbers are masked first."
   - Files: `apps/extension/src/content/card.ts`, `gmailController.ts` / `whatsappController.ts` (`fetchOpinion`).
   - Evidence: `qa4-ext-email-parcel-why-1280.png`.
+  - **Fixed:**
+    - "Ask me before using the cloud" is on by default. "Why is this a scam?" opens an inline confirm with the exact masked text, plus "Send the masked copy" and "Not now".
+    - No background second opinion runs without that tap.
+    - With "Never ask", a line under the buttons says a masked copy goes to Gemini in the cloud.
+    - Verified live with one cloud call: `qa4fix-ext-email-ask-1280.png`, `qa4fix-ext-email-opinion-1280.png`. The hint line was seen live in a card, and its icon size is fixed; `qa4fix-ext-card-hint-render.png` is a render of the built card. Gemini Nano was then contended by other tabs: `qa4fix-ext-chat-nano-busy-1280.png` shows the honest busy fallback.
 - [x] **QA4-P2-08 (web): History rows are inconsistent.**
   - "Check first" rows carry an extra small "Check first" eyebrow above the title, and "Warning signs found" is a generic title. Scam rows have neither.
   - **Fix:** drop the eyebrow (the stamp already says it), and use the category label as the title.
