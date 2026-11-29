@@ -1,6 +1,6 @@
 // /check: paste a message, get an instant quick look, then the Gemini Nano verdict (or a masked cloud check).
 // Spec: docs/features/check-message.md. Design: docs/design/02-scan.html.
-import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode, type Ref } from "react";
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode, type Ref } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { maskText, residualNameRisk, verdictSchema, warmupPrompt, type CheckResult } from "@scamshield/core";
 import { Button } from "../components/Button";
@@ -25,20 +25,44 @@ import {
   stopWaiting,
   type CheckSession,
 } from "../lib/checkSession";
-import { FALLBACK_COPY, canAskCloud, fallbackReason } from "../lib/checkOptions";
+import { FALLBACK_COPY, canAskCloud, fallbackReason, notCheckedYet, rulesExtraSignals, type FallbackReason } from "../lib/checkOptions";
 import { getConfig, useConfig } from "../lib/config";
 import { EXAMPLES } from "../lib/examples";
 import { dragHasFile, imageFromDataTransfer } from "../lib/image";
 import { ScreenshotCheck } from "./check/ScreenshotCheck";
 import { markHistoryReported } from "../lib/reports";
-import { addFeedback, removeLastFeedback } from "../lib/settings";
-import { formatLatency, signalLabels, stampFor, utf8Bytes } from "../lib/verdictLabels";
+import { addFeedback, readSettings, removeLastFeedback } from "../lib/settings";
+import { DEFAULT_NEXT_STEP, formatLatency, nextStepFor, signalLabels, stampFor, utf8Bytes } from "../lib/verdictLabels";
 import "./check.css";
 
 const MAX_CHARS = 4000;
 const COUNTER_FROM = 3500;
 const CLOUD_PAUSED = "Second opinions are paused right now. Your laptop’s verdict still stands.";
 const EXPLAIN_HINT = "“Explain in detail” asks Gemini in the cloud. Numbers and the names we recognise are masked first.";
+const OPINION_READY_HINT = "The second opinion came from Gemini in the cloud, masked.";
+const ASK_CLOUD_LABEL = "Check with Gemini in the cloud (masked)";
+
+/** "We check with you before using the cloud" + where to change it (QA2W-P1-02: the user never "asked"; it's the default). */
+function AskFirstNote({ inResult = false }: { inResult?: boolean }) {
+  return inResult ? (
+    <>
+      We check with you before using the cloud, so Gemini hasn&rsquo;t read this yet.{" "}
+      <Link to="/privacy">Change this in Privacy</Link>.
+    </>
+  ) : (
+    <>
+      We check with you before using the cloud (<Link to="/privacy">change this in Privacy</Link>).
+    </>
+  );
+}
+
+/** The headline for a quick-look (rules) result: the one plain next step for this kind of scam (QA2W-P1-02). */
+function quickHeadline(r: CheckResult): string {
+  // The rules file a details request under "fake website" even with no link; "don't open the link" would then be wrong.
+  const hasLink = (r.signals ?? []).some((s) => s === "has_link" || s === "short_link" || s === "suspicious_domain" || s === "lookalike_domain");
+  if (r.category === "phishing_link" && !hasLink) return DEFAULT_NEXT_STEP[r.verdict] ?? r.advice;
+  return nextStepFor(r) ?? r.advice;
+}
 
 let warmedUp = false;
 /** Load Gemini Nano into memory before the first real check (cold start is ~35 s). Once per page load. */
@@ -56,7 +80,7 @@ export default function CheckPage() {
   const navigate = useNavigate();
   const online = useOnline();
   const model = useModelStatus();
-  const [draft, setDraft] = useState(session?.text ?? "");
+  const [draft, setDraft] = useState(session && !(new URLSearchParams(location.search).get("report") === "1") ? session.text : "");
   const [confirm, setConfirm] = useState<null | "check" | "explain">(null);
   const [reporting, setReporting] = useState(false);
   const [params, setParams] = useSearchParams();
@@ -65,6 +89,15 @@ export default function CheckPage() {
   const focusTextOnReturn = useRef(false);
   // /check?report=1 (from "Report a scam" on /community): open the preview after the NEXT check finishes.
   const reportArmedFor = useRef<number | null | undefined>(params.get("report") === "1" ? (session?.id ?? null) : undefined);
+  // "Report a scam" lands on an empty box, not on whatever this tab checked last (QA2W-P2-10). The old check stays in history.
+  useLayoutEffect(() => {
+    if (params.get("report") === "1" && session && session.phase !== "checking") {
+      reportArmedFor.current = null;
+      resetSession();
+    }
+    // Once, on arrival.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const labelId = useId();
@@ -152,11 +185,11 @@ export default function CheckPage() {
       navigate("/check/explain", { state: { checkId: s.id } });
       return;
     }
-    if (s.context.askBeforeCloud) {
+    if (s.context.askBeforeCloud && s.approvedMasked !== maskedPreview) {
       setConfirm("explain");
       return;
     }
-    void startOpinion();
+    void startOpinion(s.context.askBeforeCloud ? { userConfirmed: true, extraNames: hideDraft } : {});
     navigate("/check/explain", { state: { checkId: s.id } });
   }
 
@@ -310,7 +343,7 @@ export default function CheckPage() {
 
         <aside className="check-side" aria-label="Result">
           <LiveSummary view={view} />
-          {view.kind === "empty" && <EmptySlip />}
+          {view.kind === "empty" && <EmptySlip noNano={model.status === "unavailable"} />}
           {view.kind === "pending" && <PendingSlip session={session!} quick={view.quick} stage={view.stage} modelReady={model.status === "available"} />}
           {view.kind === "model-error" && (
             <ErrorState
@@ -384,7 +417,7 @@ export default function CheckPage() {
         <ConfirmCloudDialog
           open={confirm !== null}
           masked={maskedPreview}
-          reason={session.context.askBeforeCloud ? "You asked us to check with you before using the cloud." : undefined}
+          reason={session.context.askBeforeCloud ? <AskFirstNote /> : undefined}
           confirmLabel={confirm === "explain" ? "Send it and explain" : "Send the masked copy"}
           onCancel={() => setConfirm(null)}
           residual={residual}
@@ -393,7 +426,7 @@ export default function CheckPage() {
           onConfirm={() => {
             const what = confirm;
             setConfirm(null);
-            if (what === "check") void startCheck(session.text, { userConfirmed: true, extraNames: hideDraft });
+            if (what === "check") void startCheck(session.text, { userConfirmed: true, extraNames: hideDraft, approvedMasked: maskedPreview });
             else {
               void startOpinion({ userConfirmed: true, extraNames: hideDraft });
               navigate("/check/explain", { state: { checkId: session.id } });
@@ -411,9 +444,11 @@ function LiveSummary({ view }: { view: ReturnType<typeof deriveView> }) {
   let text = "";
   if (view.kind === "pending") text = "Checking the message.";
   else if (view.kind === "result") {
-    const st = stampFor(view.result.verdict, view.result.confidence);
-    const small = view.result.source === "rules" || view.quickOnly ? "quick look" : st.small.toLowerCase();
-    text = `Result: ${st.big}, ${small}. ${view.result.advice}`;
+    const r = view.result;
+    const st = stampFor(r.verdict, r.confidence);
+    const quick = r.source === "rules" || view.quickOnly;
+    if (notCheckedYet(r, view.quickOnly)) text = "Not checked yet. The quick look found no obvious warning signs.";
+    else text = `Result: ${st.big}, ${quick ? "quick look" : st.small.toLowerCase()}. ${quick && r.verdict !== "safe" ? quickHeadline(r) : r.advice}`;
   } else if (view.kind === "model-error" || view.kind === "error") text = "The check didn’t finish.";
   else if (view.kind === "privacy") text = "We stopped this check to protect your privacy.";
   return (
@@ -423,7 +458,8 @@ function LiveSummary({ view }: { view: ReturnType<typeof deriveView> }) {
   );
 }
 
-function EmptySlip() {
+function EmptySlip({ noNano }: { noNano: boolean }) {
+  const ask = readSettings().askBeforeCloud;
   return (
     <div className="slip slip-empty">
       <p className="slip-empty-title">Your result will appear here.</p>
@@ -442,19 +478,31 @@ function EmptySlip() {
           <span className="n" aria-hidden="true">
             2
           </span>
-          <div>
-            <b>A verdict on this laptop</b>
-            <span>Gemini Nano reads the whole message. Nothing is sent.</span>
-            <SourceTag source="on-device" label="On this laptop" />
-          </div>
+          {noNano ? (
+            // QA2W-P2-09: don't promise an on-device verdict on a browser that can't run Gemini Nano.
+            <div>
+              <b>A verdict from Gemini, masked</b>
+              <span>
+                This browser can&rsquo;t run Gemini Nano, so numbers and recognised names are masked first
+                {ask ? ", and we check with you before anything is sent." : ", then Gemini in the cloud reads it."}
+              </span>
+              <SourceTag source="cloud" />
+            </div>
+          ) : (
+            <div>
+              <b>A verdict on this laptop</b>
+              <span>Gemini Nano reads the whole message. Nothing is sent.</span>
+              <SourceTag source="on-device" label="On this laptop" />
+            </div>
+          )}
         </li>
         <li>
           <span className="n" aria-hidden="true">
             3
           </span>
           <div>
-            <b>The cloud, only if needed</b>
-            <span>Numbers and recognised names are masked first.</span>
+            <b>{noNano ? "A second opinion, if you want one" : "The cloud, only if needed"}</b>
+            <span>{noNano ? "Gemini explains what’s going on, still masked." : "Numbers and recognised names are masked first."}</span>
             <SourceTag source="cloud" />
           </div>
         </li>
@@ -520,9 +568,10 @@ function PendingSlip({
   const st = stampFor(quick.verdict, quick.confidence);
   const labels = signalLabels(quick.signals);
   return (
-    <article className={`slip ${st.tone} slip-quick`} aria-busy="true" aria-label="Quick look, still checking">
+    <article className={`slip ${quick.verdict === "safe" ? "neutral" : st.tone} slip-quick`} aria-busy="true" aria-label="Quick look, still checking">
       <div className="quick-head">
-        <Stamp variant={variantFor(quick.verdict)} size="sm" />
+        {/* No green stamp before a model has read it (QA2W-P1-01). */}
+        {quick.verdict !== "safe" && <Stamp variant={variantFor(quick.verdict)} size="sm" />}
         <SourceTag source="rules" label="Quick look, no AI" />
       </div>
       <h2>{QUICK_TITLE[quick.verdict]}</h2>
@@ -583,7 +632,9 @@ function ResultSlip({
   const reason = quickOnly ? null : fallbackReason(result, session.context);
   const isRules = result.source === "rules";
   const ordinary = reason === "ordinary";
-  const labels = isRules && !ordinary ? signalLabels(result.signals) : [];
+  // Rules' warning signs with a quote are numbered by <VerdictSlip>; the rest (no quote) are listed after, unnumbered.
+  const labels = isRules && !ordinary && result.verdict !== "safe" ? rulesExtraSignals(result) : [];
+  const config = useConfig();
   const opinionElapsed = useElapsed(session.opinionStartedAt, session.opinionState === "loading");
 
   const notices: ReactNode[] = [];
@@ -594,7 +645,11 @@ function ResultSlip({
       </Notice>,
     );
   } else if (reason && reason !== "ordinary" && reason !== "model_error") {
-    notices.push(<Notice key="f" tone="amber" title="This was a quick check only." >{FALLBACK_COPY[reason]}</Notice>);
+    notices.push(
+      <Notice key="f" tone="amber" title="This was a quick check only.">
+        <FallbackCopy reason={reason} />
+      </Notice>,
+    );
   } else if (result.source === "cloud") {
     notices.push(
       <Notice key="c" tone="cloud">
@@ -606,15 +661,15 @@ function ResultSlip({
   } else if (result.source === "on-device" && session.context.offline) {
     notices.push(<Notice key="o">You&rsquo;re offline. This check ran on your laptop.</Notice>);
   }
-  if (labels.length) {
-    notices.push(
-      <ul key="s" className="signals" aria-label="Warning signs spotted">
-        {labels.map((l) => (
-          <li key={l}>{l}</li>
-        ))}
-      </ul>,
-    );
-  }
+  // Signs with no quote: after the numbered list when there is one, else as the list itself (older core results).
+  const extraList = labels.length ? (
+    <ul key="s" className={`signals${result.redFlags.length ? " signals-after" : ""}`} aria-label={result.redFlags.length ? "Also spotted" : "Warning signs spotted"}>
+      {labels.map((l) => (
+        <li key={l}>{l}</li>
+      ))}
+    </ul>
+  ) : null;
+  if (extraList && !result.redFlags.length) notices.push(extraList);
   if (session.opinionState === "loading" && session.opinionAuto) {
     notices.push(
       <Notice key="op" tone="cloud" title="Getting a second opinion.">
@@ -627,7 +682,6 @@ function ResultSlip({
   }
 
   const askCloud = !quickOnly && canAskCloud(reason, ctx);
-  const config = useConfig();
   const cloudPaused = !session.context.cloudEnabled || !config.cloudEscalationEnabled;
   const showExplain = !askCloud && result.verdict !== "safe";
   const opinionReady = session.opinionState === "ready";
@@ -636,7 +690,7 @@ function ResultSlip({
     <>
       {askCloud && (
         <Button size="sm" icon={<CloudIcon />} onClick={onAskCloud}>
-          Check with Gemini in the cloud
+          {ASK_CLOUD_LABEL}
         </Button>
       )}
       {showExplain && (
@@ -683,7 +737,7 @@ function ResultSlip({
       </div>
     </details>
   ) : showExplain ? (
-    opinionReady ? EXPLAIN_HINT : cloudPaused ? CLOUD_PAUSED : ctx.offline ? "Needs the internet." : EXPLAIN_HINT
+    opinionReady ? OPINION_READY_HINT : cloudPaused ? CLOUD_PAUSED : ctx.offline ? "Needs the internet." : EXPLAIN_HINT
   ) : undefined;
 
   const footer = session.feedback ? (
@@ -702,18 +756,111 @@ function ResultSlip({
     </p>
   ) : undefined;
 
+  if (notCheckedYet(result, quickOnly)) {
+    return (
+      <NotCheckedSlip
+        result={result}
+        reason={reason}
+        askCloud={!quickOnly ? askCloud : canAskCloud("ask", ctx)}
+        headingRef={headingRef}
+        maskedPreview={maskedPreview}
+        onAskCloud={onAskCloud}
+        onCheckAnother={onCheckAnother}
+      />
+    );
+  }
+
   return (
     <VerdictSlip
       result={result}
       message={session.text}
+      title={isRules || quickOnly ? quickHeadline(result) : undefined}
+      whatToDo={isRules || quickOnly ? "" : undefined}
       animateStamp={animate}
       stampLabel={ordinary ? "Quick check" : quickOnly || isRules ? "Quick look" : undefined}
       headingRef={headingRef}
       notice={notices.length ? <div className="notices">{notices}</div> : undefined}
+      afterFlags={extraList && result.redFlags.length ? extraList : undefined}
       actions={actions}
       hint={hint}
       footer={footer}
     />
+  );
+}
+
+function FallbackCopy({ reason }: { reason: Exclude<FallbackReason, "ordinary" | "model_error"> }) {
+  return reason === "ask" ? <AskFirstNote inResult /> : <>{FALLBACK_COPY[reason]}</>;
+}
+
+/**
+ * QA2W-P1-01: the rules found nothing, but no model has read the message (ask-first, no Nano, offline, timeout).
+ * That is not "Looks safe": no stamp, a plain "not checked yet", and the masked cloud check as the main button.
+ * The green stamp stays for stage-0 "ordinary" chat only.
+ */
+function NotCheckedSlip({
+  result,
+  reason,
+  askCloud,
+  headingRef,
+  maskedPreview,
+  onAskCloud,
+  onCheckAnother,
+}: {
+  result: CheckResult;
+  reason: FallbackReason | null;
+  askCloud: boolean;
+  headingRef: Ref<HTMLHeadingElement>;
+  maskedPreview: string;
+  onAskCloud: () => void;
+  onCheckAnother: () => void;
+}) {
+  const headingId = useId();
+  const why = reason && reason !== "ordinary" && reason !== "model_error" ? reason : null;
+  return (
+    <article className="slip neutral slip-unchecked" aria-labelledby={headingId}>
+      <span className="tag neutral unchecked-tag">Not checked yet</span>
+      <h2 id={headingId} ref={headingRef} tabIndex={-1}>
+        We haven&rsquo;t checked this with Gemini yet
+      </h2>
+      <p className="unchecked-lead">
+        The quick look didn&rsquo;t spot the usual warning signs, but it doesn&rsquo;t read the message the way Gemini does.
+      </p>
+      {why && (
+        <div className="notices">
+          <Notice tone="amber">
+            <FallbackCopy reason={why} />
+          </Notice>
+        </div>
+      )}
+      <div className="do">
+        <h3>Until it&rsquo;s checked</h3>
+        <p>Don&rsquo;t send money, codes or your details.</p>
+      </div>
+      <div className="acts">
+        {askCloud && (
+          <Button size="sm" icon={<CloudIcon />} onClick={onAskCloud}>
+            {ASK_CLOUD_LABEL}
+          </Button>
+        )}
+        <Button variant="ghost" size="sm" onClick={onCheckAnother}>
+          Check another message
+        </Button>
+        {askCloud && (
+          <div className="hint">
+            <details className="would-send">
+              <summary>See what would be sent</summary>
+              <div className="box cloud">
+                <MaskedText text={maskedPreview} />
+              </div>
+            </details>
+          </div>
+        )}
+      </div>
+      <div className="slip-meta">
+        <span>Where this was checked</span>
+        <SourceTag source="rules" latencyMs={result.latencyMs} />
+      </div>
+    </article>
   );
 }
 
@@ -743,7 +890,8 @@ function WhereLine({ result, quickOnly }: { result: CheckResult; quickOnly: bool
 
 function Provenance({ result, quickOnly }: { result: CheckResult; quickOnly: boolean }) {
   const isRules = result.source === "rules" || quickOnly;
-  const count = result.verdict === "safe" ? 0 : isRules ? signalLabels(result.signals).length : result.redFlags.length;
+  const count =
+    result.verdict === "safe" ? 0 : isRules ? result.redFlags.length + rulesExtraSignals(result).length : result.redFlags.length;
   const sent = result.source === "cloud" && result.sentToCloud !== undefined ? result.sentToCloud : undefined;
   return (
     <div className="prov">

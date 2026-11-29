@@ -102,3 +102,4 @@ Deviations: the session survives a reload (sessionStorage, orchestrator decision
 Remaining: **Share with ScamShield** (hidden until the report flow exists), component tests for `MaskedDiff` (`MaskedText`/`PiiText` here) with Testing Library, 1280/375 screenshots of every error state.
 
 Known issues: report rows are model output and may contain helpline numbers the model believes are right (shown as plain text, as specified). Consider tightening `secondOpinionPrompt` in core to avoid numbers.
+- QA round 2 (2026-11-29): heading is "What we'd send…" until something is actually sent; ask-first copy no longer says "You asked us"; the box caption reads "Would be sent to Gemini" before sending.

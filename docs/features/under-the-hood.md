@@ -119,3 +119,4 @@ Done (`apps/web/src/pages/UnderTheHoodPage.tsx`):
 
 Remaining: extension entries via the bridge; "Refresh values" once Remote Config is wired; screenshot-check entries (`runOnDeviceImage`).
 Known: a check run from a CDP-created tab didn't appear live in a DevTools-MCP tab (different browser contexts); tabs in the same context update live.
+- QA round 2 (2026-11-29): "Sent" shows the masked message size first (same number as /check) with the whole prompt size under it; "This session" adds the count of masked requests to Gemini (and second opinions); status cards no longer stretch; without Nano the scam sample offers "Send the masked copy for a cloud verdict"; the family sample says it sends a masked, invented message.

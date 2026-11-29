@@ -21,7 +21,7 @@ import {
   type ModelAdapters,
   type SecondOpinion,
 } from "@scamshield/core";
-import type { CheckContext } from "./checkOptions";
+import { notCheckedYet, type CheckContext } from "./checkOptions";
 import { logCheck, type CheckLogEntry } from "./checkLog";
 import { trackAdapters, type CallRecord, type StageName } from "./trackedAdapters";
 
@@ -61,6 +61,10 @@ export interface CheckSession {
   logId?: string;
   /** Local history id of this check, once saved. */
   historyId?: string;
+  /** The quick-look history row this confirmed re-check replaces (same message), so one check is one row (QA2W-P2-04). */
+  replacesHistoryId?: string;
+  /** Masked text the user already approved for the cloud in this check (no second dialog for the same text, QA2W-P2-01). */
+  approvedMasked?: string;
   feedback?: { kind: "not_scam" | "is_scam"; at: number };
 }
 
@@ -72,7 +76,8 @@ export interface CheckDeps {
   /** Cloud model names for the log (known once Firebase is loaded). */
   cloudModels?: () => { hybrid?: string; cloud?: string };
   /** Save a finished check to local history (masked). Returns the history id. */
-  saveHistory?: (text: string, output: CheckOutput) => Promise<string | undefined>;
+  /** `replaceId`: overwrite that history row (same message, confirmed cloud re-check) instead of adding one. */
+  saveHistory?: (text: string, output: CheckOutput, replaceId?: string) => Promise<string | undefined>;
   /** Called once per finished check (family alerts). Must never throw. */
   onCompleted?: (text: string, output: CheckOutput) => void;
   /** Record a second opinion on a saved history entry. */
@@ -155,7 +160,10 @@ export function quickLook(text: string, extraKeywords: string[] = [], latencyMs 
  * Runs stage 0 + stage 1. Shows the quick look immediately, then the model verdict when it arrives.
  * `userConfirmed` = the user agreed to a masked cloud check for this message.
  */
-export async function startCheck(text: string, options: { userConfirmed?: boolean; extraNames?: readonly string[] } = {}): Promise<void> {
+export async function startCheck(
+  text: string,
+  options: { userConfirmed?: boolean; extraNames?: readonly string[]; approvedMasked?: string } = {},
+): Promise<void> {
   const d = requireDeps();
   const now = d.now ?? (() => performance.now());
   const { opts: base, context } = d.getOptions();
@@ -165,10 +173,15 @@ export async function startCheck(text: string, options: { userConfirmed?: boolea
   const id = nextId++;
   const t0 = now();
   opinionInFlight = null;
+  // A confirmed cloud check of the message already on screen updates that check's history row instead of adding one.
+  const prev = session;
+  const replaces = options.userConfirmed && prev && prev.text === text ? (prev.historyId ?? prev.replacesHistoryId) : undefined;
   set({
     id,
     text,
     ...(hidden.length ? { hidden } : {}),
+    ...(replaces ? { replacesHistoryId: replaces } : {}),
+    ...(options.approvedMasked ? { approvedMasked: options.approvedMasked } : {}),
     phase: "checking",
     startedAt: Date.now(),
     quick: quickLook(text, opts.extraKeywords, 0),
@@ -248,8 +261,10 @@ async function persistHistory(id: number) {
     }
   }
   if (!deps?.saveHistory || !s || s.id !== id || !s.output || s.historyId) return;
+  // "Not checked yet" (rules found nothing, no model read it) is not a verdict: keep it out of history (QA2W-P1-01).
+  if (notCheckedYet(s.output.result, s.quickOnly)) return;
   try {
-    const historyId = await deps.saveHistory(s.text, s.output);
+    const historyId = await deps.saveHistory(s.text, s.output, s.replacesHistoryId);
     if (historyId) patch(id, { historyId });
   } catch (e) {
     console.warn("Could not save to history", e);

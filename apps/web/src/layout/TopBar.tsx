@@ -76,7 +76,7 @@ export function TopBar() {
             <>
               <ModelStatusChip />
               <Button to={INSTALL_PATH} variant="ghost" size="sm" className="install" icon={<ChromeIcon />}>
-                Install the extension
+                Get the extension
               </Button>
             </>
           )}
@@ -116,7 +116,7 @@ export function TopBar() {
           </div>
         )}
         <Button to={INSTALL_PATH} variant={landing ? "primary" : "ghost"} className="install-full" icon={<ChromeIcon />}>
-          {landing ? "Get the extension" : "Install the extension"}
+          Get the extension
         </Button>
       </div>
     </header>

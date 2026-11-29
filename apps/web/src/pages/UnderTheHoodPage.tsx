@@ -41,9 +41,25 @@ const FAILED_LABEL: Record<string, string> = {
   offline: "Failed (offline)",
 };
 
-function fmtBytes(n: number) {
-  if (n === 0) return "Nothing sent";
-  return n < 1000 ? `${n} bytes, masked` : `${(n / 1000).toFixed(1)} KB, masked`;
+function fmtSize(n: number) {
+  return n < 1000 ? `${n} bytes` : `${(n / 1000).toFixed(1)} KB`;
+}
+
+/**
+ * QA2W-P2-05: /check counts the masked message; the log counted the whole prompt. Show both, message first,
+ * so the two pages agree on the number a judge compares.
+ */
+function SentCell({ e }: { e: CheckLogEntry }) {
+  const total = sentBytes(e);
+  if (total === 0) return <>Nothing sent</>;
+  const msg = e.maskedPayload ? utf8Bytes(e.maskedPayload) : null;
+  if (msg === null) return <>{fmtSize(total)}, masked</>;
+  return (
+    <>
+      {fmtSize(msg)} of the message, masked
+      <span className="sent-total">{fmtSize(total)} prompt in all</span>
+    </>
+  );
 }
 
 /** Screenshot checks are logged as ordinary checks; the image adapter gives them away. */
@@ -71,6 +87,9 @@ export default function UnderTheHoodPage() {
     cloud: checks.filter((e) => e.source === "cloud").length,
     rules: checks.filter((e) => e.source === "rules").length,
   };
+  // QA2W-P2-06: every request that actually left this laptop (verdicts and second opinions), not just final sources.
+  const cloudRequests = log.reduce((n, e) => n + e.calls.filter((c) => (c.bytesSent ?? 0) > 0).length, 0);
+  const opinions = log.filter((e) => e.kind === "second-opinion" && !e.failed).length;
 
   // Polite announcement for new rows, at most once every 3 s.
   const [announce, setAnnounce] = useState("");
@@ -123,6 +142,15 @@ export default function UnderTheHoodPage() {
           <p className="split-key">
             <b>{counts.device}</b> checked on this laptop &middot; <b>{counts.cloud}</b> in the cloud, masked &middot;{" "}
             <b>{counts.rules}</b> quick look only
+          </p>
+          <p className="split-key">
+            <b>{cloudRequests}</b> {cloudRequests === 1 ? "request" : "requests"} to Gemini in the cloud, all masked
+            {opinions > 0 ? (
+              <>
+                {" "}
+                (<b>{opinions}</b> {opinions === 1 ? "second opinion" : "second opinions"})
+              </>
+            ) : null}
           </p>
         </section>
       </div>
@@ -388,11 +416,17 @@ function HowItWorks() {
 function Samples() {
   const [running, setRunning] = useState<null | string>(null);
   const [done, setDone] = useState(false);
-  async function run(kind: keyof typeof SAMPLES) {
+  // QA2W-P2-08: without Gemini Nano (and with "ask me first" on) the scam sample stops at the quick look.
+  // Offer the masked cloud verdict as an explicit, separate click, like /check does.
+  const [canSend, setCanSend] = useState(false);
+  async function run(kind: keyof typeof SAMPLES, confirmed = false) {
     setRunning(kind);
     setDone(false);
+    setCanSend(false);
     try {
-      await startCheck(SAMPLES[kind]);
+      await startCheck(SAMPLES[kind], confirmed ? { userConfirmed: true } : {});
+      const r = getSession()?.output?.result;
+      if (kind === "scam" && !confirmed && r?.source === "rules" && r.reason === "cloud_not_allowed" && navigator.onLine) setCanSend(true);
       if (kind === "family" && getSession()?.output) await startOpinion({ userConfirmed: true });
     } finally {
       setRunning(null);
@@ -410,8 +444,13 @@ function Samples() {
         <Button variant="ghost" size="sm" disabled={!!running} onClick={() => void run("scam")}>
           Run a scam message
         </Button>
+        {canSend && (
+          <Button size="sm" disabled={!!running} onClick={() => void run("scam", true)} icon={<CloudIcon />}>
+            Send the masked copy for a cloud verdict
+          </Button>
+        )}
         <Button variant="ghost" size="sm" disabled={!!running} onClick={() => void run("family")} icon={<CloudIcon />}>
-          Run a family emergency and explain it
+          Run a family emergency and explain it (sends a masked, invented message)
         </Button>
         {running && (
           <span className="uth-running" role="status">
@@ -511,7 +550,7 @@ function LogTable({ entries }: { entries: readonly CheckLogEntry[] }) {
                 </td>
                 <td data-label="Time taken">{formatLatency(e.latencyMs)}</td>
                 <td className="col-sent" data-label="Sent">
-                  {fmtBytes(sentBytes(e))}
+                  <SentCell e={e} />
                 </td>
               </tr>
               {isOpen && (
@@ -589,7 +628,7 @@ function EntryDetail({ e, entries }: { e: CheckLogEntry; entries: readonly Check
           {e.calls.map((c, i) => (
             <li key={i}>
               <code>{c.adapter ?? "call"}</code> &middot; <code>{c.mode}</code> &middot; {c.inferenceSource ?? "unknown"} &middot;{" "}
-              {c.ms} ms &middot; {fmtBytes(c.bytesSent ?? 0)}
+              {c.ms} ms &middot; {c.bytesSent ? `${fmtSize(c.bytesSent)} prompt, masked` : "nothing sent"}
               {c.model ? (
                 <>
                   {" "}

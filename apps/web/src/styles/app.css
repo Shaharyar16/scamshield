@@ -168,3 +168,5 @@ html[data-text="large"] .msg,html[data-text="large"] .box,html[data-text="large"
   /* chip rows scroll inside the page gutter (0.8rem = 16px in large mode) */
   html[data-text="large"] .chips{margin-left:-0.8rem;margin-right:-0.8rem;padding-left:0.8rem;padding-right:0.8rem}
 }
+/* Route skeleton fills the screen so the footer never jumps up then down while a page chunk loads (CLS, QA2W-P2-19). */
+.route-fallback{min-height:calc(100vh - 4.25rem);min-height:calc(100svh - 4.25rem)}

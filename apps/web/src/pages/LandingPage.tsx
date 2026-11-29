@@ -106,7 +106,7 @@ export default function LandingPage() {
             </div>
             <div className="bub-wrap">
               <p className="bub">
-                Congratulations! Your number has won Rs 50,000 in the BISP lucky draw. Send your CNIC number and the 6-digit
+                Congratulations! Your number has won Rs 50,000 in the BISP lucky draw. Send your CNIC number and the 6‑digit
                 code we just sent you before 6 PM today to claim it.
               </p>
               <Stamp variant="scam" label="Fake prize message" rotate={-9} className="sheet-stamp" animate />
@@ -254,6 +254,11 @@ export default function LandingPage() {
             </>
           )}
           <p className="install-note">Needs Chrome 139 or newer on a laptop or desktop.</p>
+          {/* Static practice pages (public/try/) with invented messages, so the extension can be tried without WhatsApp. */}
+          <p className="install-try">
+            Installed it? <a href="/try/chat.html">Try it on a practice chat</a> or a{" "}
+            <a href="/try/email.html">practice inbox</a>, with invented messages.
+          </p>
         </div>
       </section>
     </div>

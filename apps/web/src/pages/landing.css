@@ -54,6 +54,8 @@
 .install-acts{display:flex;align-items:center;flex-wrap:wrap;gap:0.75rem 1.25rem;margin-top:1.5rem;padding-top:1.25rem;border-top:1px solid var(--line)}
 .install-soon{font-size:0.9375rem;color:var(--ink)}
 .install-note{font-size:0.875rem;color:var(--ink-2);flex-basis:100%}
+.install-try{font-size:0.9375rem;color:var(--ink-2);flex-basis:100%;margin-top:-0.25rem}
+.install-try a{color:var(--ink);font-weight:500}
 
 @media (max-width:1360px){
   .hero{padding:3.5rem 3rem 0;gap:3rem;grid-template-columns:1fr 31.25rem}

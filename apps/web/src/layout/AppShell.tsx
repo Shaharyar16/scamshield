@@ -21,7 +21,8 @@ const TITLES: Record<string, string> = {
 
 function RouteLoading() {
   return (
-    <div className="page" aria-busy="true">
+    // At least a screen tall, so the footer starts below the fold and doesn't jump when the page arrives (QA2W-P2-19, CLS).
+    <div className="page route-fallback" aria-busy="true">
       <div className="route-loading">
         <span className="vh" role="status">
           Loading the page

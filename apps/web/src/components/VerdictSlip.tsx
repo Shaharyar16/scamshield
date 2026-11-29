@@ -20,6 +20,8 @@ export interface VerdictSlipProps {
   hint?: ReactNode;
   /** Content between the header and the flags, e.g. a "quick check only" banner. */
   notice?: ReactNode;
+  /** Content right after the numbered flags (e.g. quick-look signs that have no quote to underline). */
+  afterFlags?: ReactNode;
   animateStamp?: boolean;
   /** Override the small stamp line, e.g. "Quick check" for rules-only results. */
   stampLabel?: string;
@@ -28,6 +30,11 @@ export interface VerdictSlipProps {
   /** Receives the heading, so pages can move focus to it when a result arrives. */
   headingRef?: Ref<HTMLHeadingElement>;
   className?: string;
+}
+
+/** Model and rules text use straight apostrophes ("don't"); the UI uses curly ones (QA2W-P1-02). Text only, no HTML. */
+export function curly(s: string): string {
+  return s.replace(/(\p{L})'(\p{L})/gu, "$1’$2");
 }
 
 /** The result card from 02-scan.html: stamp, category, heading, meter, numbered red flags, what to do, where it ran. */
@@ -39,6 +46,7 @@ export function VerdictSlip({
   actions,
   hint,
   notice,
+  afterFlags,
   animateStamp,
   stampLabel,
   footer,
@@ -52,8 +60,8 @@ export function VerdictSlip({
     () => (result.verdict === "safe" ? [] : numberFlags(message ?? "", result.redFlags)),
     [message, result.redFlags, result.verdict],
   );
-  const heading = title ?? result.advice;
-  const doText = whatToDo ?? (title ? result.advice : nextStepFor(result));
+  const heading = curly(title ?? result.advice);
+  const doText = curly(whatToDo ?? (title ? result.advice : nextStepFor(result)) ?? "");
   const isSafe = result.verdict === "safe";
 
   return (
@@ -73,7 +81,7 @@ export function VerdictSlip({
               <b aria-hidden="true">{f.n}</b>
               <span>
                 <span className="vh">Warning sign {f.n}: </span>
-                {f.flag.reason}
+                {curly(f.flag.reason)}
               </span>
             </li>
           ))}
@@ -81,6 +89,7 @@ export function VerdictSlip({
       ) : (
         isSafe && <p className="slip-none">We didn&rsquo;t find anything that looks like a scam.</p>
       )}
+      {afterFlags}
       {doText && (
         <div className="do">
           <h3>What to do</h3>

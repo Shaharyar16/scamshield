@@ -93,3 +93,4 @@ Done:
 Deviations: privacy test "sessionStorage contains no s04 values" no longer holds, because the orchestrator decided the current check is kept in sessionStorage (this tab only). The privacy columns add "Messages checked while Gemini Nano isn't ready on this laptop" to "Sent only when needed", plus a note that an unusual name can be missed.
 
 Remaining: `VITE_EXTENSION_ZIP_URL` / `VITE_REPO_URL` need documenting in the root `.env.example` (outside the web scope); `public/og.png`; Lighthouse run on the hosted build; component tests.
+- QA round 2 (2026-11-29): install section links the practice pages ("Installed it? Try it on a practice chat or a practice inbox"); "6‑digit" uses a non-breaking hyphen; one extension label everywhere ("Get the extension"); footer says masked text goes to the cloud "only when it's needed".

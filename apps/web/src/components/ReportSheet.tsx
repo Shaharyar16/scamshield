@@ -17,7 +17,7 @@ export const REPORT_COPY = {
   title: "Check what will be shared",
   caption: "This is all that will be shared",
   legend: "Blue boxes hide names, numbers and accounts. Links keep only the website name.",
-  privacy: "Your name, number and account are never included. Nobody can see who reported it.",
+  privacy: "Your own name and number are never included.",
   tooLong: "Long messages are shortened to the first part.",
   longNumber: "This still has a long number in it. Type it into “Anything else to hide?” first.",
   refused: "We couldn’t prepare a safe copy of this message, so it can’t be shared. Nothing has been shared.",

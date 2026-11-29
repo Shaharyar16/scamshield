@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { Button } from "./Button";
 import { CloudIcon } from "./Icons";
 import { MaskedText } from "./MaskedText";
@@ -7,8 +7,8 @@ export interface ConfirmCloudDialogProps {
   open: boolean;
   /** The masked text that would be sent (shown verbatim, placeholders as chips). */
   masked: string;
-  /** Why we're asking, e.g. "You asked us to check with you before using the cloud." */
-  reason?: string;
+  /** Why we're asking, e.g. "We check with you before using the cloud." (may include a link). */
+  reason?: ReactNode;
   confirmLabel?: string;
   onConfirm: () => void;
   onCancel: () => void;
@@ -50,7 +50,7 @@ export function ConfirmCloudDialog({
     >
       <h2 id="confirm-cloud-title">Send a masked copy to Gemini?</h2>
       <p>
-        {reason ? `${reason} ` : ""}Your laptop has replaced every number and the names it recognised with placeholders. Check for any name it missed. This is exactly what
+        {reason ? <>{reason} </> : null}Your laptop has replaced every number and the names it recognised with placeholders. Check for any name it missed. This is exactly what
         Gemini in the cloud would see:
       </p>
       <div className="box cloud">

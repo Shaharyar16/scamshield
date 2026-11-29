@@ -12,7 +12,7 @@ export function Footer() {
           <Mark />
           <p>
             Checks messages for scams with Gemini Nano on your own laptop. Only masked text is ever sent to Gemini in the
-            cloud, and only when a second opinion is needed.
+            cloud, and only when it&rsquo;s needed.
           </p>
           <p>ScamShield is open source (Apache-2.0). Built with Firebase AI Logic and Gemini Nano.</p>
         </div>

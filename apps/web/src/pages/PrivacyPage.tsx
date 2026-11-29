@@ -80,7 +80,7 @@ export default function PrivacyPage() {
             checked={settings.shareReports}
             onChange={(v) => set("shareReports", v)}
             label="Share masked scam reports with the community"
-            description="Helps others spot the same scam. Nobody sees who reported it"
+            description="Helps others spot the same scam. Your own name and number are never included"
             status={status("shareReports")}
           />
           <Toggle

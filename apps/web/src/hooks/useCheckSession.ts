@@ -71,9 +71,10 @@ configureCheckSession({
   onCompleted: (text, out) => {
     void import("../lib/family").then((f) => f.sendFamilyAlert(text, out, "web")).catch(() => undefined);
   },
-  saveHistory: async (text, out) => {
+  saveHistory: async (text, out, replaceId) => {
     const h = await import("../lib/history");
-    return h.saveCheck(h.toHistoryRecord(out.result, text, out.names, "web", "text"));
+    const rec = h.toHistoryRecord(out.result, text, out.names, "web", "text");
+    return h.saveCheck(replaceId ? { ...rec, id: replaceId } : rec);
   },
   updateHistory: async (id, op, names) => {
     const h = await import("../lib/history");

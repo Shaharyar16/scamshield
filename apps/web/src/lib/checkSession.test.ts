@@ -11,7 +11,7 @@ import {
   startOpinion,
   stopWaiting,
 } from "./checkSession";
-import { buildCheckOptions, canAskCloud, fallbackReason, type CheckContext } from "./checkOptions";
+import { buildCheckOptions, canAskCloud, fallbackReason, notCheckedYet, rulesExtraSignals, type CheckContext } from "./checkOptions";
 import { clearCheckLog, getCheckLog } from "./checkLog";
 import { DEFAULT_CONFIG } from "./config";
 import { DEFAULT_SETTINGS as SHIPPED_SETTINGS } from "./settings";
@@ -316,5 +316,63 @@ describe("history hooks", () => {
     await new Promise((r) => setTimeout(r, 0));
     expect(updated).toEqual([["h1", "This is a family emergency scam."]]);
     expect(completed).toHaveLength(1);
+  });
+});
+
+describe("QA round 2: one row per check, no green for unread messages", () => {
+  const SOFA = "Hello, I wanted to ask about the plot papers you mentioned last week at the office.";
+
+  it("a confirmed cloud re-check of the same message replaces its quick-look history row", async () => {
+    const saved: Array<[string, string | undefined]> = [];
+    const { adapters } = mockAdapters({ available: false });
+    configureCheckSession({
+      loadAdapters: async () => adapters,
+      getOptions: () => buildCheckOptions(DEFAULT_CONFIG, { ...DEFAULT_SETTINGS, askBeforeCloud: true }, "unavailable", true),
+      saveHistory: async (text, _out, replaceId) => (saved.push([text, replaceId]), replaceId ?? "h1"),
+    });
+    await startCheck(S04);
+    await new Promise((r) => setTimeout(r, 0));
+    expect(getSession()?.output?.result.source).toBe("rules");
+    await startCheck(S04, { userConfirmed: true, approvedMasked: "masked" });
+    await new Promise((r) => setTimeout(r, 0));
+    expect(getSession()?.output?.result.source).toBe("cloud");
+    expect(getSession()?.approvedMasked).toBe("masked");
+    expect(saved).toEqual([
+      [S04, undefined],
+      [S04, "h1"],
+    ]);
+  });
+
+  it("doesn't save a rules-only 'safe' that no model read", async () => {
+    const saved: string[] = [];
+    const { adapters } = mockAdapters({ available: false });
+    configureCheckSession({
+      loadAdapters: async () => adapters,
+      getOptions: () => buildCheckOptions(DEFAULT_CONFIG, { ...DEFAULT_SETTINGS, askBeforeCloud: true }, "unavailable", true),
+      saveHistory: async (text) => (saved.push(text), "h1"),
+    });
+    await startCheck(SOFA);
+    await new Promise((r) => setTimeout(r, 0));
+    const r = getSession()?.output?.result;
+    expect(r).toMatchObject({ source: "rules", verdict: "safe", reason: "cloud_not_allowed" });
+    expect(notCheckedYet(r!)).toBe(true);
+    expect(saved).toEqual([]);
+    // Ordinary chat keeps its green "Looks safe" and is saved.
+    await startCheck(DINNER);
+    await new Promise((r) => setTimeout(r, 0));
+    expect(notCheckedYet(getSession()!.output!.result)).toBe(false);
+    expect(saved).toEqual([DINNER]);
+  });
+
+  it("numbers the rules' quoted warning signs and lists only unquoted ones separately", async () => {
+    const { adapters } = mockAdapters({ available: false });
+    setup(adapters, { askBeforeCloud: true, status: "unavailable" });
+    await startCheck(S03);
+    const r = getSession()!.output!.result;
+    expect(r.source).toBe("rules");
+    expect(r.redFlags.length).toBeGreaterThan(0);
+    for (const f of r.redFlags) expect(S03.toLowerCase()).toContain(f.quote.toLowerCase());
+    const extra = rulesExtraSignals(r);
+    for (const f of r.redFlags) expect(extra).not.toContain(f.reason);
   });
 });

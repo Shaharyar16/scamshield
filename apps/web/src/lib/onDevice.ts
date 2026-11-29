@@ -16,10 +16,18 @@ export const onDeviceImageCreate = {
 
 declare const LanguageModel: { availability(opts?: object): Promise<ModelStatus> } | undefined;
 
+// "unavailable" doesn't change while the page is open (hardware, flags or Chrome version), and every
+// availability() call on such a browser logs "Unable to create a text session…" (QA2W-P2-18). Ask once.
+let textUnavailable = false;
+let imageUnavailable = false;
+
 export async function onDeviceStatus(): Promise<ModelStatus> {
+  if (textUnavailable) return "unavailable";
   try {
     if (typeof LanguageModel === "undefined") return "unavailable";
-    return await LanguageModel.availability(onDeviceCreate);
+    const s = await LanguageModel.availability(onDeviceCreate);
+    if (s === "unavailable") textUnavailable = true;
+    return s;
   } catch {
     return "unavailable";
   }
@@ -27,9 +35,12 @@ export async function onDeviceStatus(): Promise<ModelStatus> {
 
 /** Can this laptop read images on-device? (LanguageModel.availability with image input.) */
 export async function onDeviceImageStatus(): Promise<ModelStatus> {
+  if (imageUnavailable || textUnavailable) return "unavailable";
   try {
     if (typeof LanguageModel === "undefined") return "unavailable";
-    return await LanguageModel.availability(onDeviceImageCreate);
+    const s = await LanguageModel.availability(onDeviceImageCreate);
+    if (s === "unavailable") imageUnavailable = true;
+    return s;
   } catch {
     return "unavailable";
   }

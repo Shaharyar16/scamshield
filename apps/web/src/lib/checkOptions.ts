@@ -1,6 +1,7 @@
 // Builds core CheckOptions from config (Remote Config later), user settings, model status and connectivity,
 // and explains rules-only results in plain words.
-import type { CheckOptions, CheckResult } from "@scamshield/core";
+import { signalLabel, type CheckOptions, type CheckResult } from "@scamshield/core";
+import { signalLabels } from "./verdictLabels";
 import type { AppConfig } from "./config";
 import type { Settings } from "./settings";
 import type { ModelStatus } from "./onDevice";
@@ -39,7 +40,7 @@ export function buildCheckOptions(
   };
 }
 
-export type FallbackReason = "ordinary" | "model_error" | "cloud_disabled" | "offline" | "downloading" | "ask";
+export type FallbackReason = "ordinary" | "model_error" | "timeout" | "cloud_disabled" | "offline" | "downloading" | "ask";
 
 /** Why a result is rules-only, in terms the UI can explain. Null for model results. */
 export function fallbackReason(result: CheckResult, ctx: CheckContext): FallbackReason | null {
@@ -50,6 +51,8 @@ export function fallbackReason(result: CheckResult, ctx: CheckContext): Fallback
       return "ordinary";
     case "model_error":
       return "model_error";
+    case "model_timeout":
+      return ctx.offline ? "offline" : "timeout";
     case "on_device_unavailable":
       return "cloud_disabled";
     case "cloud_not_allowed":
@@ -63,11 +66,36 @@ export function fallbackReason(result: CheckResult, ctx: CheckContext): Fallback
 export const FALLBACK_COPY: Record<Exclude<FallbackReason, "ordinary" | "model_error">, string> = {
   offline: "You’re offline, so we could only do a quick check.",
   downloading: "Gemini Nano is still downloading on this laptop.",
-  ask: "You asked us to check with you before using the cloud.",
+  ask: "We check with you before using the cloud. Gemini hasn’t read this yet.",
+  timeout: "Gemini Nano took too long on this laptop, so this is the quick look.",
   cloud_disabled: "Cloud checks are switched off right now.",
 };
 
 /** Can the user ask for a (masked) cloud check from this fallback? */
 export function canAskCloud(reason: FallbackReason | null, ctx: CheckContext): boolean {
-  return (reason === "ask" || reason === "downloading" || reason === "model_error") && ctx.cloudEnabled && !ctx.offline;
+  return (reason === "ask" || reason === "downloading" || reason === "model_error" || reason === "timeout") && ctx.cloudEnabled && !ctx.offline;
+}
+
+/**
+ * QA2W-P1-01: a "safe" that no model read (rules only, but not stage-0 ordinary chat, or the user stopped waiting)
+ * must not get a green stamp. The UI shows "Not checked yet" instead, and it isn't saved to history as safe.
+ */
+export function notCheckedYet(result: Pick<CheckResult, "source" | "verdict" | "reason">, quickOnly = false): boolean {
+  if (result.source !== "rules" || result.verdict !== "safe") return false;
+  return quickOnly || (result.reason !== undefined && result.reason !== "ordinary");
+}
+
+/**
+ * Warning signs the rules spotted that have no quote in the message (so they can't be underlined or numbered),
+ * as plain labels. Quoted ones are `result.redFlags`, numbered like model flags (QA2W-P1-03).
+ */
+export function rulesExtraSignals(result: Pick<CheckResult, "signals" | "redFlags">): string[] {
+  const quoted = new Set(result.redFlags.map((f) => f.reason));
+  const covered = new Set(
+    (result.signals ?? []).filter((id) => quoted.has(signalLabel(id))),
+  );
+  const rest = (result.signals ?? []).filter((id) => !covered.has(id));
+  // A specific link sign that is already underlined makes the generic "contains a link" redundant.
+  const linkShown = [...covered].some((id) => id === "short_link" || id === "suspicious_domain" || id === "lookalike_domain" || id === "has_link");
+  return signalLabels(linkShown ? rest.filter((id) => id !== "has_link") : rest).filter((l) => !quoted.has(l));
 }

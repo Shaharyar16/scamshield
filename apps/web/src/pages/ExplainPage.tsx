@@ -37,7 +37,7 @@ export default function ExplainPage() {
   if (!session || (session.phase !== "checking" && !session.output)) {
     return (
       <div className="page">
-        <PageHeader title="What we sent for a second opinion" />
+        <PageHeader title="Second opinion" />
         <EmptyState
           icon={<InboxIcon />}
           title="Nothing to explain yet"
@@ -55,7 +55,7 @@ export default function ExplainPage() {
   if (session.phase === "checking" || !session.output) {
     return (
       <div className="page">
-        <PageHeader title="What we sent for a second opinion" eyebrow={<BackLink />} />
+        <PageHeader title="Second opinion" eyebrow={<BackLink />} />
         <EmptyState icon={<InboxIcon />} title="Your message is still being checked" actions={<Button to="/check" size="sm">Back to the verdict</Button>}>
           <p>Go back to see the result. Then you can ask for a second opinion.</p>
         </EmptyState>
@@ -85,6 +85,7 @@ function Explain({ session }: { session: CheckSession }) {
   if (import.meta.env.DEV && op && op.maskedPayload !== preview.masked) console.warn("Second opinion payload differs from the preview");
   const nothingMasked = Object.keys(preview.counts).length === 0;
   const refused = session.opinionError === "privacy";
+  const sentOut = !!op || session.opinionState === "loading" || (session.opinionState === "error" && session.opinionError !== "needs_confirmation" && session.opinionError !== "privacy" && session.opinionError !== "offline" && session.opinionError !== "disabled");
 
   // Start the call when the page opens (unless the user must confirm, or the cloud is off / offline).
   const asked = useRef(false);
@@ -102,9 +103,12 @@ function Explain({ session }: { session: CheckSession }) {
           <div className="page-eyebrow">
             <BackLink />
           </div>
-          <h1>What we sent for a second opinion</h1>
+          {/* Past tense only once something has actually gone out (QA2W-P2-03). */}
+          <h1>{sentOut ? "What we sent for a second opinion" : "What we’d send for a second opinion"}</h1>
           <p className="sub">
-            Your laptop masked every number and the names it recognised before asking Gemini in the cloud.
+            {sentOut
+              ? "Your laptop masked every number and the names it recognised before asking Gemini in the cloud."
+              : "Your laptop masks every number and the names it recognises before anything goes to Gemini in the cloud."}
           </p>
         </div>
 
@@ -132,7 +136,7 @@ function Explain({ session }: { session: CheckSession }) {
             <div className="box cloud" role="region" aria-label="Sent to Gemini, masked">
               <div className="cap">
                 <CloudIcon />
-                {op ? "Sent to Gemini" : "Will be sent to Gemini"}
+                {op ? "Sent to Gemini" : "Would be sent to Gemini"}
               </div>
               <MaskedText text={payload} />
             </div>
@@ -242,8 +246,8 @@ function AnswerCard({
         </span>
         <h2>Send the masked copy to Gemini?</h2>
         <p>
-          You asked us to check with you before using the cloud. Gemini will only see the blue version on the left: names and
-          numbers stay on this laptop.
+          We check with you before using the cloud (<Link to="/privacy">change this in Privacy</Link>). Gemini will only see the
+          blue version on the left: names and numbers stay on this laptop.
         </p>
         {residual.length > 0 && <ResidualNames words={residual} hidden={hidden} onToggle={onToggleHide} />}
         <div className="report">
