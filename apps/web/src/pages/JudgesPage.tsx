@@ -9,7 +9,7 @@ import { PageHeader } from "../components/PageHeader";
 import { SourceTag } from "../components/SourceTag";
 import { useModelStatus } from "../hooks/useModelStatus";
 import { EXAMPLES } from "../lib/examples";
-import { ANDROID_APK_URL, EXTENSION_ZIP_URL, REPO_URL } from "../lib/links";
+import { ANDROID_LITE_APK_URL, EXTENSION_ZIP_URL, REPO_URL } from "../lib/links";
 import { TextSizeButton } from "../layout/TextSizeButton";
 import { useI18n } from "../i18n";
 import "./judges.css";
@@ -183,7 +183,7 @@ export default function JudgesPage() {
                 <li>{t("judges.s5i5")}</li>
               </ol>
               <div className="tour-acts">
-                <Button href={ANDROID_APK_URL} icon={<DownloadIcon />}>
+                <Button href={ANDROID_LITE_APK_URL} icon={<DownloadIcon />}>
                   {t("landing.androidButton")}
                 </Button>
               </div>

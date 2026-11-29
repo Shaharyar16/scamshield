@@ -10,7 +10,7 @@ import { SourceTag } from "../components/SourceTag";
 import { Stamp } from "../components/Stamp";
 import { useModelStatus } from "../hooks/useModelStatus";
 import { EXAMPLES, exampleLabelKey } from "../lib/examples";
-import { ANDROID_APK_URL, EXTENSION_ZIP_URL, REPO_URL } from "../lib/links";
+import { ANDROID_LITE_APK_URL, EXTENSION_ZIP_URL, REPO_URL } from "../lib/links";
 import { useI18n } from "../i18n";
 import "./landing.css";
 
@@ -262,7 +262,7 @@ export default function LandingPage() {
           <p>{t("landing.androidBody")}</p>
         </div>
         <div className="install-acts">
-          <Button href={ANDROID_APK_URL} icon={<DownloadIcon />}>
+          <Button href={ANDROID_LITE_APK_URL} icon={<DownloadIcon />}>
             {t("landing.androidButton")}
           </Button>
           <p className="install-note">{t("landing.androidNote")}</p>

@@ -77,7 +77,7 @@ Newest entries at the bottom. One line per finished task: `YYYY-MM-DD HH:MM — 
 - Automated tests and routine emulator checks stub the cloud. Real cloud calls only to verify a feature end to end (a handful per feature); on a 429, switch to stubs and carry on, never retry in a loop.
 - From Mon 2026-11-30 12:00 PKT: no real cloud calls except ones the human asks for (demo video day).
 - Every surface (web, extension, Android) must show a calm, honest message when the cloud limit is reached, and the quick check / on-device result must still work.
-- **Real cloud calls since 12:40 Nov 29: 2** (update this running count). #1 14:23 Android emulator, masked courier-fee check via ONLY_IN_CLOUD path (App Check debug token OK, 11.4 s). #2 ~18:10 judge APK (minified, sideload token), masked account-blocked check, 4.3 s.
+- **Real cloud calls since 12:40 Nov 29: 3** (update this running count). #1 14:23 Android emulator, masked courier-fee check via ONLY_IN_CLOUD path (App Check debug token OK, 11.4 s). #2 ~18:10 judge APK (minified, sideload token), masked account-blocked check, 4.3 s. #3 23:30 lite judge APK (com.scamshield.app.lite App Check token), masked account-blocked check, 4.2 s.
 
 ## Needs human
 - [ ] **Review the Urdu strings** (native speaker): docs/URDU_REVIEW.md lists every Urdu string with its English source and file, plus the open phrasing questions (فراڈ vs دھوکا, پہلے تصدیق کریں vs پہلے جانچ لیں, والٹ, شخص vs فرد, …). Edit the source file named per row, or write corrections in the notes column and hand the file back. Regenerate: `node --experimental-strip-types scripts/urdu-review.mjs`.

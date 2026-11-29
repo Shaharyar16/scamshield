@@ -6,8 +6,8 @@ Built for Google's **#BuildHybridAI 2026** hackathon (Web/Chrome track) with **F
 
 - **Judges, start here:** https://scamshield-drgth.web.app/judges is a 2-minute guided tour that works with or without Gemini Nano.
 - **Hosted demo:** https://scamshield-drgth.web.app
-- **Chrome extension:** [download `scamshield-extension.zip`](https://github.com/Shaharyar16/scamshield/releases/latest/download/scamshield-extension.zip) (v1.0.8), then follow [Try it](#try-it). You don't need a WhatsApp or Gmail account: it runs on a hosted [practice chat](https://scamshield-drgth.web.app/try/chat.html) and [practice inbox](https://scamshield-drgth.web.app/try/email.html).
-- **Android app:** [download `scamshield-android.apk`](https://github.com/Shaharyar16/scamshield/releases/latest/download/scamshield-android.apk) (v1.0.8, Android 8+). It warns about scam texts and checks anything you share to it. On phones with Gemini Nano it checks on the phone; on budget phones without Nano it masks names and numbers on the phone first, then asks cloud Gemini. See [Android app](#android-app).
+- **Chrome extension:** [download `scamshield-extension.zip`](https://github.com/Shaharyar16/scamshield/releases/latest/download/scamshield-extension.zip) (v1.0.9), then follow [Try it](#try-it). You don't need a WhatsApp or Gmail account: it runs on a hosted [practice chat](https://scamshield-drgth.web.app/try/chat.html) and [practice inbox](https://scamshield-drgth.web.app/try/email.html).
+- **Android app:** [download `scamshield-android-lite.apk`](https://github.com/Shaharyar16/scamshield/releases/latest/download/scamshield-android-lite.apk) (v1.0.9, Android 8+). It installs straight from a phone browser and checks anything you paste or share to it. The [full version](https://github.com/Shaharyar16/scamshield/releases/latest/download/scamshield-android.apk) also warns about incoming scam texts; it installs from a computer (see [Android app](#android-app)). On phones with Gemini Nano the check runs on the phone; on budget phones without Nano it masks names and numbers on the phone first, then asks cloud Gemini.
 - **Demo video:** the link is on the Devpost page.
 
 ![A fake BISP prize message checked on /check. A rotated red SCAM stamp, four warning signs underlined and numbered in the message (a prize, a CNIC request, a code request, a deadline), one next step ("Delete it. A real prize or payment never asks you for a fee, a code or your CNIC by message."), and the line "Checked on this laptop in 47.4 s. Nothing was sent."](docs/screenshots/readme/check-result-scam-1280.png)
@@ -323,7 +323,7 @@ Both paths end on the side-by-side page: yellow values stayed on the laptop, and
 
 ### Chrome extension
 
-1. Download [`scamshield-extension.zip`](https://github.com/Shaharyar16/scamshield/releases/latest/download/scamshield-extension.zip) from the latest [GitHub Release](https://github.com/Shaharyar16/scamshield/releases) (v1.0.8) and unzip it.
+1. Download [`scamshield-extension.zip`](https://github.com/Shaharyar16/scamshield/releases/latest/download/scamshield-extension.zip) from the latest [GitHub Release](https://github.com/Shaharyar16/scamshield/releases) (v1.0.9) and unzip it.
 2. Open `chrome://extensions` and turn on **Developer mode** (top right).
 3. Click **Load unpacked** and choose the unzipped folder (the one that contains `manifest.json`).
 4. The welcome tab opens. Follow its three steps. Step 2 starts the Gemini Nano download if Chrome doesn't have it yet.
@@ -336,7 +336,12 @@ The extension's cloud features (second opinions, reports, family alerts) use an 
 
 ### Android app
 
-1. On an Android phone or emulator (Android 8 or newer), download [`scamshield-android.apk`](https://github.com/Shaharyar16/scamshield/releases/latest/download/scamshield-android.apk) from the latest release and allow the install. It is signed for sideloading, not the Play Store.
+1. On an Android phone or emulator (Android 8 or newer), download [`scamshield-android-lite.apk`](https://github.com/Shaharyar16/scamshield/releases/latest/download/scamshield-android-lite.apk) from the latest release and allow the install. It is signed for sideloading, not the Play Store.
+
+   **Two Android builds.**
+   - **Lite** (`scamshield-android-lite.apk`) installs straight from the browser.
+   - **Full** (`scamshield-android.apk`) adds warnings for incoming texts and message notifications. Because it asks for SMS and notification access, Google Play Protect's enhanced fraud protection may block a browser install in some countries. Install it with `adb install scamshield-android.apk` from a computer, or use an emulator. A Play Store release would go through the store's review for these permissions.
+
 2. Follow the short first-run steps. You can allow scam text warnings now or later in **Privacy**.
 3. Paste a message into **Check**, or share text or a screenshot to ScamShield from any app. Without Gemini Nano, read the masked copy and tap **Send the masked copy**.
 4. No second phone? Tap **Try it with a sample scam**. On an emulator you can also send a real test SMS: `adb emu sms send 03000000318 "BISP: Your payment of Rs 25,000 is approved. Pay a Rs 500 fee today. Reply with your CNIC."`
@@ -511,7 +516,7 @@ Everything in this repository was built during the hackathon, Nov 28 to 30, 2026
   - An offscreen document running Firebase AI Logic (we checked that the Prompt API is exposed there).
   - The WhatsApp Web card and the popup.
   - The welcome tab, the Gmail card, link hover checks, live Remote Config, larger text, family alerts and the report flow.
-  - Release packaging (v1.0.8 zip on GitHub Releases) and hosted practice pages for trying it.
+  - Release packaging (v1.0.9 zip on GitHub Releases) and hosted practice pages for trying it.
 - **Security and hosting:**
   - Hardened and audited Firestore rules (99 emulator cases).
   - reCAPTCHA Enterprise App Check with AI Logic enforcement on.

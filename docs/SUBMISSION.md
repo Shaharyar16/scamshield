@@ -153,7 +153,7 @@ The same Firebase AI Logic hybrid API runs both paths. Total length is **2:50 at
 
 **Setup before recording:**
 - **Laptop:** Gemini Nano already **available**. Warm it up with one check first; the verdict appears in about 6 s on a CPU-only laptop.
-- **Chrome:** the extension v1.0.8 loaded, and WhatsApp Web logged in.
+- **Chrome:** the extension v1.0.9 loaded, and WhatsApp Web logged in.
 - **Galaxy A54:**
   - the ScamShield APK from the latest GitHub release installed;
   - onboarding finished, with "Warn me about scam text messages" allowed;
@@ -236,7 +236,8 @@ Paste this into Devpost's "Testing instructions" field.
 > 4. **Why is this a scam?** shows the masked copy and waits for **Send the masked copy**. The popup shows today's counts.
 >
 > **Android app (optional):**
-> 1. On an Android phone or emulator (Android 8 or newer), download https://github.com/Shaharyar16/scamshield/releases/latest/download/scamshield-android.apk and allow the install.
+> 1. On an Android phone or emulator (Android 8 or newer), download **https://github.com/Shaharyar16/scamshield/releases/latest/download/scamshield-android-lite.apk** and allow the install. It installs straight from the browser.
+>    The **full** version (https://github.com/Shaharyar16/scamshield/releases/latest/download/scamshield-android.apk) adds warnings for incoming texts. Google Play Protect's enhanced fraud protection may block a browser install of apps that read SMS or notifications; install it with `adb install scamshield-android.apk`, or use an emulator. A Play Store release would go through the store's review for these permissions.
 > 2. Paste a message into **Check**, or share text or a screenshot to ScamShield from any app. Most phones (and every emulator) have no Gemini Nano. There the app masks names and numbers on the phone, shows the masked text, and waits for **Send the masked copy**.
 > 3. No second phone? Tap **Try it with a sample scam**. An invented message, labelled "Sample message", goes through the same steps as a real text and shows the real warning notification.
 > 4. On an emulator you can also send a real test SMS: `adb emu sms send 03000000318 "BISP: Your payment of Rs 25,000 is approved. Pay a Rs 500 fee today. Reply with your CNIC."` (turn on "Check incoming text messages" in Privacy first).
@@ -247,7 +248,7 @@ Paste this into Devpost's "Testing instructions" field.
 ### Before submitting (checklist for the team)
 
 - [ ] **Human:** record the demo video (section 2), upload it, and put the link on Devpost. The README line already says "the link is on the Devpost page"; optionally add the direct link there too.
-- [x] Release **v1.0.8** published with the asset `scamshield-extension.zip`, built with its own revocable App Check debug token (see PROGRESS.md "Needs human"), so `releases/latest/download/scamshield-extension.zip` serves it. The README and the testing steps above use that link.
+- [x] Release **v1.0.9** published with the asset `scamshield-extension.zip`, built with its own revocable App Check debug token (see PROGRESS.md "Needs human"), so `releases/latest/download/scamshield-extension.zip` serves it. The README and the testing steps above use that link.
 - [x] `/try/chat.html` and `/try/email.html` are live, and the release manifest's content scripts match them.
 - [x] The on-device time limit (90 s) and quick-check fallback are wired in both the web app and the extension, as the README and the diagram describe.
 - [x] The repo's About section shows the website URL and the Apache-2.0 license.

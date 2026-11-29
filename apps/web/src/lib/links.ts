@@ -38,6 +38,11 @@ export const ANDROID_APK_URL =
   (import.meta.env.VITE_ANDROID_APK_URL as string | undefined) ||
   "https://github.com/Shaharyar16/scamshield/releases/latest/download/scamshield-android.apk";
 
+/** The light Android build (no SMS / notification access), which installs straight from a phone browser. */
+export const ANDROID_LITE_APK_URL =
+  (import.meta.env.VITE_ANDROID_LITE_APK_URL as string | undefined) ||
+  "https://github.com/Shaharyar16/scamshield/releases/latest/download/scamshield-android-lite.apk";
+
 /** Extra pages, listed in the footer and the mobile menu. */
 export const MORE_NAV: NavItem[] = [
   { to: "/under-the-hood", label: "nav.uth" },
