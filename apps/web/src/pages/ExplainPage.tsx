@@ -16,13 +16,24 @@ import { startOpinion, type CheckSession } from "../lib/checkSession";
 import { useConfig } from "../lib/config";
 import { markHistoryReported } from "../lib/reports";
 import { CATEGORY_LABEL, VERDICT_STAMP, formatLatency, formatSwapFooter, nextStepFor } from "../lib/verdictLabels";
+import { curly } from "../components/VerdictSlip";
 import "./explain.css";
 
+// Neutral headings: "Before you send anything" was wrong for an "account blocked" scam, where nothing is sent (QA3-P2-04).
 const STEPS_HEADING: Record<Verdict, string> = {
-  scam: "Before you send anything",
-  suspicious: "Before you reply",
+  scam: "What to do now",
+  suspicious: "What to do now",
   safe: "Good to know",
 };
+
+/**
+ * Model "report it" rows are generic (from the prompt's examples). Drop ones about "the number" when the message
+ * had no phone or account number (QA3-P2-04).
+ */
+function relevantReportRows(rows: readonly string[], counts: Record<string, number | undefined>): string[] {
+  const hasNumber = !!(counts.PHONE || counts.ACCOUNT || counts.IBAN || counts.CARD);
+  return rows.filter((r) => hasNumber || !/\bnumber\b/i.test(r));
+}
 
 const BackLink = () => (
   <Link to="/check" className="back-link">
@@ -84,6 +95,8 @@ function Explain({ session }: { session: CheckSession }) {
   const payload = op?.maskedPayload ?? preview.masked;
   if (import.meta.env.DEV && op && op.maskedPayload !== preview.masked) console.warn("Second opinion payload differs from the preview");
   const nothingMasked = Object.keys(preview.counts).length === 0;
+  // No names or numbers, but the link's path was cut to its website name (QA3-P2-03).
+  const linkOnly = nothingMasked && payload.trim() !== session.text.trim();
   const refused = session.opinionError === "privacy";
   const sentOut = !!op || session.opinionState === "loading" || (session.opinionState === "error" && session.opinionError !== "needs_confirmation" && session.opinionError !== "privacy" && session.opinionError !== "offline" && session.opinionError !== "disabled");
 
@@ -122,7 +135,11 @@ function Explain({ session }: { session: CheckSession }) {
           </div>
           <div className="arrow">
             <ArrowDownIcon />
-            {nothingMasked ? "We found no names or numbers to hide" : "Masked on your laptop before sending"}
+            {linkOnly
+              ? "Only the link was shortened to its website name"
+              : nothingMasked
+                ? "We found no names or numbers to hide"
+                : "Masked on your laptop before sending"}
           </div>
           {refused ? (
             <div className="box nothing" role="region" aria-label="Sent to Gemini, masked">
@@ -158,6 +175,7 @@ function Explain({ session }: { session: CheckSession }) {
             session={session}
             online={online}
             counts={preview.counts}
+            linkOnly={linkOnly}
             residual={residual}
             hidden={hideDraft}
             onToggleHide={toggleHide}
@@ -172,6 +190,7 @@ function AnswerCard({
   session,
   online,
   counts,
+  linkOnly,
   residual,
   hidden,
   onToggleHide,
@@ -179,6 +198,7 @@ function AnswerCard({
   session: CheckSession;
   online: boolean;
   counts: Record<string, number | undefined>;
+  linkOnly: boolean;
   residual: readonly string[];
   hidden: string[];
   onToggleHide: (w: string) => void;
@@ -333,7 +353,14 @@ function AnswerCard({
   const canShare = op.verdict !== "safe" && config.communityEnabled && !!session.output;
   return (
     <>
-      <Answer op={op} firstVerdict={first.verdict} counts={counts} headingRef={headingRef} onShare={canShare ? () => setSharing(true) : undefined} />
+      <Answer
+        op={op}
+        firstVerdict={first.verdict}
+        counts={counts}
+        linkOnly={linkOnly}
+        headingRef={headingRef}
+        onShare={canShare ? () => setSharing(true) : undefined}
+      />
       {canShare && session.output && (
         <ReportSheet
           open={sharing}
@@ -371,21 +398,33 @@ function Offline({ firstOnDevice }: { firstOnDevice: boolean }) {
   );
 }
 
+/** "This is a "family emergency" scam." → curly double quotes. Text only. */
+function smartQuotes(s: string): string {
+  return s.replace(/"([^"]*)"/g, "\u201C$1\u201D");
+}
+
 function Answer({
   op,
   firstVerdict,
   counts,
+  linkOnly,
   headingRef,
   onShare,
 }: {
   op: SecondOpinion;
   firstVerdict: Verdict;
   counts: Record<string, number | undefined>;
+  linkOnly: boolean;
   headingRef: RefObject<HTMLHeadingElement | null>;
   /** "Share with ScamShield" (report flow); absent on safe answers or when the community board is off. */
   onShare?: () => void;
 }) {
-  const footer = formatSwapFooter(counts) ?? "This message had no names or numbers, so it was sent as it is.";
+  const footer =
+    formatSwapFooter(counts) ??
+    (linkOnly
+      ? "Only the link was shortened to its website name. The message had no names or numbers to hide."
+      : "This message had no names or numbers, so it was sent as it is.");
+  const reportRows = relevantReportRows(op.reportTo, counts);
   const differs = op.verdict !== firstVerdict;
   return (
     <article className="answer-ready">
@@ -406,27 +445,27 @@ function Answer({
         </p>
       )}
       <h2 ref={headingRef} tabIndex={-1}>
-        {op.title}
+        {curly(smartQuotes(op.title))}
       </h2>
-      {op.explanation && <p>{op.explanation}</p>}
+      {op.explanation && <p>{curly(smartQuotes(op.explanation))}</p>}
       {op.steps.length > 0 && (
         <>
           <h3>{STEPS_HEADING[op.verdict]}</h3>
           <ol className="steps">
             {op.steps.map((s, i) => (
-              <li key={i}>{s}</li>
+              <li key={i}>{curly(s)}</li>
             ))}
           </ol>
         </>
       )}
-      {op.verdict !== "safe" && (op.reportTo.length > 0 || onShare) && (
+      {op.verdict !== "safe" && (reportRows.length > 0 || onShare) && (
         <>
           <h3>Report it</h3>
           {/* Model output: plain text rows only, never links. */}
-          {op.reportTo.length > 0 && (
+          {reportRows.length > 0 && (
             <ul className="report-rows">
-              {op.reportTo.map((r, i) => (
-                <li key={i}>{r}</li>
+              {reportRows.map((r, i) => (
+                <li key={i}>{curly(r)}</li>
               ))}
             </ul>
           )}

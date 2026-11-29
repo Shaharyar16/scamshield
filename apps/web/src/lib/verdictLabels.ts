@@ -159,3 +159,23 @@ export function formatSwapFooter(counts: Partial<Record<string, number>>): strin
 export function utf8Bytes(s: string): number {
   return new TextEncoder().encode(s).length;
 }
+
+const LINK_SIGNALS = new Set(["has_link", "short_link", "suspicious_domain", "lookalike_domain"]);
+
+/**
+ * The slip's headline: exactly one plain, hand-written next step for scam / check-first results (QA3-P1-03),
+ * whatever stage answered. Model advice varies run to run and can be alarming, so it never heads the card.
+ * A details request with no link is filed under "fake website" by the rules; "don't open the link" would be wrong there.
+ * Safe results keep their own short line.
+ */
+export function headlineFor(r: Pick<CheckResult, "verdict" | "category" | "advice"> & { signals?: readonly string[] }): string {
+  if (r.verdict === "safe") return r.advice;
+  const hasLink = (r.signals ?? []).some((s) => LINK_SIGNALS.has(s));
+  if (r.category === "phishing_link" && r.signals && !hasLink) return DEFAULT_NEXT_STEP[r.verdict] ?? r.advice;
+  return nextStepFor(r) ?? r.advice;
+}
+
+/** Report button label: a "Check first" result isn't called a scam (QA3-P2-06). */
+export function reportLabel(verdict: Verdict): string {
+  return verdict === "scam" ? "Report this scam" : "Report this message";
+}

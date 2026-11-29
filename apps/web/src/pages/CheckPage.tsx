@@ -32,7 +32,7 @@ import { dragHasFile, imageFromDataTransfer } from "../lib/image";
 import { ScreenshotCheck } from "./check/ScreenshotCheck";
 import { markHistoryReported } from "../lib/reports";
 import { addFeedback, readSettings, removeLastFeedback } from "../lib/settings";
-import { DEFAULT_NEXT_STEP, formatLatency, nextStepFor, signalLabels, stampFor, utf8Bytes } from "../lib/verdictLabels";
+import { formatLatency, headlineFor, reportLabel, signalLabels, stampFor, utf8Bytes } from "../lib/verdictLabels";
 import "./check.css";
 
 const MAX_CHARS = 4000;
@@ -56,13 +56,6 @@ function AskFirstNote({ inResult = false }: { inResult?: boolean }) {
   );
 }
 
-/** The headline for a quick-look (rules) result: the one plain next step for this kind of scam (QA2W-P1-02). */
-function quickHeadline(r: CheckResult): string {
-  // The rules file a details request under "fake website" even with no link; "don't open the link" would then be wrong.
-  const hasLink = (r.signals ?? []).some((s) => s === "has_link" || s === "short_link" || s === "suspicious_domain" || s === "lookalike_domain");
-  if (r.category === "phishing_link" && !hasLink) return DEFAULT_NEXT_STEP[r.verdict] ?? r.advice;
-  return nextStepFor(r) ?? r.advice;
-}
 
 let warmedUp = false;
 /** Load Gemini Nano into memory before the first real check (cold start is ~35 s). Once per page load. */
@@ -142,7 +135,9 @@ export default function CheckPage() {
   function checkAnother() {
     resetSession();
     setDraft("");
-    requestAnimationFrame(() => textareaRef.current?.focus());
+    // Back to the top, so the page title and top bar are in view again (QA3-P2-07).
+    window.scrollTo({ top: 0 });
+    requestAnimationFrame(() => textareaRef.current?.focus({ preventScroll: true }));
   }
 
   /** Switch to the screenshot check, optionally with a file dropped or pasted on the text view. */
@@ -448,7 +443,7 @@ function LiveSummary({ view }: { view: ReturnType<typeof deriveView> }) {
     const st = stampFor(r.verdict, r.confidence);
     const quick = r.source === "rules" || view.quickOnly;
     if (notCheckedYet(r, view.quickOnly)) text = "Not checked yet. The quick look found no obvious warning signs.";
-    else text = `Result: ${st.big}, ${quick ? "quick look" : st.small.toLowerCase()}. ${quick && r.verdict !== "safe" ? quickHeadline(r) : r.advice}`;
+    else text = `Result: ${st.big}, ${quick ? "quick look" : st.small.toLowerCase()}. ${headlineFor(r)}`;
   } else if (view.kind === "model-error" || view.kind === "error") text = "The check didn’t finish.";
   else if (view.kind === "privacy") text = "We stopped this check to protect your privacy.";
   return (
@@ -705,7 +700,7 @@ function ResultSlip({
       )}
       {result.verdict !== "safe" && config.communityEnabled && session.feedback?.kind !== "not_scam" && (
         <Button variant="ghost" size="sm" onClick={onReport}>
-          Report this scam
+          {reportLabel(result.verdict)}
         </Button>
       )}
       {(result.verdict === "safe" || (!askCloud && !showExplain)) && (
@@ -774,8 +769,6 @@ function ResultSlip({
     <VerdictSlip
       result={result}
       message={session.text}
-      title={isRules || quickOnly ? quickHeadline(result) : undefined}
-      whatToDo={isRules || quickOnly ? "" : undefined}
       animateStamp={animate}
       stampLabel={ordinary ? "Quick check" : quickOnly || isRules ? "Quick look" : undefined}
       headingRef={headingRef}

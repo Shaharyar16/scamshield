@@ -493,7 +493,7 @@ None found in this part. The privacy invariant held everywhere I could observe:
     2. In the extension, never re-enable a link that the link rules rate `high`, whatever the verdict.
     3. Show the stage-0 underlines on Check-first cards as well.
   - **Files:** `packages/core/src/router.ts` (`calibrateVerdict`, `HARD_EVIDENCE`), `apps/extension/src/content/` (the controller's link re-enable path).
-- [ ] **QA3-P1-02: The tour's example has nothing to mask, so step 2 ("See exactly what was sent") contradicts itself** (web-pages)
+- [x] **QA3-P1-02: The tour's example has nothing to mask, so step 2 ("See exactly what was sent") contradicts itself** (web-pages)
   - **Repro:** go to `/judges`, then step 1 "Check the example message", then step 2 "Open the second opinion".
   - **Expected (step 2's own copy):** "the yellow words stayed on this laptop, the blue placeholders are all Gemini saw. Real names are put back into the answer on this laptop."
   - **Actual:**
@@ -538,7 +538,7 @@ None found in this part. The privacy invariant held everywhere I could observe:
   - **Evidence:** `qa3-uth-sample-overflow-390.png`.
   - **Fix:** let `.btn` wrap inside `.uth` samples (`white-space: normal; text-align: left`). Or shorten the label to "Run a family emergency and explain it" and put "Sends a masked, invented message" in a hint line under it.
   - **Files:** `apps/web/src/pages/UnderTheHoodPage.tsx` and its CSS.
-- [ ] **QA3-P1-06: Judges with Gemini Nano can't try the screenshot check, because there is no sample image and no example** (web-check-side)
+- [x] **QA3-P1-06: Judges with Gemini Nano can't try the screenshot check, because there is no sample image and no example** (web-check-side)
   - **Repro:** in a normal tab with "Gemini Nano ready", open `/check?mode=screenshot` (or `/judges` step 5, "Check a payment screenshot").
   - **Actual:**
     - The page shows only the drop zone and "Check a message instead".
@@ -557,14 +557,14 @@ None found in this part. The privacy invariant held everywhere I could observe:
     - After keyboard activation (Enter on "Check the example message"), or a synthetic `element.click()`, a 2px ink box hugs the h2 (`qa3-check-ondevice-keyboard-focus-1280.png`, `qa3-check-nonano-cloud-result-1280.png`, `qa3-screenshot-example-1280.png`).
   - **Judgment: hide it.** These headings are `tabindex="-1"` targets that move the screen-reader position. They are not operable controls, so WCAG 2.4.7 doesn't require a ring, and the box makes the verdict look selected or broken. The extension already did this (QA2-P2-01).
   - **Fix:** `h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }` in `apps/web/src/styles/components.css`. Keep the live-region announcement. Every real control keeps its ring; the keyboard walks on /judges and /check showed a ring on all 29 stops.
-- [ ] **QA3-P2-02 (web-check-side): the ask dialog starts focus on the inline link "change this in Privacy".**
+- [x] **QA3-P2-02 (web-check-side): the ask dialog starts focus on the inline link "change this in Privacy".**
   - Pressing Enter right away leaves the page.
   - Round 2 found focus on the primary action, so this is a regression.
   - Fix: start focus on "Send the masked copy" (or the dialog title). Evidence: `qa3-check-ask-dialog-1280.png`.
-- [ ] **QA3-P2-03 (web-check-side): wrong explain copy when only the link was trimmed.**
+- [x] **QA3-P2-03 (web-check-side): wrong explain copy when only the link was trimmed.**
   - "We found no names or numbers to hide" and "This message had no names or numbers, so it was sent as it is." are both shown, but the link path was removed.
   - Fix: "Only the link was shortened to its website name." File: `ExplainPage.tsx:125,388`.
-- [ ] **QA3-P2-04 (web-check-side, core): explain-page answer copy.**
+- [x] **QA3-P2-04 (web-check-side, core): explain-page answer copy.**
   - "Before you send anything" heads the steps for every scam, including "account blocked", where nothing is being sent. Use a per-category heading, or "What to do now". File: `ExplainPage.tsx:22`.
   - The model's title keeps straight quotes ("This is a "family emergency" scam."). Apply `curly()` there too.
   - "Report the number to PTA" appears for a link-only message (`qa3-explain-result-1280.png`).
@@ -574,9 +574,9 @@ None found in this part. The privacy invariant held everywhere I could observe:
   - Under the hood says "7 signals".
   - "Contains a link", "The link goes to an unusual website" and "The link looks like a fake copy of a real website" read as one sign counted three times.
   - Fix: fold `has_link` into the domain signals when they fire, and count what is shown.
-- [ ] **QA3-P2-06 (web-check-side): wrong report label on a "Check first" result.** The result offers "Report this scam" (sofa probe). Fix: "Report this message".
-- [ ] **QA3-P2-07 (web-check-side): "Check another message" keeps the scroll position.** The h1 and the top bar stay scrolled off (`qa3-check-empty-nonano-1280.png`). Fix: `scrollTo(0,0)` on reset.
-- [ ] **QA3-P2-08 (web-pages): /judges copy and order.**
+- [x] **QA3-P2-06 (web-check-side): wrong report label on a "Check first" result.** The result offers "Report this scam" (sofa probe). Fix: "Report this message".
+- [x] **QA3-P2-07 (web-check-side): "Check another message" keeps the scroll position.** The h1 and the top bar stay scrolled off (`qa3-check-empty-nonano-1280.png`). Fix: `scrollTo(0,0)` on reset.
+- [x] **QA3-P2-08 (web-pages): /judges copy and order.**
   - Step 1's h2 says "Check a scam on this laptop" even when Nano is unavailable. Make it status-aware, or just "Check a scam".
   - "the Family circle example is not real alerts" is ungrammatical. Use "the Family circle example shows made-up alerts".
   - The chip says "Gemini Nano not on this laptop" while the line below says "This browser can't run Gemini Nano". Pick one.
@@ -595,8 +595,8 @@ None found in this part. The privacy invariant held everywhere I could observe:
 - [x] **QA3-P2-13 (web-pages): Under the hood App Check card.**
   - It reads "gemini-3.5-flash-lite (masked verdicts), gemini-3.5-flash-lite (second opinions). If one is over its daily limit, we try the other once." With both the same, the fallback sentence is meaningless. Show "Both use gemini-3.5-flash-lite" when they are equal (`UnderTheHoodPage.tsx:258`).
   - At 390, log rows drop the Mode and Sent columns, the two things judges look for.
-- [ ] **QA3-P2-14 (web-check-side): screenshot example pin hides the evidence.** Pin 2 sits on "14:72" and hides its last digit (`qa3-screenshot-example-1280.png`). Fix: offset pins outside the highlight box.
-- [ ] **QA3-P2-15 (web-check-side): mobile result button alignment.** On mobile /check results, "It's not a scam" is a left-aligned text button under two full-width buttons (`qa3-check-ondevice-result-390.png`). Fix: centre it or make it full width.
+- [x] **QA3-P2-14 (web-check-side): screenshot example pin hides the evidence.** Pin 2 sits on "14:72" and hides its last digit (`qa3-screenshot-example-1280.png`). Fix: offset pins outside the highlight box.
+- [x] **QA3-P2-15 (web-check-side): mobile result button alignment.** On mobile /check results, "It's not a scam" is a left-aligned text button under two full-width buttons (`qa3-check-ondevice-result-390.png`). Fix: centre it or make it full width.
 - [x] **QA3-P2-16 (web-pages): example labels differ.** The landing try-box examples ("Fake prize", "New number, send money") use different names from /check ("BISP prize", "Family emergency") for the same messages.
 - [x] **QA3-P2-17 (docs, human): the repo About still has no website.** QA1-P2-28 is still open: `gh repo view` gives `homepageUrl: ""`. The latest release is now v1.0.0, which fixes the version half of QA2-P2-12.
 

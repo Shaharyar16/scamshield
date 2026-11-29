@@ -32,10 +32,16 @@ export function ConfirmCloudDialog({
   onToggleHide,
 }: ConfirmCloudDialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
+  const sendRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     const d = ref.current;
     if (!d) return;
-    if (open && !d.open) d.showModal();
+    if (open && !d.open) {
+      d.showModal();
+      // showModal() focuses the first focusable element, which can be the "change this in Privacy" link.
+      // Start on the primary action instead, so Enter sends rather than leaves the page (QA3-P2-02).
+      sendRef.current?.focus();
+    }
     if (!open && d.open) d.close();
   }, [open]);
   return (
@@ -62,7 +68,7 @@ export function ConfirmCloudDialog({
       </div>
       {residual.length > 0 && onToggleHide && <ResidualNames words={residual} hidden={hidden} onToggle={onToggleHide} />}
       <div className="confirm-acts">
-        <Button icon={<CloudIcon />} onClick={onConfirm} autoFocus>
+        <Button ref={sendRef} icon={<CloudIcon />} onClick={onConfirm}>
           {confirmLabel}
         </Button>
         <Button variant="ghost" onClick={onCancel}>

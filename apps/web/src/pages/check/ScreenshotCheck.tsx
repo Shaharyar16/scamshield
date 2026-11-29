@@ -198,6 +198,35 @@ export function ScreenshotCheck({ initialFile, onTypeInstead }: ScreenshotCheckP
     requestAnimationFrame(() => headingRef.current?.focus());
   }
 
+  /**
+   * "Try it with our example screenshot": when Gemini Nano can read images, the invented receipt goes through the
+   * real on-device check like a chosen file (it is fetched from this site, never uploaded). Otherwise the recorded
+   * example is shown, clearly labelled.
+   */
+  const [loadingExample, setLoadingExample] = useState(false);
+  async function tryExample() {
+    setLoadingExample(true);
+    // The status may still be loading when the button is pressed: ask first, so a browser without Gemini Nano gets
+    // the recorded example rather than "this laptop can't check screenshots".
+    const forced = simulatedStatus();
+    const st = imageModel ?? (forced ? forced : await onDeviceImageStatus());
+    if (st === "unavailable") {
+      setLoadingExample(false);
+      showExample();
+      return;
+    }
+    try {
+      const res = await fetch(EXAMPLE_IMAGE.objectUrl);
+      if (!res.ok) throw new Error(String(res.status));
+      const blob = await res.blob();
+      await load(new File([blob], "example-fake-payment.png", { type: "image/png" }));
+    } catch {
+      showExample();
+    } finally {
+      setLoadingExample(false);
+    }
+  }
+
   function reset() {
     runId.current++;
     setExample(false);
@@ -257,7 +286,7 @@ export function ScreenshotCheck({ initialFile, onTypeInstead }: ScreenshotCheckP
               </p>
               <div className="shot-acts">
                 <Button size="sm" onClick={showExample}>
-                  See an example result
+                  Try it with our example screenshot
                 </Button>
                 <Button variant="ghost" size="sm" onClick={onTypeInstead}>
                   Type it instead
@@ -266,10 +295,27 @@ export function ScreenshotCheck({ initialFile, onTypeInstead }: ScreenshotCheckP
             </div>
           )}
           {phase === "empty" && imageModel !== "unavailable" && (
-            <div className="shot-acts">
-              <Button variant="ghost" size="sm" onClick={onTypeInstead}>
-                Check a message instead
-              </Button>
+            <div className="shot-intro">
+              {/* QA3-P1-06: something to try without a fake receipt to hand, and a finished right column. */}
+              <h2>What we look for</h2>
+              <ul className="shot-look">
+                <li>Amounts or names in a different font from the rest of the receipt</li>
+                <li>Times and dates that can&rsquo;t be real, like 14:72</li>
+                <li>A phone clock that doesn&rsquo;t match when the payment was made</li>
+                <li>Missing details a real receipt always has</li>
+              </ul>
+              <p className="shot-intro-note">
+                No fake receipt to hand? Use ours: an invented &ldquo;Transfer successful&rdquo; screenshot, checked by Gemini
+                Nano on this laptop like any other.
+              </p>
+              <div className="shot-acts">
+                <Button size="sm" icon={<ImageIcon />} onClick={() => void tryExample()} disabled={loadingExample}>
+                  Try it with our example screenshot
+                </Button>
+                <Button variant="ghost" size="sm" onClick={onTypeInstead}>
+                  Check a message instead
+                </Button>
+              </div>
             </div>
           )}
 
@@ -396,7 +442,7 @@ export function ScreenshotCheck({ initialFile, onTypeInstead }: ScreenshotCheckP
         {image ? (
           <Frame image={image}>
             {boxed.map(({ f, n }) => {
-              const p = pinPlacement(f.box!);
+              const p = pinOutside(f.box!);
               return (
                 <span key={n} aria-hidden="true">
                   <span className="ring" style={p.ring} />
@@ -459,6 +505,21 @@ function Advice() {
       <b>Do this instead:</b> {DO_THIS_INSTEAD}
     </div>
   );
+}
+
+/**
+ * Like pinPlacement(), but never on top of the highlighted evidence or the line next to it (QA3-P2-14): to the right
+ * of the ring when there is room, otherwise to its left (receipt values sit at the right edge, the space beside them
+ * is empty), and only as a last resort above it.
+ */
+function pinOutside(box: readonly [number, number, number, number]) {
+  const p = pinPlacement(box);
+  const [x, y, w, h] = box;
+  if (x + w <= 88) return p;
+  const midTop = `calc(${y + h / 2}% - 13px)`;
+  if (x >= 10) return { ring: p.ring, pin: { left: `calc(${x}% - 32px)`, top: midTop } };
+  const top = y >= 5 ? `calc(${y}% - 30px)` : `calc(${y + h}% + 4px)`;
+  return { ring: p.ring, pin: { left: `calc(${x + w}% - 26px)`, top } };
 }
 
 /** The chosen picture, fitted inside the stage with its aspect ratio, so pins in % line up with it. */

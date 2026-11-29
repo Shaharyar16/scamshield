@@ -13,8 +13,11 @@ import { EXTENSION_ZIP_URL, REPO_URL } from "../lib/links";
 import { TextSizeButton } from "../layout/TextSizeButton";
 import "./judges.css";
 
-/** The "account blocked" example: a link, a PIN request and a deadline, so every kind of red flag shows. */
-const TOUR_EXAMPLE = EXAMPLES.find((e) => e.id === "s03")!;
+/**
+ * The "family emergency" example (fixture s04, all invented): a name, a phone number and an account number to mask,
+ * so step 2 shows the yellow / blue side by side (QA3-P1-02), plus "new number", money and "don't call" flags.
+ */
+const TOUR_EXAMPLE = EXAMPLES.find((e) => e.id === "s04")!;
 
 /** Same as the landing try box: hand the text to the shared check session, then open /check. */
 async function startExample(text: string, go: (path: string) => void) {
@@ -24,12 +27,22 @@ async function startExample(text: string, go: (path: string) => void) {
   go("/check");
 }
 
+// Same words as the chip above it ("Gemini Nano not on this laptop", "ready", …), so the two agree (QA3-P2-08).
 const NANO_LINE = {
-  checking: "Checking whether this browser can run Gemini Nano…",
-  available: "Gemini Nano is ready in this browser, so step 1 runs entirely on this laptop.",
-  downloading: "Chrome is downloading Gemini Nano. Until it finishes, checks take the masked cloud path.",
-  downloadable: "Gemini Nano needs a one-time download in this browser. Use the button to start it, or try the masked cloud path now.",
-  unavailable: "This browser can’t run Gemini Nano, so step 1 shows the masked cloud path. On Chrome 139 or newer on a laptop with Gemini Nano, the same check runs on the laptop.",
+  checking: "Checking whether Gemini Nano is on this laptop…",
+  available: "Gemini Nano is ready on this laptop, so step 1 runs entirely here and nothing is sent.",
+  downloading: "Gemini Nano is downloading on this laptop. Until it finishes, checks take the masked cloud path.",
+  downloadable: "Gemini Nano isn’t downloaded on this laptop yet. Use the button to get it, or try the masked cloud path now.",
+  unavailable: "Gemini Nano is not on this laptop, so step 1 shows the masked cloud path. On a laptop with Gemini Nano (Chrome 139 or newer), the same check runs on the laptop.",
+} as const;
+
+/** One line under the header on phones, where the status card comes after the five steps (QA3-P2-08). */
+const NANO_SHORT = {
+  checking: "Checking for Gemini Nano…",
+  available: "Gemini Nano is ready on this laptop: step 1 runs here.",
+  downloading: "Gemini Nano is downloading: step 1 uses the masked cloud path for now.",
+  downloadable: "Gemini Nano isn’t downloaded yet: step 1 uses the masked cloud path.",
+  unavailable: "Gemini Nano is not on this laptop: step 1 uses the masked cloud path.",
 } as const;
 
 export default function JudgesPage() {
@@ -39,10 +52,14 @@ export default function JudgesPage() {
 
   return (
     <div className="page judges">
-      <PageHeader title="For judges: a 2-minute tour">
+      {/* U+2011 non-breaking hyphen: "2‑minute" never splits across lines (QA3-P2-08). */}
+      <PageHeader title={"For judges: a 2\u2011minute tour"}>
         Five short steps that show where each check runs: on this laptop with Gemini Nano, or in the cloud with names and
         numbers masked first.
       </PageHeader>
+      <p className="judges-nano-line" role="status">
+        {NANO_SHORT[status]}
+      </p>
 
       <div className="judges-grid">
         <ol className="tour" aria-label="Tour steps">
@@ -51,10 +68,11 @@ export default function JudgesPage() {
               1
             </span>
             <div className="tour-body">
-              <h2>Check a scam on this laptop</h2>
+              <h2>Check a scam</h2>
               <p>
-                We&rsquo;ll check an invented &ldquo;account blocked&rdquo; message. The verdict lands as a stamp, the warning
-                signs are underlined and numbered in the message, and the card ends with one plain next step.
+                We&rsquo;ll check an invented &ldquo;family emergency&rdquo; message from a new number asking for money. The
+                verdict lands as a stamp, the warning signs are underlined and numbered in the message, and the card ends with
+                one plain next step.
               </p>
               <div className="tour-look">
                 <h3>What to look for</h3>
@@ -84,8 +102,8 @@ export default function JudgesPage() {
               <h2>See exactly what was sent</h2>
               <p>
                 On the result, press <b>Explain in detail</b>. Gemini in the cloud gives a second opinion, and the page shows the
-                message side by side: the yellow words stayed on this laptop, the blue placeholders are all Gemini saw. Real names
-                are put back into the answer on this laptop.
+                message side by side: the name and numbers in yellow stayed on this laptop, the blue placeholders are all Gemini
+                saw. The real name is put back into the answer on this laptop.
               </p>
               <div className="tour-acts">
                 <Button variant="ghost" to="/check/explain">
@@ -209,7 +227,7 @@ export default function JudgesPage() {
               </li>
               <li>
                 <b>Labelled:</b> Scams this week includes example reports added by the ScamShield team, and the Family circle
-                example is not real alerts.
+                example shows made-up alerts.
               </li>
             </ul>
           </section>

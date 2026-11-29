@@ -1,7 +1,7 @@
 import { useId, useMemo, type ReactNode, type Ref } from "react";
 import type { CheckResult } from "@scamshield/core";
 import { numberFlags } from "../lib/flagSegments";
-import { CATEGORY_LABEL, nextStepFor, stampFor } from "../lib/verdictLabels";
+import { CATEGORY_LABEL, headlineFor, stampFor } from "../lib/verdictLabels";
 import { Meter } from "./Meter";
 import { SourceTag } from "./SourceTag";
 import { Stamp, variantFor } from "./Stamp";
@@ -10,9 +10,9 @@ export interface VerdictSlipProps {
   result: CheckResult;
   /** The checked message. Used to number the flags in order of appearance, matching <MessageWithFlags>. */
   message?: string;
-  /** Heading override; defaults to `result.advice` (the one plain next step). */
+  /** Heading override; defaults to `headlineFor(result)` (the one plain, hand-written next step). */
   title?: string;
-  /** "What to do" body. Defaults to `result.advice` when a title override is given, else a generic step per verdict (none for safe). Pass "" to hide. */
+  /** Optional "What to do" body. None by default: the heading is already the one next step. */
   whatToDo?: string;
   /** Buttons row (design `.acts`). */
   actions?: ReactNode;
@@ -60,8 +60,10 @@ export function VerdictSlip({
     () => (result.verdict === "safe" ? [] : numberFlags(message ?? "", result.redFlags)),
     [message, result.redFlags, result.verdict],
   );
-  const heading = curly(title ?? result.advice);
-  const doText = curly(whatToDo ?? (title ? result.advice : nextStepFor(result)) ?? "");
+  // One plain next step per verdict (QA3-P1-03): the heading is the hand-written step for this kind of scam.
+  // No second "What to do" box unless a page passes one.
+  const heading = curly(title ?? headlineFor(result));
+  const doText = curly(whatToDo ?? "");
   const isSafe = result.verdict === "safe";
 
   return (

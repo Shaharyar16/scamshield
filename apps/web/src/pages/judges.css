@@ -43,3 +43,8 @@
   .tour-more li{grid-template-columns:minmax(0,1fr)}
   .tour-acts .btn{flex:1 1 100%;justify-content:center}
 }
+/* One-line Nano status under the header, only on phones (the status card comes after the steps there). */
+.judges-nano-line{display:none}
+@media (max-width:640px){
+  .judges-nano-line{display:block;margin-top:0.75rem;font-size:0.9062rem;color:var(--ink-2);background:var(--surface);border:1px solid var(--line);border-radius:0.5rem;padding:0.5rem 0.75rem}
+}

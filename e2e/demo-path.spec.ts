@@ -43,6 +43,8 @@ test("demo path: landing → check → second opinion → history → community 
   await page.getByRole("button", { name: "Check with Gemini in the cloud" }).click();
   const sendMasked = page.getByRole("button", { name: /Send the masked copy|Send it/ });
   await expect(sendMasked).toBeVisible();
+  // Focus starts on the primary action, not on the "change this in Privacy" link (QA3-P2-02).
+  await expect(sendMasked).toBeFocused();
   // The confirm dialog shows the masked copy: placeholder chips, never the raw number.
   const dialog = page.locator("dialog[open]");
   await expect(dialog).toContainText("Phone 1");
@@ -154,5 +156,19 @@ test("the judges tour starts the example check without sending anything", async 
   await expect(page.getByRole("img", { name: /Verdict: Scam\. Quick look/ })).toBeVisible();
   await expect(page.locator("mark.flag").first()).toBeVisible();
   await page.waitForTimeout(1000);
+  expect(calls).toEqual([]);
+});
+
+test("the screenshot check always has an example to try, and sends nothing", async ({ page }) => {
+  const calls: CloudCall[] = [];
+  await hideNano(page);
+  await stubCloud(page, calls, 0);
+  await page.goto("/check?mode=screenshot");
+  await page.getByRole("button", { name: "Try it with our example screenshot" }).click();
+  // Without Gemini Nano: the recorded example, labelled, with the amber stamp and numbered findings (QA3-P1-06).
+  await expect(page.getByRole("note").filter({ hasText: "Example." })).toBeVisible();
+  await expect(page.getByRole("img", { name: /Verdict: Check first/ })).toBeVisible();
+  await expect(page.locator(".shot-side .find li")).toHaveCount(3);
+  await page.waitForTimeout(500);
   expect(calls).toEqual([]);
 });
