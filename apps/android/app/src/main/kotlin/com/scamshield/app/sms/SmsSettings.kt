@@ -82,7 +82,7 @@ object SmsSettings {
 
 /** The "Check incoming text messages" row on screen. */
 data class SmsSettingUi(
-    /** The phone can receive text messages at all (hidden on tablets without telephony). */
+    /** The phone can receive text messages at all (hidden on tablets without telephony), and this is the full version. */
     val available: Boolean = true,
     /** Switched on AND the permissions are granted. */
     val on: Boolean = false,

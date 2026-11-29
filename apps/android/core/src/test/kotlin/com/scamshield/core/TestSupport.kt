@@ -17,8 +17,12 @@ import java.io.File
 data class Fixture(val id: String, val label: String, val category: String?, val lang: String?, val text: String, val pii: List<String>)
 
 object Fixtures {
-    val all: List<Fixture> by lazy {
-        val path = System.getProperty("scamshield.fixtures") ?: "../../../packages/core/test/fixtures/messages.json"
+    val all: List<Fixture> by lazy { load(System.getProperty("scamshield.fixtures") ?: "../../../packages/core/test/fixtures/messages.json") }
+
+    /** The RT1 red team, packages/core/test/fixtures/redteam.json (171 scams, 100 tricky safes). */
+    val redteam: List<Fixture> by lazy { load(System.getProperty("scamshield.redteam") ?: "../../../packages/core/test/fixtures/redteam.json") }
+
+    private fun load(path: String): List<Fixture> =
         Json.parseToJsonElement(File(path).readText(Charsets.UTF_8)).jsonArray.map { e ->
             val o = e.jsonObject
             Fixture(
@@ -30,7 +34,6 @@ object Fixtures {
                 pii = (o["pii"] as? JsonArray)?.map { it.jsonPrimitive.content } ?: emptyList(),
             )
         }
-    }
 }
 
 private val NUMBERISH = Regex("[0-9۰-۹@]")

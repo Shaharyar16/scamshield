@@ -29,6 +29,7 @@ import com.scamshield.app.shot.ShareInput
 import com.scamshield.app.sms.PendingSmsStore
 import com.scamshield.app.sms.SmsProtection
 import com.scamshield.app.sms.SmsSettings
+import com.scamshield.app.platform.Edition
 import com.scamshield.app.onboarding.isCheckIntent
 import com.scamshield.app.ui.CheckActions
 import com.scamshield.app.ui.CheckApp
@@ -226,7 +227,7 @@ class MainActivity : ComponentActivity() {
         override fun onRetryOpinion() = c.retryOpinion()
 
         override fun onSmsToggle(value: Boolean) { vm.smsToggle(value) }
-        override fun onSmsContinue() = smsPermissions.launch(SmsSettings.requiredPermissions())
+        override fun onSmsContinue() { if (Edition.incomingChecks) smsPermissions.launch(SmsSettings.requiredPermissions()) }
         override fun onSmsNotNow() = vm.smsNotNow()
         override fun onSmsOpenSettings() {
             startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)))
@@ -239,7 +240,7 @@ class MainActivity : ComponentActivity() {
             if (NotifSettings.needsPostPermission(this@MainActivity)) notifPostPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
             else if (!NotifSettings.hasAccess(this@MainActivity)) openNotifAccess()
         }
-        override fun onNotifOpenAccess() = openNotifAccess()
+        override fun onNotifOpenAccess() { if (Edition.incomingChecks) openNotifAccess() }
         override fun onNotifOpenAppSettings() = onSmsOpenSettings()
 
         override fun onPickScreenshot() = pickImage.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
@@ -300,7 +301,7 @@ class MainActivity : ComponentActivity() {
         override fun onOnbDone() = vm.finishOnboarding()
         /** The 7c path: straight on when already granted, otherwise the system dialog (RECEIVE_SMS + POST_NOTIFICATIONS). */
         override fun onOnbSmsAllow() {
-            if (!vm.smsToggle(true)) return
+            if (!Edition.incomingChecks || !vm.smsToggle(true)) return
             vm.smsNotNow() // the onboarding card is the explanation; don't leave the Privacy note open as well
             smsPermissions.launch(SmsSettings.requiredPermissions())
         }

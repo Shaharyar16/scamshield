@@ -378,7 +378,7 @@ Tests: app `ReportFlowTest` (6: preview = exact write with the 6 keys; SMS fixed
 - Build type `judge` (`initWith(release)`): **not debuggable**, R8 minify + resource shrinking on, the release source set's no-op `DebugTools` (no fake cloud, no debug intents, no `ErrorLog` output), `BuildConfig.APPCHECK_DEBUG_TOKEN` = the registered sideload token from the gitignored `appcheck-debug.properties`. Only this build type carries it; `release` still gets an empty token.
 - App Check: `DebugAppCheckProviderFactory`. The SDK ignores the string resource in a non-debuggable app (javap-verified: it logs "SECURITY WARNING … Ignoring token" and falls through), but it reads the SharedPreferences secret regardless of debuggable, so `AppCheckSetup` now seeds (3) whenever the token is non-empty.
 - Signing: signing config `sideload` = the standard Android debug keystore (`%ANDROID_USER_HOME%\debug.keystore`, alias `androiddebugkey`, password `android`; public values). **Debug-signed, for sideloading only.** It is the same key as the dev debug APK on this laptop (apksigner: `CN=Android Debug`, cert SHA-256 `83cfe595…e30a`), so `adb install -r` across them works; uninstall first for a clean judge state.
-- versionCode 8 / versionName 1.0.8 (defaultConfig, all builds; 1.0.7 was the first judge build). Label "ScamShield".
+- versionCode 9 / versionName 1.0.9 (defaultConfig, all builds and both flavors; lite adds "-lite"; 1.0.7 was the first judge build). Label "ScamShield" (lite: "ScamShield Lite").
 - `proguard-rules.pro`: keep `com.scamshield.**` and `com.google.firebase.ai.**` (kotlinx.serialization parsing of model JSON, `@Generable` schemas). Room, Firestore, ML Kit and serialization ship their own consumer rules.
 - Command:
   ```
@@ -386,6 +386,47 @@ Tests: app `ReportFlowTest` (6: preview = exact write with the 6 keys; SMS fixed
   ```
   `preJudgeBuild` fails with "The judge build needs the registered App Check debug token: create apps/android/appcheck-debug.properties …" when the token file is missing or empty. Debug builds still build without it.
 - The token is in the APK in plain text (in `BuildConfig`, in the dex), like the extension zip. Anyone with the APK can use it until it is revoked. **Revoke it after judging.**
+
+## Lite flavor (Play Protect, 2026-11-29)
+
+Play Protect's "enhanced fraud protection" blocks apps installed from a browser, a chat or a file manager when they declare RECEIVE_SMS / READ_SMS, a notification listener or an accessibility service. Judges and relatives hit this with the full APK. So there are two product flavors (dimension `edition`):
+
+| | `full` | `lite` |
+|---|---|---|
+| Package | `com.scamshield.app` | `com.scamshield.app.lite` (`applicationIdSuffix`) |
+| Version | 1.0.9 (9) | 1.0.9-lite (9) |
+| Label | ScamShield | ScamShield Lite (`src/lite/res/values/strings.xml`) |
+| RECEIVE_SMS, `uses-feature telephony`, `SmsReceiver`, `MessageNotificationListener` | declared in `src/full/AndroidManifest.xml` | not declared |
+| `BuildConfig.INCOMING_CHECKS` / `Edition.incomingChecks` | true | false |
+| Judge APK | `release/scamshield-android.apk` | `release/scamshield-android-lite.apk` (arm/arm64 only) |
+
+- `src/main/AndroidManifest.xml` has none of the SMS or listener entries any more; `src/full/AndroidManifest.xml` adds them. The classes stay in `main` (tests use them). They are never declared in lite, so the system never starts them.
+- In lite, `SmsSettingUi.available` and `NotifSettingUi.available` are false. The view model's toggles and `MainActivity`'s permission and notification-access launches return early. Privacy shows one plain line in place of both switches: "Warnings for incoming texts are in the full version (install it from a computer)." (`privacy.liteIncoming`, en + ur). Onboarding has 3 steps (WHAT, NANO, DONE; `OnboardingUi.stepCount` / `stepNumber`), Done uses `onb.doneBodyLite` and has no SMS or notification summary rows. Everything else is the same, including the sample scam, which uses a normal notification and only needs POST_NOTIFICATIONS.
+- Lite merged manifest (aapt2, judge and debug): INTERNET, ACCESS_NETWORK_STATE, POST_NOTIFICATIONS, `com.google.android.apps.aicore.service.BIND_SERVICE`, `com.google.android.providers.gsf.permission.READ_GSERVICES`, and the app's own `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`. The only receivers and services come from libraries (Firebase, ML Kit, Room, datatransport, profileinstaller, credentials, gms auth revocation).
+- Guards:
+  - the Gradle task `verifyLite<BuildType>NoIncomingAccess` reads the merged manifest and fails on any of 12 forbidden entries. `assembleLite*` and `testLite*UnitTest` depend on it, and it writes `app/build/reports/lite-manifest/<variant>.txt`;
+  - `src/testLite/.../LiteManifestTest` checks the same through Robolectric's PackageManager, plus `INCOMING_CHECKS == false` and the `.lite` id;
+  - `src/testFull/.../FullManifestTest` checks that the full build keeps them;
+  - `LiteEditionUiTest` (both flavors) covers the Privacy line in en and ur, both switches still present in full, the 3-step onboarding and the Done step.
+- **Why a separate package id:** a lite install never replaces, upgrades or downgrades an installed full app. There is no signature clash (`INSTALL_FAILED_UPDATE_INCOMPATIBLE` when the two APKs were signed by different laptops), no permission downgrade on an existing install, and no versionCode tie. Both can be installed side by side, each with its own data. The cost is a Firebase registration:
+  1. `firebase apps:create ANDROID "ScamShield Android Lite" --package-name com.scamshield.app.lite --project scamshield-drgth` (note the new app id).
+  2. `firebase apps:sdkconfig ANDROID <liteAppId> --project scamshield-drgth -o apps/android/app/src/lite/google-services.json`. That path is gitignored (`apps/android/app/src/*/google-services.json`), and the google-services plugin prefers it for lite variants.
+  3. Register the **same** debug token value for the lite app id: POST `projects/scamshield-drgth/apps/<liteAppId>/debugTokens` with the token from `appcheck-debug.properties`. This is the same call as `scripts/dev/android-appcheck-token.mjs`, which today has the full app id hard-coded and exits when the properties file exists. The build uses one `APPCHECK_DEBUG_TOKEN` for both flavors.
+  - Until step 2 is done, `src/lite/google-services.json` is a **local stand-in**: the full app's config with the package renamed. Lite builds then talk to Firebase as the full app id (App Check and AI calls work as long as the API key has no Android-app restriction). Replace it after registering.
+- ABI: the lite judge APK leaves out `lib/x86/**` and `lib/x86_64/**` (ML Kit text recognition's native library, about 11 MB per ABI before compression) through `packaging.jniLibs.excludes` on that variant only. Lite debug keeps every ABI for the x86_64 emulator. Installing the lite judge APK on the emulator relies on the image's ARM translation; use a real phone or the lite debug APK there.
+- Commands:
+  ```
+  apps/android/gradlew.bat :app:judgeApk        # both → release/scamshield-android.apk + release/scamshield-android-lite.apk
+  apps/android/gradlew.bat :app:judgeLiteApk    # (or judgeFullApk) one of them
+  apps/android/gradlew.bat testFullDebugUnitTest testLiteDebugUnitTest assembleFullDebug assembleLiteDebug
+  apps/android/gradlew.bat testDebugUnitTest    # still works: both flavors + :core
+  ```
+
+## Stage-0 rules RT1 port (core commit 0f69f27)
+
+- `Heuristics.kt`: the widened `AMOUNT` and `PAY_VERB`; `YOU_WON` / `YOU_WON_QUOTE` / `WON_AMOUNT` / `AAP_JEETE`; `PRIZE_STRONG(_UR)` with `PRIZE_WEAK_WEIGHT = 0.15`; the `whatsapp_code` signal (`findCodeAsk`, `CODE_ASKS` in TS order, `UR_CODE_ASK` / `UR_CODE_WHATSAPP`, `SAFETY_NOTICE` / `CODE_HANDOVER` / `CODE_CONTEXT` / `negatedBefore` skips, folded with `credential_ask`, weight 0.30, safety_notice off, reassurance blocked). Also its membership in HARD_EVIDENCE / STRONG_SIGNALS (and `MUST_SHOW_SIGNALS` / `FLOOR_SECRET_SIGNALS` in `Router.kt`), the `credential_ask` exclusions (map pin, wifi password) and the new `upfront_fee` / `investment` / `job_easy_money` forms. All regex sources are copied verbatim and built with `jsRegex()`; Java's bounded lookbehinds accept every new one.
+- Labels: `whatsapp_code` in `SIGNAL_LABEL` (en) and the Urdu `SIGNAL_LABEL` + note.
+- The parity golden now also has a `redteam` section: for all 271 messages of `packages/core/test/fixtures/redteam.json`, the heuristics with and without keywords, the rules verdict, stage 0, rules-only, names and masking. `ParityTest` replays them (271 messages, 1,897 fields). It also has the exact real-phone regression (`prize` + `whatsapp_code`, score 0.6, scam, fake_prize, the underlines "you just won 10000rs" and "tell us the code") and a few skip cases. `PrivacyTripwireTest.redTeam_nanoUnavailable_hybridAndCloudNeverSeePii` covers the 24 red-team messages with PII.
 
 ## Urdu language mode (Phase 9.1)
 | Path | What it is |
@@ -420,7 +461,7 @@ Tests: app `ReportFlowTest` (6: preview = exact write with the 6 keys; SMS fixed
 
 - **Privacy gotcha (found on the emulator):** Google TTS lists a generic `<lang>-language` voice (e.g. `ur-PK-language`, feature `legacySetLanguageVoice`) with `isNetworkConnectionRequired == false`, but while the language pack is not downloaded it dispatches to the server voice (`TTS dispatch: ur-pk-x-cfn-server`). So `isOnDeviceVoice` counts a voice as on the phone only when it needs no network, has no `networkTts` feature and its name does not end in `-language`, `-network` or `-server`; everything else is "online" (lines masked first + the note). pickVoice then prefers `ur-pk-x-cfn-local` / `en-us-x-iob-local`.
 - Debug builds log `ScamShield.Read` lines: the candidate voices (name, on phone/online, features), the chosen voice and each utterance (`say ur 3/7: …`). Release builds log nothing.
-- QA note for core (not ours to change): `spoken.ts` `fillNumbered` uses `String.replace` with the reason as the replacement string, so "$$" in a model reason is read as "$" and "$&" as "{text}". Ported as-is for parity; the fix is `replace("{text}", () => text)` in TS, then regenerate the golden.
+- `spoken.ts` `fillNumbered` now uses replacer functions (core commit 0f69f27), so a "$" in a reason is read literally; `Spoken.kt` inserts the text literally too (`jsReplaceFirstLiteral`).
 
 ## Status
 - **9.2 Read this to me (2026-11-29; zero real cloud calls, fake cloud for the one second opinion):** core `Spoken.kt` + `SpokenParityTest` (5, byte-identical to TS), `ReadAloud.kt`, `ReadAloudButton.kt`, button on the Check slip, screenshot result and Explain answer, 7 keys × 2 languages. New app tests: `ReadAloudControllerTest` (13, fake TTS: core sentences in order, one utterance each, on-device voice over network, rate 0.9, debug line per utterance, ends by itself, stop + late done ignored, one reader at a time, no Urdu voice → note + English + settings, no voice at all, ur-PK → ur `setLanguage` fallback, online-only voice hears no fixture PII + note, generic `-language` voice is online, no engine = never binds, start failure hides, stop while binding, refused/error utterance, release) and `ReadAloudUiTest` (6, Robolectric Compose on the real Check slip: reads what it shows then Stop reading, a new check stops it, Urdu no-voice note → settings → Read in English instead, Urdu voice reads Urdu, screenshot + second-opinion speech incl. re-masking for an online voice, hidden with no engine / no reader).

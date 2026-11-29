@@ -164,6 +164,8 @@ object NotifSettings {
 
 /** The "Check message notifications" row on screen. */
 data class NotifSettingUi(
+    /** This version has the notification check at all (false in the lite version, see platform/Edition.kt). */
+    val available: Boolean = true,
     /** Switched on AND notification access granted. */
     val on: Boolean = false,
     /** The explanation is showing (before the phone's "Notification access" screen). */

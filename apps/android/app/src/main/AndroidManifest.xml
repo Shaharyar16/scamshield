@@ -4,11 +4,9 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Offline detection (the check falls back to the quick check, nothing is sent). -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <!-- "Check incoming text messages" (off by default; asked for only when the user turns it on). Stage 0 only, on the phone. -->
-    <uses-permission android:name="android.permission.RECEIVE_SMS" />
+    <!-- RECEIVE_SMS, the SMS receiver and the notification listener are declared only in src/full/AndroidManifest.xml:
+         the lite flavor has none of them (Play Protect blocks web-installed apps that ask for SMS or notification access). -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <!-- Tablets without a SIM can still install the app; the switch is hidden there. -->
-    <uses-feature android:name="android.hardware.telephony" android:required="false" />
 
     <!-- "Read this to me" (Phase 9.2): see the phone's text-to-speech engine (package visibility, Android 11+). -->
     <queries>
@@ -46,27 +44,5 @@
                 <data android:mimeType="image/*" />
             </intent-filter>
         </activity>
-
-        <!-- New text messages: only the system can send this (BROADCAST_SMS). Does nothing unless the user turned it on. -->
-        <receiver
-            android:name=".sms.SmsReceiver"
-            android:exported="true"
-            android:permission="android.permission.BROADCAST_SMS">
-            <intent-filter>
-                <action android:name="android.provider.Telephony.SMS_RECEIVED" />
-            </intent-filter>
-        </receiver>
-
-        <!-- "Check message notifications" (off by default; the user grants Notification access in the phone's settings).
-             Reads new message notifications from a short list of messaging apps only. Stage 0, on the phone. -->
-        <service
-            android:name=".notif.MessageNotificationListener"
-            android:exported="true"
-            android:label="@string/app_name"
-            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
-            <intent-filter>
-                <action android:name="android.service.notification.NotificationListenerService" />
-            </intent-filter>
-        </service>
     </application>
 </manifest>

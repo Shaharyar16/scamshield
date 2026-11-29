@@ -528,6 +528,7 @@ fun SmsSettingRow(sms: SmsSettingUi, actions: CheckActions, modifier: Modifier =
  */
 @Composable
 fun NotifSettingRow(n: NotifSettingUi, actions: CheckActions, modifier: Modifier = Modifier) {
+    if (!n.available) return // lite version: no notification check (platform/Edition.kt)
     val c = LocalScamShieldColors.current
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(

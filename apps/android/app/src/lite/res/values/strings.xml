@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The lite version sits next to the full one on the home screen, so it says which it is. -->
+    <string name="app_name">ScamShield Lite</string>
+</resources>

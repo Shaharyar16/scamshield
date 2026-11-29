@@ -90,7 +90,7 @@ private fun cleanFlags(flags: List<JsonElement>?, message: String, map: Map<Stri
 }
 
 /** Strong stage-0 signs a model result must never leave out. */
-val MUST_SHOW_SIGNALS: List<String> = listOf("credential_ask", "cnic_ask", "money_to_number",
+val MUST_SHOW_SIGNALS: List<String> = listOf("credential_ask", "whatsapp_code", "cnic_ask", "money_to_number",
     "fee_to_release", "upfront_fee", "suspicious_domain", "lookalike_domain", "short_link")
 
 private data class FlagItem(override val signal: String?, override val quote: String, val reason: String, override val index: Int) : Pickable
@@ -341,7 +341,7 @@ val FLOOR_MONEY_SIGNALS: List<String> = listOf("upfront_fee", "fee_to_release", 
 /** Link signs that count for the floor (a plain link doesn't). */
 val FLOOR_LINK_SIGNALS: List<String> = listOf("suspicious_domain", "lookalike_domain")
 /** Asks for a secret (PIN, code, password, CNIC). */
-val FLOOR_SECRET_SIGNALS: List<String> = listOf("credential_ask", "cnic_ask")
+val FLOOR_SECRET_SIGNALS: List<String> = listOf("credential_ask", "whatsapp_code", "cnic_ask")
 /** What makes a secret ask a scam for the floor. */
 val FLOOR_SECRET_PARTNERS: List<String> = listOf("suspicious_domain", "lookalike_domain", "threat_block")
 /** A step down from calibration is at most this sure ("Fairly sure"). */

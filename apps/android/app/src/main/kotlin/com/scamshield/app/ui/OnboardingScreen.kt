@@ -39,7 +39,6 @@ import com.scamshield.app.i18n.L
 import com.scamshield.app.check.NanoStatus
 import com.scamshield.app.notif.NotifSettingUi
 import com.scamshield.app.onboarding.NotifPermState
-import com.scamshield.app.onboarding.ONB_STEP_COUNT
 import com.scamshield.app.onboarding.OnbCopy
 import com.scamshield.app.onboarding.OnbStep
 import com.scamshield.app.onboarding.OnboardingUi
@@ -87,9 +86,9 @@ fun OnboardingScreen(
     val notifState = notifPermState(notif)
 
     Column(Modifier.fillMaxSize().background(c.paper).safeDrawingPadding()) {
-        Header(o.step, actions)
+        Header(o, actions)
         // A new pane title per step: TalkBack announces "Step 2 of 4. …" when the step changes.
-        val pane = "${OnbCopy.stepOf(o.step.number)}. ${titleFor(o.step, s.nano)}"
+        val pane = "${OnbCopy.stepOf(o.stepNumber, o.stepCount)}. ${titleFor(o.step, s.nano)}"
         Column(
             Modifier
                 .weight(1f)
@@ -140,8 +139,9 @@ private fun titleFor(step: OnbStep, nano: NanoStatus): String = when (step) {
 }
 
 @Composable
-private fun Header(step: OnbStep, actions: CheckActions) {
+private fun Header(o: OnboardingUi, actions: CheckActions) {
     val c = LocalScamShieldColors.current
+    val step = o.step
     Column(Modifier.fillMaxWidth()) {
         Row(
             Modifier.fillMaxWidth().heightIn(min = 60.dp).padding(start = 16.dp, end = 8.dp),
@@ -156,11 +156,11 @@ private fun Header(step: OnbStep, actions: CheckActions) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text(OnbCopy.stepOf(step.number), style = SsType.meta, color = c.ink2)
+            Text(OnbCopy.stepOf(o.stepNumber, o.stepCount), style = SsType.meta, color = c.ink2)
             // Four 4 dp segments; the text above carries the meaning, so the bar is hidden from TalkBack.
             Row(Modifier.weight(1f).clearAndSetSemantics {}, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                for (n in 1..ONB_STEP_COUNT) {
-                    Box(Modifier.weight(1f).height(4.dp).background(if (n <= step.number) c.ink else c.line2, RoundedCornerShape(2.dp)))
+                for (n in 1..o.stepCount) {
+                    Box(Modifier.weight(1f).height(4.dp).background(if (n <= o.stepNumber) c.ink else c.line2, RoundedCornerShape(2.dp)))
                 }
             }
         }
@@ -322,7 +322,7 @@ private fun NotifStep(state: NotifPermState, partOf: Int?, actions: CheckActions
 private fun DoneStep(s: CheckUiState, sms: SmsSettingUi, notif: NotifSettingUi, actions: CheckActions) {
     val c = LocalScamShieldColors.current
     StepHeading(OnbCopy.DONE_TITLE)
-    Text(OnbCopy.DONE_BODY, style = SsType.body, color = c.ink2)
+    Text(if (notif.available) OnbCopy.DONE_BODY else OnbCopy.DONE_BODY_LITE, style = SsType.body, color = c.ink2)
     Column(Modifier.fillMaxWidth().background(c.surface, RoundedCornerShape(12.dp)).padding(horizontal = 16.dp, vertical = 4.dp)) {
         val nanoWord = when (s.nano) {
             NanoStatus.AVAILABLE -> tr("nano.ready")
@@ -338,8 +338,11 @@ private fun DoneStep(s: CheckUiState, sms: SmsSettingUi, notif: NotifSettingUi, 
             Divider()
             SummaryRow(tr("onb.sumSms"), if (sms.on) OnbCopy.ON else OnbCopy.OFF)
         }
-        Divider()
-        SummaryRow(tr("onb.sumNotif"), if (notif.on) OnbCopy.ON else OnbCopy.OFF)
+        // The lite version has no notification check (platform/Edition.kt): no row for it.
+        if (notif.available) {
+            Divider()
+            SummaryRow(tr("onb.sumNotif"), if (notif.on) OnbCopy.ON else OnbCopy.OFF)
+        }
     }
     Text(OnbCopy.DONE_LATER, style = SsType.body, color = c.ink)
     // 7g2: the secondary choice (the primary "Check a message" stays in the bottom row).

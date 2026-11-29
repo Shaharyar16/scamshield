@@ -354,6 +354,7 @@ object Strings {
         "onb.notifCannotWarn" to "Notifications from ScamShield are blocked, so it can’t warn you. Allow them in your phone’s settings.",
         "onb.doneTitle" to "You’re all set.",
         "onb.doneBody" to "Copy or share a message into ScamShield to check it. The warnings you turned on work by themselves.",
+        "onb.doneBodyLite" to "Copy or share a message into ScamShield to check it.",
         "onb.doneLater" to "You can change any of this later on the Privacy tab.",
         "onb.doneCheck" to "Check a message",
         "onb.on" to "On",
@@ -387,6 +388,8 @@ object Strings {
         "privacy.largeHint" to "Makes words and buttons bigger across ScamShield, on top of your phone’s own text size",
         "privacy.share" to "Share masked scam reports with the community",
         "privacy.shareHint" to "Off until you turn it on. Each report still shows you the masked copy first. Nobody sees who reported it",
+        // The lite version (no text-message or notification access, so Play Protect lets it install from the web).
+        "privacy.liteIncoming" to "Warnings for incoming texts are in the full version (install it from a computer).",
         "privacy.nano" to "Gemini Nano on this phone",
         "privacy.history" to "Your history",
         "privacy.deleteHistory" to "Delete my history",
@@ -1066,6 +1069,7 @@ object Strings {
         "onb.notifCannotWarn" to "ScamShield کے نوٹیفکیشن بند ہیں، اس لیے یہ آپ کو خبردار نہیں کر سکتا۔ انہیں اپنے فون کی سیٹنگز میں اجازت دیں۔",
         "onb.doneTitle" to "سب تیار ہے۔",
         "onb.doneBody" to "کوئی پیغام چیک کرنے کے لیے اسے کاپی کر کے یا شیئر کر کے ScamShield میں لائیں۔ جو وارننگز آپ نے آن کی ہیں وہ خود کام کرتی ہیں۔",
+        "onb.doneBodyLite" to "کوئی پیغام چیک کرنے کے لیے اسے کاپی کر کے یا شیئر کر کے ScamShield میں لائیں۔",
         "onb.doneLater" to "یہ سب آپ بعد میں پرائیویسی والے ٹیب میں بدل سکتے ہیں۔",
         "onb.doneCheck" to "پیغام جانچیں",
         "onb.on" to "آن",
@@ -1099,6 +1103,7 @@ object Strings {
         "privacy.largeHint" to "پورے ScamShield میں الفاظ اور بٹن بڑے کر دیتا ہے، آپ کے فون کے اپنے حروف کے سائز کے اوپر",
         "privacy.share" to "چھپائی ہوئی فراڈ رپورٹیں سب کے ساتھ شیئر کریں",
         "privacy.shareHint" to "جب تک آپ آن نہ کریں، بند ہے۔ ہر رپورٹ پہلے آپ کو چھپائی ہوئی کاپی دکھاتی ہے۔ کسی کو پتا نہیں چلتا کہ رپورٹ کس نے کی",
+        "privacy.liteIncoming" to "آنے والے پیغامات کی وارننگز مکمل ورژن میں ہیں (اسے کمپیوٹر سے انسٹال کریں)۔",
         "privacy.nano" to "اس فون پر Gemini Nano",
         "privacy.history" to "آپ کے پچھلے چیک",
         "privacy.deleteHistory" to "میرے پچھلے چیک مٹا دیں",
@@ -1443,6 +1448,7 @@ object Strings {
 
     /** Translator notes for docs/URDU_REVIEW.md, keyed like EN / UR. */
     val UR_NOTES: Map<String, String> = linkedMapOf(
+        "privacy.liteIncoming" to "Lite version only (no SMS or notification access). “From a computer” because the phone blocks the full version when it is installed from a browser or a chat.",
         "check.notifExplainNext" to "“Notification access” is the phone’s own settings screen; it stays in English because the phone’s menus may be in English. Change it if the phone shows an Urdu name.",
         "check.ptr.textMessages" to "Text messages are called SMS throughout (as Pakistanis say it); “میسج” is the alternative.",
         "tab.history" to "Same word as the web app’s menu (پچھلے چیک = “previous checks”); ہسٹری is the alternative. Must fit the bottom bar.",

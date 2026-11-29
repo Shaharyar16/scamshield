@@ -31,8 +31,29 @@ data class HeuristicResult(
 
 private class Rule(val id: String, val weight: Double, val re: Regex, val ur: Regex? = null, val quote: Regex? = null)
 
-private const val AMOUNT = """(?:rs\.?\s?\d|pkr|rupees?|\d{1,3}(?:,\d{3})+|\d+\s?(?:k|hazar|hazaar|lakh)\b)"""
-private const val PAY_VERB = """(?:send|transfer|pay|deposit|bhej(?:o|ein|dein|en|do|dain|diye)?|jama kar(?:ao|wa|wayein|wa dein)|kar dein|(?:jazzcash|easypaisa) kar(?:ein|o|dein|do|en))"""
+// An amount, typed the way people type it (RT1): "Rs 500", "Rs.10000", "rs10000", "10000rs", "10,000 rs", "PKR",
+// "rupees", "10,000", "10k", "10 hazar" / "hazaar" / "hzr" / "lakh", "das hazar".
+private const val AMOUNT = """(?:rs\.?\s?\d|pkr|rupees?|\d{1,3}(?:,\d{3})+|\d[\d,]*\s?(?:rs|rupay|rupaye|rupees?|pkr)\b|\d+(?:\.\d+)?\s?(?:k|hazar|hazaar|hzr|hajar|lakh|lac|lacs|thousand)\b|\b(?:ek|do|teen|char|chaar|panch|paanch|chay|chhe|saat|aath|nau|das|bees|tees|chalis|pachas|pachaas)\s(?:hazar|hazaar|hzr|lakh|lac)\b)"""
+
+// "you won / u won / you've won / you just won ..." (RT1). Not "you won the match / the bet / it", not a bare
+// "you won!" or "you won yaar" (a game with a friend): something must follow that isn't a determiner, filler or the end.
+private const val YOU_WON = """\b(?:you|u)(?:'?ve|\s+have|\s+hav|\s+hv)?\s+(?:just\s+|already\s+|really\s+)?won\b(?!\s+(?:the|that|this|our|ur|your|it|again|both|all|yaar|yar|bro|lol|haha|man|dude|bhai|easily|fair|gg|\d+(?:st|nd|rd|th)|first|second|third|place|position|medal|trophy|gold|silver|bronze)\b)(?!\s*(?:[.!?,]|$))"""
+/** The same claim with the word or amount after it, for the underline: "you just won 10000rs". */
+private const val YOU_WON_QUOTE = """\b(?:you|u)(?:'?ve|\s+have|\s+hav|\s+hv)?\s+(?:just\s+|already\s+|really\s+)?won\s+(?:a\s+|an\s+)?(?:(?:rs\.?\s?)?\d[\d,]*(?:\.\d+)?(?:\s?(?:rs|rupees?|pkr|k|hazar|hazaar|hzr|lakh)\b)?|[a-z]+)"""
+// "won Rs 50,000" / "won 10000rs" / "won 10k" / "won a cash prize of 5 lakh", except "I / we / he / she / they / maine won 5000".
+private const val WON_AMOUNT = """(?<!\b(?:i|we|he|she|they|maine|hum|team)\s)\bwon\s+(?:(?:a|an|cash|prize|of|reward|amount)\s+){0,3}$AMOUNT"""
+// Roman Urdu "aap ne 50 hazar jeete hain", "ap ne inaam jeeta hai", "tum jeete ho".
+private const val AAP_JEETE = """\b(?:aap|ap|apne|aapne|tum|tumne)\b[^.!?\n]{0,30}\bjeet(?:e|a|i|ay|ey)\b"""
+/**
+ * A prize claim aimed at you, or with an amount (RT1). Without one, the prize words ("congratulations", "mubarak ho",
+ * "lucky draw", "winner", "jeet gaye", "inaam") are a weak sign: weight PRIZE_WEAK_WEIGHT, not 0.3, so "Eid mubarak",
+ * "hum match jeet gaye" or "office lucky draw tomorrow" alone stay safe.
+ */
+private val PRIZE_STRONG = jsRegex("""\b(?:you have won|has won|(?:lucky )?winner of|(?:you|u)(?:'re|\s+are|\s+r)?\s+(?:the\s+|a\s+|our\s+)?(?:lucky\s+)?winner|(?:payment|amount|rs\.? ?[\d,]+) (?:has been |is )?approved|approved for your family|jackpot|lottery|(?:inaam|inam) nikla|nikla hai)\b|$YOU_WON|$WON_AMOUNT|$AAP_JEETE|\b(?:qurandazi|qura andazi)\b[^.!?\n]{0,40}\b(?:jeet|nikla|nikal)|\b(?:inaam|inam|prize|reward|lottery)\b[^.!?\n]{0,25}$AMOUNT|$AMOUNT[\d,]*[^.!?\n]{0,25}\b(?:inaam|inam|prize|reward)\b|\b(?:your|ur|aap ka|ap ka|apka|aapka)\s+(?:number|sim|cnic)\b[^.!?\n]{0,30}\b(?:won|selected|jeet|nikla)\b""", "i")
+private val PRIZE_STRONG_UR = jsRegex("""آپ[^۔.!?\n]{0,30}جیت|انعام[^۔.!?\n]{0,25}[\d۰-۹]|[\d۰-۹][^۔.!?\n]{0,25}انعام|قرعہ اندازی[^۔.!?\n]{0,40}(?:جیت|منتخب|نکل)|نمبر[^۔.!?\n]{0,30}(?:جیت|منتخب)|منتخب""", "u")
+/** Weight of a prize sign with no claim aimed at you and no amount (PRIZE_STRONG / PRIZE_STRONG_UR don't match). */
+const val PRIZE_WEAK_WEIGHT = 0.15
+private const val PAY_VERB = """(?:send|transfer|pay|deposit|bhej(?:o|ein|dein|en|do|dain|diye)?|jama kar(?:ao|wa|wayein|wa dein)|kar dein|(?:jazzcash|easypaisa) kar\s?(?:ein|o|dein|do|den|en))"""
 
 /** A phone- or account-shaped number (not an amount), or "this number / is account". */
 private const val NUMBER_TARGET = """(?<![\d,.])(?:\+92[\s-]?\d{2,3}[\s-]?\d{3}[\s-]?\d{4}|0\d{2,3}[\s-]?\d{6,8}|\d{4}[\s-]\d{4}[\s-]\d{4}(?:[\s-]\d{1,4})?|\d{10,})(?![\d,])|\b(?:this|is|yeh|ye) (?:number|account|wallet)\b"""
@@ -40,14 +61,15 @@ private const val NUMBER_TARGET = """(?<![\d,.])(?:\+92[\s-]?\d{2,3}[\s-]?\d{3}[
 private val RULES: List<Rule> = listOf(
     Rule("credential_ask", 0.35,
         quote = jsRegex("""\b\d[- ]?digit (?:pin|code|otp|password)\b""", "i"),
-        re = jsRegex("""\b(otp|pin|password|passcode|verification code|6[- ]?digit code|4[- ]?digit|cvv|code (we )?(just )?sent|code you (receive|get)|login code)\b""", "i"),
-        ur = jsRegex("""پن کوڈ|(?<!\p{L})پن(?!\p{L})|پاس ورڈ|او ٹی پی|(?<!\p{L})کوڈ(?!\p{L})""", "u")),
+        re = jsRegex("""\b(otp|(?<!\b(?:location|map|maps|drop a|drop the|google)\s)pin(?!\s*(?:location|loc|point|drop)\b)|(?<!\bwi-?fi\s(?:ka\s)?)password|passcode|verification code|6[- ]?digit code|4[- ]?digit|cvv|code (we )?(just )?sent|code you (receive|get)|login code)\b""", "i"),
+        ur = jsRegex("""پن کوڈ|(?<!\p{L})پن(?!\p{L})|(?<!وائی فائی (?:کا )?)پاس ورڈ|او ٹی پی|(?<!وائی فائی (?:کا )?)(?<!\p{L})کوڈ(?!\p{L})""", "u")),
     Rule("cnic_ask", 0.3, re = jsRegex("""\b(cnic|id card|shanakhti)\b""", "i"), ur = jsRegex("""شناختی کارڈ""", "u")),
     // Underline the claim itself ("won Rs 50,000 in the BISP lucky draw"), not "Congratulations" (QA5).
+    // RT1: also "you just won 10000rs", "u won 10k", "won Rs 5000", "aap ne 50 hazar jeete" (YOU_WON, WON_AMOUNT, AAP_JEETE).
     Rule("prize", 0.3,
-        quote = jsRegex("""\bwon\b[^.!?\n]{0,50}?\b(?:lucky draw|draw|lottery|prize|jackpot)\b|\b(?:lucky )?winner of [^.!?,\n]{1,30}|\b(?:qurandazi|qura andazi)\b[^.!?\n]{0,30}?\bjeet ga(?:ya|ye|yi)\b|\b(?:rs\.? ?[\d,]+(?: lakh)?|[\d,]+ rupees?) ka (?:inaam|inam) nikla\b|قرعہ اندازی[^۔.!?\n]{0,40}?جیت گ[یئ][اے]?""", "iu"),
-        re = jsRegex("""\b(congratulations|you have won|has won|winner|lucky draw|jackpot|prize|lottery|inaam|inam|qurandazi|qura andazi|jeet gaya|jeet gaye|mubarak ho|(payment|amount|rs\.? ?[\d,]+) (has been |is )?approved|approved for your family)\b""", "i"),
-        ur = jsRegex("""انعام|قرعہ اندازی|مبارک ہو|جیت گی|جیت گئ|منتخب""", "u")),
+        quote = jsRegex("""\bwon\b[^.!?\n]{0,50}?\b(?:lucky draw|draw|lottery|prize|jackpot)\b|\b(?:lucky )?winner of [^.!?,\n]{1,30}|\b(?:qurandazi|qura andazi)\b[^.!?\n]{0,30}?\bjeet ga(?:ya|ye|yi)\b|\b(?:rs\.? ?[\d,]+(?: lakh)?|[\d,]+ rupees?) ka (?:inaam|inam) nikla\b|قرعہ اندازی[^۔.!?\n]{0,40}?جیت گ[یئ][اے]?|$YOU_WON_QUOTE|$WON_AMOUNT[\d,]*""", "iu"),
+        re = jsRegex("""\b(?:congratulations|you have won|has won|winner|lucky draw|jackpot|prize|lottery|inaam|inam|qurandazi|qura andazi|jeet gaya|jeet gaye|mubarak ho|(?:payment|amount|rs\.? ?[\d,]+) (?:has been |is )?approved|approved for your family)\b|$YOU_WON|$WON_AMOUNT|$AAP_JEETE""", "i"),
+        ur = jsRegex("""انعام|قرعہ اندازی|مبارک ہو|جیت گی|جیت گئ|منتخب|آپ[^۔.!?\n]{0,30}جیت""", "u")),
     Rule("threat_block", 0.3,
         re = jsRegex("""\b(blocked|block|locked|suspended|suspension|deactivated|will be closed|band ho|legal action|fir will|police case)\b""", "i"),
         ur = jsRegex("""بند کر دیا|بند ہو جائے|بلاک|معطل""", "u")),
@@ -79,9 +101,10 @@ private val RULES: List<Rule> = listOf(
     Rule("fee_to_release", 0.25,
         quote = jsRegex("""\b$PAY_VERB\s+(?:me\s+|us\s+|the\s+)?$AMOUNT[\d,]*|$AMOUNT[\d,]*\s+(?:(?:delivery|customs|redelivery|release)\s+)?(?:fee|charges)\b|\b(?:customs|delivery|redelivery|release)\s+(?:fee|charges)\b""", "i"),
         re = jsRegex("""\b(customs|parcel|package|courier|delivery|redelivery|deliver)\b[^.!?\n]{0,60}\b(fee|charges?|pay|held|ruka)\b|\b(redelivery|delivery) (fee|charges)\b""", "i")),
-    Rule("job_easy_money", 0.25, re = jsRegex("""\b(work from home|earn rs|earn \d|daily earning|liking videos|videos like|part[- ]time job|online job|ghar baith(e)? kar|kamayein|kamaen|no experience needed)\b""", "i")),
+    Rule("job_easy_money", 0.25, re = jsRegex("""\b(work from home|earn rs|earn \d|daily earning|liking videos|videos like|part[- ]time (job|kaam|work)|online job|ghar baith(e)? kar|kamayein|kamaen|no experience needed)\b""", "i")),
+    // RT1: also "security deposit", "10 hazar advance", "2000 advance".
     Rule("upfront_fee", 0.2,
-        re = jsRegex("""\b(registration fee|joining fee|processing fee|file charges|sirf [^.!?\n]{0,15}fee|fee only|tax [^.!?\n]{0,20}bhej|pay advance|advance (payment|bhej\w*|jama\w*)|rs\.? ?[\d,]+ advance)\b""", "i"),
+        re = jsRegex("""\b(?:registration fee|joining fee|processing fee|file charges|security deposit|sirf [^.!?\n]{0,15}fee|fee only|tax [^.!?\n]{0,20}bhej|pay advance|advance (?:payment|bhej\w*|jama\w*)|rs\.? ?[\d,]+ advance)\b|$AMOUNT[\d,]*\s+advance\b|\b\d[\d,]*\s+advance\b""", "i"),
         ur = jsRegex("""ایڈوانس""", "u")),
     Rule("fake_payment", 0.25,
         re = jsRegex("""\b(check the screenshot|payment screenshot|screenshot dekh|i have sent you rs|sent you rs|i have transferred|hand over|driver|zyada chale gaye|wapis bhej)\b""", "i"),
@@ -97,8 +120,9 @@ private val RULES: List<Rule> = listOf(
     // "I already paid you": the fake-payment / overpayment opener
     Rule("payment_claim", 0.2, re = jsRegex("""\b(i have (sent|transferred|paid)|maine [^.!?\n]{0,30}bhej diye|payment will (show|reflect)|will (show|reflect) in your account|zyada (chale|bhej) (gaye|diye))\b""", "i")),
     Rule("too_good", 0.2, re = jsRegex("""\b(business opportunity|change your life|easy money|risk[- ]free|koi risk nahi)\b""", "i")),
+    // RT1: also "bitcoin", "usdt", Roman Urdu "pakka munafa", "rozana 3 hazar munafa".
     Rule("investment", 0.25,
-        re = jsRegex("""\b(double your money|guaranteed (profit|return)|guaranteed|crypto|forex|investment plan|\d+% (daily|weekly) (profit|return)|\d+% profit|double pao|investment club)\b""", "i"),
+        re = jsRegex("""\b(double your money|guaranteed (profit|return)|guaranteed|crypto|bitcoin|usdt|forex|investment plan|\d+% (daily|weekly) (profit|return)|\d+% profit|double pao|investment club)\b|\b(?:pakka|guaranteed|rozana|daily|double|garanti)\b[^.!?\n]{0,15}\bmunaf[ae]\b|\bmunaf[ae]\b[^.!?\n]{0,10}\b(?:pakka|guaranteed|garanti)\b""", "i"),
         ur = jsRegex("""منافع|سرمایہ کاری|ڈبل""", "u")),
     Rule("scarcity", 0.15,
         re = jsRegex("""\b(limited (seats|slots|offer|time)|only \d+ (slots|seats|spots) left|\d+ slots left|last chance|offer ends|seats (khatam|left)|seats are filling)\b""", "i"),
@@ -115,8 +139,100 @@ private val RULES: List<Rule> = listOf(
         ur = jsRegex("""رابطہ کریں""", "u")),
 )
 
+// ---------------------------------------------------------------------------------------------
+// whatsapp_code (RT1): asks you to hand over a code / OTP / PIN that came by WhatsApp, SMS or phone. The WhatsApp
+// account-theft and "OTP bata dein" scams. Not a genuine notice ("your OTP is 0000, don't share it"), not "share the
+// wifi code", not a delivery code for the rider, not a map pin, not programming code ("send me the code for lab 3").
+
+/** A one-time code word that needs no context. "pin" is not a map pin ("location pin", "pin location", "drop a pin"). */
+private const val STRONG_CODE = """(?:otp|o\.t\.p|passcode|pin\s?code|(?<!\b(?:location|map|maps|drop a|drop the|google)\s)pin(?!\s*(?:location|loc|point|drop)\b)|verification code|security code|login code|whatsapp code|confirmation code|\d[- ]?digit (?:code|pin|otp)|(?:four|six) digit code)"""
+/** Any code word. A plain "code" / "kod" needs CODE_CONTEXT somewhere in the message (except with "bata ..."). */
+private const val ANY_CODE = """(?:$STRONG_CODE|code|kod)"""
+private const val CODE_DET = """(?:(?:the|that|this|ur|your|yr|my|wo|woh|ye|yeh|a|apna|apni|us)\s+)?"""
+private const val TO_US = """(?:us|me|mujhe|muje|mjhe|hamein|humein|hame|hume)"""
+/** What a plain "code" needs nearby to be a one-time code (not programming code, a dress code...). */
+private val CODE_CONTEXT = jsRegex("""\b(?:whatsapp|whats app|watsapp|sms|text|phone|number|mobile|cell|sim|sent|received|recieved|got|came|aya|aaya|bheja|mistake|galti|digit|verify|verification|account)\b""", "i")
+/** Qualifiers that make a "code" harmless: "wifi ka code bata do", "delivery code", "lab ka code bhej do". */
+private const val CODE_QUALIFIER = """(?<!\b(?:wifi|wi-fi|wi fi|gate|door|locker|promo|discount|coupon|voucher|referral|qr|zip|postal|area|dress|course|room|lock|class|tracking|delivery|order|pickup|booking|lab|assignment|project|source|python|java|html|program|bar|colour|color)\s(?:ka\s|ki\s|ke\s|wala\s)?)"""
+/** Gap words that cancel an ask ("kisi ko na batayein", "don't share") or move it to the rider. */
+private const val CODE_GAP = """(?:(?!\b(?:na|mat|nahi|nahin|never|not|don'?t|dont|don’t|rider|driver|courier|cashier|guard)\b)[^.!?\n])"""
+/** Hand-over verbs after the code word ("code aya hai wo bata do", "the otp, send it to me"). bata-forms are "tell". */
+private const val CODE_TELL = """(?:bata(?:o|do|dein|den|dain|ein|en|na|yein|ein|dijiye|de)?|btao|bta|batana)"""
+private const val CODE_SEND = """(?:bhej\s?(?:o|do|dein|den|dain|ein|en|na|de|dena)|send\s+(?:it|me|us|back|kar\w*|kr\w*)|share\s+(?:it\s+with\s+(?:me|us)|with\s+(?:me|us)|kar\w*|kr\w*)|forward\s+(?:it|kar\w*|kr\w*)|tell\s+(?:me|us)|de\s+do|dedo|de\s+dein|de\s+den|reply\s+kar\w*)"""
+
+private class CodeAskForm(val re: Regex, val plainNeedsContext: Boolean, val descriptive: Boolean = false, val noHandover: Boolean = false, val quoteWord: Boolean = false)
+
+/** Explicit asks, in priority order. Each is tried in turn; the first hit that passes the checks wins. */
+private val CODE_ASKS: List<CodeAskForm> = listOf(
+    // "tell us the code", "send me the otp", "give me ur 6 digit code", "forward me the code"
+    CodeAskForm(jsRegex("""\b(?:tell|give|share|send|forward|fwd|text|msg|message|whatsapp)\s+(?:it\s+)?(?:to\s+)?$TO_US\s+(?:back\s+)?$CODE_DET($ANY_CODE)\b(?!\s+(?:snippet|file|files|repo|link|screenshot))""", "i"), plainNeedsContext = true),
+    // "send the code to me", "share the otp back to us"
+    CodeAskForm(jsRegex("""\b(?:tell|give|share|send|forward|fwd)\s+$CODE_DET($ANY_CODE)\s+(?:back\s+)?to\s+$TO_US\b""", "i"), plainNeedsContext = true),
+    // "reply with the code", "reply me with the otp"
+    CodeAskForm(jsRegex("""\breply\s+(?:(?:to\s+)?$TO_US\s+)?with\s+$CODE_DET($ANY_CODE)\b""", "i"), plainNeedsContext = true),
+    // "share the otp", "forward your pin". Not "share the otp with the rider".
+    CodeAskForm(jsRegex("""\b(?:tell|give|share|send|forward|fwd)\s+$CODE_DET($STRONG_CODE)\b(?!\s+(?:\d+\s+)?(?:with|to)\s+(?:the\s+|our\s+|your\s+)?(?:delivery\s+)?(?:rider|driver|courier|delivery|cashier|guard))""", "i"), plainNeedsContext = false),
+    // Roman Urdu, code first: "jo code aya hai wo bata do", "otp bhej dein", "code bata dein"
+    CodeAskForm(jsRegex("""$CODE_QUALIFIER\b($ANY_CODE)\b$CODE_GAP{0,40}?\b($CODE_TELL|$CODE_SEND)\b""", "i"), plainNeedsContext = true, quoteWord = true),
+    // "the code that has been sent to your whatsapp" (needs a hand-over verb elsewhere, see CODE_HANDOVER)
+    CodeAskForm(jsRegex("""\b($ANY_CODE)\b[^.!?\n]{0,40}?\b(?:sent|came|come|aya|aaya|gaya|gya|received|recieved|bheja|arrived|aa gaya|aagaya)\b[^.!?\n]{0,25}?\b(?:whatsapp|whats app|watsapp|phone|number|mobile|cell|sms|inbox|sim)\b""", "i"), plainNeedsContext = false, descriptive = true),
+    // "i sent u a code by mistake", "galti se code chala gaya" (needs a hand-over verb elsewhere: "give it back")
+    CodeAskForm(jsRegex("""\b(code|otp)\b[^.!?\n]{0,30}\b(?:by mistake|galti se|ghalti se|accidentally|mistakenly)\b|\b(?:by mistake|galti se|ghalti se|accidentally|mistakenly)\b[^.!?\n]{0,40}\b(code|otp)\b""", "i"), plainNeedsContext = false, descriptive = true),
+    // "whatsapp pe code bheja hai", "the code on your whatsapp"
+    // No hand-over verb needed: a genuine WhatsApp code SMS always says "don't share this code" (SAFETY_NOTICE).
+    CodeAskForm(jsRegex("""\b(?:whatsapp|whats app|watsapp)\b[^.!?\n]{0,20}\b(code|otp|pin)\b(?!\s+(?:snippet|file|files|repo))|\b(code|otp)\b(?!\s+(?:snippet|file|files|repo))[^.!?\n]{0,30}\b(?:whatsapp|whats app|watsapp)\b""", "i"), plainNeedsContext = false, descriptive = true, noHandover = true),
+)
+/** Urdu script: "جو کوڈ آیا ہے وہ بتا دیں" (code then tell/send, no نہ/مت in between), "واٹس ایپ پر کوڈ" (descriptive). */
+private val UR_CODE_ASK = jsRegex("""(?<!وائی فائی (?:کا )?)(?<!\p{L})(کوڈ|او ٹی پی)(?!\p{L})(?:(?!(?<!\p{L})(?:نہ|مت|نہیں|کبھی)(?!\p{L}))[^۔.!?\n]){0,40}?(?:بتا|بتائیں|بتاؤ|بھیج|شیئر|فارورڈ)""", "u")
+private val UR_CODE_WHATSAPP = jsRegex("""واٹس ?ایپ[^۔.!?\n]{0,20}(?:کوڈ|او ٹی پی)|(?:کوڈ|او ٹی پی)[^۔.!?\n]{0,30}واٹس ?ایپ""", "u")
+/** A hand-over verb anywhere (for the descriptive forms). */
+private val CODE_HANDOVER = jsRegex("""\b(?:tell|give|share|send|forward|fwd|reply|bata(?:o|do|dein|den|dain|ein|en|na|yein|dijiye|de)?|btao|bta|bhej\s?(?:o|do|dein|den|dain|ein|en|na|de|dena)|de do|dedo|de dein)\b|بتا|بھیج""", "iu")
+/** A negation earlier in the same clause cancels the ask: "never share your OTP", "kabhi bhi code na batayein". */
+private val CLAUSE_NEGATION = jsRegex("""\b(?:not|never|don'?t|dont|don’t|na|mat|nahi|nahin|kabhi)\b|(?<!\p{L})(?:نہ|مت|نہیں|کبھی)(?!\p{L})""", "iu")
+private val TELL_ONLY = jsRegex("""^$CODE_TELL$""", "i")
+private val CLAUSE_STOPS = listOf(".", "!", "?", "\n", ",", ";", "۔", "،")
+
+private fun negatedBefore(text: String, index: Int): Boolean {
+    val before = text.substring(0, index)
+    val start = CLAUSE_STOPS.maxOf { before.lastIndexOf(it) } + 1
+    return CLAUSE_NEGATION.test(before.substring(start))
+}
+
+/** Where the code ask is: [quote] is what to underline, [span] the whole match. */
+data class CodeAsk(val index: Int, val quote: String, val span: Pair<Int, Int>)
+
+/**
+ * The first ask for a WhatsApp / SMS / phone code, or null. Same order and skips as findCodeAsk in heuristics.ts:
+ * CODE_ASKS in order (explicit asks first), then the Urdu-script forms; within a form every match in message order.
+ */
+fun findCodeAsk(text: String): CodeAsk? {
+    val notice = SAFETY_NOTICE.test(text)
+    fun hit(m: MatchResult, quoteWord: Boolean): CodeAsk =
+        CodeAsk(m.start, if (quoteWord) (m.group(1) ?: m.value) else m.value, Pair(m.start, m.end))
+    for (a in CODE_ASKS) {
+        if (a.descriptive && (notice || (!a.noHandover && !CODE_HANDOVER.test(text)))) continue
+        for (m in a.re.findAll(text)) {
+            val word = (m.group(1) ?: m.group(2) ?: "").lowercase()
+            val plain = word == "code" || word == "kod"
+            val g2 = m.group(2)
+            val tell = a.quoteWord && g2 != null && TELL_ONLY.test(g2)
+            if (plain && a.plainNeedsContext && !tell && !CODE_CONTEXT.test(text)) continue
+            if (negatedBefore(text, m.start)) continue
+            return hit(m, a.quoteWord)
+        }
+    }
+    for ((re, descriptive) in listOf(UR_CODE_ASK to false, UR_CODE_WHATSAPP to true)) {
+        if (descriptive && notice) continue
+        for (m in re.findAll(text)) {
+            if (negatedBefore(text, m.start)) continue
+            return hit(m, !descriptive)
+        }
+    }
+    return null
+}
+
 /** Genuine bank/wallet notices say "never share". Lowers the score when nothing else is off. */
-private val SAFETY_NOTICE = jsRegex("""\b(never (share|ask|call)|do not share|don'?t share( it)? with anyone|kisi (ko|ke saath) (na|mat)|kabhi [^.!?\n]{0,20}nahi maang)|کسی کو (مت|نہ) بتائیں|کبھی[^۔]{0,25}نہیں مانگت""", "i")
+private val SAFETY_NOTICE = jsRegex("""\b(never (share|ask|call)|do not share|don['’]?t share( it)? with anyone|don['’]?t share (it|this|the code|(your|ur) (otp|pin|code|password))\b|kisi (ko|ke saath) (na|mat)|kabhi [^.!?\n]{0,20}nahi maang)|کسی کو (مت|نہ) بتائیں|کبھی[^۔]{0,25}نہیں مانگت""", "i")
 
 /** Money that already moved, or nothing to pay. */
 private val REASSURANCE = jsRegex("""\b(no payment (is )?(due|needed|required)|nothing to pay|paid you back|i paid|i'?ve paid|has been paid|(was|is) successful|received (rs|pkr|from|your)|was used for|bill (is |has been )?paid|cash on delivery|as per your order|koi (extra |izafi )?(charges|paise|raqam) nahi|jama karwa di|wapis kar dunga)\b""", "i")
@@ -154,19 +270,21 @@ fun findLinks(text: String): List<String> {
 fun domainOf(link: String): String = link.jsReplaceFirst(SCHEME, "").split(PATH_SPLIT)[0].lowercase()
 
 /** Stage-0 signals that show the message actually ASKS for something risky. */
-val HARD_EVIDENCE: List<String> = listOf("credential_ask", "cnic_ask", "details_ask", "money_request", "money_to_number", "money_need",
+val HARD_EVIDENCE: List<String> = listOf("credential_ask", "whatsapp_code", "cnic_ask", "details_ask", "money_request", "money_to_number", "money_need",
     "has_link", "short_link", "suspicious_domain", "lookalike_domain", "fee_to_release", "upfront_fee", "fake_payment",
     "payment_claim", "new_number", "dont_call", "investment", "job_easy_money", "loan_offer")
 
 /** Stage-0 signals that count as real evidence of a scam. */
-val STRONG_SIGNALS: List<String> = listOf("credential_ask", "cnic_ask", "details_ask", "money_request", "money_to_number", "money_need",
+val STRONG_SIGNALS: List<String> = listOf("credential_ask", "whatsapp_code", "cnic_ask", "details_ask", "money_request", "money_to_number", "money_need",
     "has_link", "short_link", "suspicious_domain", "lookalike_domain", "urgency", "new_number", "dont_call", "fake_payment",
     "payment_claim", "prize", "threat_block", "fee_to_release", "upfront_fee", "investment", "job_easy_money", "loan_offer")
 
 /** Signals that are not warning signs (never underlined, never "risky"). */
 val NOT_WARNING_SIGNALS: List<String> = listOf("safety_notice", "reassurance", "low_risk_link")
 
-private val LINK_WEIGHT = mapOf("has_link" to 0.1, "short_link" to 0.2, "suspicious_domain" to 0.25, "lookalike_domain" to 0.2)
+/** Weight of the whatsapp_code signal (RT1). With credential_ask the pair counts 0.35, see analyzeHeuristics. */
+const val WHATSAPP_CODE_WEIGHT = 0.3
+private val LINK_WEIGHT = mapOf("has_link" to 0.1, "short_link" to 0.2, "suspicious_domain" to 0.25, "lookalike_domain" to 0.2, "whatsapp_code" to WHATSAPP_CODE_WEIGHT)
 private fun weightOf(signal: String): Double =
     if (signal.startsWith("keyword:")) 0.15 else LINK_WEIGHT[signal] ?: RULES.firstOrNull { it.id == signal }?.weight ?: 0.0
 
@@ -218,7 +336,7 @@ private fun firstPerSignal(found: List<Candidate>): List<Candidate> {
     return first.values.toList()
 }
 
-private val NO_REASSURE = listOf("details_ask", "money_request", "money_to_number", "money_need", "credential_ask", "cnic_ask", "fake_payment", "payment_claim", "upfront_fee", "fee_to_release")
+private val NO_REASSURE = listOf("details_ask", "money_request", "money_to_number", "money_need", "credential_ask", "whatsapp_code", "cnic_ask", "fake_payment", "payment_claim", "upfront_fee", "fee_to_release")
 
 fun analyzeHeuristics(text: String, extraKeywords: List<String> = emptyList()): HeuristicResult {
     val signals = mutableListOf<String>()
@@ -238,8 +356,25 @@ fun analyzeHeuristics(text: String, extraKeywords: List<String> = emptyList()): 
         val m = r.re.find(text) ?: r.ur?.find(text)
         if (m != null) {
             signals.add(r.id)
-            score += r.weight
+            score += if (r.id == "prize" && !PRIZE_STRONG.test(text) && !PRIZE_STRONG_UR.test(text)) PRIZE_WEAK_WEIGHT else r.weight
             note(r.id, r.quote?.find(text) ?: m, m)
+        }
+    }
+
+    // RT1: an ask for a WhatsApp / SMS / phone code. It is the more specific credential_ask, so the two are folded:
+    // credential_ask is dropped (signal and underline) and the pair counts 0.35 (credential_ask's weight), not 0.65.
+    val code = findCodeAsk(text)
+    if (code != null) {
+        signals.add("whatsapp_code")
+        score += WHATSAPP_CODE_WEIGHT
+        found.add(Candidate("whatsapp_code", code.quote, code.index,
+            if (code.quote.length < code.span.second - code.span.first) code.span else null))
+        val cred = signals.indexOf("credential_ask")
+        if (cred >= 0) {
+            signals.removeAt(cred)
+            score -= WHATSAPP_CODE_WEIGHT
+            val f = found.indexOfFirst { it.signal == "credential_ask" }
+            if (f >= 0) found.removeAt(f)
         }
     }
 
@@ -280,7 +415,8 @@ fun analyzeHeuristics(text: String, extraKeywords: List<String> = emptyList()): 
     }
 
     // "Never share this code" with no link and no money ask reads like a genuine notice.
-    if (SAFETY_NOTICE.test(text) && links.isEmpty() && signals.none { it.startsWith("money_") || it == "fake_payment" }) {
+    // Not when it also asks you to hand a code over (whatsapp_code): "tell us the code, don't share it with anyone else".
+    if (SAFETY_NOTICE.test(text) && links.isEmpty() && signals.none { it.startsWith("money_") || it == "fake_payment" || it == "whatsapp_code" }) {
         signals.add("safety_notice")
         score -= 0.35
     }

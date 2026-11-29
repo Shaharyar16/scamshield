@@ -60,6 +60,19 @@ class PrivacyTripwireTest {
         assertTrue("template has no digit runs", !Regex("[0-9]{4}").containsMatchIn(template))
     }
 
+    /** RT1 (same as redteam.test.ts "RT1 privacy"): red-team PII never reaches the hybrid or cloud adapter. */
+    @Test
+    fun redTeam_nanoUnavailable_hybridAndCloudNeverSeePii() = runBlocking {
+        val rt = Fixtures.redteam.filter { it.pii.isNotEmpty() }
+        assertTrue("red-team pii fixtures: ${rt.size}", rt.size >= 10)
+        for (f in rt) {
+            val rec = Recorder(available = false, reply = reply(f, false), cloudReply = cloudReply)
+            runAll(f, rec)
+            assertEquals("${f.id}: runOnDevice called while unavailable", 0, rec.onDevice.size)
+            assertNoPii(rec, f, "red team")
+        }
+    }
+
     @Test
     fun nanoUnavailable_hybridAndCloudNeverSeePii_runOnDeviceNeverCalled() = runBlocking {
         for (f in fixtures) {

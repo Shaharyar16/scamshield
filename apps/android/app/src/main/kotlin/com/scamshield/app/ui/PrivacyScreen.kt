@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
@@ -86,6 +87,8 @@ object PrivacyCopy {
     val NANO: String get() = tr("privacy.nano")
     val HISTORY: String get() = tr("privacy.history")
     val DELETE_HISTORY: String get() = tr("privacy.deleteHistory")
+    /** Lite version only: the text-message and notification rows become this one line. */
+    val LITE_INCOMING: String get() = tr("privacy.liteIncoming")
 }
 
 @Composable
@@ -114,12 +117,18 @@ fun PrivacyScreen(s: CheckUiState, sms: SmsSettingUi, notif: NotifSettingUi, pre
             Column {
                 Divider()
                 AskSettingRow(s.askBeforeCloud, actions::onAskBeforeCloud)
-                if (sms.available) {
+                if (notif.available) {
+                    if (sms.available) {
+                        Divider()
+                        SmsSettingRow(sms, actions)
+                    }
                     Divider()
-                    SmsSettingRow(sms, actions)
+                    NotifSettingRow(notif, actions)
+                } else {
+                    // The lite version (no SMS or notification access, platform/Edition.kt): one calm line instead.
+                    Divider()
+                    LiteIncomingRow()
                 }
-                Divider()
-                NotifSettingRow(notif, actions)
                 Divider()
                 SettingSwitchRow(PrivacyCopy.LARGE, PrivacyCopy.LARGE_HINT, prefs.largeText, actions::onLargeText)
                 Divider()
@@ -142,6 +151,16 @@ fun PrivacyScreen(s: CheckUiState, sms: SmsSettingUi, notif: NotifSettingUi, pre
             }
         }
     }
+}
+
+/** Lite version: where the text-message and notification warnings are. Plain text, no switch, nothing to tap. */
+@Composable
+fun LiteIncomingRow(modifier: Modifier = Modifier) {
+    val c = LocalScamShieldColors.current
+    Text(
+        PrivacyCopy.LITE_INCOMING, style = SsType.body, color = c.ink2,
+        modifier = modifier.fillMaxWidth().heightIn(min = 48.dp).padding(vertical = 14.dp),
+    )
 }
 
 @Composable

@@ -59,6 +59,79 @@ class ParityTest {
         println("Parity: ${entries.size} fixtures, $compared fields identical to the TS core.")
     }
 
+    private val redteam: List<JsonObject> by lazy { golden.getValue("redteam").jsonArray.map { it.jsonObject } }
+
+    @Test
+    fun goldenCoversEveryRedTeamMessageWithTheSameText() {
+        val fixtures = Fixtures.redteam
+        assertEquals("red-team count (regenerate the golden: node --experimental-strip-types apps/android/tools/parity-golden.ts)", fixtures.size, redteam.size)
+        assertEquals(271, fixtures.size)
+        for ((f, g) in fixtures.zip(redteam)) {
+            assertEquals("red-team order", f.id, g.string("id"))
+            assertEquals("${f.id}: text changed since the golden was written", f.text, g.string("text"))
+        }
+    }
+
+    /** RT1: stage 0 (with and without keywords), the rules verdict, names and masking for all 271 red-team messages. */
+    @Test
+    fun everyRedTeamMessageMatchesTheTypeScriptCore() {
+        val keywords = golden.getValue("keywords").jsonArray.map { it.jsonPrimitive.content }
+        val diffs = mutableListOf<String>()
+        var compared = 0
+        for (g in redteam) {
+            val id = g.string("id")
+            val text = g.string("text")
+            val h = analyzeHeuristics(text)
+            val actual = linkedMapOf(
+                "heuristics" to heur(h),
+                "heuristicsKw" to heur(analyzeHeuristics(text, keywords)),
+                "rules" to rulesVerdict(h).let { jObj("verdict" to j(it.verdict.wire), "confidence" to j(it.confidence), "category" to j(it.category.wire)) },
+                "stage0" to j(stage0Verdict(text).wire),
+                "rulesOnly" to resultView(rulesOnlyVerdict(h, 0)),
+                "names" to jStrings(detectNames(text)),
+                "mask" to redaction(maskText(text)),
+            )
+            for ((field, value) in actual) {
+                compared++
+                val expected = g[field] ?: JsonNull
+                if (!jsonEquals(expected, value)) diffs.add("$id.$field\n    TS: $expected\n    KT: $value")
+            }
+        }
+        if (diffs.isNotEmpty()) fail("${diffs.size} of $compared red-team fields differ from the TS core:\n" + diffs.take(25).joinToString("\n"))
+        println("Parity: ${redteam.size} red-team messages, $compared fields identical to the TS core.")
+    }
+
+    /** The RT1 trigger, the exact message a real budget phone missed: a scam from the rules alone. */
+    @Test
+    fun realPhoneWhatsAppCodePrizeIsAScamFromRulesAlone() {
+        val text = "you just won 10000rs!\nto collect them tell us the code that has been sent to your whatsapp"
+        val h = analyzeHeuristics(text)
+        assertTrue("prize in ${h.signals}", "prize" in h.signals)
+        assertTrue("whatsapp_code in ${h.signals}", "whatsapp_code" in h.signals)
+        assertTrue("credential_ask is folded into whatsapp_code", "credential_ask" !in h.signals)
+        assertEquals(0.6, h.score, 1e-9)
+        assertEquals(Verdict.SCAM, stage0Verdict(text))
+        assertEquals(ScamCategory.FAKE_PRIZE, rulesVerdict(h).category)
+        val quotes = h.matches.associate { it.signal to it.quote }
+        assertEquals("you just won 10000rs", quotes["prize"])
+        assertEquals("tell us the code", quotes["whatsapp_code"])
+        assertEquals("Asks for a code that came by WhatsApp or SMS.", SIGNAL_LABEL["whatsapp_code"])
+    }
+
+    @Test
+    fun whatsappCodeSkipsGenuineNoticesMapPinsAndWifi() {
+        for (safe in listOf(
+            "Your WhatsApp code: 000-482. Don't share this code with others",
+            "drop a pin location for the dinner place",
+            "wifi ka password bata do yaar",
+            "send me the code for lab 3",
+        )) assertTrue("$safe -> ${analyzeHeuristics(safe).signals}", "whatsapp_code" !in analyzeHeuristics(safe).signals)
+        // The code-first Roman Urdu form (TS: urgency, verify_update, whatsapp_code; 0.65).
+        val ru = analyzeHeuristics("Aapka whatsapp verify karna hai, jo code aya hai wo bata dein abhi")
+        assertEquals(listOf("urgency", "verify_update", "whatsapp_code"), ru.signals)
+        assertEquals(Verdict.SCAM, stage0Verdict("Aapka whatsapp verify karna hai, jo code aya hai wo bata dein abhi"))
+    }
+
     // ---------------------------------------------------------------------------------------------
 
     private suspend fun kotlinView(g: JsonObject, text: String, keywords: List<String>): Map<String, JsonElement> {

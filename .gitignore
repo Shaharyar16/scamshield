@@ -32,6 +32,7 @@ playwright-report/
 
 # Android (apps/android)
 apps/android/app/google-services.json
+apps/android/app/src/*/google-services.json
 apps/android/**/build/
 apps/android/.gradle/
 apps/android/.kotlin/

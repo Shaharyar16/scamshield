@@ -128,32 +128,17 @@ private fun sentence(text: String): String {
 }
 
 /**
- * JS `String.prototype.replace(string, string)`: the first occurrence only, and the replacement's `$` patterns
- * (`$$`, `$&`, `` $` ``, `$'`) are expanded exactly as JavaScript does (spoken.ts relies on it; parity keeps it).
+ * JS `String.prototype.replace(string, () => replacement)`: the first occurrence only, and the replacement is
+ * inserted literally (spoken.ts passes replacer functions so a "$" in a reason is read as-is).
  */
-private fun jsReplaceFirstString(s: String, pattern: String, replacement: String): String {
+private fun jsReplaceFirstLiteral(s: String, pattern: String, replacement: String): String {
     val at = s.indexOf(pattern)
     if (at < 0) return s
-    val out = StringBuilder()
-    var i = 0
-    while (i < replacement.length) {
-        val c = replacement[i]
-        if (c == '$' && i + 1 < replacement.length) {
-            when (replacement[i + 1]) {
-                '$' -> { out.append('$'); i += 2; continue }
-                '&' -> { out.append(pattern); i += 2; continue }
-                '`' -> { out.append(s, 0, at); i += 2; continue }
-                '\'' -> { out.append(s, at + pattern.length, s.length); i += 2; continue }
-            }
-        }
-        out.append(c)
-        i++
-    }
-    return s.substring(0, at) + out + s.substring(at + pattern.length)
+    return s.substring(0, at) + replacement + s.substring(at + pattern.length)
 }
 
 private fun fillNumbered(template: String, n: String, text: String): String =
-    jsReplaceFirstString(jsReplaceFirstString(template, "{n}", n), "{text}", text)
+    jsReplaceFirstLiteral(jsReplaceFirstLiteral(template, "{n}", n), "{text}", text)
 
 /** The verdict as short plain sentences in [lang]. Pure. Same order and words as spoken.ts `spokenSummary`. */
 fun spokenSummary(input: SpokenInput, lang: UiLang, opts: SpokenOptions = SpokenOptions()): SpokenSummary {

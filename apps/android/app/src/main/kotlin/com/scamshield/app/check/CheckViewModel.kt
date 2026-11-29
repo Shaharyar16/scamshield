@@ -17,6 +17,7 @@ import com.scamshield.app.notif.NotifSettingUi
 import com.scamshield.app.notif.NotifSettings
 import com.scamshield.app.sms.SmsSettingUi
 import com.scamshield.app.sms.SmsSettings
+import com.scamshield.app.platform.Edition
 import com.google.firebase.ai.DownloadStatus
 import com.scamshield.app.BuildConfig
 import com.scamshield.app.ai.FirebaseModels
@@ -92,7 +93,9 @@ class CheckViewModel(app: Application) : AndroidViewModel(app) {
     // ---- First-run onboarding (7g) ----
 
     /** Shown on the first normal launch; a warning tap or a share bypasses it (see MainActivity) without finishing it. */
-    val onboarding = OnboardingController(ss.settings, viewModelScope, hasTelephony = { SmsSettings.hasTelephony(app) })
+    val onboarding = OnboardingController(
+        ss.settings, viewModelScope, hasTelephony = { SmsSettings.hasTelephony(app) }, incomingChecks = Edition.incomingChecks,
+    )
 
     /** "Skip for now" and "Check a message": saved as done, then the Check tab. */
     fun finishOnboarding() {
@@ -345,7 +348,7 @@ class CheckViewModel(app: Application) : AndroidViewModel(app) {
         val stats = SmsSettings.stats(ctx)
         _sms.update {
             it.copy(
-                available = SmsSettings.hasTelephony(ctx),
+                available = Edition.incomingChecks && SmsSettings.hasTelephony(ctx),
                 on = SmsSettings.isEnabled(ctx) && SmsSettings.permissionsGranted(ctx),
                 checkedToday = stats.checkedToday,
                 warnedToday = stats.warnedToday,
@@ -355,6 +358,7 @@ class CheckViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Returns true when the caller should show the explanation (permissions are still missing). */
     fun smsToggle(value: Boolean): Boolean {
+        if (!Edition.incomingChecks) return false // lite: no RECEIVE_SMS to ask for
         val ctx = getApplication<Application>()
         if (!value) {
             SmsSettings.setEnabled(ctx, false)
@@ -376,6 +380,7 @@ class CheckViewModel(app: Application) : AndroidViewModel(app) {
 
     /** The system dialog answered. On only when everything was granted; otherwise it stays off. */
     fun smsPermissionResult(granted: Boolean) {
+        if (!Edition.incomingChecks) return
         val ctx = getApplication<Application>()
         SmsSettings.setEnabled(ctx, granted)
         _sms.update { it.copy(explaining = false, denied = !granted) }
@@ -392,6 +397,7 @@ class CheckViewModel(app: Application) : AndroidViewModel(app) {
         val stats = NotifSettings.stats(ctx)
         _notif.update {
             it.copy(
+                available = Edition.incomingChecks,
                 on = enabled && access,
                 accessMissing = enabled && !access && !it.explaining,
                 cannotWarn = !NotifSettings.canWarn(ctx),
@@ -404,6 +410,7 @@ class CheckViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Off: stop at once. On: straight on if access is already there; otherwise explain first. */
     fun notifToggle(value: Boolean) {
+        if (!Edition.incomingChecks) return // lite: no notification listener
         val ctx = getApplication<Application>()
         if (!value) {
             NotifSettings.setEnabled(ctx, false)
@@ -424,6 +431,7 @@ class CheckViewModel(app: Application) : AndroidViewModel(app) {
 
     /** "Open notification access": the user agreed after reading the explanation. */
     fun notifContinue() {
+        if (!Edition.incomingChecks) return
         NotifSettings.setEnabled(getApplication(), true)
         _notif.update { it.copy(explaining = false) }
         refreshNotif()

@@ -71,6 +71,7 @@ fun nextStepFor(verdict: Verdict, category: ScamCategory): String? {
 /** Stage-0 signal ids -> one plain sentence. */
 val SIGNAL_LABEL: Map<String, String> = mapOf(
     "credential_ask" to "Asks for a code, PIN or password.",
+    "whatsapp_code" to "Asks for a code that came by WhatsApp or SMS.",
     "cnic_ask" to "Asks for your CNIC or ID card number.",
     "details_ask" to "Asks for your bank, card or account details.",
     "prize" to "Says you won a prize or were approved for money.",

@@ -34,10 +34,32 @@ android {
         // firebase-ai-ondevice (ML Kit Prompt API) needs API 26.
         minSdk = 26
         targetSdk = 37
-        // Matches the GitHub release v1.0.7.
-        versionCode = 8
-        versionName = "1.0.8"
+        // Matches the GitHub release v1.0.9 (both flavors).
+        versionCode = 9
+        versionName = "1.0.9"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    // Two versions of the same app (platform/Edition.kt):
+    // - full: today's app, with "Check incoming text messages" (RECEIVE_SMS, SMS receiver) and "Check message
+    //   notifications" (notification listener). Those are declared only in src/full/AndroidManifest.xml.
+    // - lite: none of them. Play Protect's "enhanced fraud protection" blocks apps installed from a browser or a chat
+    //   that ask for SMS or notification access, so the lite APK is the one to install straight on a phone.
+    //   Its own package (".lite"): it never replaces, upgrades or downgrades an installed full app (no signature or
+    //   version clash), and both can sit side by side. Firebase needs com.scamshield.app.lite registered (see
+    //   docs/modules/android.md, "Lite flavor"); its google-services.json goes in src/lite/ (gitignored).
+    flavorDimensions += "edition"
+    productFlavors {
+        create("full") {
+            dimension = "edition"
+            buildConfigField("boolean", "INCOMING_CHECKS", "true")
+        }
+        create("lite") {
+            dimension = "edition"
+            applicationIdSuffix = ".lite"
+            versionNameSuffix = "-lite"
+            buildConfigField("boolean", "INCOMING_CHECKS", "false")
+        }
     }
 
     signingConfigs {
@@ -176,10 +198,11 @@ tasks.withType<Test>().configureEach {
     testLogging { events("failed"); exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL }
 }
 
-// `gradlew :app:judgeApk` builds the judge variant and writes apps/android/release/scamshield-android.apk (gitignored).
+// `gradlew :app:judgeApk` builds both judge variants and writes apps/android/release/scamshield-android.apk (full)
+// and apps/android/release/scamshield-android-lite.apk (lite) (gitignored). judgeFullApk / judgeLiteApk build one.
 val judgeTokenPresent = appCheckToken.isNotEmpty()
 val judgeOut = rootProject.layout.projectDirectory.dir("release")
-tasks.matching { it.name == "preJudgeBuild" }.configureEach {
+tasks.matching { it.name.startsWith("pre") && it.name.endsWith("JudgeBuild") }.configureEach {
     val ok = judgeTokenPresent
     doFirst {
         if (!ok) throw GradleException(
@@ -188,14 +211,65 @@ tasks.matching { it.name == "preJudgeBuild" }.configureEach {
         )
     }
 }
+val judgeApk = tasks.register("judgeApk") {
+    group = "build"
+    description = "Builds both sideload judge APKs into apps/android/release/ (scamshield-android.apk, scamshield-android-lite.apk)."
+}
+
+/** Fails when the lite merged manifest declares anything Play Protect's enhanced fraud protection blocks. */
+abstract class CheckLiteManifest : DefaultTask() {
+    @get:InputFile abstract val manifest: RegularFileProperty
+    @get:OutputFile abstract val report: RegularFileProperty
+
+    @TaskAction
+    fun run() {
+        val text = manifest.get().asFile.readText()
+        val found = LITE_FORBIDDEN.filter { text.contains(it) }
+        if (found.isNotEmpty()) throw GradleException("The lite manifest must not declare: ${found.joinToString()} (${manifest.get().asFile})")
+        val perms = Regex("""<uses-permission[^>]*android:name="([^"]+)"""").findAll(text).map { it.groupValues[1] }.toList()
+        report.get().asFile.writeText("OK: none of ${LITE_FORBIDDEN.size} forbidden entries. Permissions:\n" + perms.joinToString("\n") + "\n")
+    }
+
+    companion object {
+        val LITE_FORBIDDEN = listOf(
+            "android.permission.RECEIVE_SMS", "android.permission.READ_SMS", "android.permission.SEND_SMS",
+            "android.permission.RECEIVE_MMS", "android.permission.RECEIVE_WAP_PUSH",
+            "android.permission.BIND_NOTIFICATION_LISTENER_SERVICE", "android.service.notification.NotificationListenerService",
+            "android.permission.BIND_ACCESSIBILITY_SERVICE", "android.accessibilityservice.AccessibilityService",
+            "android.provider.Telephony.SMS_RECEIVED", ".sms.SmsReceiver", ".notif.MessageNotificationListener",
+        )
+    }
+}
+
 androidComponents {
+    onVariants(selector().withFlavor("edition" to "lite")) { v ->
+        val cap = v.name.replaceFirstChar { it.uppercase() }
+        val check = tasks.register<CheckLiteManifest>("verify${cap}NoIncomingAccess") {
+            group = "verification"
+            description = "Checks that the ${v.name} merged manifest has no SMS, notification-listener or accessibility entries."
+            manifest.set(v.artifacts.get(SingleArtifact.MERGED_MANIFEST))
+            report.set(layout.buildDirectory.file("reports/lite-manifest/${v.name}.txt"))
+        }
+        tasks.configureEach { if (name == "assemble$cap" || name == "package$cap" || name == "test${cap}UnitTest") dependsOn(check) }
+        // Budget phones are arm / arm64: the lite judge APK leaves out the x86 copies of ML Kit's native library.
+        if (v.buildType == "judge") v.packaging.jniLibs.excludes.addAll(listOf("lib/x86/**", "lib/x86_64/**"))
+    }
     onVariants(selector().withBuildType("judge")) { v ->
         val apkDir = v.artifacts.get(SingleArtifact.APK)
-        tasks.register<Copy>("judgeApk") {
+        val lite = v.flavorName == "lite"
+        val out = if (lite) "scamshield-android-lite.apk" else "scamshield-android.apk"
+        val copy = tasks.register<Copy>(if (lite) "judgeLiteApk" else "judgeFullApk") {
             group = "build"
-            description = "Builds the sideload judge APK into apps/android/release/scamshield-android.apk."
-            from(apkDir) { include("*.apk"); rename { "scamshield-android.apk" } }
+            description = "Builds the sideload judge APK into apps/android/release/$out."
+            from(apkDir) { include("*.apk"); rename { out } }
             into(judgeOut)
         }
+        judgeApk.configure { dependsOn(copy) }
     }
+}
+
+// `gradlew testDebugUnitTest` keeps working with flavors: both editions' unit tests (and :core's, see core/build.gradle.kts).
+tasks.register("testDebugUnitTest") {
+    group = "verification"
+    dependsOn("testFullDebugUnitTest", "testLiteDebugUnitTest")
 }

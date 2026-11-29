@@ -1,6 +1,7 @@
 // Writes the Kotlin parity golden: for EVERY fixture in packages/core/test/fixtures/messages.json, what the
 // TypeScript core says (stage 0, masking, link checks, prompts, and three router scenarios with fixed mock
-// replies). The Kotlin JUnit test (ParityTest.kt) replays the same inputs and must get identical results.
+// replies), plus stage 0, names and masking for every red-team message in packages/core/test/fixtures/redteam.json.
+// The Kotlin JUnit test (ParityTest.kt) replays the same inputs and must get identical results.
 //
 //   node --experimental-strip-types apps/android/tools/parity-golden.ts           (rewrite the golden)
 //   node --experimental-strip-types apps/android/tools/parity-golden.ts --check   (exit 1 if it is stale)
@@ -25,6 +26,8 @@ const outPath = resolve(here, "../core/src/test/resources/parity/golden.json");
 
 interface Fixture { id: string; label: "scam" | "suspicious" | "safe"; category?: string; lang?: string; text: string; pii?: string[] }
 const fixtures: Fixture[] = JSON.parse(readFileSync(fixturesPath, "utf8"));
+/** RT1 red team: stage 0 and masking only (the router scenarios stay on the 120 originals). */
+const redteam: Fixture[] = JSON.parse(readFileSync(resolve(repo, "packages/core/test/fixtures/redteam.json"), "utf8"));
 
 /** Remote Config-style extra keywords, to exercise the keyword path. */
 const KEYWORDS = ["lucky", "Khidmat", "parcel"];
@@ -177,7 +180,17 @@ async function build() {
       },
     });
   }
-  return `{"promptVersion":${JSON.stringify(PROMPT_VERSION)},"keywords":${JSON.stringify(KEYWORDS)},"fixtures":[\n${out.map((e) => JSON.stringify(e)).join(",\n")}\n]}\n`;
+  // Red team (RT1): stage 0 (with and without Remote Config keywords), the rules verdict, names and masking.
+  const rt = redteam.map((f) => {
+    const h = analyzeHeuristics(f.text);
+    return {
+      id: f.id, label: f.label, text: f.text,
+      heuristics: heur(f.text), heuristicsKw: heur(f.text, KEYWORDS),
+      rules: rulesVerdict(h), stage0: stage0Verdict(f.text), rulesOnly: resultView(rulesOnlyVerdict(h, 0)),
+      names: detectNames(f.text), mask: redaction(maskText(f.text)),
+    };
+  });
+  return `{"promptVersion":${JSON.stringify(PROMPT_VERSION)},"keywords":${JSON.stringify(KEYWORDS)},"fixtures":[\n${out.map((e) => JSON.stringify(e)).join(",\n")}\n],"redteam":[\n${rt.map((e) => JSON.stringify(e)).join(",\n")}\n]}\n`;
 }
 
 const text = await build();
@@ -188,9 +201,9 @@ if (process.argv.includes("--check")) {
     console.error(`Parity golden is stale: ${outPath}\nRegenerate: node --experimental-strip-types apps/android/tools/parity-golden.ts`);
     process.exit(1);
   }
-  console.log(`Parity golden is current (${fixtures.length} fixtures).`);
+  console.log(`Parity golden is current (${fixtures.length} fixtures, ${redteam.length} red-team messages).`);
 } else {
   mkdirSync(dirname(outPath), { recursive: true });
   writeFileSync(outPath, text);
-  console.log(`Wrote ${outPath} (${fixtures.length} fixtures).`);
+  console.log(`Wrote ${outPath} (${fixtures.length} fixtures, ${redteam.length} red-team messages).`);
 }

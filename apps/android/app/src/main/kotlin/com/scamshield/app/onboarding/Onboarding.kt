@@ -15,10 +15,15 @@ import kotlinx.coroutines.launch
 // First-run onboarding (Phase 7g). Pure Kotlin (no android.*): the steps, Back / Next / Skip, the deep-link bypass
 // and the "done" flag. The screens are in ui/OnboardingScreen.kt. Onboarding reads no messages and calls no model.
 
-/** The four steps. Step 3 has two parts, one permission at a time (text messages first, if the phone has them). */
+/**
+ * The four steps. Step 3 has two parts, one permission at a time (text messages first, if the phone has them).
+ * The lite version (no SMS or notification access, see platform/Edition.kt) skips step 3: three steps, Done is 3.
+ */
 enum class OnbStep(val number: Int) { WHAT(1), NANO(2), SMS(3), NOTIF(3), DONE(4) }
 
 const val ONB_STEP_COUNT = 4
+/** Steps in the lite version (no step 3). */
+const val ONB_STEP_COUNT_LITE = 3
 
 /** Where "done" is kept (DataStore `onboarding_done` in the app; memory in tests). */
 interface OnboardingStore {
@@ -33,15 +38,25 @@ data class OnboardingUi(
     val step: OnbStep = OnbStep.WHAT,
     /** Opened again from More ("How ScamShield works"): Back on step 1 closes it instead of leaving the app. */
     val fromMore: Boolean = false,
-)
+    /** False in the lite version: the text-message / notification step is skipped. */
+    val incomingChecks: Boolean = true,
+) {
+    /** How many steps the header shows ("Step 3 of 3" in the lite version). */
+    val stepCount: Int get() = if (incomingChecks) ONB_STEP_COUNT else ONB_STEP_COUNT_LITE
+
+    /** The number shown for [step] (Done is step 3 in the lite version). */
+    val stepNumber: Int get() = if (!incomingChecks && step == OnbStep.DONE) ONB_STEP_COUNT_LITE else step.number
+}
 
 class OnboardingController(
     private val store: OnboardingStore,
     private val scope: CoroutineScope,
     /** Whether the phone can receive text messages; without it the SMS part is skipped. */
     private val hasTelephony: () -> Boolean = { true },
+    /** False in the lite version (Edition.incomingChecks): no SMS or notification step at all. */
+    private val incomingChecks: Boolean = true,
 ) {
-    private val _ui = MutableStateFlow(OnboardingUi(loaded = false))
+    private val _ui = MutableStateFlow(OnboardingUi(loaded = false, incomingChecks = incomingChecks))
     val ui: StateFlow<OnboardingUi> = _ui.asStateFlow()
 
     /** A deep link (SMS warning, notification warning, share) opened the app: go straight to the check. */
@@ -55,7 +70,7 @@ class OnboardingController(
                 when {
                     cur.loaded -> cur // already decided (reset, opened from More) while the read was in flight
                     done || bypassed -> cur.copy(loaded = true, visible = false)
-                    else -> OnboardingUi(loaded = true, visible = true, step = OnbStep.WHAT)
+                    else -> OnboardingUi(loaded = true, visible = true, step = OnbStep.WHAT, incomingChecks = incomingChecks)
                 }
             }
         }
@@ -71,12 +86,12 @@ class OnboardingController(
     }
 
     /** More → "How ScamShield works". */
-    fun openFromMore() = _ui.update { OnboardingUi(loaded = true, visible = true, step = OnbStep.WHAT, fromMore = true) }
+    fun openFromMore() = _ui.update { OnboardingUi(loaded = true, visible = true, step = OnbStep.WHAT, fromMore = true, incomingChecks = incomingChecks) }
 
     /** Debug helper (`--ez reset_onboarding true`): forget "done" and start again at step 1. */
     fun reset() {
         bypassed = false
-        _ui.update { OnboardingUi(loaded = true, visible = true, step = OnbStep.WHAT) }
+        _ui.update { OnboardingUi(loaded = true, visible = true, step = OnbStep.WHAT, incomingChecks = incomingChecks) }
         scope.launch { store.setOnboardingDone(false) }
     }
 
@@ -107,7 +122,7 @@ class OnboardingController(
 
     private fun after(s: OnbStep): OnbStep = when (s) {
         OnbStep.WHAT -> OnbStep.NANO
-        OnbStep.NANO -> if (hasTelephony()) OnbStep.SMS else OnbStep.NOTIF
+        OnbStep.NANO -> if (!incomingChecks) OnbStep.DONE else if (hasTelephony()) OnbStep.SMS else OnbStep.NOTIF
         OnbStep.SMS -> OnbStep.NOTIF
         OnbStep.NOTIF, OnbStep.DONE -> OnbStep.DONE
     }
@@ -116,7 +131,7 @@ class OnboardingController(
         OnbStep.WHAT, OnbStep.NANO -> OnbStep.WHAT
         OnbStep.SMS -> OnbStep.NANO
         OnbStep.NOTIF -> if (hasTelephony()) OnbStep.SMS else OnbStep.NANO
-        OnbStep.DONE -> OnbStep.NOTIF
+        OnbStep.DONE -> if (incomingChecks) OnbStep.NOTIF else OnbStep.NANO
     }
 }
 
@@ -145,7 +160,7 @@ object OnbCopy {
     val BACK: String get() = tr("onb.back")
     val NEXT: String get() = tr("onb.next")
     val NOT_NOW: String get() = tr("onb.notNow")
-    fun stepOf(n: Int) = tr("onb.stepOf", "n" to n, "total" to ONB_STEP_COUNT)
+    fun stepOf(n: Int, total: Int = ONB_STEP_COUNT) = tr("onb.stepOf", "n" to n, "total" to total)
 
     val WHAT_TITLE: String get() = tr("onb.whatTitle")
     val EXAMPLE: String get() = tr("onb.example")
@@ -190,6 +205,8 @@ object OnbCopy {
 
     val DONE_TITLE: String get() = tr("onb.doneTitle")
     val DONE_BODY: String get() = tr("onb.doneBody")
+    /** The lite version has no warnings to turn on. */
+    val DONE_BODY_LITE: String get() = tr("onb.doneBodyLite")
     val DONE_LATER: String get() = tr("onb.doneLater")
     val DONE_CHECK: String get() = tr("onb.doneCheck")
     val ON: String get() = tr("onb.on")
