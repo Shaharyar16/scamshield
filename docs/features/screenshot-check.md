@@ -116,3 +116,4 @@ Notes: needs core `checkScreenshot` + optional `runOnDeviceImage` adapter and th
   - On user pictures, findings with no box appear in a key UNDER the picture (`.pin-legend`), never over it.
   - Labels carry the value ("Time 14:72", "Phone clock 9:41") and are merged when repeated.
   - Unit tests are in `pins.test.ts`; e2e coverage is in `e2e/prod-csp.spec.ts`.
+- QA round 6 (2026-11-29): no nested live regions. One hidden status line announces each stage once (the start, then the result). The seconds counter is `aria-hidden` and focus moves to the result heading.

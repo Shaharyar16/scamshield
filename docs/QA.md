@@ -1199,7 +1199,7 @@ None.
 
 ### P1: visible to judges / blocks assistive-tech users
 
-- [ ] **QA6-P1-01: In forced colors (Windows high contrast), the underlined warning words disappear from the message.** (web, shared)
+- [x] **QA6-P1-01: In forced colors (Windows high contrast), the underlined warning words disappear from the message.** (web, shared)
   - **Repro:**
     1. In DevTools, set Rendering, then "Emulate CSS forced-colors: active" (or use the MCP `emulate forcedColors=active`).
     2. Open `/check` at 390 and click **Account blocked**.
@@ -1213,7 +1213,7 @@ None.
     `@media (forced-colors: active){ mark.flag{background:none;color:CanvasText;text-decoration:underline 2px;text-underline-offset:3px} mark.flag sup{color:CanvasText} }`
     - The extension card is fine here: its highlights keep the system Mark colours (`qa6-ext-prize-forced-colors-1280.png`).
   - **Evidence:** `qa6-forced-colors-message-flags-390.png`.
-- [ ] **QA6-P1-02: In forced colors, the verdict stamp is invisible on every surface, including the extension card.** (web, extension)
+- [x] **QA6-P1-02: In forced colors, the verdict stamp is invisible on every surface, including the extension card.** (web, extension)
   - **Repro:** use the same emulation, then open `/` (hero), or `/check` with any example, or a card on `/try/chat.html` with the extension.
   - **Expected:** a bordered "SCAM" / "CHECK FIRST" stamp.
   - **Actual:**
@@ -1223,7 +1223,7 @@ None.
     `@media (forced-colors: active){ .stamp{mix-blend-mode:normal;-webkit-mask-image:none;mask-image:none;border-color:CanvasText;outline-color:CanvasText} .stamp .big,.stamp .small{-webkit-text-fill-color:CanvasText;color:CanvasText} }`
     - **Files:** `apps/web/src/styles/components.css` (the `.stamp` rules) and the card stylesheet in `apps/extension/src/content/` (the `.stamp`/guard CSS injected into the shadow root).
   - **Evidence:** `qa6-forced-colors-quick-result-390.png`, `qa6-forced-colors-landing-hero-390.png`, `qa6-ext-prize-forced-colors-1280.png`.
-- [ ] **QA6-P1-03: Screen readers hear a seconds counter every second, but never the quick verdict. The explain page doubles the counter and then reads the whole answer.** (web: check, explain, screenshot)
+- [x] **QA6-P1-03: Screen readers hear a seconds counter every second, but never the quick verdict. The explain page doubles the counter and then reads the whole answer.** (web: check, explain, screenshot)
   - **Repro (Nano path, keyboard only):**
     1. On `/check`, Tab to **Family emergency** and press Enter.
     2. Log changes to `[role=status],[aria-live],[role=alert]` (logger in `scratchpad/qa6/flow.mjs`).
@@ -1243,7 +1243,7 @@ None.
     3. For the final result, either announce or move focus, not both. The simplest is to keep the focus move and make the live text short ("Result ready.").
     4. `ExplainPage.tsx:165`: drop `aria-live` from `aside.answer` and announce "Gemini’s answer is ready" through a `vh` status. Line 284: hide the seconds.
     5. `ScreenshotCheck.tsx:295`: the same change as step 4.
-- [ ] **QA6-P1-04: Keyboard focus falls to `<body>` after starting a check, and again after a failed cloud check.** (web: check)
+- [x] **QA6-P1-04: Keyboard focus falls to `<body>` after starting a check, and again after a failed cloud check.** (web: check)
   - **Repro:**
     1. On `/check`, Tab to an example button (or type and Tab to **Check this message**) and press Enter. `document.activeElement` is `BODY` 1.5 s later, because the focused button unmounts.
     2. On the no-Nano path: **Check with Gemini in the cloud (masked)**, go offline, then **Send the masked copy**. The error card shows, and focus is on `BODY` again.
@@ -1252,7 +1252,7 @@ None.
     - During the 15–60 s on-device wait, they have no way to find the result except by searching.
   - **Fix:** in `submit()`/`startCheck`, move focus to the result aside (`<aside className="check-side" tabIndex={-1}>`) or to the quick slip's h2 as soon as the pending view renders. In the model-error branch, focus the error title.
   - **File:** `apps/web/src/pages/CheckPage.tsx` (submit, `PendingSlip`, `ErrorState` usage at lines 343–360).
-- [ ] **QA6-P1-05: Urdu-script messages render left to right with `lang="en"` on /check and the other message views.** (web)
+- [x] **QA6-P1-05: Urdu-script messages render left to right with `lang="en"` on /check and the other message views.** (web)
   - **Repro:** in the no-Nano context, paste
     `آپ کا موبائل والیٹ اکاؤنٹ دو گھنٹے میں بند ہو جائے گا۔ ابھی wallet-verify-pk.top پر جا کر اپنا 4 ہندسوں کا PIN درج کریں۔`
     into `/check` and press **Check this message**.

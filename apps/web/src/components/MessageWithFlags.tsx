@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import type { RedFlag } from "@scamshield/core";
 import { numberFlags, segmentMessage } from "../lib/flagSegments";
+import { messageTextProps } from "../lib/textDirection";
 
 export interface MessageWithFlagsProps {
   text: string;
@@ -20,7 +21,8 @@ export function MessageWithFlags({ text, redFlags, from, className }: MessageWit
   return (
     <div className={`msg msg-read${className ? ` ${className}` : ""}`}>
       {from && <div className="from">{from}</div>}
-      <p className="msg-text">
+      {/* dir="auto" + lang="ur" for Urdu script, so it reads right to left with the right voice (QA6-P1-05). */}
+      <p className="msg-text" {...messageTextProps(text)}>
         {segments.map((s, i) =>
           s.kind === "text" ? (
             <span key={i}>{s.text}</span>

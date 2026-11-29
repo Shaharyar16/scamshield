@@ -292,7 +292,25 @@ export function ScreenshotCheck({ initialFile, onTypeInstead }: ScreenshotCheckP
           </p>
         )}
 
-        <div className="shot-result" aria-live="polite" aria-busy={phase === "checking" || phase === "preparing"}>
+        {/* One short announcement per stage (QA6-P1-03). The result itself isn't live: focus moves to its heading. */}
+        <p className="vh" role="status">
+          {phase === "preparing"
+            ? "Reading the picture on this laptop."
+            : phase === "checking"
+              ? "Looking for signs of editing on this laptop."
+              : phase === "result" && result && stamp
+                ? announceResult(stamp.small, result.findings.length)
+                : phase === "timeout"
+                  ? "Gemini Nano took too long on this laptop. Nothing was sent anywhere."
+                  : phase === "error"
+                    ? "We couldn’t check this screenshot on this laptop. Nothing was sent anywhere."
+                    : phase === "not-ready"
+                      ? notReady === "unavailable"
+                        ? "This laptop can’t check screenshots privately. Nothing was sent anywhere."
+                        : "Gemini Nano isn’t ready on this laptop yet. Nothing was sent anywhere."
+                      : ""}
+        </p>
+        <div className="shot-result" aria-busy={phase === "checking" || phase === "preparing"}>
           {phase === "empty" && imageModel === "unavailable" && (
             <div className="shot-state shot-nonano">
               <h2>This browser can&rsquo;t run Gemini Nano</h2>
@@ -338,13 +356,18 @@ export function ScreenshotCheck({ initialFile, onTypeInstead }: ScreenshotCheckP
 
           {(phase === "preparing" || phase === "checking") && (
             <div className="shot-loading">
-              <p className="loading-line" role="status">
+              <p className="loading-line">
                 <span className="chip-prog indet" aria-hidden="true">
                   <i />
                 </span>
                 <span>
                   {phase === "preparing" ? "Reading the picture on this laptop…" : "Looking for signs of editing…"}
-                  {phase === "checking" && elapsed >= 3 && <b className="elapsed"> {elapsed} s</b>}
+                  {phase === "checking" && elapsed >= 3 && (
+                    <b className="elapsed" aria-hidden="true">
+                      {" "}
+                      {elapsed} s
+                    </b>
+                  )}
                 </span>
               </p>
               <ul className="find skel-list" aria-hidden="true">
@@ -378,7 +401,6 @@ export function ScreenshotCheck({ initialFile, onTypeInstead }: ScreenshotCheckP
                   and numbers are made up.
                 </p>
               )}
-              <p className="vh">{announceResult(stamp.small, result.findings.length)}</p>
               <div className="verdict">
                 <span className="stamp amber lands" role="img" aria-label={`Verdict: Check first. ${stamp.small}`}>
                   <span className="big" aria-hidden="true">
@@ -441,7 +463,7 @@ export function ScreenshotCheck({ initialFile, onTypeInstead }: ScreenshotCheckP
           )}
 
           {phase === "timeout" && (
-            <div className="shot-state" role="status">
+            <div className="shot-state">
               {/* Gemini Nano is on this laptop; it was just slow. Not "this laptop can't check screenshots". */}
               <h2>Gemini Nano took too long on this laptop</h2>
               <p>Nothing was sent anywhere. The first check after Chrome starts is often the slowest, so trying again may be quicker.</p>

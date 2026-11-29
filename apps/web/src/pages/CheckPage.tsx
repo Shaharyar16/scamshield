@@ -33,6 +33,7 @@ import { ScreenshotCheck } from "./check/ScreenshotCheck";
 import { markHistoryReported } from "../lib/reports";
 import { addFeedback, readSettings, removeLastFeedback } from "../lib/settings";
 import { formatLatency, headlineFor, reportLabel, signalLabels, stampFor, utf8Bytes } from "../lib/verdictLabels";
+import { messageTextProps } from "../lib/textDirection";
 import "./check.css";
 
 const MAX_CHARS = 4000;
@@ -98,12 +99,33 @@ export default function CheckPage() {
 
   // Stamp animation + focus only for results that arrive while this page is open (not on restore).
   const seenDone = useRef<number | null>(session && session.phase !== "checking" ? session.id : null);
+  const seenPending = useRef<number | null>(session?.id ?? null);
+  const asideRef = useRef<HTMLElement>(null);
   const [animateId, setAnimateId] = useState<number | null>(null);
+  // QA6-P1-04: the button that started a check (an example, "Check this message", "Send the masked copy") unmounts,
+  // so focus would fall to <body>. Move it to the result side's heading: the quick check's, the result's, or an
+  // error's title. Never on restore.
+  const focusResultSide = () =>
+    requestAnimationFrame(() => {
+      const h = headingRef.current ?? asideRef.current?.querySelector<HTMLElement>("h2");
+      if (h) {
+        if (!h.hasAttribute("tabindex")) h.tabIndex = -1;
+        h.focus({ preventScroll: false });
+      } else asideRef.current?.focus({ preventScroll: false });
+    });
   useEffect(() => {
-    if (!session || session.phase === "checking" || seenDone.current === session.id) return;
+    if (!session) return;
+    if (session.phase === "checking") {
+      if (seenPending.current === session.id) return;
+      seenPending.current = session.id;
+      focusResultSide();
+      return;
+    }
+    if (seenDone.current === session.id) return;
     seenDone.current = session.id;
+    seenPending.current = session.id;
     setAnimateId(session.id);
-    requestAnimationFrame(() => headingRef.current?.focus({ preventScroll: false }));
+    focusResultSide();
   }, [session]);
 
   useEffect(() => {
@@ -246,6 +268,7 @@ export default function CheckPage() {
             <textarea
               id="check-text"
               ref={textareaRef}
+              {...messageTextProps(draft)}
               className="msg msg-edit"
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
@@ -336,10 +359,12 @@ export default function CheckPage() {
           )}
         </section>
 
-        <aside className="check-side" aria-label="Result">
+        <aside className="check-side" aria-label="Result" ref={asideRef} tabIndex={-1}>
           <LiveSummary view={view} />
           {view.kind === "empty" && <EmptySlip noNano={model.status === "unavailable"} />}
-          {view.kind === "pending" && <PendingSlip session={session!} quick={view.quick} stage={view.stage} modelReady={model.status === "available"} />}
+          {view.kind === "pending" && (
+            <PendingSlip session={session!} quick={view.quick} stage={view.stage} modelReady={model.status === "available"} headingRef={headingRef} />
+          )}
           {view.kind === "model-error" && (
             <ErrorState
               className="slip-error"
@@ -436,17 +461,32 @@ export default function CheckPage() {
 
 // ---------------------------------------------------------------------------
 
+/**
+ * The page's one status line (QA6-P1-03): one short announcement per stage, no ticking seconds.
+ * - Quick check: its verdict and the number of signs, while the full check runs.
+ * - Final result: the verdict only. Focus moves to the result heading, which reads the next step, so nothing is read
+ *   twice.
+ * - Errors: nothing here. Their box is an alert and its title gets focus.
+ */
 function LiveSummary({ view }: { view: ReturnType<typeof deriveView> }) {
   let text = "";
-  if (view.kind === "pending") text = "Checking the message.";
-  else if (view.kind === "result") {
+  if (view.kind === "pending") {
+    const where = view.stage === "cloud-verdict" ? "Checking with Gemini in the cloud, masked." : "Still checking on this laptop.";
+    const q = view.quick;
+    if (!q) text = "Checking the message.";
+    else {
+      const n = signalLabels(q.signals).length;
+      const signs = n === 0 ? "No obvious warning signs" : n === 1 ? "1 warning sign" : `${n} warning signs`;
+      const verdict = q.verdict === "safe" ? "nothing obvious" : stampFor(q.verdict, q.confidence).big;
+      text = `Quick check: ${verdict}. ${signs}. ${where}`;
+    }
+  } else if (view.kind === "result") {
     const r = view.result;
     const st = stampFor(r.verdict, r.confidence);
     const quick = r.source === "rules" || view.quickOnly;
     if (notCheckedYet(r, view.quickOnly)) text = "Not checked yet. The quick check found no obvious warning signs.";
-    else text = `Result: ${st.big}, ${quick ? "quick check" : st.small.toLowerCase()}. ${headlineFor(r)}`;
-  } else if (view.kind === "model-error" || view.kind === "error") text = "The check didn’t finish.";
-  else if (view.kind === "privacy") text = "We stopped this check to protect your privacy.";
+    else text = `Result: ${st.big}, ${quick ? "quick check" : st.small.toLowerCase()}.`;
+  }
   return (
     <p className="vh" role="status" aria-live="polite">
       {text}
@@ -518,11 +558,13 @@ function PendingSlip({
   quick,
   stage,
   modelReady,
+  headingRef,
 }: {
   session: CheckSession;
   quick: CheckResult | null;
   stage: string | undefined;
   modelReady: boolean;
+  headingRef: Ref<HTMLHeadingElement>;
 }) {
   const elapsed = useElapsed(session.startedAt, true);
   const cloud = stage === "cloud-verdict";
@@ -539,13 +581,17 @@ function PendingSlip({
         ? "Gemini in the cloud can take a little while to answer."
         : null;
   const status = (
-    <div className="pending-box" role="status">
+    // Not a live region (QA6-P1-03): the page's LiveSummary announces each stage once, and the seconds are hidden.
+    <div className="pending-box">
       <div className="pending-line">
         <span className="chip-prog indet" aria-hidden="true">
           <i />
         </span>
         <span>
-          {line} <b className="elapsed">{elapsed} s</b>
+          {line}{" "}
+          <b className="elapsed" aria-hidden="true">
+            {elapsed} s
+          </b>
         </span>
       </div>
       {slowNote && <p className="pending-note">{slowNote}</p>}
@@ -570,7 +616,9 @@ function PendingSlip({
         {quick.verdict !== "safe" && <Stamp variant={variantFor(quick.verdict)} size="sm" />}
         <SourceTag source="rules" label="Quick check, no AI" />
       </div>
-      <h2>{QUICK_TITLE[quick.verdict]}</h2>
+      <h2 ref={headingRef} tabIndex={-1}>
+        {QUICK_TITLE[quick.verdict]}
+      </h2>
       <p className="quick-sub">
         {cloud
           ? "This is a quick check for warning signs. Gemini in the cloud is reading the masked message now."

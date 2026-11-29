@@ -17,6 +17,7 @@ import { useConfig } from "../lib/config";
 import { markHistoryReported } from "../lib/reports";
 import { CATEGORY_LABEL, VERDICT_STAMP, formatLatency, formatSwapFooter, nextStepFor, reportStepsFor } from "../lib/verdictLabels";
 import { curly } from "../components/VerdictSlip";
+import { messageTextProps } from "../lib/textDirection";
 import "./explain.css";
 
 // Neutral headings: "Before you send anything" was wrong for an "account blocked" scam, where nothing is sent (QA3-P2-04).
@@ -123,7 +124,9 @@ function Explain({ session }: { session: CheckSession }) {
               <LaptopIcon />
               Stayed on your laptop
             </div>
-            <PiiText text={session.text} values={Object.values(preview.map)} />
+            <div {...messageTextProps(session.text)}>
+              <PiiText text={session.text} values={Object.values(preview.map)} />
+            </div>
           </div>
           <div className="arrow">
             <ArrowDownIcon />
@@ -147,7 +150,9 @@ function Explain({ session }: { session: CheckSession }) {
                 <CloudIcon />
                 {op ? "Sent to Gemini" : "Would be sent to Gemini"}
               </div>
-              <MaskedText text={payload} />
+              <div {...messageTextProps(session.text)}>
+                <MaskedText text={payload} />
+              </div>
             </div>
           )}
           {!nothingMasked && (
@@ -162,7 +167,11 @@ function Explain({ session }: { session: CheckSession }) {
           )}
         </section>
 
-        <aside className="answer" aria-live="polite" aria-busy={session.opinionState === "loading"}>
+        {/* One short announcement per state (QA6-P1-03). The answer itself is not a live region: focus moves to its heading. */}
+        <p className="vh" role="status">
+          {opinionAnnouncement(session, online)}
+        </p>
+        <aside className="answer" aria-busy={session.opinionState === "loading"}>
           <AnswerCard
             session={session}
             online={online}
@@ -176,6 +185,14 @@ function Explain({ session }: { session: CheckSession }) {
       </div>
     </div>
   );
+}
+
+/** What the page's status line says (QA6-P1-03): once when the call starts, once when the answer is ready. */
+function opinionAnnouncement(session: CheckSession, online: boolean): string {
+  const loading = session.opinionState === "loading" || (session.opinionState === "idle" && !session.context.askBeforeCloud && online);
+  if (loading) return "Asking Gemini in the cloud. It only sees the masked copy.";
+  if (session.opinionState === "ready") return "Gemini’s answer is ready.";
+  return ""; // errors are announced by their own alert; the ask step is static text
 }
 
 function AnswerCard({
@@ -281,12 +298,16 @@ function AnswerCard({
             Second opinion from Gemini
           </span>
         </div>
-        <p className="loading-line" role="status">
+        {/* Not a live region: the page's one status line says "Asking Gemini" once, and the seconds are hidden. */}
+        <p className="loading-line">
           <span className="chip-prog indet" aria-hidden="true">
             <i />
           </span>
           <span>
-            Asking Gemini in the cloud. It only sees the blue placeholders. <b className="elapsed">{elapsed} s</b>
+            Asking Gemini in the cloud. It only sees the blue placeholders.{" "}
+            <b className="elapsed" aria-hidden="true">
+              {elapsed} s
+            </b>
           </span>
         </p>
         {elapsed >= 8 && <p className="loading-note">This can take a little while. Nothing else is sent while you wait.</p>}

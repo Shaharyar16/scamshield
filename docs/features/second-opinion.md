@@ -109,3 +109,4 @@ Known issues: report rows are model output and may contain helpline numbers the 
   - The ask copy says "the blue, masked version" (it worked "on the left" only at desktop width).
   - When stacked, the boxes come before the answer.
   - Heading focus ring removed.
+- QA round 6 (2026-11-29): no nested live regions. One hidden status line announces each stage once (the start, then the result). The seconds counter is `aria-hidden` and focus moves to the result heading. The two message boxes have dir="auto" and lang="ur" for Urdu script.
