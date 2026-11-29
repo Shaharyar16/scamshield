@@ -291,3 +291,28 @@ describe("options and labels", () => {
     ]);
   });
 });
+
+describe("history hooks", () => {
+  it("saves each finished check once and records the second opinion on it", async () => {
+    const saved: string[] = [];
+    const updated: Array<[string, string]> = [];
+    const completed: string[] = [];
+    const { adapters } = mockAdapters({ available: true });
+    configureCheckSession({
+      loadAdapters: async () => adapters,
+      getOptions: () => buildCheckOptions(DEFAULT_CONFIG, DEFAULT_SETTINGS, "available", true),
+      saveHistory: async (text) => (saved.push(text), "h1"),
+      updateHistory: async (id, op) => void updated.push([id, op.title]),
+      onCompleted: (text, out) => void completed.push(`${out.result.verdict}:${text.length}`),
+    });
+    await startCheck(S04);
+    await new Promise((r) => setTimeout(r, 0));
+    expect(saved).toEqual([S04]);
+    expect(getSession()?.historyId).toBe("h1");
+    expect(completed).toHaveLength(1);
+    await startOpinion();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(updated).toEqual([["h1", "This is a family emergency scam."]]);
+    expect(completed).toHaveLength(1);
+  });
+});

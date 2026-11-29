@@ -4,7 +4,8 @@ import { Button } from "../components/Button";
 import { Mark } from "../components/Brand";
 import { ChromeIcon, CloseIcon, MenuIcon } from "../components/Icons";
 import { ModelStatusChip } from "../components/ModelStatusChip";
-import { INSTALL_PATH, LANDING_NAV, MAIN_NAV, MORE_NAV } from "../lib/links";
+import { INSTALL_PATH } from "../lib/links";
+import { useNav } from "../hooks/useNav";
 
 const navClass = ({ isActive }: { isActive: boolean }) => (isActive ? "on" : undefined);
 
@@ -44,7 +45,8 @@ export function TopBar() {
 
   // The landing page has its own nav (docs/design/01-landing.html) and no model chip.
   const landing = location.pathname === "/";
-  const nav = landing ? LANDING_NAV : MAIN_NAV;
+  const navs = useNav();
+  const nav = landing ? navs.landing : navs.main;
 
   return (
     <header className="site-head">
@@ -92,7 +94,7 @@ export function TopBar() {
       <div id="site-menu" className="sheet-menu" ref={sheet} hidden={!open}>
         <nav aria-label="Main">
           <ul>
-            {(landing ? [...LANDING_NAV, { to: "/check", label: "Check a message" }, ...MORE_NAV] : [...MAIN_NAV, ...MORE_NAV]).map((n) => (
+            {(landing ? [...navs.landing, { to: "/check", label: "Check a message" }, ...navs.more] : [...navs.main, ...navs.more]).map((n) => (
               <li key={n.to}>
                 <NavLink to={n.to} end={n.end} className={navClass}>
                   {n.label}

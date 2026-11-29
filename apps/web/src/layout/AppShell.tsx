@@ -2,6 +2,7 @@ import { Suspense, useEffect, useRef, type ReactNode } from "react";
 import { Outlet, ScrollRestoration, isRouteErrorResponse, useLocation, useRouteError } from "react-router";
 import { Button } from "../components/Button";
 import { ErrorState, Skeleton } from "../components/States";
+import { initRemoteConfig } from "../lib/remoteConfig";
 import { Footer } from "./Footer";
 import { TopBar } from "./TopBar";
 
@@ -46,7 +47,17 @@ function useFocusOnNavigate() {
   }, [pathname]);
 }
 
+/** Remote Config starts after the first paint (checks use the built-in defaults until it activates). */
+function useRemoteConfigStart() {
+  useEffect(() => {
+    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
+    if (w.requestIdleCallback) w.requestIdleCallback(() => initRemoteConfig(), { timeout: 3000 });
+    else setTimeout(() => initRemoteConfig(), 1500);
+  }, []);
+}
+
 function Frame({ children }: { children: ReactNode }) {
+  useRemoteConfigStart();
   return (
     <>
       <a

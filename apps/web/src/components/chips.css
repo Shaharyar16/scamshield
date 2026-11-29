@@ -1,4 +1,4 @@
-/* Filter chips from 07-community.html (.chip / .chip.on). Shared by /community and /history. */
+/* Filter chips from 07-community.html (.chip / .chip.on). Shared component (components/ChipGroup.tsx). */
 .chip-group{min-width:0}
 .chip-group-label{display:block;font-size:13.5px;color:var(--ink-2);margin-bottom:8px}
 .chips{display:flex;gap:8px}
@@ -12,3 +12,6 @@
   .chips{overflow-x:auto;scrollbar-width:none;margin:-4px -16px;padding:4px 16px}
   .chips::-webkit-scrollbar{display:none}
 }
+
+/* Wrapping variant (report sheet): chips flow onto more lines instead of scrolling. */
+.chip-group.wrap .chips{flex-wrap:wrap;overflow:visible;margin:0;padding:0}

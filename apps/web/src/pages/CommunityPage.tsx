@@ -1,15 +1,10 @@
 // /community: "Scams going around this week" (docs/features/community-board.md, design 07-community.html).
 import { useState } from "react";
 import { useSearchParams } from "react-router";
-import { getConfig } from "../lib/config";
+import { useConfig } from "../lib/config";
 import type { CommunityFilter } from "../lib/community";
 import { CommunityBoard, type CommunityBoardProps } from "./community/CommunityBoard";
 import { useCommunityReports } from "./community/useCommunityReports";
-
-/** Remote Config `community_enabled` (not in AppConfig yet; read defensively so the gate works once it's added). */
-function communityEnabled(): boolean {
-  return (getConfig() as { communityEnabled?: boolean }).communityEnabled !== false;
-}
 
 /** Dev only: `?preview=loading|error|offline|empty|off` forces a state for screenshots and QA. */
 function devPreview(params: URLSearchParams): CommunityBoardProps["status"] | "empty" | null {
@@ -22,11 +17,12 @@ function devPreview(params: URLSearchParams): CommunityBoardProps["status"] | "e
 
 export default function CommunityPage() {
   const [params] = useSearchParams();
-  const feed = useCommunityReports();
+  const { communityEnabled } = useConfig();
+  const feed = useCommunityReports(communityEnabled);
   const [filter, setFilter] = useState<CommunityFilter>("all");
   const preview = devPreview(params);
 
-  const status: CommunityBoardProps["status"] = !communityEnabled()
+  const status: CommunityBoardProps["status"] = !communityEnabled
     ? "off"
     : preview === "empty"
       ? "ready"

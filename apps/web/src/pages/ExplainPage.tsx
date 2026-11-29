@@ -1,16 +1,19 @@
 // /check/explain: masked cloud second opinion, side by side with what stayed on the laptop.
 // Spec: docs/features/second-opinion.md. Design: docs/design/03-explain.html.
-import { useEffect, useMemo, useRef, type RefObject } from "react";
+import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { Link } from "react-router";
 import { maskText, type SecondOpinion, type Verdict } from "@scamshield/core";
 import { Button } from "../components/Button";
 import { ArrowDownIcon, BackIcon, CloudIcon, InboxIcon, LaptopIcon } from "../components/Icons";
 import { MaskedText, PiiText } from "../components/MaskedText";
 import { PageHeader } from "../components/PageHeader";
+import { ReportSheet } from "../components/ReportSheet";
 import { Stamp, variantFor } from "../components/Stamp";
 import { EmptyState, ErrorState, Skeleton } from "../components/States";
 import { useCheckSession, useElapsed, useOnline } from "../hooks/useCheckSession";
 import { startOpinion, type CheckSession } from "../lib/checkSession";
+import { useConfig } from "../lib/config";
+import { markHistoryReported } from "../lib/reports";
 import { CATEGORY_LABEL, VERDICT_STAMP, formatLatency, formatSwapFooter } from "../lib/verdictLabels";
 import "./explain.css";
 
@@ -152,6 +155,14 @@ function AnswerCard({ session, online, counts }: { session: CheckSession; online
   const state =
     session.opinionState === "idle" && !session.context.askBeforeCloud && online ? "loading" : session.opinionState;
   const elapsed = useElapsed(session.opinionStartedAt, state === "loading");
+  const [sharing, setSharing] = useState(false);
+  const config = useConfig();
+  // Report with the second opinion's category (more specific) and the language found on the laptop.
+  const opCategory = session.opinion?.category;
+  const reportResult = useMemo(
+    () => ({ category: opCategory ?? first.category, language: first.language }),
+    [opCategory, first.category, first.language],
+  );
 
   useEffect(() => {
     if (session.opinionState === "loading") wasLoading.current = true;
@@ -266,8 +277,10 @@ function AnswerCard({ session, online, counts }: { session: CheckSession; online
         actions={back}
       >
         <p>
-          {e === "busy"
-            ? "Gemini is busy right now. Please try again in a minute."
+          {e === "quota"
+            ? "Gemini in the cloud has hit its daily limit. The check on this laptop still works."
+            : e === "busy"
+            ? "Gemini in the cloud is busy right now. The check on this laptop still works. Please try again in a minute."
             : "Only the masked text on the left was sent. Please try again in a moment."}
         </p>
       </ErrorState>
@@ -275,7 +288,22 @@ function AnswerCard({ session, online, counts }: { session: CheckSession; online
   }
 
   const op = session.opinion!;
-  return <Answer op={op} firstVerdict={first.verdict} counts={counts} headingRef={headingRef} />;
+  const canShare = op.verdict !== "safe" && config.communityEnabled && !!session.output;
+  return (
+    <>
+      <Answer op={op} firstVerdict={first.verdict} counts={counts} headingRef={headingRef} onShare={canShare ? () => setSharing(true) : undefined} />
+      {canShare && session.output && (
+        <ReportSheet
+          open={sharing}
+          text={session.text}
+          names={session.output.names}
+          result={reportResult}
+          onClose={() => setSharing(false)}
+          onShared={() => void markHistoryReported(session.historyId)}
+        />
+      )}
+    </>
+  );
 }
 
 function Offline({ firstOnDevice }: { firstOnDevice: boolean }) {
@@ -306,11 +334,14 @@ function Answer({
   firstVerdict,
   counts,
   headingRef,
+  onShare,
 }: {
   op: SecondOpinion;
   firstVerdict: Verdict;
   counts: Record<string, number | undefined>;
   headingRef: RefObject<HTMLHeadingElement | null>;
+  /** "Share with ScamShield" (report flow); absent on safe answers or when the community board is off. */
+  onShare?: () => void;
 }) {
   const footer = formatSwapFooter(counts) ?? "This message had no names or numbers, so it was sent as it is.";
   const differs = op.verdict !== firstVerdict;
@@ -346,15 +377,24 @@ function Answer({
           </ol>
         </>
       )}
-      {op.verdict !== "safe" && op.reportTo.length > 0 && (
+      {op.verdict !== "safe" && (op.reportTo.length > 0 || onShare) && (
         <>
           <h3>Report it</h3>
           {/* Model output: plain text rows only, never links. */}
-          <ul className="report-rows">
-            {op.reportTo.map((r, i) => (
-              <li key={i}>{r}</li>
-            ))}
-          </ul>
+          {op.reportTo.length > 0 && (
+            <ul className="report-rows">
+              {op.reportTo.map((r, i) => (
+                <li key={i}>{r}</li>
+              ))}
+            </ul>
+          )}
+          {onShare && (
+            <div className="report">
+              <Button variant="ghost" size="sm" onClick={onShare}>
+                Share with ScamShield
+              </Button>
+            </div>
+          )}
         </>
       )}
       <div className="foot">{footer}</div>

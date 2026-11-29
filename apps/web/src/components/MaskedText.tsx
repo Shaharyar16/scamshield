@@ -1,35 +1,24 @@
 import { Fragment, useMemo } from "react";
-import { placeholderLabel } from "../lib/verdictLabels";
-
-const TOKEN = /\[([A-Z]+_\d+)\]|\[link: ([^\]]+)\]/g;
+import { splitMasked } from "@scamshield/core";
 
 /**
  * Masked text exactly as it was (or would be) sent, with placeholders as readable chips:
- * "[PERSON_1]" -> chip "Person 1". Redacted links "[link: domain/…]" show as plain "domain/…".
- * Text nodes only; nothing is interpreted as HTML.
+ * "[PERSON_1]" -> chip "Person 1", "[link: x.top/…]" -> chip "Link: x.top" (labels from core splitMasked).
+ * Screen readers hear the chip plus what it hides ("Person 1, hidden name"). Text nodes only; nothing is
+ * interpreted as HTML.
  */
 export function MaskedText({ text }: { text: string }) {
-  const parts = useMemo(() => {
-    const out: Array<{ t: "text" | "chip"; v: string }> = [];
-    let last = 0;
-    for (const m of text.matchAll(TOKEN)) {
-      if (m.index > last) out.push({ t: "text", v: text.slice(last, m.index) });
-      if (m[1]) out.push({ t: "chip", v: placeholderLabel(`[${m[1]}]`) });
-      else out.push({ t: "text", v: m[2] });
-      last = m.index + m[0].length;
-    }
-    if (last < text.length) out.push({ t: "text", v: text.slice(last) });
-    return out;
-  }, [text]);
+  const parts = useMemo(() => splitMasked(text), [text]);
   return (
     <span className="masked-text">
       {parts.map((p, i) =>
-        p.t === "chip" ? (
-          <span key={i} className="mask" aria-label={`placeholder ${p.v}`}>
-            {p.v}
+        p.placeholder ? (
+          <span key={i} className="mask" data-kind={p.placeholder.kind.toLowerCase()}>
+            {p.placeholder.label}
+            <span className="vh">, {p.placeholder.aria}</span>
           </span>
         ) : (
-          <Fragment key={i}>{p.v}</Fragment>
+          <Fragment key={i}>{p.text}</Fragment>
         ),
       )}
     </span>

@@ -11,6 +11,8 @@ import { initializeAppCheck, ReCaptchaEnterpriseProvider, CustomProvider } from 
 import { getAuth, signInAnonymously } from "firebase/auth";
 import { getAI, getGenerativeModel, GoogleAIBackend, InferenceMode, InferenceSource, type GenerativeModel } from "firebase/ai";
 import { verdictSchema, secondOpinionSchema, type ModelAdapters } from "@scamshield/core";
+import { LITE_MODEL, withQuotaFallback } from "./cloudFallback";
+import { getConfig } from "./config";
 
 const env = import.meta.env;
 
@@ -53,9 +55,19 @@ export const ready = signInAnonymously(auth).catch((e) => console.warn("Anonymou
 
 const ai = getAI(app, { backend: new GoogleAIBackend() });
 
-/** Cloud models. Hybrid default in the SDK is gemini-3.5-flash-lite. */
-export const CLOUD_MODEL_FAST = "gemini-3.5-flash-lite";
-export const CLOUD_MODEL_DEEP = "gemini-3.5-flash";
+/**
+ * Cloud models come from Remote Config (cloud_model_fast / cloud_model_deep), both gemini-3.5-flash-lite by
+ * default: the free tier's gemini-3.5-flash quota is ~20 requests a day. On a 429 the deep model is retried
+ * once with the fast one (lib/cloudFallback.ts). These constants are the built-in defaults.
+ */
+export const CLOUD_MODEL_FAST = LITE_MODEL;
+export const CLOUD_MODEL_DEEP = LITE_MODEL;
+export function cloudModelNames(): { fast: string; deep: string } {
+  const c = getConfig();
+  return { fast: c.cloudModelFast || CLOUD_MODEL_FAST, deep: c.cloudModelDeep || CLOUD_MODEL_DEEP };
+}
+/** The model that answered the last cloud call (after any quota fallback), for the log. */
+export const lastCloudModel: { hybrid?: string; cloud?: string } = {};
 
 export const onDeviceCreate = {
   expectedInputs: [{ type: "text" as const, languages: ["en"] }],
@@ -67,10 +79,14 @@ const jsonCloud = (model: string, schema: object) => ({
   generationConfig: { responseMimeType: "application/json", responseJsonSchema: schema as Record<string, unknown> },
 });
 
-const caches = { device: new WeakMap<object, GenerativeModel>(), hybrid: new WeakMap<object, GenerativeModel>(), cloud: new WeakMap<object, GenerativeModel>() };
-function model(kind: keyof typeof caches, schema: object, make: () => GenerativeModel): GenerativeModel {
-  let m = caches[kind].get(schema);
-  if (!m) caches[kind].set(schema, (m = make()));
+// Models are cached per kind + cloud model name + schema (Remote Config can switch the model name live).
+const caches = new Map<string, WeakMap<object, GenerativeModel>>();
+function model(kind: "device" | "hybrid" | "cloud", schema: object, make: () => GenerativeModel, name = ""): GenerativeModel {
+  const key = `${kind}|${name}`;
+  let bySchema = caches.get(key);
+  if (!bySchema) caches.set(key, (bySchema = new WeakMap()));
+  let m = bySchema.get(schema);
+  if (!m) bySchema.set(schema, (m = make()));
   return m;
 }
 
@@ -89,20 +105,22 @@ const onDeviceModel = (schema: object) =>
   );
 
 /** PREFER_ON_DEVICE: may run in the cloud. Masked text only. */
-const hybridModel = (schema: object) =>
-  model("hybrid", schema, () =>
-    getGenerativeModel(ai, {
-      mode: InferenceMode.PREFER_ON_DEVICE,
-      onDeviceParams: { createOptions: onDeviceCreate, promptOptions: { responseConstraint: schema } },
-      inCloudParams: jsonCloud(CLOUD_MODEL_FAST, schema),
-    }),
+const hybridModel = (schema: object, name: string) =>
+  model(
+    "hybrid",
+    schema,
+    () =>
+      getGenerativeModel(ai, {
+        mode: InferenceMode.PREFER_ON_DEVICE,
+        onDeviceParams: { createOptions: onDeviceCreate, promptOptions: { responseConstraint: schema } },
+        inCloudParams: jsonCloud(name, schema),
+      }),
+    name,
   );
 
 /** ONLY_IN_CLOUD: masked second opinions. */
-const cloudModel = (schema: object) =>
-  model("cloud", schema, () =>
-    getGenerativeModel(ai, { mode: InferenceMode.ONLY_IN_CLOUD, inCloudParams: jsonCloud(CLOUD_MODEL_DEEP, schema) }),
-  );
+const cloudModel = (schema: object, name: string) =>
+  model("cloud", schema, () => getGenerativeModel(ai, { mode: InferenceMode.ONLY_IN_CLOUD, inCloudParams: jsonCloud(name, schema) }), name);
 
 export type ModelStatus = "unavailable" | "downloadable" | "downloading" | "available";
 
@@ -136,13 +154,19 @@ export const adapters: ModelAdapters = {
     }
     return { text: res.response.text() };
   },
+  // Both receive masked text only (core masks before calling). A quota retry re-sends the same masked prompt.
   runHybrid: async (prompt, schema) => {
-    const res = await hybridModel(schema).generateContent(prompt);
-    return { text: res.response.text(), ranOnDevice: res.response.inferenceSource === InferenceSource.ON_DEVICE };
+    const { fast } = cloudModelNames();
+    const r = await withQuotaFallback(fast, LITE_MODEL, (name) => hybridModel(schema, name).generateContent(prompt));
+    const ranOnDevice = r.value.response.inferenceSource === InferenceSource.ON_DEVICE;
+    if (!ranOnDevice) lastCloudModel.hybrid = r.model;
+    return { text: r.value.response.text(), ranOnDevice };
   },
   runCloud: async (prompt, schema) => {
-    const res = await cloudModel(schema).generateContent(prompt);
-    return { text: res.response.text() };
+    const { fast, deep } = cloudModelNames();
+    const r = await withQuotaFallback(deep, fast, (name) => cloudModel(schema, name).generateContent(prompt));
+    lastCloudModel.cloud = r.model;
+    return { text: r.value.response.text() };
   },
 };
 

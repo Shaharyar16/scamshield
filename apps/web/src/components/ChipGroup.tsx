@@ -12,7 +12,8 @@ export interface ChipGroupProps<T extends string> {
   /** Show `label` as a small heading above the chips (history). Otherwise it's only for screen readers. */
   showLabel?: boolean;
   options: readonly ChipOption<T>[];
-  value: T;
+  /** null = nothing chosen yet (the report sheet's "Where you got it"). */
+  value: T | null;
   onChange: (id: T) => void;
   className?: string;
 }
@@ -23,17 +24,15 @@ export interface ChipGroupProps<T extends string> {
  */
 export function ChipGroup<T extends string>({ label, showLabel, options, value, onChange, className }: ChipGroupProps<T>) {
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
-  const current = Math.max(
-    0,
-    options.findIndex((o) => o.id === value),
-  );
+  const selected = options.findIndex((o) => o.id === value);
+  const current = Math.max(0, selected);
   const labelId = useId();
 
   function onKey(e: KeyboardEvent<HTMLButtonElement>) {
     const last = options.length - 1;
     let next = -1;
-    if (e.key === "ArrowRight" || e.key === "ArrowDown") next = current === last ? 0 : current + 1;
-    else if (e.key === "ArrowLeft" || e.key === "ArrowUp") next = current === 0 ? last : current - 1;
+    if (e.key === "ArrowRight" || e.key === "ArrowDown") next = selected < 0 ? 0 : current === last ? 0 : current + 1;
+    else if (e.key === "ArrowLeft" || e.key === "ArrowUp") next = selected < 0 ? 0 : current === 0 ? last : current - 1;
     else if (e.key === "Home") next = 0;
     else if (e.key === "End") next = last;
     if (next < 0) return;

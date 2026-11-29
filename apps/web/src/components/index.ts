@@ -10,3 +10,4 @@ export { PageHeader, type PageHeaderProps } from "./PageHeader";
 export { Mark, Seal } from "./Brand";
 export { ModelStatusChip, ModelStatusChipView, MODEL_COPY } from "./ModelStatusChip";
 export * from "./Icons";
+export { ChipGroup, type ChipGroupProps, type ChipOption } from "./ChipGroup";

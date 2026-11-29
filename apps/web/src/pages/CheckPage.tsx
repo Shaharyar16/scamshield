@@ -1,10 +1,11 @@
 // /check: paste a message, get an instant quick look, then the Gemini Nano verdict (or a masked cloud check).
 // Spec: docs/features/check-message.md. Design: docs/design/02-scan.html.
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode, type Ref } from "react";
-import { useNavigate } from "react-router";
+import { useNavigate, useSearchParams } from "react-router";
 import { maskText, verdictSchema, warmupPrompt, type CheckResult } from "@scamshield/core";
 import { Button } from "../components/Button";
 import { ConfirmCloudDialog } from "../components/ConfirmCloudDialog";
+import { ReportSheet } from "../components/ReportSheet";
 import { CloudIcon, LaptopIcon, QuickIcon } from "../components/Icons";
 import { MaskedText } from "../components/MaskedText";
 import { MessageWithFlags } from "../components/MessageWithFlags";
@@ -25,13 +26,16 @@ import {
   type CheckSession,
 } from "../lib/checkSession";
 import { FALLBACK_COPY, canAskCloud, fallbackReason } from "../lib/checkOptions";
+import { getConfig, useConfig } from "../lib/config";
 import { EXAMPLES } from "../lib/examples";
+import { markHistoryReported } from "../lib/reports";
 import { addFeedback, removeLastFeedback } from "../lib/settings";
 import { formatLatency, signalLabels, stampFor, utf8Bytes } from "../lib/verdictLabels";
 import "./check.css";
 
 const MAX_CHARS = 4000;
 const COUNTER_FROM = 3500;
+const CLOUD_PAUSED = "Second opinions are paused right now. Your laptop’s verdict still stands.";
 const EXPLAIN_HINT = "“Explain in detail” asks Gemini in the cloud. Names and numbers are masked first.";
 
 let warmedUp = false;
@@ -52,6 +56,10 @@ export default function CheckPage() {
   const model = useModelStatus();
   const [draft, setDraft] = useState(session?.text ?? "");
   const [confirm, setConfirm] = useState<null | "check" | "explain">(null);
+  const [reporting, setReporting] = useState(false);
+  const [params, setParams] = useSearchParams();
+  // /check?report=1 (from "Report a scam" on /community): open the preview after the NEXT check finishes.
+  const reportArmedFor = useRef<number | null | undefined>(params.get("report") === "1" ? (session?.id ?? null) : undefined);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const labelId = useId();
@@ -66,6 +74,21 @@ export default function CheckPage() {
     setAnimateId(session.id);
     requestAnimationFrame(() => headingRef.current?.focus({ preventScroll: false }));
   }, [session]);
+
+  useEffect(() => {
+    const armed = reportArmedFor.current;
+    if (armed === undefined || !session || session.id === armed || session.phase === "checking" || !session.output) return;
+    reportArmedFor.current = undefined;
+    setParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        next.delete("report");
+        return next;
+      },
+      { replace: true },
+    );
+    if (session.output.result.verdict !== "safe" && getConfig().communityEnabled) setReporting(true);
+  }, [session, setParams]);
 
   const editing = !session;
   const tooLong = draft.length > MAX_CHARS;
@@ -115,7 +138,11 @@ export default function CheckPage() {
             <label id={labelId} htmlFor="check-text">
               The message you got
             </label>
-            <span id={hintId}>{editing ? "Paste the text of the message" : "Checked message"}</span>
+            <span id={hintId}>{editing
+                ? params.get("report") === "1"
+                  ? "Paste it here. We check it first, then show you what would be shared."
+                  : "Paste the text of the message"
+                : "Checked message"}</span>
           </div>
 
           {editing ? (
@@ -251,10 +278,22 @@ export default function CheckPage() {
               onExplain={() => explain(session)}
               onAskCloud={() => setConfirm("check")}
               onCheckAnother={checkAnother}
+              onReport={() => setReporting(true)}
             />
           )}
         </aside>
       </div>
+
+      {session?.output && (
+        <ReportSheet
+          open={reporting}
+          text={session.text}
+          names={session.output.names}
+          result={session.output.result}
+          onClose={() => setReporting(false)}
+          onShared={() => void markHistoryReported(session.historyId)}
+        />
+      )}
 
       {session && (
         <ConfirmCloudDialog
@@ -438,6 +477,7 @@ function ResultSlip({
   onExplain,
   onAskCloud,
   onCheckAnother,
+  onReport,
 }: {
   session: CheckSession;
   result: CheckResult;
@@ -449,6 +489,7 @@ function ResultSlip({
   onExplain: () => void;
   onAskCloud: () => void;
   onCheckAnother: () => void;
+  onReport: () => void;
 }) {
   const ctx = { ...session.context, offline: session.context.offline || !online };
   const reason = quickOnly ? null : fallbackReason(result, session.context);
@@ -498,7 +539,9 @@ function ResultSlip({
   }
 
   const askCloud = !quickOnly && canAskCloud(reason, ctx);
-  const showExplain = !askCloud && result.verdict !== "safe" && session.context.cloudEnabled;
+  const config = useConfig();
+  const cloudPaused = !session.context.cloudEnabled || !config.cloudEscalationEnabled;
+  const showExplain = !askCloud && result.verdict !== "safe";
   const opinionReady = session.opinionState === "ready";
 
   const actions = (
@@ -509,8 +552,18 @@ function ResultSlip({
         </Button>
       )}
       {showExplain && (
-        <Button size="sm" icon={<CloudIcon />} onClick={onExplain} aria-disabled={ctx.offline && !opinionReady} disabled={ctx.offline && !opinionReady}>
+        <Button
+          size="sm"
+          icon={<CloudIcon />}
+          onClick={onExplain}
+          disabled={(ctx.offline || cloudPaused) && !opinionReady}
+        >
           {opinionReady ? "Read the second opinion" : "Explain in detail"}
+        </Button>
+      )}
+      {result.verdict !== "safe" && config.communityEnabled && session.feedback?.kind !== "not_scam" && (
+        <Button variant="ghost" size="sm" onClick={onReport}>
+          Report this scam
         </Button>
       )}
       {(result.verdict === "safe" || (!askCloud && !showExplain)) && (
@@ -542,7 +595,7 @@ function ResultSlip({
       </div>
     </details>
   ) : showExplain ? (
-    ctx.offline && !opinionReady ? "Needs the internet." : EXPLAIN_HINT
+    opinionReady ? EXPLAIN_HINT : cloudPaused ? CLOUD_PAUSED : ctx.offline ? "Needs the internet." : EXPLAIN_HINT
   ) : undefined;
 
   const footer = session.feedback ? (

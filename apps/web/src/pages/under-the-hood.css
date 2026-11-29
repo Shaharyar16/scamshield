@@ -93,3 +93,14 @@
 .uth-table th{white-space:nowrap}
 .uth-table .col-mode code,.kv code,.calls code{white-space:nowrap;overflow-wrap:normal}
 .uth-table td:nth-child(6),.uth-table td:nth-child(7){white-space:nowrap}
+
+/* Remote Config card (remote-config.md §3) */
+.rc-card .rc-status{color:var(--ink);font-size:14.5px;margin-top:0}
+.rc-list{margin-top:12px;display:grid;gap:10px}
+.rc-list>div{display:grid;gap:2px}
+.rc-list dt code{font-family:var(--sans);font-weight:600;font-size:14px;color:var(--ink);overflow-wrap:anywhere}
+.rc-list dd{margin:0;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+.rc-list dd code{font-family:var(--sans);font-size:15px;color:var(--ink);overflow-wrap:anywhere}
+.rc-src{font-size:12.5px;color:var(--ink-3)}
+.rc-refresh{margin-top:14px}
+.rc-list code{background:none;padding:0;border:0}

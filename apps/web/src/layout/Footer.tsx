@@ -1,8 +1,10 @@
 import { Link } from "react-router";
 import { Mark } from "../components/Brand";
-import { MAIN_NAV, MORE_NAV, REPO_URL } from "../lib/links";
+import { REPO_URL } from "../lib/links";
+import { useNav } from "../hooks/useNav";
 
 export function Footer() {
+  const nav = useNav();
   return (
     <footer className="site-foot">
       <div className="in">
@@ -16,7 +18,7 @@ export function Footer() {
         </div>
         <nav aria-label="More pages">
           <ul>
-            {[...MAIN_NAV, ...MORE_NAV].map((n) => (
+            {[...nav.main, ...nav.more].map((n) => (
               <li key={n.to}>
                 <Link to={n.to}>{n.label}</Link>
               </li>

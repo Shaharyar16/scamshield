@@ -11,10 +11,11 @@ import { SourceTag } from "../components/SourceTag";
 import { Stamp, variantFor } from "../components/Stamp";
 import { useOnline } from "../hooks/useCheckSession";
 import { useModelStatus } from "../hooks/useModelStatus";
-import { appCheckMode, CLOUD_MODEL_DEEP, CLOUD_MODEL_FAST } from "../lib/firebase";
+import { appCheckMode } from "../lib/firebase";
+import { useConfig } from "../lib/config";
 import { clearCheckLog, getCheckLog, logStorageAvailable, subscribeCheckLog, type CheckLogEntry } from "../lib/checkLog";
 import { startCheck, startOpinion, getSession } from "../lib/checkSession";
-import { getConfig } from "../lib/config";
+import { refreshRemoteConfig, useRemoteConfig, type RemoteKey, type RemoteSnapshot } from "../lib/remoteConfig";
 import { EXAMPLES } from "../lib/examples";
 import { readSettings } from "../lib/settings";
 import { VERDICT_STAMP, formatLatency, utf8Bytes } from "../lib/verdictLabels";
@@ -193,6 +194,7 @@ function ModelCard() {
 }
 
 function AppCheckCard() {
+  const config = useConfig();
   const label =
     appCheckMode === "recaptcha-enterprise"
       ? "reCAPTCHA Enterprise"
@@ -211,37 +213,97 @@ function AppCheckCard() {
       <p className="kv-strong">{label}</p>
       <p>{detail}</p>
       <p className="uth-detail">
-        Cloud models: <code>{CLOUD_MODEL_FAST}</code> (masked verdicts), <code>{CLOUD_MODEL_DEEP}</code> (second opinions).
+        Cloud models: <code>{config.cloudModelFast}</code> (masked verdicts), <code>{config.cloudModelDeep}</code> (second opinions). If one is
+        over its daily limit, we try the other once.
       </p>
     </section>
   );
 }
 
+function relTime(ms: number, now: number): string {
+  const s = Math.max(0, Math.round((now - ms) / 1000));
+  if (s < 45) return "just now";
+  const m = Math.round(s / 60);
+  if (m < 60) return m === 1 ? "1 minute ago" : `${m} minutes ago`;
+  const h = Math.round(m / 60);
+  if (h < 24) return h === 1 ? "1 hour ago" : `${h} hours ago`;
+  return new Date(ms).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+}
+
+/** Status line copy (remote-config.md §2). */
+function rcStatusLine(rc: RemoteSnapshot, now: number): string {
+  const when = rc.fetchedAt ? relTime(rc.fetchedAt, now) : null;
+  switch (rc.status) {
+    case "fetching":
+      return "Fetching the latest values…";
+    case "success":
+      return when ? `Last fetched ${when}.` : "Using built-in defaults. We’ll fetch the latest values when you’re online.";
+    case "failure":
+      return `Couldn’t fetch the latest values. Using ${when ? `values fetched ${when}` : "built-in defaults"}.`;
+    case "throttle":
+      return "Values were fetched less than a minute ago. Try again shortly.";
+    default:
+      return "Using built-in defaults. We’ll fetch the latest values when you’re online.";
+  }
+}
+
 function ConfigCard() {
-  const c = getConfig();
-  const rows: Array<[string, string]> = [
-    ["escalation_threshold", String(c.escalationThreshold)],
-    ["cloud_escalation_enabled", String(c.cloudEscalationEnabled)],
-    ["scam_keywords_extra", JSON.stringify(c.extraKeywords)],
-    ["prompt_version", PROMPT_VERSION],
-    ["community_enabled", "true"],
+  const rc = useRemoteConfig();
+  const [busy, setBusy] = useState(false);
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    setNow(Date.now());
+    const t = setInterval(() => setNow(Date.now()), 30_000);
+    return () => clearInterval(t);
+  }, [rc]);
+  const v = rc.values;
+  const rows: Array<[RemoteKey, string]> = [
+    ["escalation_threshold", String(v.escalationThreshold)],
+    ["cloud_escalation_enabled", String(v.cloudEscalationEnabled)],
+    ["scam_keywords_extra", JSON.stringify(v.scamKeywordsExtra)],
+    ["prompt_version", v.promptVersion],
+    ["community_enabled", String(v.communityEnabled)],
+    ["cloud_model_fast", v.cloudModelFast],
+    ["cloud_model_deep", v.cloudModelDeep],
   ];
   return (
-    <section className="uth-card" aria-labelledby="c-rc">
+    <section className="uth-card rc-card" aria-labelledby="c-rc">
       <h2 id="c-rc">Remote Config</h2>
-      <dl className="kv">
-        {rows.map(([k, v]) => (
-          <Fragment key={k}>
+      <p className="rc-status" role="status">
+        {rcStatusLine(rc, now)}
+      </p>
+      <dl className="rc-list">
+        {rows.map(([k, val]) => (
+          <div key={k}>
             <dt>
               <code>{k}</code>
             </dt>
             <dd>
-              <code>{v}</code>
+              <code>{val}</code>
+              <span className="rc-src">{rc.sources[k] === "remote" ? "From Remote Config" : "Built-in default"}</span>
             </dd>
-          </Fragment>
+          </div>
         ))}
       </dl>
-      <p className="uth-detail">Source: built-in defaults. Remote Config isn&rsquo;t connected in this build yet.</p>
+      {v.promptVersion !== rc.activePromptVersion && (
+        <p className="uth-detail">
+          Remote Config asks for {v.promptVersion}. This build only has {rc.activePromptVersion}, so {rc.activePromptVersion} is in use.
+        </p>
+      )}
+      <p className="uth-detail">{rc.realtime ? "Listening for changes: new values apply within seconds, no reload." : "New values apply on the next fetch."}</p>
+      <Button
+        variant="ghost"
+        size="sm"
+        className="rc-refresh"
+        disabled={busy}
+        aria-busy={busy || undefined}
+        onClick={() => {
+          setBusy(true);
+          void refreshRemoteConfig().finally(() => setBusy(false));
+        }}
+      >
+        Refresh values
+      </Button>
     </section>
   );
 }

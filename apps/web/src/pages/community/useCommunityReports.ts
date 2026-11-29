@@ -70,7 +70,8 @@ function isOnline(): boolean {
   return typeof navigator === "undefined" || navigator.onLine !== false;
 }
 
-export function useCommunityReports(): CommunityFeed {
+/** `enabled` = Remote Config community_enabled: when false, nothing is read from Firestore. */
+export function useCommunityReports(enabled = true): CommunityFeed {
   const [attempt, setAttempt] = useState(0);
   const [now, setNow] = useState(() => Date.now());
   const [online, setOnline] = useState(isOnline);
@@ -94,6 +95,7 @@ export function useCommunityReports(): CommunityFeed {
 
   // Window listener.
   useEffect(() => {
+    if (!enabled) return;
     const started = Date.now();
     setNow(started);
     setWin(null);
@@ -135,7 +137,7 @@ export function useCommunityReports(): CommunityFeed {
       window.clearTimeout(timer);
       unsub();
     };
-  }, [attempt]);
+  }, [attempt, enabled]);
 
   // Recent listener (only when the window is thin).
   useEffect(() => {

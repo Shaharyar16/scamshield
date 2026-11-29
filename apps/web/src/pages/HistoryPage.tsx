@@ -13,7 +13,7 @@ import {
   subscribeHistory,
   type HistoryRecord,
 } from "../lib/history";
-import { ChipGroup } from "./community/ChipGroup";
+import { ChipGroup } from "../components/ChipGroup";
 import { DeleteAllDialog } from "./history/DeleteAllDialog";
 import { HistoryRow } from "./history/HistoryRow";
 import {
@@ -141,6 +141,20 @@ export default function HistoryPage() {
       await m.seedDemoHistory();
       drop();
     });
+  }, [params, status, records.length, setParams]);
+
+  // /history?confirm=delete-all (from "Delete my history" on /privacy) opens the delete-all dialog.
+  useEffect(() => {
+    if (params.get("confirm") !== "delete-all" || status === "loading") return;
+    if (status === "ready" && records.length > 0) setConfirming(true);
+    setParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        next.delete("confirm");
+        return next;
+      },
+      { replace: true },
+    );
   }, [params, status, records.length, setParams]);
 
   const shown = useMemo(

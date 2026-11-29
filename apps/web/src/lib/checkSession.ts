@@ -3,6 +3,7 @@
 //   Only the CURRENT check is kept; starting a new one (or "Check another message") replaces/clears it.
 // - Never written to localStorage, the URL or any server.
 // - Stale async results are ignored by comparing the check id (new check, or "Stop waiting").
+import { CloudQuotaExhausted, isDailyQuota } from "./cloudFallback";
 import {
   CloudDisabled,
   PROMPT_VERSION,
@@ -27,7 +28,8 @@ import { trackAdapters, type CallRecord, type StageName } from "./trackedAdapter
 export type CheckPhase = "checking" | "done" | "error";
 export type CheckErrorKind = "privacy" | "unknown";
 export type OpinionState = "idle" | "loading" | "ready" | "error";
-export type OpinionError = "offline" | "disabled" | "needs_confirmation" | "privacy" | "busy" | "cloud";
+/** "quota": every cloud model we tried is over its daily limit (free tier). "busy": a short-term 429. */
+export type OpinionError = "offline" | "disabled" | "needs_confirmation" | "privacy" | "busy" | "quota" | "cloud";
 
 export interface CheckSession {
   id: number;
@@ -55,6 +57,8 @@ export interface CheckSession {
   opinionAuto?: boolean;
   /** Check log entry id of this check (second opinions link to it). */
   logId?: string;
+  /** Local history id of this check, once saved. */
+  historyId?: string;
   feedback?: { kind: "not_scam" | "is_scam"; at: number };
 }
 
@@ -65,6 +69,12 @@ export interface CheckDeps {
   now?: () => number;
   /** Cloud model names for the log (known once Firebase is loaded). */
   cloudModels?: () => { hybrid?: string; cloud?: string };
+  /** Save a finished check to local history (masked). Returns the history id. */
+  saveHistory?: (text: string, output: CheckOutput) => Promise<string | undefined>;
+  /** Called once per finished check (family alerts). Must never throw. */
+  onCompleted?: (text: string, output: CheckOutput) => void;
+  /** Record a second opinion on a saved history entry. */
+  updateHistory?: (historyId: string, op: SecondOpinion, names: readonly string[]) => Promise<void>;
 }
 
 const STORAGE_KEY = "scamshield.session.v1";
@@ -213,8 +223,31 @@ export async function startCheck(text: string, options: { userConfirmed?: boolea
 
   if (session?.id !== id || session.quickOnly) return; // replaced, or the user stopped waiting
   patch(id, { phase: "done", output, running: undefined, logId: entry.id });
+  void persistHistory(id);
 
   if (shouldEscalate(output.result, opts)) void startOpinion({ auto: true });
+}
+
+const completedIds = new Set<number>();
+
+/** After a check finishes: the family alert hook (once per check) and the local history entry (once). Never throws. */
+async function persistHistory(id: number) {
+  const s = session;
+  if (deps?.onCompleted && s && s.id === id && s.output && !completedIds.has(id)) {
+    completedIds.add(id);
+    try {
+      deps.onCompleted(s.text, s.output);
+    } catch {
+      // Never let a side effect break the check.
+    }
+  }
+  if (!deps?.saveHistory || !s || s.id !== id || !s.output || s.historyId) return;
+  try {
+    const historyId = await deps.saveHistory(s.text, s.output);
+    if (historyId) patch(id, { historyId });
+  } catch (e) {
+    console.warn("Could not save to history", e);
+  }
 }
 
 /** "Stop waiting": keep the quick look as the answer. The model call keeps running but is ignored. */
@@ -227,6 +260,7 @@ export function stopWaiting() {
     running: undefined,
     output: { result: quick ?? rulesOnlyVerdict(analyzeHeuristics(session.text), 0), names: [] },
   });
+  void persistHistory(session.id);
 }
 
 /** After an error: show what stage 0 found. */
@@ -234,6 +268,7 @@ export function showQuickCheck() {
   if (!session) return;
   const quick = session.quick ?? rulesOnlyVerdict(analyzeHeuristics(session.text), 0);
   patch(session.id, { phase: "done", quickOnly: true, error: undefined, output: { result: quick, names: [] } });
+  void persistHistory(session.id);
 }
 
 /**
@@ -283,12 +318,14 @@ export function startOpinion(options: { auto?: boolean; userConfirmed?: boolean 
       });
       if (session?.id !== id) return;
       patch(id, { opinion: op, opinionState: "ready", output: { ...out, result: { ...out.result, stage: op.stage } } });
+      const hid = session?.historyId;
+      if (hid && d.updateHistory) void d.updateHistory(hid, op, out.names).catch((e) => console.warn("Could not update history", e));
     } catch (e) {
       if (session?.id !== id) return;
       let err: OpinionError = "cloud";
       if (e instanceof CloudDisabled) err = e.reason === "disabled" ? "disabled" : "needs_confirmation";
       else if (e instanceof PrivacyViolation) err = "privacy";
-      else if (isBusy(e)) err = "busy";
+      else if (isBusy(e)) err = (e instanceof CloudQuotaExhausted && e.daily) || isDailyQuota(e) ? "quota" : "busy";
       patch(id, { opinionState: "error", opinionError: err });
       if (err !== "disabled" && err !== "needs_confirmation") {
         logCheck({

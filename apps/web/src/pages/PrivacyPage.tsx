@@ -6,7 +6,7 @@ import { PrivacyColumns } from "../components/PrivacyColumns";
 import { Toggle } from "../components/Toggle";
 import { useModelStatus } from "../hooks/useModelStatus";
 import { useSettings } from "../hooks/useSettings";
-import { getConfig } from "../lib/config";
+import { useConfig } from "../lib/config";
 import { settingsStorageAvailable, type Settings } from "../lib/settings";
 import "./privacy.css";
 
@@ -16,7 +16,7 @@ export default function PrivacyPage() {
   const [settings, save] = useSettings();
   const model = useModelStatus();
   const storageOk = useMemo(() => settingsStorageAvailable(), []);
-  const cloudPaused = !getConfig().cloudEscalationEnabled;
+  const cloudPaused = !useConfig().cloudEscalationEnabled;
   const [saved, setSaved] = useState<Key | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -93,7 +93,7 @@ export default function PrivacyPage() {
               <b>Your history</b>
               <span>Kept only on this laptop</span>
             </div>
-            <Button to="/history" variant="ghost" size="sm">
+            <Button to="/history?confirm=delete-all" variant="ghost" size="sm">
               Delete my history
             </Button>
           </div>

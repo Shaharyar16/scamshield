@@ -11,7 +11,8 @@ export interface NavItem {
   end?: boolean;
 }
 
-/** Main nav, as in docs/design/02-scan.html. */
+/** Main nav, as in docs/design/02-scan.html. A 5th item doesn't fit next to the model chip at 1280px, so
+ * "Spot the scam" lives in MORE_NAV (footer + mobile menu). */
 export const MAIN_NAV: NavItem[] = [
   { to: "/check", label: "Check a message" },
   { to: "/history", label: "History" },

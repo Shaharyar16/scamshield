@@ -16,7 +16,7 @@ import {
   type CommunityFilter,
 } from "../../lib/community";
 import type { FeedStatus } from "./useCommunityReports";
-import { ChipGroup } from "./ChipGroup";
+import { ChipGroup } from "../../components/ChipGroup";
 import { Sparkline } from "./Sparkline";
 import "./community.css";
 

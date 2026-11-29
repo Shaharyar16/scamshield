@@ -1,5 +1,5 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { PrivacyViolation, type ModelAdapters } from "@scamshield/core";
+import { PrivacyViolation, maskText, type ModelAdapters } from "@scamshield/core";
 import { configureCheckSession, getSession, subscribeSession, type CheckSession } from "../lib/checkSession";
 import { buildCheckOptions } from "../lib/checkOptions";
 import { getConfig } from "../lib/config";
@@ -32,14 +32,31 @@ async function devSimulate(adapters: ModelAdapters): Promise<ModelAdapters> {
 }
 
 // Real dependencies for the browser. Firebase is loaded lazily on the first check.
-let cloudModels: { hybrid?: string; cloud?: string } = {};
+let fbNames: (() => { fast: string; deep: string }) | null = null;
 configureCheckSession({
   loadAdapters: async () => {
     const fb = await import("../lib/firebase");
-    cloudModels = { hybrid: fb.CLOUD_MODEL_FAST, cloud: fb.CLOUD_MODEL_DEEP };
+    fbNames = fb.cloudModelNames;
     return devSimulate(fb.adapters);
   },
-  cloudModels: () => cloudModels,
+  // Live Remote Config names (cloud_model_fast / cloud_model_deep) at the time of the call.
+  cloudModels: () => {
+    const n = fbNames?.();
+    return n ? { hybrid: n.fast, cloud: n.deep } : {};
+  },
+  // Local-only history (IndexedDB). Records are masked by toHistoryRecord.
+  // Family circle: a masked alert when this browser is a linked laptop and the verdict is scam (no-op otherwise).
+  onCompleted: (text, out) => {
+    void import("../lib/family").then((f) => f.sendFamilyAlert(text, out, "web")).catch(() => undefined);
+  },
+  saveHistory: async (text, out) => {
+    const h = await import("../lib/history");
+    return h.saveCheck(h.toHistoryRecord(out.result, text, out.names, "web", "text"));
+  },
+  updateHistory: async (id, op, names) => {
+    const h = await import("../lib/history");
+    await h.updateCheck(id, { secondOpinionTitle: maskText(op.title, [...names]).masked, stage: 2 });
+  },
   getOptions: () => buildCheckOptions(getConfig(), readSettings(), getModelStatus(), typeof navigator === "undefined" ? true : navigator.onLine),
 });
 
