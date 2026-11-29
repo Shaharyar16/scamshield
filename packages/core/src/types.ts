@@ -60,6 +60,28 @@ export interface CheckResult {
    * details arrive. Apps say which part is still loading.
    */
   partial?: true;
+  /**
+   * Task 9.2b: the learned first check ("Learned check (on this device)"), on every result checkMessage returns.
+   * Computed locally from the raw text; nothing is sent anywhere. Information only unless the ship gate passed
+   * (docs/eval/LEARNED.md): then `used` is true when it turned a rules "safe" into "Check first".
+   */
+  learned?: LearnedInfo;
+}
+
+/** The learned first check on one message (see packages/core/src/learned.ts). */
+export interface LearnedInfo {
+  /** 0..1 (4 dp): how much the message looks like the spam / scam training examples. */
+  score: number;
+  /** The model's threshold; `flagged` = score >= threshold. */
+  threshold: number;
+  flagged: boolean;
+  /**
+   * True only when the learned check changed this verdict (a rules "safe" -> "suspicious"; `reason` keeps the rules'
+   * own reason, e.g. "ordinary"). Never for a model verdict. Always false while the ship gate is closed.
+   */
+  used: boolean;
+  /** The n-grams that pushed the score up most (max 5; weight = logit contribution, 4 dp). Raw text: keep on the client. */
+  top: { text: string; kind: "word" | "pair" | "chars"; weight: number }[];
 }
 
 export interface Calibration { from: Verdict; to: Verdict; reason: "no_rule_evidence" | "safety_notice" | "reassurance" | "weak_evidence" | "rule_floor" | "low_risk_link" }
@@ -180,6 +202,12 @@ export interface CheckOptions {
    * the check returns the rules-only verdict with reason "model_timeout". Apps decide.
    */
   cloudAfterTimeout?: boolean;
+  /**
+   * Task 9.2b: let the learned first check turn a stage-0 (source "rules") "safe" into "suspicious". Default
+   * LEARNED_SHIPS, the ship-gate result recorded in learned/model.json (currently false: information only). It never
+   * makes "scam", never lowers a verdict and never touches a model verdict.
+   */
+  learnedBlend?: boolean;
   /**
    * Phase 8. Called at most once, as soon as Gemini Nano's streamed answer holds verdict, confidence and category
    * (seconds before the red flags and advice). The result has `partial: true`. Needs `runOnDeviceStream`; only on

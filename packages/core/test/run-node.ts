@@ -23,6 +23,9 @@ import "./speed.test.ts";
 import "./i18n.test.ts";
 import "./practice.ur.test.ts";
 import "./redteam.test.ts";
+import "./learned.test.ts";
+import "./askFamily.test.ts";
+import "./scamWave.test.ts";
 
 const failed = await runQueued();
 if (failed) process.exitCode = 1;

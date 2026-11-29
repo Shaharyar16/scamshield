@@ -1,6 +1,7 @@
 // The hybrid pipeline. Core decides WHAT runs WHERE; apps provide the Firebase adapters.
 
-import type { Calibration, CheckOptions, CheckResult, ModelAdapters, RedFlag, RulesReason, SecondOpinion, ScamCategory, Verdict, Language } from "./types.ts";
+import type { Calibration, CheckOptions, CheckResult, LearnedInfo, ModelAdapters, RedFlag, RulesReason, SecondOpinion, ScamCategory, Verdict, Language } from "./types.ts";
+import { learnedCheck, blendLearned, LEARNED_SHIPS, LEARNED_THRESHOLD, type LearnedResult } from "./learned.ts";
 import { analyzeHeuristics, rulesVerdict, guessCategory, findLinks, pickByPriority, RULE_THRESHOLDS, HARD_EVIDENCE, STRONG_SIGNALS, NOT_WARNING_SIGNALS } from "./heuristics.ts";
 import { analyzeLink } from "./links.ts";
 import { maskText, unmask, containsPii } from "./redact.ts";
@@ -165,8 +166,33 @@ export interface CheckOutput {
 
 /**
  * Stage 0 + Stage 1. Never sends unmasked text to the cloud.
+ * Every result carries `learned` (task 9.2b): the learned first check, computed on this device from the raw text and
+ * never sent anywhere. It may change a verdict only through applyLearned (ship gate; off by default).
  */
 export async function checkMessage(message: string, models: ModelAdapters, opts: CheckOptions = {}): Promise<CheckOutput> {
+  const out = await checkMessageStages(message, models, opts);
+  return { names: out.names, result: applyLearned(out.result, learnedCheck(message), opts.learnedBlend ?? LEARNED_SHIPS) };
+}
+
+/**
+ * Attaches the learned first check to a result and, only when `blend` is on (the ship gate passed), lets it raise a
+ * stage-0 "safe" (source "rules") to "suspicious" ("Check first"). Never makes "scam", never lowers a verdict, never
+ * touches a model verdict (on-device / cloud). `reason` keeps the rules' own value; `learned.used` says it was lifted.
+ */
+export function applyLearned(result: CheckResult, l: LearnedResult, blend: boolean, threshold: number = LEARNED_THRESHOLD): CheckResult {
+  const r4 = (x: number) => Math.round(x * 10000) / 10000;
+  const flagged = l.score >= threshold;
+  const lift = blend && result.source === "rules" && blendLearned(result.verdict, l.score, true, threshold).used;
+  const learned: LearnedInfo = { score: r4(l.score), threshold, flagged, used: lift, top: l.top.map((t) => ({ ...t, weight: r4(t.weight) })) };
+  if (!lift) return { ...result, learned };
+  return {
+    ...result, verdict: "suspicious", category: "other", confidence: 0.5, redFlags: [],
+    advice: nextStepFor({ verdict: "suspicious", category: "other" }) ?? "Check with the sender another way before you reply.",
+    learned,
+  };
+}
+
+async function checkMessageStages(message: string, models: ModelAdapters, opts: CheckOptions): Promise<CheckOutput> {
   const now = opts.now ?? (() => performance.now());
   const t0 = now();
   const h = analyzeHeuristics(message, opts.extraKeywords);
