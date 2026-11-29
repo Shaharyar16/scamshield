@@ -1,0 +1,358 @@
+package com.scamshield.core
+
+// Port of packages/core/src/heuristics.ts. Stage 0: instant, rule-based look at a message. No AI.
+// Regex sources are copied verbatim from the TS file and built with jsRegex() (see JsRegex.kt).
+
+data class SignalMatch(val signal: String, val quote: String)
+
+data class Candidate(
+    val signal: String,
+    val quote: String,
+    /** start in the message */
+    val index: Int,
+    /** [start, end) of the rule's whole match when the quote is a narrower phrase */
+    val span: Pair<Int, Int>? = null,
+)
+
+data class HeuristicResult(
+    /** 0..1, rough risk score */
+    val score: Double,
+    val signals: List<String>,
+    /** false = clearly ordinary chat, return "safe" without calling a model */
+    val needsModel: Boolean,
+    /** "latin" | "arabic" | "mixed" */
+    val script: String,
+    val language: Language,
+    /** Max 4 warning signs, chosen by priority, ordered by position. */
+    val matches: List<SignalMatch>,
+    /** Every quoted warning sign before the pick-4. */
+    val candidates: List<Candidate>,
+)
+
+private class Rule(val id: String, val weight: Double, val re: Regex, val ur: Regex? = null, val quote: Regex? = null)
+
+private const val AMOUNT = """(?:rs\.?\s?\d|pkr|rupees?|\d{1,3}(?:,\d{3})+|\d+\s?(?:k|hazar|hazaar|lakh)\b)"""
+private const val PAY_VERB = """(?:send|transfer|pay|deposit|bhej(?:o|ein|dein|en|do|dain|diye)?|jama kar(?:ao|wa|wayein|wa dein)|kar dein|(?:jazzcash|easypaisa) kar(?:ein|o|dein|do|en))"""
+
+/** A phone- or account-shaped number (not an amount), or "this number / is account". */
+private const val NUMBER_TARGET = """(?<![\d,.])(?:\+92[\s-]?\d{2,3}[\s-]?\d{3}[\s-]?\d{4}|0\d{2,3}[\s-]?\d{6,8}|\d{4}[\s-]\d{4}[\s-]\d{4}(?:[\s-]\d{1,4})?|\d{10,})(?![\d,])|\b(?:this|is|yeh|ye) (?:number|account|wallet)\b"""
+
+private val RULES: List<Rule> = listOf(
+    Rule("credential_ask", 0.35,
+        quote = jsRegex("""\b\d[- ]?digit (?:pin|code|otp|password)\b""", "i"),
+        re = jsRegex("""\b(otp|pin|password|passcode|verification code|6[- ]?digit code|4[- ]?digit|cvv|code (we )?(just )?sent|code you (receive|get)|login code)\b""", "i"),
+        ur = jsRegex("""پن کوڈ|(?<!\p{L})پن(?!\p{L})|پاس ورڈ|او ٹی پی|(?<!\p{L})کوڈ(?!\p{L})""", "u")),
+    Rule("cnic_ask", 0.3, re = jsRegex("""\b(cnic|id card|shanakhti)\b""", "i"), ur = jsRegex("""شناختی کارڈ""", "u")),
+    // Underline the claim itself ("won Rs 50,000 in the BISP lucky draw"), not "Congratulations" (QA5).
+    Rule("prize", 0.3,
+        quote = jsRegex("""\bwon\b[^.!?\n]{0,50}?\b(?:lucky draw|draw|lottery|prize|jackpot)\b|\b(?:lucky )?winner of [^.!?,\n]{1,30}|\b(?:qurandazi|qura andazi)\b[^.!?\n]{0,30}?\bjeet ga(?:ya|ye|yi)\b|\b(?:rs\.? ?[\d,]+(?: lakh)?|[\d,]+ rupees?) ka (?:inaam|inam) nikla\b|قرعہ اندازی[^۔.!?\n]{0,40}?جیت گ[یئ][اے]?""", "iu"),
+        re = jsRegex("""\b(congratulations|you have won|has won|winner|lucky draw|jackpot|prize|lottery|inaam|inam|qurandazi|qura andazi|jeet gaya|jeet gaye|mubarak ho|(payment|amount|rs\.? ?[\d,]+) (has been |is )?approved|approved for your family)\b""", "i"),
+        ur = jsRegex("""انعام|قرعہ اندازی|مبارک ہو|جیت گی|جیت گئ|منتخب""", "u")),
+    Rule("threat_block", 0.3,
+        re = jsRegex("""\b(blocked|block|locked|suspended|suspension|deactivated|will be closed|band ho|legal action|fir will|police case)\b""", "i"),
+        ur = jsRegex("""بند کر دیا|بند ہو جائے|بلاک|معطل""", "u")),
+    Rule("urgency", 0.2,
+        re = jsRegex("""\b(urgent(ly)?|immediately|right now|within \d+ ?(hours?|minutes?|hrs?)|in \d+ ?(hours?|minutes?)|today before|before \d+ ?(pm|am)|abhi|jaldi|foran|fori|aaj \d+ baje|warna)\b""", "i"),
+        ur = jsRegex("""فوری|فوراً|فورا|ابھی|جلدی|گھنٹے میں|آج ہی""", "u")),
+    // Underline just "pay Rs 500" when the verb is right before the amount (a long span would hide other signs).
+    Rule("money_request", 0.25,
+        quote = jsRegex("""\b$PAY_VERB\s+(?:me\s+|us\s+|the\s+)?$AMOUNT[\d,]*""", "i"),
+        re = jsRegex("""\b$PAY_VERB\b[^.!?\n]{0,40}$AMOUNT|$AMOUNT[^.!?\n]{0,40}\b$PAY_VERB\b""", "i"),
+        ur = jsRegex("""(بھیج|جمع کر|ٹرانسفر)[^۔.!?\n]{0,40}(روپے|\d)|روپے[^۔.!?\n]{0,40}(بھیج|جمع کر|ٹرانسفر)""", "u")),
+    // Bare money asks to a number or account: "send 5000 to this number", "JazzCash karein 0312 0000473".
+    Rule("money_to_number", 0.3,
+        re = jsRegex("""\b$PAY_VERB\b[^.!?\n]{0,30}(?:$NUMBER_TARGET)|(?:$NUMBER_TARGET)[^.!?\n]{0,30}\b$PAY_VERB\b""", "i"),
+        ur = jsRegex("""اس (نمبر|اکاؤنٹ)[^۔.!?\n]{0,30}بھیج""", "u")),
+    // Asks for bank / card / account details or a CNIC copy.
+    Rule("details_ask", 0.3,
+        re = jsRegex("""\b(send|share|give|provide|confirm|tell|bhej(o|ein|dein|do)?|bata(o|dein|do| do)?|de do)\b[^.!?\n]{0,30}\b(bank|account|card|atm|wallet|jazzcash|easypaisa)\s+(details?|number|info(rmation)?|tafseel)\b|\b(bank|account|card|atm|jazzcash|easypaisa) (details?|info|number)\b[^.!?\n]{0,25}\b(send|share|bhej(o|ein|dein|do)?|batao|bata do|de do)\b|\bcnic (copy|picture|photo|pic|front|back)\b|\b(picture|photo|copy) of (your )?(cnic|id card)\b""", "i"),
+        ur = jsRegex("""(بینک|اکاؤنٹ|کارڈ)[^۔.!?\n]{0,15}(تفصیل|نمبر)[^۔.!?\n]{0,20}(بھیج|بتائیں|دیں)|شناختی کارڈ کی (کاپی|تصویر)""", "u")),
+    Rule("money_need", 0.2, re = jsRegex("""\b(need|chahiye|zaroorat)\b[^.!?\n]{0,25}(rs\.?\s?\d|pkr|rupees|\d{1,3}(,\d{3})+)|(rs\.?\s?\d[\d,]*|rupees)[^.!?\n]{0,15}\b(chahiye|chahiyen)\b""", "i")),
+    Rule("new_number", 0.3,
+        quote = jsRegex("""\b(?:mera )?(?:new|naya) number\b""", "i"),
+        re = jsRegex("""\b(new number|naya number|mera number|phone (fell|broke|lost|is broken)|mine is broken|friend'?s phone|phone kho|lost my phone|purana kho|phone is broken)\b""", "i"),
+        ur = jsRegex("""نیا نمبر""", "u")),
+    Rule("dont_call", 0.25,
+        re = jsRegex("""\b(don'?t call|can'?t talk|call mat|call nahi kar|baat nahi kar sakta)\b""", "i"),
+        ur = jsRegex("""کال مت|فون مت|کال نہ کریں""", "u")),
+    // Underline the payment ("Pay Rs 1,450", "Rs 350 delivery charges"), not "parcel is held" (QA4-P2-04).
+    Rule("fee_to_release", 0.25,
+        quote = jsRegex("""\b$PAY_VERB\s+(?:me\s+|us\s+|the\s+)?$AMOUNT[\d,]*|$AMOUNT[\d,]*\s+(?:(?:delivery|customs|redelivery|release)\s+)?(?:fee|charges)\b|\b(?:customs|delivery|redelivery|release)\s+(?:fee|charges)\b""", "i"),
+        re = jsRegex("""\b(customs|parcel|package|courier|delivery|redelivery|deliver)\b[^.!?\n]{0,60}\b(fee|charges?|pay|held|ruka)\b|\b(redelivery|delivery) (fee|charges)\b""", "i")),
+    Rule("job_easy_money", 0.25, re = jsRegex("""\b(work from home|earn rs|earn \d|daily earning|liking videos|videos like|part[- ]time job|online job|ghar baith(e)? kar|kamayein|kamaen|no experience needed)\b""", "i")),
+    Rule("upfront_fee", 0.2,
+        re = jsRegex("""\b(registration fee|joining fee|processing fee|file charges|sirf [^.!?\n]{0,15}fee|fee only|tax [^.!?\n]{0,20}bhej|pay advance|advance (payment|bhej\w*|jama\w*)|rs\.? ?[\d,]+ advance)\b""", "i"),
+        ur = jsRegex("""ایڈوانس""", "u")),
+    Rule("fake_payment", 0.25,
+        re = jsRegex("""\b(check the screenshot|payment screenshot|screenshot dekh|i have sent you rs|sent you rs|i have transferred|hand over|driver|zyada chale gaye|wapis bhej)\b""", "i"),
+        ur = jsRegex("""اسکرین شاٹ|غلطی سے[^۔]{0,30}زیادہ""", "u")),
+    // "Your loan is approved, pay a file/processing fee first"
+    Rule("loan_offer", 0.3,
+        re = jsRegex("""\b(instant loan|loan (of [^.!?\n]{0,20})?(is |has been )?(approved|manzoor|sanctioned)|loan [^.!?\n]{0,25}manzoor)\b""", "i"),
+        ur = jsRegex("""قرض[^۔.!?\n]{0,30}منظور""", "u")),
+    // Strangers being friendly: the opener of romance / "wrong number" scams
+    Rule("stranger_friendly", 0.1, re = jsRegex("""\b(hi dear|hello dear|want to be (your )?friends?)\b""", "i")),
+    // Account alerts that push you to "contact" someone
+    Rule("account_alert", 0.1, re = jsRegex("""\b(unusual (sign[- ]?in|activity|transaction|login)|suspicious (activity|login))\b""", "i")),
+    // "I already paid you": the fake-payment / overpayment opener
+    Rule("payment_claim", 0.2, re = jsRegex("""\b(i have (sent|transferred|paid)|maine [^.!?\n]{0,30}bhej diye|payment will (show|reflect)|will (show|reflect) in your account|zyada (chale|bhej) (gaye|diye))\b""", "i")),
+    Rule("too_good", 0.2, re = jsRegex("""\b(business opportunity|change your life|easy money|risk[- ]free|koi risk nahi)\b""", "i")),
+    Rule("investment", 0.25,
+        re = jsRegex("""\b(double your money|guaranteed (profit|return)|guaranteed|crypto|forex|investment plan|\d+% (daily|weekly) (profit|return)|\d+% profit|double pao|investment club)\b""", "i"),
+        ur = jsRegex("""منافع|سرمایہ کاری|ڈبل""", "u")),
+    Rule("scarcity", 0.15,
+        re = jsRegex("""\b(limited (seats|slots|offer|time)|only \d+ (slots|seats|spots) left|\d+ slots left|last chance|offer ends|seats (khatam|left)|seats are filling)\b""", "i"),
+        ur = jsRegex("""سیٹیں ختم""", "u")),
+    Rule("impersonate_official", 0.15,
+        re = jsRegex("""\b(bisp|ehsaas|fbr|nadra|pta|state bank|sbp|bank manager|customer care|helpline|bank se bol raha|bank ki taraf se|calling from (your |the )?bank|our officer)\b""", "i"),
+        ur = jsRegex("""بی آئی ایس پی|احساس|نادرا|ایف بی آر|جاز کیش|ایزی پیسہ""", "u")),
+    Rule("verify_update", 0.15,
+        quote = jsRegex("""\bupdate now\b|\bverification\b|\bverify\b(?![-.\w]*\.[a-z]{2,})""", "i"),
+        re = jsRegex("""\b(verify|verification|update (now|your)|kyc|biometric|unlock|reactivate|details confirm|confirm (your )?(details|account))\b""", "i"),
+        ur = jsRegex("""تصدیق|دوبارہ چالو""", "u")),
+    Rule("unknown_contact", 0.15,
+        re = jsRegex("""\b(got your number|saw your profile|wrong number|who is this)\b""", "i"),
+        ur = jsRegex("""رابطہ کریں""", "u")),
+)
+
+/** Genuine bank/wallet notices say "never share". Lowers the score when nothing else is off. */
+private val SAFETY_NOTICE = jsRegex("""\b(never (share|ask|call)|do not share|don'?t share( it)? with anyone|kisi (ko|ke saath) (na|mat)|kabhi [^.!?\n]{0,20}nahi maang)|کسی کو (مت|نہ) بتائیں|کبھی[^۔]{0,25}نہیں مانگت""", "i")
+
+/** Money that already moved, or nothing to pay. */
+private val REASSURANCE = jsRegex("""\b(no payment (is )?(due|needed|required)|nothing to pay|paid you back|i paid|i'?ve paid|has been paid|(was|is) successful|received (rs|pkr|from|your)|was used for|bill (is |has been )?paid|cash on delivery|as per your order|koi (extra |izafi )?(charges|paise|raqam) nahi|jama karwa di|wapis kar dunga)\b""", "i")
+private val REASSURANCE_UR = jsRegex("""جمع ہو گئے|ادا نہیں کرنی|کوئی اضافی رقم|وصول ہو گئے""", "u")
+
+private val ORDINARY_HINTS = jsRegex("""^(ok|okay|k|thanks?|thank you|shukriya|jazakallah|haan|han|nahi|yes|no|sure|done|on my way|coming|see you|good (morning|night)|salam|assalam o alaikum|walaikum assalam|kahan ho|kya haal|khana kha liya)\b""", "i")
+
+/** Common Roman Urdu function words; two or more -> roman_urdu. */
+private val ROMAN_URDU_WORDS = jsRegex("""\b(hai|hain|ho|hoon|ka|ke|ki|ko|mein|aap|ap|nahi|kar|karein|karo|dein|bhej|kya|ye|yeh|abhi|aur|liye|wala|gaya|gayi|raha|rahi|beta|bhai|ammi|abbu)\b""", "gi")
+
+private val LINK_FIND = jsRegex("""\b((?:https?:\/\/)?(?:[a-z0-9-]+\.)+[a-z]{2,}(?:\/[^\s]*)?)""", "gi")
+private val EMAIL_TAIL = jsRegex("""^[\w.%+-]*@""")
+private val STARTS_DIGIT = jsRegex("""^\d""")
+private val RS_ONLY = jsRegex("""^rs\.?$""", "i")
+private val SCHEME = jsRegex("""^https?:\/\/""", "i")
+private val PATH_SPLIT = jsRegex("""[/?#]""")
+private val LOOKALIKE = jsRegex("""\d{2,}|-(verify|secure|update|login|claim|pk|redelivery)|(verify|secure|update|login|claim)-""")
+private val ARABIC = jsRegex("""[؀-ۿ]""")
+private val NOT_ARABIC = jsRegex("""[^؀-ۿ]""", "g")
+private val LATIN = jsRegex("""[a-z]""", "i")
+private val NOT_LATIN = jsRegex("""[^a-z]""", "gi")
+
+fun findLinks(text: String): List<String> {
+    val out = mutableListOf<String>()
+    for (m in LINK_FIND.findAll(text)) {
+        val v = m.groupValues[1]
+        // part of an email address ("claims.office0000@example.com")?
+        val inEmail = (m.start > 0 && text[m.start - 1] == '@') || EMAIL_TAIL.test(text.substring(m.end))
+        if (STARTS_DIGIT.test(v) || inEmail || RS_ONLY.test(v)) continue
+        out.add(v)
+    }
+    return out
+}
+
+fun domainOf(link: String): String = link.jsReplaceFirst(SCHEME, "").split(PATH_SPLIT)[0].lowercase()
+
+/** Stage-0 signals that show the message actually ASKS for something risky. */
+val HARD_EVIDENCE: List<String> = listOf("credential_ask", "cnic_ask", "details_ask", "money_request", "money_to_number", "money_need",
+    "has_link", "short_link", "suspicious_domain", "lookalike_domain", "fee_to_release", "upfront_fee", "fake_payment",
+    "payment_claim", "new_number", "dont_call", "investment", "job_easy_money", "loan_offer")
+
+/** Stage-0 signals that count as real evidence of a scam. */
+val STRONG_SIGNALS: List<String> = listOf("credential_ask", "cnic_ask", "details_ask", "money_request", "money_to_number", "money_need",
+    "has_link", "short_link", "suspicious_domain", "lookalike_domain", "urgency", "new_number", "dont_call", "fake_payment",
+    "payment_claim", "prize", "threat_block", "fee_to_release", "upfront_fee", "investment", "job_easy_money", "loan_offer")
+
+/** Signals that are not warning signs (never underlined, never "risky"). */
+val NOT_WARNING_SIGNALS: List<String> = listOf("safety_notice", "reassurance", "low_risk_link")
+
+private val LINK_WEIGHT = mapOf("has_link" to 0.1, "short_link" to 0.2, "suspicious_domain" to 0.25, "lookalike_domain" to 0.2)
+private fun weightOf(signal: String): Double =
+    if (signal.startsWith("keyword:")) 0.15 else LINK_WEIGHT[signal] ?: RULES.firstOrNull { it.id == signal }?.weight ?: 0.0
+
+/** 0 hard evidence, 1 strong signal or Remote Config keyword, 2 a model's own flag (no signal), 3 the rest. */
+private fun tierOf(signal: String?): Int = when {
+    signal == null -> 2
+    signal in HARD_EVIDENCE -> 0
+    signal in STRONG_SIGNALS || signal.startsWith("keyword:") -> 1
+    else -> 3
+}
+
+/** Anything pickByPriority can rank: an optional signal, a quote and its start in the message. */
+interface Pickable { val signal: String?; val quote: String; val index: Int }
+
+/**
+ * Pick the (at most [max]) warning signs that matter most: by priority (hard evidence, strong signals, a model's
+ * own flags, the rest; heavier first, then earlier), skipping any whose quote overlaps one already chosen; then
+ * ordered by position.
+ */
+fun <T> pickByPriority(items: List<T>, max: Int = 4, view: (T) -> Pickable): List<T> {
+    val ranked = items.sortedWith { a, b ->
+        val va = view(a); val vb = view(b)
+        val t = tierOf(va.signal) - tierOf(vb.signal)
+        if (t != 0) return@sortedWith t
+        val w = (vb.signal?.let(::weightOf) ?: 0.0) - (va.signal?.let(::weightOf) ?: 0.0)
+        if (w != 0.0) return@sortedWith if (w > 0) 1 else -1
+        va.index - vb.index
+    }
+    val chosen = mutableListOf<T>()
+    for (f in ranked) {
+        val vf = view(f)
+        if (chosen.any { c -> val vc = view(c); vf.index < vc.index + vc.quote.length && vc.index < vf.index + vf.quote.length }) continue
+        chosen.add(f)
+        if (chosen.size == max) break
+    }
+    return chosen.sortedBy { view(it).index }
+}
+
+private fun Candidate.pickable() = object : Pickable {
+    override val signal: String? = this@pickable.signal
+    override val quote: String = this@pickable.quote
+    override val index: Int = this@pickable.index
+}
+
+/** First match per signal, in message order. */
+private fun firstPerSignal(found: List<Candidate>): List<Candidate> {
+    val first = LinkedHashMap<String, Candidate>()
+    for (f in found.sortedBy { it.index }) if (!first.containsKey(f.signal)) first[f.signal] = f
+    return first.values.toList()
+}
+
+private val NO_REASSURE = listOf("details_ask", "money_request", "money_to_number", "money_need", "credential_ask", "cnic_ask", "fake_payment", "payment_claim", "upfront_fee", "fee_to_release")
+
+fun analyzeHeuristics(text: String, extraKeywords: List<String> = emptyList()): HeuristicResult {
+    val signals = mutableListOf<String>()
+    var score = 0.0
+
+    val found = mutableListOf<Candidate>()
+    fun note(signal: String, m: MatchResult?, whole: MatchResult?) {
+        if (m == null) return
+        val raw = m.value
+        val lead = raw.length - raw.jsTrimStart().length
+        val quote = raw.jsTrim()
+        val span = if (whole != null && whole !== m) Pair(whole.start, whole.end) else null
+        if (quote.isNotEmpty()) found.add(Candidate(signal, quote, m.start + lead, span))
+    }
+
+    for (r in RULES) {
+        val m = r.re.find(text) ?: r.ur?.find(text)
+        if (m != null) {
+            signals.add(r.id)
+            score += r.weight
+            note(r.id, r.quote?.find(text) ?: m, m)
+        }
+    }
+
+    val links = findLinks(text)
+    if (links.isNotEmpty()) {
+        score += 0.1
+        // One link is one warning sign (QA3-P2-05): folded into the first specific one. The score counts them all.
+        var shown: Pair<String, String>? = null // signal, link
+        for (l in links) {
+            val d = domainOf(l)
+            val own = mutableListOf<String>()
+            if (d in SHORTENERS) { own.add("short_link"); score += 0.2 }
+            if (SUSPICIOUS_TLDS.any { d.endsWith(it) }) { own.add("suspicious_domain"); score += 0.25 }
+            if (LOOKALIKE.test(d)) { own.add("lookalike_domain"); score += 0.2 }
+            if (own.isNotEmpty()) signals.add(own[0])
+            if (own.isNotEmpty() && shown == null) shown = Pair(own[0], l)
+        }
+        // Every link rated "low" by the link check: not a warning sign, no underline (QA4-P1-03).
+        if (shown == null && links.all { analyzeLink(it, null) { 0.0 }.risk == LinkRisk.LOW }) {
+            signals.add("low_risk_link")
+        } else {
+            if (shown == null) {
+                signals.add("has_link")
+                shown = Pair("has_link", links.firstOrNull { analyzeLink(it, null) { 0.0 }.risk != LinkRisk.LOW } ?: links[0])
+            }
+            val where = text.indexOf(shown.second)
+            if (where >= 0) found.add(Candidate(shown.first, shown.second, where))
+        }
+    }
+
+    val lower = text.lowercase()
+    for (k in extraKeywords) {
+        val at = if (k.isNotEmpty()) lower.indexOf(k.lowercase()) else -1
+        if (at >= 0) {
+            signals.add("keyword:$k"); score += 0.15
+            found.add(Candidate("keyword:$k", text.substring(at, minOf(text.length, at + k.length)), at))
+        }
+    }
+
+    // "Never share this code" with no link and no money ask reads like a genuine notice.
+    if (SAFETY_NOTICE.test(text) && links.isEmpty() && signals.none { it.startsWith("money_") || it == "fake_payment" }) {
+        signals.add("safety_notice")
+        score -= 0.35
+    }
+
+    // Money that already moved, nothing asked. Weight 0; calibration uses it.
+    if ((REASSURANCE.test(text) || REASSURANCE_UR.test(text)) && links.isEmpty() && signals.none { it in NO_REASSURE }) {
+        signals.add("reassurance")
+    }
+
+    val hasArabic = ARABIC.test(text)
+    val hasLatin = LATIN.test(text)
+    val script = if (hasArabic && hasLatin) "mixed" else if (hasArabic) "arabic" else "latin"
+    val romanHits = ROMAN_URDU_WORDS.findAll(text).count()
+    val language = if (hasArabic && (!hasLatin || text.jsReplaceAll(NOT_ARABIC, "").length > text.jsReplaceAll(NOT_LATIN, "").length))
+        Language.URDU else if (romanHits >= 2) Language.ROMAN_URDU else Language.EN
+
+    score = maxOf(0.0, minOf(1.0, toFixed2(score)))
+    val risky = signals.filter { it !in NOT_WARNING_SIGNALS }
+    val trimmed = text.jsTrim()
+    val short = trimmed.length < 40
+    val ordinary = risky.isEmpty() && (short || ORDINARY_HINTS.test(trimmed))
+    // Longer Urdu-script text is always sent to a model.
+    val needsModel = if (script != "latin" && !short) true else !ordinary && (risky.isNotEmpty() || trimmed.length >= 40)
+
+    // "Send money" is one sign (QA4-P2-03): fold money_request into money_to_number or an overlapping fee_to_release.
+    val money = found.firstOrNull { it.signal == "money_request" }
+    val fee = found.firstOrNull { it.signal == "fee_to_release" }
+    if (money != null && ("money_to_number" in signals ||
+            (fee != null && fee.index < money.index + money.quote.length && money.index < fee.index + fee.quote.length))) {
+        signals.removeAt(signals.indexOf("money_request"))
+        found.remove(money)
+    }
+
+    val candidates = firstPerSignal(found)
+    val matches = pickByPriority(candidates) { it.pickable() }.map { SignalMatch(it.signal, it.quote) }
+    return HeuristicResult(score, signals.distinct(), needsModel, script, language, matches, candidates)
+}
+
+/** Score thresholds for the rules-only verdict. */
+object RuleThresholds { const val SCAM = 0.6; const val SUSPICIOUS = 0.2 }
+
+private val CATEGORY_BY_SIGNAL: List<Pair<String, ScamCategory>> = listOf(
+    "fake_payment" to ScamCategory.FAKE_PAYMENT,
+    "new_number" to ScamCategory.FAMILY_EMERGENCY,
+    "dont_call" to ScamCategory.FAMILY_EMERGENCY,
+    "prize" to ScamCategory.FAKE_PRIZE,
+    "job_easy_money" to ScamCategory.FAKE_JOB,
+    "investment" to ScamCategory.INVESTMENT,
+    "fee_to_release" to ScamCategory.COURIER_FEE,
+    "threat_block" to ScamCategory.ACCOUNT_BLOCKED,
+    "loan_offer" to ScamCategory.OTHER,
+    "suspicious_domain" to ScamCategory.PHISHING_LINK,
+    "short_link" to ScamCategory.PHISHING_LINK,
+    "lookalike_domain" to ScamCategory.PHISHING_LINK,
+)
+
+/** Best-guess scam category from stage-0 signals. */
+fun guessCategory(signals: List<String>): ScamCategory {
+    for ((sig, cat) in CATEGORY_BY_SIGNAL) if (sig in signals) return cat
+    return ScamCategory.OTHER
+}
+
+data class RulesVerdict(val verdict: Verdict, val confidence: Double, val category: ScamCategory)
+
+/** Verdict from the rules alone. */
+fun rulesVerdict(h: HeuristicResult): RulesVerdict {
+    val verdict = if (h.score >= RuleThresholds.SCAM) Verdict.SCAM else if (h.score >= RuleThresholds.SUSPICIOUS) Verdict.SUSPICIOUS else Verdict.SAFE
+    return RulesVerdict(verdict, minOf(0.85, 0.4 + h.score / 2), if (verdict == Verdict.SAFE) ScamCategory.NONE else guessCategory(h.signals))
+}
+
+/** What stage 0 alone would say: "safe" when the model is skipped, otherwise the rules verdict. */
+fun stage0Verdict(text: String, extraKeywords: List<String> = emptyList()): Verdict {
+    val h = analyzeHeuristics(text, extraKeywords)
+    return if (h.needsModel) rulesVerdict(h).verdict else Verdict.SAFE
+}

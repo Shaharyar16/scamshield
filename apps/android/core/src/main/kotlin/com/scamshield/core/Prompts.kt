@@ -1,0 +1,62 @@
+package com.scamshield.core
+
+// Port of packages/core/src/prompts.ts. Written for a small on-device model: short, concrete.
+// Bump PROMPT_VERSION when changing; must match packages/core and Remote Config `prompt_version`.
+// The parity test compares these strings with the TS output byte for byte.
+
+const val PROMPT_VERSION = "v7"
+
+/** Tiny prompt sent on-device at start-up to load Gemini Nano. Contains no user data. Ignore the answer. */
+const val WARMUP_PROMPT = "Reply with the single word: ready"
+
+private const val TQ = "\"\"\""
+
+/** One line per category. Order matters: the model is told to pick the FIRST that fits. */
+const val CATEGORY_GUIDE = """fake_prize: you "won" or were "approved" for money (lottery, BISP, Ehsaas) but must pay a fee or share a code/CNIC
+family_emergency: relative or friend on a new number urgently wants money
+fake_payment: says they already paid you (screenshot, "sent extra, return it")
+courier_fee: parcel held until you pay a fee
+fake_job: easy job or high pay that needs a fee
+investment: guaranteed or high profit, crypto, forex
+account_blocked: bank/wallet/SIM/CNIC will be blocked unless you verify or share a PIN (no prize)
+phishing_link: wants you to open a link and log in
+other: other warning signs
+none: normal message"""
+
+/** Stage-1 verdict prompt. The message may be masked ([PERSON_1], [PHONE_1] ...). */
+fun verdictPrompt(message: String, signals: List<String>): String = """Check this chat message for a scam. Readers are ordinary people in Pakistan.
+verdict: scam = clearly a scam pattern; suspicious = some warning signs; safe = normal chat.
+Ordinary requests to talk, meet or plan with family or friends, with no money, codes or links, are safe.
+category (pick the first that fits):
+$CATEGORY_GUIDE
+redFlags: max 4, always incl. any ask for a PIN, code, CNIC or money; quote = short phrase copied exactly; reason = one short plain sentence, e.g. "It asks for your PIN."
+advice: one calm step, one sentence, max 15 words, no semicolons or phone numbers.
+names: person names in the message, else [].
+language: en, roman_urdu, urdu or other.
+Rule hints: ${if (signals.isNotEmpty()) signals.joinToString(", ") else "none"}
+
+Message:
+$TQ
+$message
+$TQ"""
+
+fun secondOpinionPrompt(maskedMessage: String, firstVerdict: String, category: String): String = """You are a calm fraud-prevention adviser helping families in Pakistan.
+A message was checked on the user's device and judged "$firstVerdict" (category: $category).
+Personal details were replaced with placeholders like [PERSON_1], [PHONE_1], [ACCOUNT_1], [HIDDEN_1] before it reached you. Keep placeholders exactly as written when you refer to them.
+
+Give your own judgement first (you may disagree with the first check):
+- verdict: scam, suspicious or safe; confidence: 0 to 1.
+- category (first that fits):
+$CATEGORY_GUIDE
+Then explain in plain English, for an older parent:
+- title: name the scam in a short sentence, e.g. 'This is a "family emergency" scam.'
+- explanation: 2-3 sentences on how the scam works and the giveaway in this message.
+- steps: 3-4 short, concrete steps to stay safe, in order.
+- reportTo: 1-3 places to report, described generically (e.g. "Report the number to PTA", "Complain to FIA's cybercrime wing", "Call the helpline printed on your card").
+- In EVERY field: no phone numbers, short codes, USSD codes, website addresses or email addresses (we can't check them). Use generic wording only.
+If it is actually safe, say so clearly and explain why.
+
+Message (masked):
+$TQ
+$maskedMessage
+$TQ"""

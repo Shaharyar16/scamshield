@@ -62,6 +62,7 @@ val model = Firebase.ai(backend = GenerativeBackend.googleAI())
 
 ### Model status, download and warm-up (Kotlin only)
 - `FirebaseAIOnDevice.checkStatus()` returns `OnDeviceModelStatus.UNAVAILABLE | DOWNLOADABLE | DOWNLOADING | AVAILABLE`.
+  - **Deprecated in firebase-ai-ondevice 16.0.0-beta08** (compiler warning: "Use `GenerativeModel.OnDeviceExtension` from `firebase-ai` instead"). The app uses `model.onDeviceExtension?.checkStatus()` (`com.google.firebase.ai.OnDeviceModelStatus`, same four values; `onDeviceExtension` is null when there is no on-device SDK).
 - `FirebaseAIOnDevice.download()` returns a `Flow<DownloadStatus>`: `DownloadStarted(bytesToDownload)`, `DownloadInProgress(totalBytesDownloaded)`, `DownloadCompleted`, `DownloadFailed`.
 - The SDK never starts a download by itself.
 - `onDeviceExtension?.warmUp()` loads the model into memory.
@@ -153,6 +154,66 @@ firebase apps:sdkconfig ANDROID 1:329928957735:android:59fa62f0b40d8f9bc7d302 --
   Stop it with `adb emu kill`.
 - **RAM rules:** one emulator at a time; check that 2 GB or more is free before booting; at most one subagent while the emulator runs; run `gradlew --stop` after a long block of work.
 
+## Project layout (Phase 7a)
+| Path | What it is |
+|---|---|
+| `settings.gradle.kts`, `build.gradle.kts`, `gradle/libs.versions.toml` | Two modules, `:core` and `:app`; every version is in the catalog |
+| `gradle.properties` | `org.gradle.java.home=D:/dev/jdk21`, `-Xmx2g`, Kotlin daemon 1 GB, parallel, configuration cache, build cache |
+| `local.properties` (gitignored) | `sdk.dir=D\:\\dev\\android-sdk` |
+| `core/` | Pure Kotlin/JVM port of `packages/core`, package `com.scamshield.core`. No `android.*`, no Firebase. Deps: kotlinx-serialization-json, kotlinx-coroutines-core |
+| `core/src/main/kotlin/com/scamshield/core/` | `JsRegex.kt` (see below), `Types.kt`, `Heuristics.kt`, `LinkLists.kt`, `Links.kt` (rules part of links.ts), `Names.kt`, `Redact.kt`, `Sanitize.kt`, `Labels.kt` (verdict, signal and placeholder copy), `Prompts.kt`, `Schema.kt`, `Router.kt`. Same function names as the TS (`analyzeHeuristics`, `maskText`, `checkMessage`, `secondOpinion`, `calibrateVerdict`, `reconcileFlags`, ...) |
+| `core/src/test/` | `ParityTest` (golden replay), `PrivacyTripwireTest`, `TestSupport.kt`; `resources/parity/golden.json` |
+| `app/` | `com.scamshield.app`: `ScamShieldApp` (Firebase + App Check), `AppCheckSetup`, `MainActivity` (themed placeholder), `ui/theme/Theme.kt` (tokens), `ai/Schemas.kt` (`@Generable`), `ai/FirebaseModels.kt` (the three models + `ModelAdapters`); `src/test/.../SchemaParityTest` |
+| `tools/parity-golden.ts`, `tools/check-parity.mjs` | Golden generator (runs the TS core) and staleness check |
+
+Versions chosen (2026-11-29):
+- Gradle **9.9.3** (wrapper, SHA-256 pinned). AGP **9.5.3**, which has Kotlin built in (no `org.jetbrains.kotlin.android` plugin). Kotlin **2.4.21** (the KGP version comes from `kotlin.jvm` with `apply false` in the root; the compose and serialization plugins use the same version). KSP **2.3.14**. google-services **4.6.0**.
+- Compose BoM **2026.09.00** (Compose 1.12.1). Firebase BoM 35.2.0 (auth, firestore and config are in the catalog, not used yet). firebase-ai 18.2.0, firebase-ai-ondevice 16.0.0-beta08, firebase-ai-ksp-processor 17.0.0, firebase-appcheck-debug 20.1.0.
+- compileSdk and targetSdk **37** (platform `android-37.0`). minSdk **26** (firebase-ai-ondevice needs 26). Java and Kotlin target 17.
+- Compose BoM 2026.11.01 (Compose 1.13) needs compileSdk **37.1** (AAR metadata). Only 37.0 is installed, so the BoM is pinned to 2026.09.00 (minCompileSdk 37.0). Installing `platforms;android-37.1` would allow the newer BoM.
+- `gradlew testDebugUnitTest` also runs `:core:test` (core registers a `testDebugUnitTest` alias task).
+
+### JS regex compatibility (`JsRegex.kt`)
+Every rule regex is copied **verbatim** from the TS source into a Kotlin raw string and built with `jsRegex(source, flags)`. It rewrites JS semantics into explicit Java patterns, so the JVM tests and the phone (Android's ICU regex makes `\d`, `\w` and `\b` Unicode-aware) behave like V8:
+- `\d` → `[0-9]`, `\w` → `[A-Za-z0-9_]`, `\s` → the JS whitespace set, `\b` → an ASCII word-boundary lookaround;
+- `$` → `\z` (Java's `$` also matches before a final line break), `.` → `[^\n\r\u2028\u2029]`;
+- `[` and `&` are escaped inside classes; flag `i` → `CASE_INSENSITIVE | UNICODE_CASE`.
+- JS `trim()` is `jsTrim()` (JS whitespace set). `Number(x.toFixed(2))` is `BigDecimal(x).setScale(2, HALF_UP)`.
+- Known theoretical gap: JS non-`u` regexes count UTF-16 code units in `{0,40}`-style quantifiers, Java counts code points. This only differs for emoji or other astral characters inside such a span. No fixture has any.
+
+### Parity and tripwire
+```
+node --experimental-strip-types apps/android/tools/parity-golden.ts    # regenerate core/src/test/resources/parity/golden.json
+node apps/android/tools/check-parity.mjs                                # exit 1 if the golden is stale vs packages/core
+apps/android/gradlew.bat testDebugUnitTest assembleDebug                # ParityTest + PrivacyTripwireTest + app tests + APK
+```
+- The golden holds, for all 120 fixtures:
+  - stage 0 (score, signals, needsModel, script, language, matches, candidates with spans), the same with Remote Config keywords, rulesVerdict, stage0Verdict, rulesOnlyVerdict;
+  - detectNames, maskText, maskText with names and a hidden word, plain redact (masked text, map and counts, in order), residualNameRisk, looksMaskedForUpload, containsPii, unmask, truncateMasked;
+  - findLinks + analyzeLink, stripUnverifiedContacts, tidySentence;
+  - three router scenarios with recorded mock replies: Nano unavailable → masked hybrid; Nano available → on-device verdict (calibration, flag reconciliation, names, shouldEscalate); second opinion (unmasking, contact stripping). The exact prompts sent are compared too.
+  - 21 fields × 120 fixtures = 2,520 values, all identical.
+- `PrivacyTripwireTest` (12 tests) runs every fixture through the Kotlin router with fake adapters. It fails if any fixture PII string, or any run of 7+ digits, reaches `runHybrid` or `runCloud`. Paths: Nano unavailable; unavailable + hidden words; hybrid ran on-device anyway; Nano available (with and without model names); Nano throws mid-call (one retry, then masked hybrid); low-confidence auto-escalation; explicit "Explain" (refused without confirmation, refused when Remote Config is off); `runOnDevice` answering with source `IN_CLOUD` or `UNKNOWN` (rejected, never retried, masked fallback); on-device timeout (rules-only; masked only when the app opts in); short safe chats (no model call).
+- Android addition to the adapter contract: `runOnDevice` returns `OnDeviceText(text, source)`. Core uses the answer only when `source == ON_DEVICE`. Any other source is never retried (raw text), and the check falls through to the masked path (or rules-only when the cloud is not allowed).
+- Not ported yet: the TS Phase 8 streamed early verdict (`runOnDeviceStream`, `onEarlyResult`, `earlyVerdictFields`, `partial`), which was uncommitted work in `packages/core` on 2026-11-29. `modelCanChangeVerdict` (skip stage 1 for reassurance-only text) **is** ported. Also not ported: screenshot, practice, family, report, community and the link-check copy (pure helpers; port them when the Android feature needs them).
+- Finding (TS behaviour, mirrored): a word the user chooses to hide that also appears in a link domain (`Leopards` in `leopards-pk.live`) stays visible inside `[link: …]`. `containsPii` then throws `PrivacyViolation` and nothing is sent (fixtures s19, s45). Safe, but the check fails instead of masking. Worth a core fix.
+
+### App Check debug secret (verified with `javap` on firebase-appcheck-debug 20.1.0)
+`DebugAppCheckProvider` resolves its secret in this order:
+1. an `InternalDebugSecretProvider` component;
+2. the string resource `firebase_app_check_debug_token` (declared empty in the library), used **only when the app is debuggable** (a release build logs a security warning and ignores it);
+3. SharedPreferences `com.google.firebase.appcheck.debug.store.<FirebaseApp.persistenceKey>`, key `com.google.firebase.appcheck.debug.DEBUG_SECRET` (`StorageHelper`);
+4. a random UUID, saved to (3) and logged.
+
+The debug build sets (2) with `resValue` from `appcheck-debug.properties` (`APPCHECK_DEBUG_TOKEN`, also in `BuildConfig`). `AppCheckSetup` also pre-seeds (3) before installing `DebugAppCheckProviderFactory`. Release builds get an empty token. A missing properties file still builds, with an empty token.
+
+### Firebase adapter skeleton (`app/.../ai/FirebaseModels.kt`)
+- Three lazily created models on `Firebase.ai(backend = GenerativeBackend.googleAI())`, cloud model `gemini-3.5-flash-lite`: ONLY_ON_DEVICE (`maxOutputTokens = 256`), PREFER_ON_DEVICE, ONLY_IN_CLOUD.
+- `runOnDevice` checks, right before the call, that the app is in the foreground (`ProcessLifecycleOwner` at least STARTED) and that `checkStatus() == AVAILABLE`; otherwise it throws `OnDeviceUnavailable`. It reports `response.inferenceSource`.
+- Structured output uses `generateObject(Type.firebaseAISchema(), prompt)`. The object is re-encoded as JSON with the TS field names and parsed by core. `SchemaParityTest` checks the field names and enum values against core.
+- It compiles but is not called yet (no cloud calls in 7a).
+
 ## Status
 - Setup done (Part 1): toolchain, AVD, Firebase app, App Check debug token, docs verified.
-- App: not started.
+- **7a done (2026-11-29):** Gradle project; `:core` Kotlin port with parity (120/120 fixtures, 2,520/2,520 fields) and the privacy tripwire (12 tests); app shell (Firebase, App Check debug provider with the pre-seeded token, themed placeholder screen); Firebase adapter skeleton. `gradlew testDebugUnitTest assembleDebug` is green (18 unit tests). Not run on the emulator yet.
+- Next (7b): check screen UI (Bitter + Fira Sans fonts, stamp), wire `checkMessage` to `FirebaseModels`, verify the masked cloud path on the emulator.
