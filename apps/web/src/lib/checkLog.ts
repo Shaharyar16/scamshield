@@ -40,6 +40,8 @@ export interface CheckLogEntry {
   promptVersion?: string;
   /** For second opinions: the check entry it belongs to. */
   parentId?: string;
+  /** Task 9.2b: the learned first check's score (no n-grams: they come from the raw text). */
+  learned?: { score: number; used: boolean };
   /** Set when the step failed: why (e.g. "quota", "busy", "privacy", "cloud"). The verdict fields then repeat the first check's. */
   failed?: string;
 }
@@ -118,6 +120,7 @@ export function sanitizeEntry(e: CheckLogEntry, names: readonly string[] = []): 
   if (typeof e.promptVersion === "string") out.promptVersion = e.promptVersion;
   if (typeof e.parentId === "string") out.parentId = e.parentId;
   if (typeof e.failed === "string") out.failed = e.failed;
+  if (e.learned && typeof e.learned.score === "number" && Number.isFinite(e.learned.score)) out.learned = { score: e.learned.score, used: e.learned.used === true };
   return out;
 }
 

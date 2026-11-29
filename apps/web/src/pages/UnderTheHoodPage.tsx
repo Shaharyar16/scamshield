@@ -708,6 +708,11 @@ function EntryDetail({ e, entries }: { e: CheckLogEntry; entries: readonly Check
           model: e.calls.find((c) => c.model)?.model ?? (e.source === "on-device" ? "Gemini Nano" : e.source === "rules" ? t("uth.modelNone") : t("uth.modelCloud")),
         })}
       </p>
+      {e.learned && (
+        <p className="meta" data-testid="uth-learned">
+          {t("uth.learned", { score: e.learned.score.toFixed(2), state: e.learned.used ? t("uth.learnedUsed") : t("uth.learnedInfo") })}
+        </p>
+      )}
     </div>
   );
 }

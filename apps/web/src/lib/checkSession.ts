@@ -254,6 +254,7 @@ export async function startCheck(
     latencyMs: output.result.latencyMs,
     calls,
     maskedPayload: output.result.sentToCloud,
+    ...(output.result.learned ? { learned: { score: output.result.learned.score, used: output.result.learned.used } } : {}),
     // Phase 8: when the verdict was streamed, say when it reached the screen (the latency above is the full result).
     note: output.result.reason ?? (session?.id === id && session.early ? `Verdict on screen after ${formatLatency(session.early.latencyMs)}, red flags and advice after ${formatLatency(output.result.latencyMs)}` : undefined),
   }, output.names);
