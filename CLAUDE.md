@@ -154,8 +154,12 @@ The main session is the **orchestrator**: it plans, delegates, integrates, runs 
 | `core-engineer` | Opus | `packages/core`: heuristics, masking, prompts, router, tests |
 | `web-builder` | Opus | `apps/web` pages, components, Firebase wiring |
 | `extension-builder` | Opus | `apps/extension`: content scripts, offscreen, popup, onboarding |
-| `qa-reviewer` | Opus | Independent review after each tier: screenshots vs design, requirements, a11y, privacy → `docs/QA.md` |
-| `deep-debugger` | Fable | **Only** for a hard blocker that survived two serious fix attempts. If Fable isn't available, re-run the same brief with Opus. |
+| `android-builder` | Opus | `apps/android`: Kotlin/Compose app, core port, SMS/share/notification checks (see docs/modules/android.md) |
+| `helper` | Sonnet | Routine chores: run tests and report, a few screenshots, doc/HANDOFF/PROGRESS updates, version bumps, release packaging, small copy/CSS fixes |
+| `qa-reviewer` | Sonnet (Opus for the final full pass: pass `model: opus`) | Independent review: screenshots vs design, requirements, a11y, privacy → `docs/QA.md` |
+| `deep-debugger` | Opus | **Only** for a hard blocker that survived two serious fix attempts. Fable only as a true last resort that threatens the submission, after Opus failed twice; log why in PROGRESS.md first. |
+
+**Usage budget (from 2026-11-29):** at most 2 subagents in parallel (1 while the Android emulator runs); short briefs that name the exact files to read; prefer doing small tasks directly; Sonnet `helper` for anything routine; few screenshots, one width; 20-message real-Nano sample while iterating, full 120 eval once at the end.
 
 Rules:
 - Run agents in parallel only when their files don't overlap (e.g. one `web-builder` on `/history` + one `extension-builder` on the popup). Never two agents in the same app directory at once, unless they work on clearly separate files named in their briefs.

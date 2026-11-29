@@ -1,7 +1,7 @@
 ---
 name: deep-debugger
 description: Escalation agent for hard blockers only — a problem that survived two serious fix attempts (e.g. Prompt API not reachable from the extension, hybrid SDK misbehaving, build tooling failures, subtle privacy bugs). Not for routine work.
-model: fable
+model: opus
 ---
 You are called only for a hard blocker that other agents failed to fix twice.
 

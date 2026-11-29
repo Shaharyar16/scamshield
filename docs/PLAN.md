@@ -74,3 +74,20 @@ After every task: `pnpm typecheck && pnpm test && pnpm build`, screenshots to `d
 - [x] 6g Demo readiness: seeded board (52 reports), extension zip in GitHub Releases (v0.9.0), store screenshots; [x] /judges 2-minute guided tour (8efe120, hosted)
 - [x] 6h Performance: lazy Firebase, landing loads no Auth/AI/Firestore
 - [ ] 6i Loop: QA → fix → redeploy (rounds 3–6 and a privacy re-audit done and deployed, v1.0.5 released; QA6 P2s open)
+
+## Phase 7 — Android ("ScamShield for Android", apps/android) — feature freeze Mon 18:00 PKT
+- [x] 7.0 Toolchain (SDK on D:, JDK 21 for the build, WHPX, AVD ss_pixel_api36), Firebase Android app + google-services.json (gitignored), App Check debug token, verified SDK facts → docs/modules/android.md, android-builder agent
+- [ ] 7a Kotlin core port (heuristics, redact/unmask/containsPii, prompts, schemas) + TS↔Kotlin parity test over fixtures + cloud PII tripwire test
+- [ ] 7b Check screen: paste/share text → verdict slip (stamp, numbered underlined flags, next step, source tag + latency) → "Explain in detail" masked cloud second opinion, side-by-side
+- [ ] 7c Incoming SMS protection (RECEIVE_SMS → check → warning notification → verdict); tested with `adb emu sms send`
+- [ ] 7d Share target (text/plain + image/*), screenshot check with single-Bitmap input
+- [ ] 7e Notification listener (optional, off by default, clear privacy explanation)
+- [ ] 7f History (Room, local only), community board (Firestore read), report flow (masked write), family alerts (masked write to families/), settings (ask before cloud, large text), Under the hood
+- [ ] 7g Onboarding (what it does, permissions one at a time, model status)
+- [ ] 7h qa-reviewer on Android; fix P0/P1
+- [ ] 7i Signed release APK in a GitHub Release; "Get the Android app (APK)" on landing + /judges; README, SUBMISSION, architecture SVG show three surfaces
+
+## Phase 8 — Speed pass (on-device checks, web + extension)
+- [ ] 8a Measure baseline (20-message real-Nano sample; p50/p90, accuracy)
+- [ ] 8b Try: warm session/model, short first-pass prompt + small schema (verdict/category/confidence) with a second pass for flags/advice, streaming into the UI, initialPrompts/prompt caching if supported, smarter stage-0 skipping — keep only changes with no accuracy loss and no safe→scam
+- [ ] 8c Full 120 real-Nano eval once at the end; before/after numbers in README and docs/modules/core.md; deploy + extension release

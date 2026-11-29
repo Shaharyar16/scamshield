@@ -29,3 +29,15 @@ apps/extension/*.crx
 # Playwright
 e2e/.results/
 playwright-report/
+
+# Android (apps/android)
+apps/android/app/google-services.json
+apps/android/**/build/
+apps/android/.gradle/
+apps/android/.kotlin/
+apps/android/local.properties
+apps/android/**/*.keystore
+apps/android/**/*.jks
+apps/android/keystore.properties
+apps/android/appcheck-debug.properties
+apps/android/release/
