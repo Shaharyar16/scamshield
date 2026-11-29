@@ -1,5 +1,6 @@
 package com.scamshield.app.ui
 
+import com.scamshield.app.i18n.AppLang
 import com.scamshield.app.i18n.tr
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -318,8 +319,13 @@ private fun FittingTag(full: String, short: String, kind: TagKind, icon: android
         val fullWidth = with(androidx.compose.ui.platform.LocalDensity.current) {
             measurer.measure(full, style, maxLines = 1, softWrap = false).size.width.toDp()
         }
-        val text = if (fullWidth + chrome <= maxWidth) full else short
-        Tag(text, kind, icon = icon, singleLine = true, modifier = Modifier.semantics { contentDescription = a11y })
+        val fits = fullWidth + chrome <= maxWidth
+        val text = if (fits) full else short
+        // 9.1c: in Urdu on a narrow phone at a large font scale even the short label can be too wide for one line;
+        // it wraps (the bar grows) instead of ending in an ellipsis ("…Nano" lost the status word).
+        val density = androidx.compose.ui.platform.LocalDensity.current
+        val shortFits = fits || with(density) { measurer.measure(short, style, maxLines = 1, softWrap = false).size.width.toDp() } + chrome <= maxWidth
+        Tag(text, kind, icon = icon, singleLine = shortFits || !AppLang.rtl, modifier = Modifier.semantics { contentDescription = a11y })
     }
 }
 

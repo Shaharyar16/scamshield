@@ -1,5 +1,6 @@
 package com.scamshield.app.ui
 
+import com.scamshield.app.i18n.AppLang
 import com.scamshield.app.i18n.tr
 import com.scamshield.app.ui.theme.headlineInset
 import androidx.compose.foundation.BorderStroke
@@ -124,7 +125,9 @@ fun <T> ChipGroup(label: String, options: List<Pair<T, String>>, selected: T, on
                         .background(if (on) c.ink else c.surface, RoundedCornerShape(24.dp))
                         .border(1.dp, if (on) c.ink else c.line2, RoundedCornerShape(24.dp))
                         .selectable(selected = on, role = Role.RadioButton, onClick = { onSelect(value) })
-                        .padding(horizontal = 16.dp),
+                        // 9.1c: Nastaliq fills its whole (2x) line box; at large text the chip is only as tall as the
+                        // line, so ک and گ touched the edge. Urdu gets 4 dp above and below (English unchanged).
+                        .padding(horizontal = 16.dp, vertical = if (AppLang.rtl) 4.dp else 0.dp),
                     contentAlignment = Alignment.Center,
                 ) { Text(text, style = SsType.label, color = if (on) c.surface else c.ink) }
             }
