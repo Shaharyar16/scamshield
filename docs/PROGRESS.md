@@ -71,7 +71,7 @@ Newest entries at the bottom. One line per finished task: `YYYY-MM-DD HH:MM — 
 - Automated tests and routine emulator checks stub the cloud. Real cloud calls only to verify a feature end to end (a handful per feature); on a 429, switch to stubs and carry on, never retry in a loop.
 - From Mon 2026-11-30 12:00 PKT: no real cloud calls except ones the human asks for (demo video day).
 - Every surface (web, extension, Android) must show a calm, honest message when the cloud limit is reached, and the quick check / on-device result must still work.
-- **Real cloud calls since 12:40 Nov 29: 0** (update this running count).
+- **Real cloud calls since 12:40 Nov 29: 1** (update this running count). #1 14:23 Android emulator, masked courier-fee check via ONLY_IN_CLOUD path (App Check debug token OK, 11.4 s).
 
 ## Needs human
 - [x] ~~Blaze billing~~ — decided 2026-11-29 12:40: stay on the free tier, never enable anything paid. SUBMISSION.md tells judges the cloud second opinion may be briefly unavailable at peak times; on-device and quick checks always work.
