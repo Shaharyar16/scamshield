@@ -9,6 +9,7 @@ import { formatCount, plural } from "../lib/labels.ts";
 import { currentStats, dayKey, ONBOARDING_KEY, onboardingFrom, siteToggles, SETTINGS_KEY, settingsFrom, SITES_KEY, STATS_KEY, type DailyStats, type Settings, type SiteToggles } from "../lib/stats.ts";
 import { FAMILY_KEY, familyFrom, type FamilyState } from "../lib/family.ts";
 import { applyTextSize, setSettings } from "../lib/settings.ts";
+import { CLOUD_BUILD, CLOUD_OFF_COPY } from "../lib/build.ts";
 import { WEB_CHECK_URL, WELCOME_PATH } from "../lib/urls.ts";
 import { modelFooter, popupState, splitWidths, type PopupState } from "./state.ts";
 
@@ -37,6 +38,8 @@ interface Model {
 
 const root = document.getElementById("root") as HTMLElement;
 let m: Model | null = null;
+/** The "Settings" section stays open across re-renders once the user opens it. */
+let settingsOpen = false;
 
 // ---------- data ----------
 
@@ -49,7 +52,7 @@ async function load(): Promise<Model> {
   ]);
   return {
     status, stats: currentStats(local[STATS_KEY], dayKey()), sites: siteToggles(sync[SITES_KEY]), online: navigator.onLine,
-    setupDismissed: local[DISMISS_KEY] === true, askBeforeCloud: settingsFrom(local[SETTINGS_KEY]).askBeforeCloud,
+    setupDismissed: local[DISMISS_KEY] === true, askBeforeCloud: settingsFrom(local[SETTINGS_KEY]).askBeforeCloud !== false,
     settings: settingsFrom(local[SETTINGS_KEY]), family: familyFrom(local[FAMILY_KEY]),
     onSupportedSite, downloading: false,
   };
@@ -65,11 +68,12 @@ async function activeTabSupported(): Promise<boolean> {
   }
 }
 
-/** Dev builds only: ?emulate=offline|downloading|downloadable|unavailable|error|paused|empty|cloud-off&progress=0.62&large=1&family=linked */
+/** Dev builds only: ?emulate=offline|downloading|downloadable|unavailable|error|paused|empty|cloud-off&progress=0.62&large=1&family=linked&settings=open */
 function emulate(x: Model): Model {
   if (!DEV) return x;
   const q = new URLSearchParams(location.search);
   if (q.has("large")) x = { ...x, settings: { ...x.settings, largeText: true } };
+  if (q.get("settings") === "open") settingsOpen = true;
   if (q.get("family") === "linked") x = { ...x, family: { familyId: "demo", familyName: "Khan family", deviceLabel: "Ammi’s laptop", joinedAt: 0, alertsEnabled: true } };
   const e = q.get("emulate");
   if (!e) return x;
@@ -117,7 +121,7 @@ function split(x: Model, offline: boolean): string {
   const [l, c] = cloudOn ? w : [100, 0];
   const right = offline
     ? "" // "{waiting} waiting for internet": no offline queue yet, so waiting is always 0 (hidden)
-    : !cloudOn ? `<span>Second opinions are off</span>`
+    : !cloudOn ? `<span>${CLOUD_BUILD ? "Second opinions are off" : CLOUD_OFF_COPY}</span>`
     : `<span><b>${formatCount(s.cloud)}</b> ${plural(s.cloud, "second opinion", "second opinions")}</span>`;
   const label = `${laptop} of ${laptop + s.cloud} messages checked on this laptop, ${s.cloud} sent masked to the cloud`;
   return `<div class="split"><div class="barx" role="img" aria-label="${label}"><i style="width:${l}%"></i><u style="width:${c}%"></u></div>
@@ -131,13 +135,16 @@ function sitesList(x: Model): string {
     return `<div class="site" data-site="${disabled ? "" : site}"><div id="site-${site}">${name}<span>${sub}</span></div>
       <button class="toggle" role="switch" aria-checked="${on}" aria-labelledby="site-${site}" data-switch="${site}"${disabled ? " disabled" : ""}></button></div>`;
   };
-  const setting = (key: "linkCheck" | "largeText", name: string, sub: string) =>
+  const setting = (key: "linkCheck" | "largeText" | "shareReports", name: string, sub: string) =>
     `<div class="site setting" data-setting-row="${key}"><div id="set-${key}">${name}<span>${sub}</span></div>
       <button class="toggle" role="switch" aria-checked="${x.settings[key]}" aria-labelledby="set-${key}" data-setting="${key}"></button></div>`;
-  return `<div class="sites">${row("whatsapp", "WhatsApp Web", "Watching new messages")}${row("gmail", "Gmail", "Watching your inbox")}
+  // QA1-P1-13: settings live in one compact, collapsible section so the popup stays within Chrome's 600px.
+  return `<div class="sites">${row("whatsapp", "WhatsApp Web", "Watching new messages")}${row("gmail", "Gmail", "Watching your inbox")}</div>
+    <details class="settings"${settingsOpen ? " open" : ""}><summary>Settings</summary>
     ${setting("linkCheck", "Check links when I point at them", "A quick read of the address, on this laptop")}
     ${setting("largeText", "Large text", "Bigger words here and in warnings")}
-    ${familyRow(x)}</div>`;
+    ${setting("shareReports", "Share masked reports", "Only when you press Report, and only after you see it")}
+    ${familyRow(x)}</details>`;
 }
 
 /** family-circle.md: "Family circle: Not linked / Link", "Sending alerts" (toggle), "Paused", "Leave family circle". */
@@ -172,6 +179,7 @@ function setupView(x: Model, state: PopupState): string {
   const first = x.askBeforeCloud
     ? "Until it finishes, ScamShield does a quick check on this laptop."
     : "You’re protected already. Until it finishes, checks use the cloud with names and numbers masked.";
+  // (askBeforeCloud is true unless the user chose "don't ask": the default asks first while Nano is missing.)
   return `${header(state)}<div class="pb dl">
       <h3>Getting your private checker ready</h3>
       <p>${downloading ? "Chrome is downloading Gemini Nano so messages can be checked on this laptop. This happens once." : "Chrome needs to download Gemini Nano once so messages can be checked on this laptop."}</p>
@@ -219,10 +227,14 @@ function render() {
 
 // ---------- events ----------
 
+root.addEventListener("toggle", (e) => {
+  if ((e.target as HTMLElement).matches?.("details.settings")) settingsOpen = (e.target as HTMLDetailsElement).open;
+}, true);
+
 root.addEventListener("click", async (e) => {
   const t = e.target as HTMLElement;
   const setting = (t.closest<HTMLElement>("[data-setting]") ?? t.closest<HTMLElement>("[data-setting-row]"))?.dataset;
-  const key = (setting?.setting ?? setting?.settingRow) as "linkCheck" | "largeText" | undefined;
+  const key = (setting?.setting ?? setting?.settingRow) as "linkCheck" | "largeText" | "shareReports" | undefined;
   if (key && m) {
     await setSettings({ [key]: !m.settings[key] });
     return; // storage.onChanged re-renders

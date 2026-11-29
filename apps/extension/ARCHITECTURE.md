@@ -38,3 +38,14 @@ Dev loop (no WhatsApp login needed):
 4. Popup states in dev builds: `src/popup/index.html?emulate=offline|downloading|downloadable|unavailable|error|paused|empty|cloud-off&progress=0.62`.
 
 Needs human: verify every selector in `whatsappSelectors.ts` on a real logged-in WhatsApp Web session.
+
+## Release zip
+
+`pnpm --filter @scamshield/extension package` → typecheck, `vite build --mode release`, then
+`apps/extension/release/scamshield-extension-<version>.zip` + `.zip.sha256` (`release/` is gitignored; the zip is deterministic).
+- App Check: the release build uses `VITE_APPCHECK_DEBUG_TOKEN_RELEASE` from `apps/extension/.env.local` (its own registered debug
+  token; `vite.config.ts` swaps it in, and the dev token never goes into the release). If it is empty, the release is built with
+  `CLOUD_BUILD = false` (`src/lib/build.ts`): no debug token, every cloud path off, and the UI says "Cloud second opinions are off in this build".
+- `scripts/package.mjs` refuses to zip if the manifest mentions localhost, the dev token or the release variable name is in the bundle,
+  or the release token is set but missing from the build. It never prints token values.
+- Install for judges: unzip, chrome://extensions → Developer mode → Load unpacked → the unzipped folder.

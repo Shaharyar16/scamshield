@@ -66,7 +66,13 @@ describe("email card copy", () => {
   it("scam / suspicious / not-scam / paused / ask-first", () => {
     const scam = cardMarkup(view(result("scam")));
     expect(scam).toContain("Fake account warning");
-    expect(scam).toContain("It rushes you so you don&#39;t stop to check. Don&#39;t click the link or share your PIN. We’ve disabled the links in this email.");
+    // Our own plain line (QA1-P1-12); the model's reason and advice only appear under "Why is this a scam?".
+    expect(scam).toContain("Banks and wallets never ask for your PIN or a code in a message. Don’t reply. Call the helpline printed on your card. We’ve disabled the links in this email.");
+    expect(scam).not.toContain("It rushes you");
+    expect(scam).not.toContain("share your PIN.");
+    const why = cardMarkup(view(result("scam"), { expanded: true }));
+    expect(why).toContain("It rushes you so you don&#39;t stop to check.");
+    expect(why).toContain("Don&#39;t click the link or share your PIN.");
     expect(scam).toContain('aria-label="ScamShield warning"');
     const sus = cardMarkup(view(result("suspicious"), { linksOff: false }));
     expect(sus).toContain("This email has warning signs");
@@ -163,9 +169,10 @@ describe("Gmail privacy (offscreen, Nano unavailable)", () => {
     };
     const h = createOffscreenHandler({ adapters, modelStatus: async () => "downloading", cloudStatus: async () => ({ auth: true, appCheck: true }) });
     const text = "Subject: Need help urgently\nFrom: Sara <mailbox.example>\n\nHi Mama, this is Sara from a friend's phone. Mine is broken. I need Rs 15,000 urgently for my fees, can you transfer to this account PK36SCBL0000001123456702? Will explain later. Reply to sara.k@mailbox.example";
-    const res = await h.handle({ target: "offscreen", type: "offscreen:check", id: "gmail:#m", text, site: "gmail" });
+    // The user chose "don't ask" (the default asks first without Nano; see routing.test.ts).
+    const res = await h.handle({ target: "offscreen", type: "offscreen:check", id: "gmail:#m", text, site: "gmail", settings: { askBeforeCloud: false } });
     expect(res.ok).toBe(true);
-    await h.handle({ target: "offscreen", type: "offscreen:explain", id: "gmail:#m" });
+    await h.handle({ target: "offscreen", type: "offscreen:explain", id: "gmail:#m", settings: { askBeforeCloud: false } });
     expect(seen.length).toBeGreaterThan(0);
     for (const p of seen) {
       expect(p).not.toContain("PK36SCBL0000001123456702");

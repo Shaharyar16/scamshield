@@ -45,3 +45,13 @@ html[data-text="large"] body, html[data-text="large"] .pop { width: 460px; }
 .dl li svg { width: 1rem; height: 1rem; flex: none; margin-top: 0.1875rem; }
 .site.setting { cursor: pointer; }
 .family-row button.link { font-size: 0.8125rem; }
+
+/* QA1-P1-13: compact settings section; the last row always clears the sticky footer. */
+.settings { border-bottom: 1px solid var(--line); }
+.settings summary { cursor: pointer; padding: 0.75rem 0; font-size: 0.9375rem; font-weight: 500; list-style: none; display: flex; justify-content: space-between; align-items: center; }
+.settings summary::-webkit-details-marker { display: none; }
+.settings summary::after { content: ""; width: 0.5rem; height: 0.5rem; border-right: 2px solid var(--ink-2); border-bottom: 2px solid var(--ink-2); transform: rotate(45deg); margin-right: 0.375rem; }
+.settings[open] summary::after { transform: rotate(-135deg); margin-top: 0.375rem; }
+.settings summary:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.settings .site:last-child { border-bottom: 0; }
+.pb { padding-bottom: 1.5rem; }

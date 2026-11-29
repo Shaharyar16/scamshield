@@ -68,7 +68,7 @@ function step1(): string {
     <ul class="rows">
       <li class="stay">${LAPTOP}<div><b>Stays on your laptop</b><span>Every message is checked by Gemini Nano on this device.</span></div></li>
       <li class="ask">${CLOUD}<div><b>Sent only when needed</b><span>If it’s unsure, a masked copy can get a second opinion from Gemini.</span></div></li>
-      <li class="never">${NEVER}<div><b>Never sent</b><span>Names, phone numbers, CNICs and account numbers.</span></div></li>
+      <li class="never">${NEVER}<div><b>Masked before anything leaves</b><span>Phone numbers, CNICs, account numbers and the names we find. You see the masked copy first.</span></div></li>
     </ul>
     <figure class="example" aria-label="Example">
       <p class="bub">${SAMPLE}</p>
@@ -81,7 +81,7 @@ export function step2(s: WelcomeState): string {
   const kind = step2Kind(s);
   const pct = s.progress !== undefined && s.progress < 1 ? Math.round(s.progress * 100) : undefined;
   const list = `<ul class="checks">
-      <li>${TICK()}<span>${s.cloudWhileDownloading ? "You’re protected already. Until it finishes, checks use the cloud with names and numbers masked." : "Until it finishes, messages get the quick look only."}</span></li>
+      <li>${TICK()}<span>${s.cloudWhileDownloading ? "You’re protected already. Until it finishes, ScamShield does a quick check on this laptop. You can ask Gemini in the cloud about a message after you see the masked copy." : "Until it finishes, messages get the quick look only."}</span></li>
       <li>${TICK()}<span>No account needed.</span></li></ul>`;
   let body = "";
   if (kind === "available") {
@@ -89,7 +89,7 @@ export function step2(s: WelcomeState): string {
       <p class="ok">${TICK()}<span>Gemini Nano is ready on this laptop.</span></p>`;
   } else if (kind === "unavailable") {
     body = `<h2 tabindex="-1" id="step-heading">This laptop can’t run Gemini Nano</h2>
-      <p>ScamShield still protects you: the quick look runs on this laptop, and unsure messages are checked in the cloud with names and numbers masked.</p>
+      <p>ScamShield still protects you: the quick look runs on this laptop. For a warning, you can ask Gemini in the cloud, and you see the masked copy before anything is sent.</p>
       <p><a class="link" href="${s.privacyUrl}" target="_blank" rel="noopener">Read what’s sent</a></p>`;
   } else {
     const heading = `<h2 tabindex="-1" id="step-heading">Getting your private checker ready</h2>`;

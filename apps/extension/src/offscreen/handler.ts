@@ -2,25 +2,37 @@
 // fakes in tests). This is the only place raw message text and on-device names live, and only in memory.
 
 import {
-  buildFamilyAlert, canAskCloudAboutDomain, checkMessage, cloudGate, CloudDisabled, linkPrompt, linkSchema, maskText, parseJson,
-  PrivacyViolation, secondOpinion, shouldEscalate,
+  buildFamilyAlert, buildReport, canAskCloudAboutDomain, toReportFields, checkMessage, cloudGate, CloudDisabled, linkPrompt, linkSchema, maskText, parseJson,
+  containsPii, PrivacyViolation, secondOpinion, shouldEscalate,
   type CheckOptions, type CheckResult, type FamilyAlertFields, type LinkRisk, type ModelAdapters, type SecondOpinion, type Source,
 } from "@scamshield/core";
 import {
   errorMessage, type CheckSettings, type ErrorCode, type FamilyJoinResponse, type FamilyLookupResponse, type FeedbackResponse,
-  type ModelStatus, type OffscreenRequest, type OffscreenResponseFor, type RemoteSnapshot,
+  type ModelStatus, type OffscreenRequest, type OffscreenResponseFor, type RemoteSnapshot, type ReportPreviewResponse, type Site,
 } from "../lib/messages.ts";
+import type { ReportWriter } from "./reports.ts";
 import { isQuotaError } from "../lib/cloudModels.ts";
 
 /** Built-in defaults (= remoteconfig.template.json); Remote Config values replace them when available. */
 export const CONFIG_DEFAULTS = { escalationThreshold: 0.6, cloudEscalationEnabled: true } satisfies CheckOptions;
 /** link-check.md: the on-device read of a domain gets at most this long. */
 export const LINK_MODEL_TIMEOUT_MS = 3000;
+/** report-flow.md: words the user hid for a report are forgotten after this long, or on submit. */
+export const REPORT_SESSION_MS = 10 * 60_000;
+
+/** SHA-256 hex of the masked text (duplicate guard; the hash is all the SW keeps). */
+export async function reportHash(maskedText: string): Promise<string> {
+  const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(maskedText));
+  return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
 
 interface Entry {
   text: string;
   names: string[];
   result: CheckResult;
+  site: Site;
+  /** Cloud help for this message needs a tap ("Check with Gemini in the cloud (masked)"). */
+  askFirst: boolean;
   /** Second opinion, done or in flight (automatic escalation starts it in the background). */
   opinion?: Promise<SecondOpinion>;
 }
@@ -41,6 +53,9 @@ export interface OffscreenDeps {
   config?: () => CheckOptions;
   remoteConfig?: { snapshot(): RemoteSnapshot; refresh(): Promise<RemoteSnapshot> };
   family?: FamilyBackend;
+  /** Firestore `reports` writer (offscreen/reports.ts in production). */
+  reports?: ReportWriter;
+  now?: () => number;
   /** Told when masked text leaves the laptop for a message whose first check stayed local (for the popup split). */
   onCloudUsed?: (from: Source) => void;
   online?: () => boolean;
@@ -69,6 +84,42 @@ export function createOffscreenHandler(deps: OffscreenDeps) {
     ...CONFIG_DEFAULTS, ...deps.config?.(), ...(s?.askBeforeCloud ? { askBeforeCloud: true } : {}), ...extra,
   });
   let linkBusy = false;
+  const now = deps.now ?? Date.now;
+  /** Extra words the user chose to hide, per message, for the open report preview. */
+  const reportWords = new Map<string, { words: string[]; at: number }>();
+
+  function wordsFor(id: string): string[] {
+    const s = reportWords.get(id);
+    if (!s || now() - s.at > REPORT_SESSION_MS) {
+      reportWords.delete(id);
+      return [];
+    }
+    return s.words;
+  }
+
+  /** Masked draft for a remembered message: on-device names + the user's hidden words. Never returns names or the map. */
+  function draftFor(id: string, word?: string): { ok: true; draft: ReturnType<typeof buildReport>; entry: Entry } | { ok: false; error: string } {
+    const entry = memory.get(id);
+    if (!entry || entry.result.verdict === "safe") return { ok: false, error: "unknown_message" };
+    let words = wordsFor(id);
+    if (word) {
+      words = [...new Set([...words, word])].slice(-20);
+      reportWords.set(id, { words, at: now() });
+    }
+    try {
+      return { ok: true, draft: buildReport(entry.text, [...entry.names, ...words], entry.result), entry };
+    } catch (e) {
+      if (e instanceof PrivacyViolation) return { ok: false, error: "privacy" };
+      throw e;
+    }
+  }
+
+  function preview(id: string, word?: string): ReportPreviewResponse {
+    const d = draftFor(id, word);
+    if (!d.ok) return d;
+    const { maskedText, truncated, hasLongNumber, category, language } = d.draft;
+    return { ok: true, maskedText, truncated, hasLongNumber, category, language, site: d.entry.site };
+  }
 
   function remember(id: string, e: Entry) {
     memory.delete(id);
@@ -132,9 +183,12 @@ export function createOffscreenHandler(deps: OffscreenDeps) {
   async function route(req: OffscreenRequest): Promise<OffscreenResponseFor[OffscreenRequest["type"]]> {
     switch (req.type) {
       case "offscreen:check": {
-        const o = opts(req.settings);
+        // Automatic ask-first (default): without Gemini Nano only the local name finder masks names, and it can
+        // miss some, so nothing goes to the cloud until the user has seen the masked text and tapped (QA1-P0-01).
+        const askFirst = req.settings?.askBeforeCloud ?? !(await deps.adapters.isOnDeviceAvailable());
+        const o = opts(req.settings, askFirst ? { askBeforeCloud: true } : {});
         const { result, names } = await checkMessage(req.text, deps.adapters, o);
-        const entry: Entry = { text: req.text, names, result };
+        const entry: Entry = { text: req.text, names, result, site: req.site, askFirst };
         let alert: FamilyAlertFields | undefined;
         if (result.verdict !== "safe") {
           remember(req.id, entry); // safe messages are never explained
@@ -150,7 +204,15 @@ export function createOffscreenHandler(deps: OffscreenDeps) {
             console.warn("No family alert:", errorMessage(e));
           }
         }
-        return alert ? { ok: true, result, alert } : { ok: true, result };
+        // The exact masked text a tap on "Check with Gemini in the cloud (masked)" would send (secondOpinion masks
+        // the same way). Only when the cloud is actually allowed after a tap.
+        let cloudPreview: string | undefined;
+        if (askFirst && result.verdict !== "safe" && o.cloudEscalationEnabled !== false) {
+          const r = maskText(req.text, names);
+          if (!containsPii(r.masked, r.map)) cloudPreview = r.masked;
+        }
+        const extra = askFirst ? { askFirst, ...(cloudPreview !== undefined ? { cloudPreview } : {}) } : {};
+        return alert ? { ok: true, result, ...extra, alert } : { ok: true, result, ...extra };
       }
       case "offscreen:explain": {
         const entry = memory.get(req.id);
@@ -158,7 +220,7 @@ export function createOffscreenHandler(deps: OffscreenDeps) {
         try {
           // Tapping "Why is this a scam?" asks for one masked cloud call; with ask-before-cloud on, only
           // "Ask Gemini for more detail" (userAsked) confirms it.
-          entry.opinion ??= startOpinion(entry, opts(req.settings, req.userAsked ? { userConfirmed: true } : {}));
+          entry.opinion ??= startOpinion(entry, opts(req.settings, { ...(entry.askFirst ? { askBeforeCloud: true } : {}), ...(req.userAsked ? { userConfirmed: true } : {}) }));
           return { ok: true, opinion: await entry.opinion };
         } catch (e) {
           return { ok: false, error: toErrorCode(e, online()) };
@@ -166,7 +228,25 @@ export function createOffscreenHandler(deps: OffscreenDeps) {
       }
       case "offscreen:forget":
         memory.delete(req.id);
+        reportWords.delete(req.id);
         return { ok: true };
+      case "offscreen:report-preview":
+        return preview(req.id, req.word);
+      case "offscreen:report-submit": {
+        const d = draftFor(req.id);
+        if (!d.ok) return d;
+        // Same checks as firestore.rules, before anything is sent.
+        const f = toReportFields(d.draft, d.entry.site);
+        if (!f.ok) return { ok: false, error: f.reason };
+        const hash = await reportHash(f.fields.maskedText);
+        if (req.reported.includes(hash)) return { ok: true, already: true, hash };
+        if (!online()) return { ok: false, error: "offline" };
+        if (!deps.reports) return { ok: false, error: "error" };
+        const res = await deps.reports.write(f.fields);
+        if (!res.ok) return res;
+        reportWords.delete(req.id);
+        return { ok: true, already: false, hash };
+      }
       case "offscreen:status": {
         const [model, cloud] = await Promise.all([deps.modelStatus(), deps.cloudStatus()]);
         return { ok: true, model, cloud, cloudEnabled: opts().cloudEscalationEnabled !== false };

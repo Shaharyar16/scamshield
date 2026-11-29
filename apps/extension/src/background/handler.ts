@@ -9,7 +9,7 @@ import {
   type Request,
   type ResponseFor,
 } from "../lib/messages.ts";
-import { addError, addNotScam, addResult, shiftToCloud, type KV, type SiteToggles, type StatsStore } from "../lib/stats.ts";
+import { addError, addNotScam, addResult, SETTINGS_KEY, settingsFrom, shiftToCloud, type KV, type SiteToggles, type StatsStore } from "../lib/stats.ts";
 import { ALERT_LOG_KEY, ALERT_QUEUE_KEY, FAMILY_KEY, familyFrom, mayAlert, pruneLog, pruneQueue, type AlertLogEntry, type FamilyState, type QueuedAlert } from "../lib/family.ts";
 
 export interface HandlerDeps {
@@ -28,7 +28,9 @@ export interface HandlerDeps {
 
 /** Where a request came from. Web pages (content scripts) may only check, explain, give feedback and check links. */
 export type SenderKind = "content" | "extension-page" | "offscreen";
-const CONTENT_ALLOWED: ReadonlySet<Request["type"]> = new Set(["check", "explain", "feedback", "link-model-check", "link-cloud-check"]);
+const CONTENT_ALLOWED: ReadonlySet<Request["type"]> = new Set([
+  "check", "explain", "feedback", "link-model-check", "link-cloud-check", "report:preview", "report:hide", "report:submit",
+]);
 const OFFSCREEN_ONLY: ReadonlySet<Request["type"]> = new Set(["cloud-used", "rc:snapshot"]);
 
 export function allowed(type: Request["type"], from: SenderKind): boolean {
@@ -37,6 +39,17 @@ export function allowed(type: Request["type"], from: SenderKind): boolean {
 }
 
 export const RC_KEY = "remoteConfig";
+/** report-flow.md duplicate guard: SHA-256 hashes of masked texts already shared from this laptop (max 200). */
+export const REPORTED_KEY = "reported";
+const REPORTED_MAX = 200;
+
+/** Reports are off when the user turned sharing off, or Remote Config community_enabled is false. */
+async function reportGate(deps: HandlerDeps): Promise<"sharing_off" | "community_off" | null> {
+  const [settings, rc] = await Promise.all([deps.local.get(SETTINGS_KEY), deps.local.get(RC_KEY)]);
+  if (!settingsFrom(settings[SETTINGS_KEY]).shareReports) return "sharing_off";
+  if ((rc[RC_KEY] as RemoteSnapshot | undefined)?.values?.communityEnabled === false) return "community_off";
+  return null;
+}
 
 export async function handleRequest<R extends Request>(req: R, deps: HandlerDeps): Promise<ResponseFor[R["type"]]> {
   try {
@@ -88,7 +101,7 @@ async function route(req: Request, deps: HandlerDeps): Promise<ResponseFor[Reque
       if ("alert" in res && res.alert && family?.alertsEnabled) {
         void deliverAlert(deps, family, req.id, res.alert).catch((e) => console.warn("Family alert failed", e));
       }
-      return { ok: true, result: res.result };
+      return { ok: true, result: res.result, ...("askFirst" in res && res.askFirst ? { askFirst: true, ...(res.cloudPreview ? { cloudPreview: res.cloudPreview } : {}) } : {}) };
     }
     case "explain":
       return deps.toOffscreen({
@@ -140,6 +153,21 @@ async function route(req: Request, deps: HandlerDeps): Promise<ResponseFor[Reque
         await deps.local.set({ [FAMILY_KEY]: state });
       }
       return res;
+    }
+    case "report:preview":
+    case "report:hide": {
+      const off = await reportGate(deps);
+      if (off) return { ok: false, error: off };
+      return deps.toOffscreen({ target: "offscreen", type: "offscreen:report-preview", id: req.id, ...(req.type === "report:hide" ? { word: req.word } : {}) });
+    }
+    case "report:submit": {
+      const off = await reportGate(deps);
+      if (off) return { ok: false, error: off };
+      const reported = ((await deps.local.get(REPORTED_KEY))[REPORTED_KEY] as string[] | undefined) ?? [];
+      const res = await deps.toOffscreen({ target: "offscreen", type: "offscreen:report-submit", id: req.id, reported });
+      if (!res.ok) return res;
+      if (!res.already) await deps.local.set({ [REPORTED_KEY]: [...reported.filter((h) => h !== res.hash), res.hash].slice(-REPORTED_MAX) });
+      return { ok: true, already: res.already };
     }
     case "family-leave": {
       const family = await getFamily(deps);

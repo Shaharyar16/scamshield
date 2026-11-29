@@ -6,13 +6,20 @@
 import { checkMessage } from "@scamshield/core";
 import { isOffscreenRequest } from "../lib/messages.ts";
 import { adapters, app, auth, cloudStatus, onDeviceStatus, ready, setCloudModelSource } from "../lib/firebase.ts";
+import { CLOUD_BUILD } from "../lib/build.ts";
+import type { RemoteSnapshot } from "../lib/messages.ts";
 import { checkOptionsFrom, cloudModelsFrom } from "../lib/remoteValues.ts";
 import { createFamilyBackend } from "./family.ts";
 import { CONFIG_DEFAULTS, createOffscreenHandler } from "./handler.ts";
 import { initRemoteConfig } from "./remoteConfig.ts";
+import { createReportWriter } from "./reports.ts";
+
+/** A release built without an App Check token has no cloud: second opinions read as switched off everywhere. */
+const forBuild = (s: RemoteSnapshot): RemoteSnapshot => (CLOUD_BUILD ? s : { ...s, values: { ...s.values, cloudEscalationEnabled: false } });
 
 // Every activate is posted to the SW, which keeps it in chrome.storage.local["remoteConfig"] for the pages.
-const rc = initRemoteConfig(app, (snapshot) => void chrome.runtime.sendMessage({ type: "rc:snapshot", snapshot }).catch(() => undefined));
+const rcRaw = initRemoteConfig(app, (snapshot) => void chrome.runtime.sendMessage({ type: "rc:snapshot", snapshot: forBuild(snapshot) }).catch(() => undefined));
+const rc = { ...rcRaw, snapshot: () => forBuild(rcRaw.snapshot()), refresh: async () => forBuild(await rcRaw.refresh()) };
 
 // Cloud model names follow the active Remote Config values (read on every call).
 setCloudModelSource(() => cloudModelsFrom(rc.snapshot().values));
@@ -24,6 +31,7 @@ const handler = createOffscreenHandler({
   config: () => checkOptionsFrom(rc.snapshot().values),
   remoteConfig: rc,
   family: createFamilyBackend(app, auth, ready),
+  reports: createReportWriter(app, auth, ready),
   // Tell the service worker so the popup's split counts this message as "sent to the cloud, masked".
   onCloudUsed: (from) => void chrome.runtime.sendMessage({ type: "cloud-used", from }).catch(() => undefined),
 });

@@ -1,4 +1,4 @@
-import { defineConfig } from "vite";
+import { defineConfig, loadEnv } from "vite";
 import { crx, type ManifestV3Export } from "@crxjs/vite-plugin";
 import manifest from "./manifest.json" with { type: "json" };
 
@@ -20,7 +20,24 @@ function manifestFor(mode: string): ManifestV3Export {
   } as ManifestV3Export;
 }
 
+/**
+ * App Check debug token per build. `--mode release` (pnpm package) uses its own registered token
+ * (VITE_APPCHECK_DEBUG_TOKEN_RELEASE in .env.local); without one the release has no cloud features
+ * (VITE_CLOUD_BUILD "false", see src/lib/build.ts). The release token never goes into other builds.
+ */
+function tokenDefines(mode: string): Record<string, string> {
+  const env = loadEnv(mode, process.cwd(), "VITE_");
+  if (mode !== "release") return { "import.meta.env.VITE_APPCHECK_DEBUG_TOKEN_RELEASE": '""', "import.meta.env.VITE_CLOUD_BUILD": '"true"' };
+  const token = (env.VITE_APPCHECK_DEBUG_TOKEN_RELEASE ?? "").trim();
+  return {
+    "import.meta.env.VITE_APPCHECK_DEBUG_TOKEN": JSON.stringify(token),
+    "import.meta.env.VITE_APPCHECK_DEBUG_TOKEN_RELEASE": '""',
+    "import.meta.env.VITE_CLOUD_BUILD": JSON.stringify(token ? "true" : "false"),
+  };
+}
+
 export default defineConfig(({ mode }) => ({
   plugins: [crx({ manifest: manifestFor(mode) })],
+  define: tokenDefines(mode),
   build: { rollupOptions: { input: { offscreen: "src/offscreen/offscreen.html", welcome: "src/welcome/index.html" } } },
 }));

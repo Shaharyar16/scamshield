@@ -202,22 +202,44 @@ describe("offscreen handler", () => {
 
   const status = { modelStatus: async () => "downloading" as const, cloudStatus: async () => ({ auth: true, appCheck: true }) };
 
-  it("while Nano is downloading, checks go to the cloud masked and explain reuses the stored names", async () => {
+  it("while Nano is downloading and the user chose 'don't ask', checks go to the cloud masked and explain reuses the stored names", async () => {
     const seen: string[] = [];
     const h = createOffscreenHandler({ adapters: cloudOnlyAdapters(seen), ...status });
-    const res = await h.handle({ target: "offscreen", type: "offscreen:check", id: "whatsapp:1", text: SCAM, site: "whatsapp" });
+    const res = await h.handle({ target: "offscreen", type: "offscreen:check", id: "whatsapp:1", text: SCAM, site: "whatsapp", settings: { askBeforeCloud: false } });
     if (!res.ok) throw new Error(res.error);
     expect(res.result.source).toBe("cloud");
     expect(res.result.sentToCloud).toBeDefined();
     expect(res.result.sentToCloud).not.toContain(PHONE);
     expect(JSON.stringify(res)).not.toContain("names");
 
-    const ex = await h.handle({ target: "offscreen", type: "offscreen:explain", id: "whatsapp:1" });
+    expect(res).not.toHaveProperty("askFirst");
+    const ex = await h.handle({ target: "offscreen", type: "offscreen:explain", id: "whatsapp:1", settings: { askBeforeCloud: false } });
     expect(ex.ok && ex.opinion.title).toBe("This is a fake BISP message.");
     // Cached: a second tap does not call the cloud again.
-    await h.handle({ target: "offscreen", type: "offscreen:explain", id: "whatsapp:1" });
+    await h.handle({ target: "offscreen", type: "offscreen:explain", id: "whatsapp:1", settings: { askBeforeCloud: false } });
     expect(seen.length).toBe(2);
     for (const p of seen) expect(p).not.toContain(PHONE);
+  });
+
+  it("default (automatic) without Nano: nothing goes to the cloud until a tap; the card gets the exact masked preview", async () => {
+    const seen: string[] = [];
+    const h = createOffscreenHandler({ adapters: cloudOnlyAdapters(seen), ...status });
+    const res = await h.handle({ target: "offscreen", type: "offscreen:check", id: "whatsapp:2", text: SCAM, site: "whatsapp" });
+    if (!res.ok) throw new Error(res.error);
+    expect(res.result.source).toBe("rules");
+    expect(seen).toHaveLength(0);
+    expect(res).toMatchObject({ askFirst: true });
+    const preview = (res as { cloudPreview?: string }).cloudPreview!;
+    expect(preview).toBeDefined();
+    expect(preview).not.toContain(PHONE);
+    // An automatic "Why is this a scam?" still asks first.
+    expect(await h.handle({ target: "offscreen", type: "offscreen:explain", id: "whatsapp:2" })).toEqual({ ok: false, error: "ask_first" });
+    expect(seen).toHaveLength(0);
+    // The tap sends exactly the previewed text.
+    const ex = await h.handle({ target: "offscreen", type: "offscreen:explain", id: "whatsapp:2", userAsked: true });
+    expect(ex.ok && ex.opinion.maskedPayload).toBe(preview);
+    expect(seen).toHaveLength(1);
+    expect(seen[0]).toContain(preview);
   });
 
   it("explain for an unknown or forgotten message fails cleanly", async () => {

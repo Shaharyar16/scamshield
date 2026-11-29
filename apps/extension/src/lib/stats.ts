@@ -22,24 +22,31 @@ export interface DailyStats {
 
 /** Local-only user settings (the Tier 2 privacy page writes these too). */
 export interface Settings {
-  askBeforeCloud: boolean;
+  /**
+   * Ask before any cloud call. null (default) = automatic: ask first whenever Gemini Nano isn't available on
+   * this laptop, because the local name finder can miss names (QA1-P0-01). true / false = the user's choice.
+   */
+  askBeforeCloud: boolean | null;
   /** Use the masked cloud path while Gemini Nano downloads (privacy-settings.md). */
   cloudWhileDownloading: boolean;
   /** Bigger text in the popup, welcome tab and in-page cards (large-text.md). */
   largeText: boolean;
   /** Link check on hover / focus (link-check.md). */
   linkCheck: boolean;
+  /** Offer "Report" on warning cards (report-flow.md; the web app's "Share masked reports"). */
+  shareReports: boolean;
 }
-export const DEFAULT_SETTINGS: Settings = { askBeforeCloud: false, cloudWhileDownloading: true, largeText: false, linkCheck: true };
+export const DEFAULT_SETTINGS: Settings = { askBeforeCloud: null, cloudWhileDownloading: true, largeText: false, linkCheck: true, shareReports: true };
 export const SETTINGS_KEY = "settings";
 export function settingsFrom(stored: unknown): Settings {
   const t = typeof stored === "object" && stored !== null ? (stored as Partial<Settings>) : {};
   const bool = (v: unknown, d: boolean) => (typeof v === "boolean" ? v : d);
   return {
-    askBeforeCloud: bool(t.askBeforeCloud, DEFAULT_SETTINGS.askBeforeCloud),
+    askBeforeCloud: typeof t.askBeforeCloud === "boolean" ? t.askBeforeCloud : null,
     cloudWhileDownloading: bool(t.cloudWhileDownloading, DEFAULT_SETTINGS.cloudWhileDownloading),
     largeText: bool(t.largeText, DEFAULT_SETTINGS.largeText),
     linkCheck: bool(t.linkCheck, DEFAULT_SETTINGS.linkCheck),
+    shareReports: bool(t.shareReports, DEFAULT_SETTINGS.shareReports),
   };
 }
 

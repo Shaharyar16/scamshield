@@ -1,8 +1,9 @@
 // The warning card (design: .guard in docs/design/04-chat.html; copy: docs/features/whatsapp-warning.md §2).
 // `cardMarkup(view)` is pure (unit-tested); `WarningCard` owns a closed shadow root and wires the buttons.
 
-import type { CheckResult, SecondOpinion } from "@scamshield/core";
-import type { ErrorCode } from "../lib/messages.ts";
+import { LANGUAGE_LABEL, SITE_LABEL, splitMasked, type CheckResult, type SecondOpinion } from "@scamshield/core";
+import type { ErrorCode, ReportPreview } from "../lib/messages.ts";
+import { CLOUD_BUILD, CLOUD_OFF_COPY } from "../lib/build.ts";
 import { CATEGORY_LABEL } from "../lib/labels.ts";
 import { CARD_CSS } from "./cardStyles.ts";
 
@@ -11,6 +12,22 @@ export type OpinionState =
   | { status: "loading" }
   | { status: "ready"; opinion: SecondOpinion }
   | { status: "error"; code: ErrorCode };
+
+/** Why a share failed (report-flow.md section 2). */
+export type ReportError = "offline" | "permission-denied" | "unauthenticated" | "error";
+
+/** The inline report flow inside the card (report-flow.md: "inline expansion of the card in the extension"). */
+export type ReportState =
+  | { status: "closed" }
+  | { status: "loading" }
+  /** The user turned "Share masked reports" off. */
+  | { status: "off" }
+  /** Core could not make a safe copy (PrivacyViolation). */
+  | { status: "refused" }
+  /** The preview could not be built (e.g. the offscreen document was restarted). */
+  | { status: "failed" }
+  | { status: "preview"; preview: ReportPreview; online: boolean; sending?: boolean; error?: ReportError }
+  | { status: "done"; already: boolean };
 
 /** "chat" = WhatsApp bubble card (whatsapp-warning.md); "email" = Gmail card above the body (gmail.md). */
 export type CardVariant = "chat" | "email";
@@ -28,11 +45,20 @@ export type CardView = (
       askBeforeCloud: boolean;
       /** Remote Config cloud_escalation_enabled. */
       cloudEnabled: boolean;
+      /** With ask-first: exactly the masked text a tap on "Check with Gemini in the cloud (masked)" sends. */
+      cloudPreview?: string;
+      /** Remote Config community_enabled: false hides every report button (default true). */
+      reportable?: boolean;
+      report?: ReportState;
     }
   | { kind: "not-scam"; linksRestored: boolean; result: CheckResult }
 ) & { variant?: CardVariant };
 
-export type CardAction = "explain" | "report" | "not-scam" | "undo" | "less" | "ask" | "retry";
+export type CardAction =
+  | "explain" | "report" | "not-scam" | "undo" | "less" | "ask" | "retry"
+  | "report-send" | "report-cancel" | "report-hide" | "report-retry";
+/** Where to put focus after a render. */
+export type CardFocus = CardAction | "report-section" | "report-title" | "report-input";
 
 /** Gmail titles (gmail.md section 2). */
 const EMAIL_TITLE: Record<CheckResult["category"], string> = {
@@ -40,6 +66,29 @@ const EMAIL_TITLE: Record<CheckResult["category"], string> = {
   fake_job: "Fake job offer", investment: "Too-good investment", phishing_link: "Fake login link",
   family_emergency: "Family emergency request", fake_payment: "Fake payment proof", other: "Scam email", none: "Scam email",
 };
+
+/**
+ * The card's one line: our own plain copy per category (QA1-P1-12). Gemini Nano's own advice and red-flag
+ * reasons are shown only inside "Why is this a scam?". No facts we can't stand behind.
+ */
+const SCAM_LINE: Record<CheckResult["category"], string> = {
+  fake_prize: "Real prizes never ask you to pay a fee or send a code. Don’t reply or send anything.",
+  account_blocked: "Banks and wallets never ask for your PIN or a code in a message. Don’t reply. Call the helpline printed on your card.",
+  family_emergency: "Someone may be pretending to be family. Call them on the number you already have before you send any money.",
+  courier_fee: "Don’t pay a delivery fee from a message. Check with the courier yourself, on their own number.",
+  fake_job: "Real jobs don’t ask you to pay to start. Don’t send money or copies of your documents.",
+  fake_payment: "Don’t hand anything over until the money shows in your own bank or wallet app.",
+  investment: "Big, sure profits are a common trick. Don’t send money.",
+  phishing_link: "This link may lead to a fake website. Don’t open it or type any password or code.",
+  other: "This has the signs of a scam. Don’t reply, pay or share any code.",
+  none: "This has the signs of a scam. Don’t reply, pay or share any code.",
+};
+const CHECK_LINE = "Don’t send money or codes yet. Check with the person or company yourself, on a number you already trust.";
+
+/** One plain next step for the card body. */
+export function cardLine(r: Pick<CheckResult, "verdict" | "category">): string {
+  return r.verdict === "scam" ? SCAM_LINE[r.category] : CHECK_LINE;
+}
 
 interface Copy {
   checking: string;
@@ -58,7 +107,7 @@ const COPY: Record<CardVariant, Copy> = {
   chat: {
     checking: "ScamShield is checking this message\u2026",
     title: (r) => CATEGORY_LABEL[r.category === "none" ? "other" : r.category],
-    body: (r, off) => `${r.advice}${r.verdict === "scam" && off ? " We\u2019ve turned off the link." : ""}`,
+    body: (r, off) => `${cardLine(r)}${r.verdict === "scam" && off ? " We\u2019ve turned off the link." : ""}`,
     notScam: (restored) => `You marked this as safe.${restored ? " Links are back on." : ""}`,
     loading: "Asking Gemini in the cloud for more detail. Names and numbers are masked first.",
     ask: { line: "Names and numbers are masked first.", yes: "Ask Gemini for more detail" },
@@ -69,7 +118,7 @@ const COPY: Record<CardVariant, Copy> = {
     checking: "ScamShield is checking this email on your laptop\u2026",
     title: (r) => (r.verdict === "scam" ? EMAIL_TITLE[r.category] : "This email has warning signs"),
     body: (r, off) => {
-      const text = [r.redFlags[0]?.reason, r.advice].filter(Boolean).join(" ");
+      const text = cardLine(r);
       return `${text}${r.verdict === "scam" && off ? " We\u2019ve disabled the links in this email." : ""}`;
     },
     notScam: () => "Thanks. We won\u2019t warn you about this email again.",
@@ -80,16 +129,24 @@ const COPY: Record<CardVariant, Copy> = {
   },
 };
 
-function askBlock(c: Copy): string {
-  if (c.ask.no)
-    return `<div class="opinion"><p class="note">${c.ask.line}</p><div class="acts" style="margin-top:0"><button class="btn ghost" data-action="ask">${c.ask.yes}</button><button class="btn ghost" data-action="less">${c.ask.no}</button></div></div>`;
-  return `<div class="opinion"><div class="acts" style="margin-top:0"><button class="btn ghost" data-action="ask">${c.ask.yes}</button></div><p class="note">${c.ask.line}</p></div>`;
+/**
+ * Ask-before-cloud: one button, and (when known) exactly the masked text a tap would send, so nothing leaves
+ * this laptop before the user has seen it (QA1-P0-01).
+ */
+function askBlock(c: Copy, preview?: string): string {
+  const yes = `<button class="btn ghost" data-action="ask">Check with Gemini in the cloud (masked)</button>`;
+  const no = c.ask.no ? `<button class="btn ghost" data-action="less">${c.ask.no}</button>` : "";
+  const box = preview
+    ? `<p class="note">${CLOUD_SMALL}This is exactly what Gemini will see:</p><div class="sent ask-preview">${maskedChips(preview)}</div>`
+    : `<p class="note">${c.ask.line}</p>`;
+  return `<div class="opinion">${box}<div class="acts" style="margin-top:0">${yes}${no}</div></div>`;
 }
 
 const esc = (s: string) =>
   s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] as string);
 
 const LAPTOP = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/></svg>`;
+const CLOUD_SMALL = `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6.1 9.5 4.25 4.25 0 0 0 7 18z"/></svg>`;
 const CLOUD = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6.1 9.5 4.25 4.25 0 0 0 7 18z"/></svg>`;
 
 export function sourceTag(source: CheckResult["source"]): string {
@@ -105,16 +162,18 @@ export function maskedHtml(masked: string): string {
 }
 
 function opinionBlock(v: Extract<CardView, { kind: "verdict" }>, c: Copy): string {
-  const paused = c.paused ? `<p class="note" role="status">${c.paused}</p>` : "";
+  // A release built without cloud says so plainly instead of "paused".
+  const pausedCopy = CLOUD_BUILD ? c.paused : CLOUD_OFF_COPY;
+  const paused = pausedCopy ? `<p class="note" role="status">${pausedCopy}</p>` : "";
   if (!v.cloudEnabled) return paused;
   const o = v.opinion;
-  if (o.status === "idle") return v.askBeforeCloud ? askBlock(c) : "";
+  if (o.status === "idle") return v.askBeforeCloud ? askBlock(c, v.cloudPreview) : "";
   if (o.status === "loading") return `<div class="loading" role="status"><span class="dot"></span>${c.loading}</div>`;
   if (o.status === "error") {
     if (o.code === "cloud_disabled") return paused;
     if (o.code === "offline") return `<p class="note" role="status">You’re offline. We’ll get more detail when you’re back online.</p>`;
     if (o.code === "privacy") return `<p class="note" role="status">We didn’t send this message for more detail because we couldn’t hide every name and number.</p>`;
-    if (o.code === "ask_first") return askBlock(c);
+    if (o.code === "ask_first") return askBlock(c, v.cloudPreview);
     // Out of quota even after the fast-model retry: say so plainly, no "Try again" (it would fail the same way).
     if (o.code === "busy") return `<p class="note" role="status">Gemini in the cloud has hit its daily limit. The check on this laptop still works.</p>`;
     return `<div class="opinion"><p class="note" role="status">We couldn’t get more detail right now. Only masked text was sent.</p><div class="acts" style="margin-top:0"><button class="btn ghost" data-action="retry">Try again</button></div></div>`;
@@ -135,7 +194,76 @@ function opinionBlock(v: Extract<CardView, { kind: "verdict" }>, c: Copy): strin
 
 function reportBlock(v: Extract<CardView, { kind: "verdict" }>): string {
   const rows = v.opinion.status === "ready" && v.opinion.opinion.reportTo.length ? v.opinion.opinion.reportTo : ["Report the number to PTA."];
-  return `<div class="report" id="ss-report"><h4>Report it</h4>${rows.map((r) => `<div>${esc(r)}</div>`).join("")}</div>`;
+  const share = v.reportable !== false ? `<div class="share"><button class="btn ghost" data-action="report">Share a masked copy with ScamShield</button></div>` : "";
+  return `<div class="report" id="ss-report"><h4>Report it</h4>${rows.map((r) => `<div>${esc(r)}</div>`).join("")}${share}</div>`;
+}
+
+/** Masked text with .mask chips for every placeholder (core splitMasked; labels "Person 1", "Link: x.top"). */
+export function maskedChips(masked: string): string {
+  return splitMasked(masked)
+    .map((p) => (p.placeholder ? `<span class="mask" aria-label="${esc(`${p.placeholder.label}, ${p.placeholder.aria}`)}">${esc(p.placeholder.label)}</span>` : esc(p.text)))
+    .join("");
+}
+
+const REPORT_ERROR: Record<ReportError, string> = {
+  offline: "You’re offline. Connect to the internet to share this report.",
+  "permission-denied": "We couldn’t share this because it may still contain private details. Hide any names or numbers and try again.",
+  unauthenticated: "We couldn’t connect to ScamShield right now. Try again in a minute.",
+  error: "Something went wrong while sharing. Nothing was shared. Try again.",
+};
+
+/** report-flow.md section 2, extension variant (inline in the card; "Where you got it" is set from the site). */
+export function reportPanel(r: ReportState): string {
+  const title = (t: string) => `<h4 id="ss-rp-title" tabindex="-1">${t}</h4>`;
+  const close = (label: string) => `<div class="acts"><button class="btn ghost" data-action="report-cancel">${label}</button></div>`;
+  const wrap = (inner: string, extra = "") => `<div class="rp${extra}" id="ss-report-panel" role="group" aria-labelledby="ss-rp-title">${inner}</div>`;
+  switch (r.status) {
+    case "closed":
+      return "";
+    case "loading":
+      return wrap(`${title("Check what will be shared")}<div class="loading" role="status"><span class="dot"></span>Hiding names and numbers on this laptop…</div>`);
+    case "off":
+      return wrap(`${title("Sharing reports is turned off.")}<p class="note" role="status">You can turn it on in the ScamShield popup. Nothing has been shared.</p>${close("Close")}`);
+    case "refused":
+      return wrap(`${title("Check what will be shared")}<p class="note" role="status">We couldn’t prepare a safe copy of this message, so it can’t be shared. Nothing has been shared.</p>${close("Close")}`);
+    case "failed":
+      return wrap(`${title("Check what will be shared")}<p class="note" role="status">${REPORT_ERROR.error}</p><div class="acts"><button class="btn" data-action="report-retry">Try again</button><button class="btn ghost" data-action="report-cancel">Close</button></div>`);
+    case "done":
+      return wrap(
+        r.already
+          ? `${title("You’ve already shared this one. Thank you.")}${close("Done")}`
+          : `${title("Thank you. Your report is shared.")}<p class="note">It will appear on Scams this week with the details hidden.</p>${close("Done")}`,
+        " done",
+      ).replace('role="group"', 'role="status" aria-live="polite"');
+  }
+  const p = r.preview;
+  const blocked = p.hasLongNumber || !r.online || !!r.sending;
+  const status = !r.online ? REPORT_ERROR.offline : r.error ? REPORT_ERROR[r.error] : "";
+  const send = r.sending
+    ? `<button class="btn" data-action="report-send" disabled aria-busy="true">Sharing…</button>`
+    : r.error && r.error !== "offline"
+      ? `<button class="btn" data-action="report-send"${blocked ? " disabled" : ""}>Try again</button>`
+      : `<button class="btn" data-action="report-send"${blocked ? " disabled" : ""}>Share this report</button>`;
+  return wrap(`<div class="rp-scroll">
+      ${title("Check what will be shared")}
+      <p class="cap">${CLOUD}This is all that will be shared</p>
+      <div class="box cloud">${maskedChips(p.maskedText)}</div>
+      <p class="legend">Blue boxes hide names, numbers and accounts. Links keep only the website name.</p>
+      ${p.truncated ? `<p class="legend">Long messages are shortened to the first part.</p>` : ""}
+      <dl class="rows">
+        <div><dt>Kind of scam:</dt><dd>${esc(CATEGORY_LABEL[p.category])}</dd></div>
+        <div><dt>Where you got it:</dt><dd>${esc(p.site === "whatsapp" ? SITE_LABEL.whatsapp : SITE_LABEL.gmail)}</dd></div>
+        <div><dt>Language:</dt><dd>${esc(LANGUAGE_LABEL[p.language])}</dd></div>
+      </dl>
+      <form class="hide" data-form="report-hide">
+        <label for="ss-hide">Anything else to hide?</label>
+        <div class="hide-row"><input id="ss-hide" name="word" type="text" maxlength="60" autocomplete="off" spellcheck="false" placeholder="Type a name or word"><button class="btn ghost" type="submit">Hide it</button></div>
+      </form>
+      ${p.hasLongNumber ? `<p class="warn" role="alert">This still has a long number in it. Type it into “Anything else to hide?” first.</p>` : ""}
+      <p class="priv">Your name, number and account are never included. Nobody can see who reported it.</p>
+    </div>
+    <p class="note rp-status" role="status" aria-live="polite">${status}</p>
+    <div class="acts rp-acts">${send}<button class="btn ghost" data-action="report-cancel">Don’t share</button></div>`);
 }
 
 export function cardMarkup(view: CardView): string {
@@ -159,8 +287,17 @@ export function cardMarkup(view: CardView): string {
   const flags = r.redFlags.length
     ? `<h4>What gave it away</h4><ol class="flags">${r.redFlags.map((f) => `<li><span>${esc(f.reason)} <span class="quote">“${esc(f.quote)}”</span></span></li>`).join("")}</ol>`
     : "";
-  const more = view.expanded
-    ? `<div class="more" id="ss-more">${flags}${opinionBlock(view, c)}${reportBlock(view)}<div><button class="btn ghost" data-action="less">Show less</button></div></div>`
+  // Gemini Nano's own advice: only here, under its own heading, never as the card's main line (QA1-P1-12).
+  const advice = r.advice && r.advice.trim() !== text.trim()
+    ? `<div class="advice"><h4>What the check on this laptop said</h4><p class="note">${esc(r.advice)}</p></div>`
+    : "";
+  const report = view.reportable !== false ? (view.report ?? { status: "closed" }) : ({ status: "closed" } as const);
+  const reporting = report.status !== "closed";
+  const more = view.expanded && !reporting
+    ? `<div class="more" id="ss-more">${flags}${advice}${opinionBlock(view, c)}${reportBlock(view)}<div><button class="btn ghost" data-action="less">Show less</button></div></div>`
+    : "";
+  const reportBtn = view.reportable !== false
+    ? `<button class="btn ghost" data-action="report" aria-expanded="${reporting}" aria-controls="ss-report-panel">Report</button>`
     : "";
 
   return `${wrap}<div class="guard${scam ? "" : " amber"}" role="region" aria-label="${c.region(label)}">
@@ -169,11 +306,11 @@ export function cardMarkup(view: CardView): string {
       <h3>${esc(title)}</h3>
       <p>${esc(text)}</p>
       <div class="acts">
-        <button class="btn" data-action="explain" aria-expanded="${view.expanded}" aria-controls="ss-more">${why}</button>
-        <button class="btn ghost" data-action="report">Report</button>
+        <button class="btn" data-action="explain" aria-expanded="${view.expanded && !reporting}" aria-controls="ss-more">${why}</button>
+        ${reportBtn}
         <button class="btn ghost" data-action="not-scam">${notScam}</button>
       </div>
-      ${more}
+      ${more}${reportPanel(report)}
       <div class="meta"><span>ScamShield</span><span class="tags">${sourceTag(r.source)}${secondTag}</span></div>
     </div>
   </div></div>`;
@@ -187,15 +324,35 @@ export class WarningCard {
   private root: ShadowRoot;
   private view: CardView = { kind: "checking" };
 
-  constructor(doc: Document, id: string, private onAction: (a: CardAction) => void, variant: CardVariant = "chat") {
+  constructor(doc: Document, id: string, private onAction: (a: CardAction, data?: string) => void, variant: CardVariant = "chat") {
     this.host = doc.createElement(CARD_TAG);
     this.host.setAttribute("data-ss-for", id);
     this.host.setAttribute("data-variant", variant);
     this.root = this.host.attachShadow({ mode: "closed" });
     this.root.addEventListener("click", (e) => {
       const btn = (e.target as Element).closest<HTMLElement>("[data-action]");
-      if (btn) this.onAction(btn.dataset.action as CardAction);
+      if (btn && !(btn as HTMLButtonElement).disabled) this.onAction(btn.dataset.action as CardAction);
     });
+    // "Anything else to hide?": Enter or "Hide it".
+    this.root.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const input = this.root.querySelector<HTMLInputElement>("#ss-hide");
+      const word = input?.value.trim() ?? "";
+      if (word) this.onAction("report-hide", word);
+    });
+    // Typing in our field must not reach WhatsApp / Gmail key handlers (Gmail shortcuts, WhatsApp's
+    // "type to focus the composer"). Esc inside the report panel = "Don't share".
+    for (const type of ["keydown", "keyup", "keypress", "beforeinput", "input", "paste"]) {
+      this.root.addEventListener(type, (e) => {
+        const ke = e as KeyboardEvent;
+        if (type === "keydown" && ke.key === "Escape" && this.root.getElementById("ss-report-panel")) {
+          e.stopPropagation();
+          this.onAction("report-cancel");
+          return;
+        }
+        if ((e.target as Element | null)?.closest?.("input,textarea")) e.stopPropagation();
+      });
+    }
   }
 
   /** Large-text mode (large-text.md): the shadow CSS scales from the host attribute. */
@@ -208,10 +365,15 @@ export class WarningCard {
     return this.view;
   }
 
-  render(view: CardView, focus?: CardAction | "report-section") {
+  render(view: CardView, focus?: CardFocus) {
     this.view = view;
     this.root.innerHTML = `<style>${CARD_CSS}</style>${cardMarkup(view)}`;
     if (focus === "report-section") this.root.getElementById("ss-report")?.scrollIntoView?.({ block: "nearest" });
+    else if (focus === "report-title") {
+      const t = this.root.getElementById("ss-rp-title");
+      t?.focus();
+      this.root.getElementById("ss-report-panel")?.scrollIntoView?.({ block: "nearest" });
+    } else if (focus === "report-input") this.root.querySelector<HTMLElement>("#ss-hide")?.focus();
     else if (focus) this.root.querySelector<HTMLElement>(`[data-action="${focus}"]`)?.focus();
   }
 

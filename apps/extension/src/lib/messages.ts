@@ -10,7 +10,7 @@
 // which is the only context that runs the pipeline. Names detected on-device stay in offscreen memory keyed by
 // message id; they never appear in any response, in chrome.storage, or in a content script.
 
-import type { CheckResult, FamilyAlertFields, LinkReason, LinkRisk, SecondOpinion, Source } from "@scamshield/core";
+import type { CheckResult, FamilyAlertFields, Language, LinkReason, LinkRisk, ReportCategory, SecondOpinion, Source } from "@scamshield/core";
 
 export type Site = "whatsapp" | "gmail";
 export const SITES: readonly Site[] = ["whatsapp", "gmail"];
@@ -91,10 +91,27 @@ export interface FamilyJoinRequest {
 export interface FamilyLeaveRequest {
   type: "family-leave";
 }
+/** report-flow.md: masked preview of a checked message (built in the offscreen document). */
+export interface ReportPreviewRequest {
+  type: "report:preview";
+  id: string;
+}
+/** "Anything else to hide?": re-mask with one more word. */
+export interface ReportHideRequest {
+  type: "report:hide";
+  id: string;
+  word: string;
+}
+/** "Share this report": write the masked draft to Firestore `reports`. */
+export interface ReportSubmitRequest {
+  type: "report:submit";
+  id: string;
+}
 export type Request =
   | CheckRequest | ExplainRequest | FeedbackRequest | StatusRequest | RestartRequest | CloudUsedEvent
   | LinkModelCheckRequest | LinkCloudCheckRequest | RcGetRequest | RcRefreshRequest | RcSnapshotEvent
-  | FamilyLookupRequest | FamilyJoinRequest | FamilyLeaveRequest;
+  | FamilyLookupRequest | FamilyJoinRequest | FamilyLeaveRequest
+  | ReportPreviewRequest | ReportHideRequest | ReportSubmitRequest;
 
 export const REMOTE_KEYS = [
   "escalation_threshold", "cloud_escalation_enabled", "scam_keywords_extra", "prompt_version", "community_enabled",
@@ -136,11 +153,16 @@ export type ErrorCode =
 
 /** Optional per-check settings the service worker reads from chrome.storage and passes to the offscreen document. */
 export interface CheckSettings {
-  askBeforeCloud?: boolean;
+  /** null / undefined = automatic: ask first while Gemini Nano isn't available. */
+  askBeforeCloud?: boolean | null;
 }
 
 export type Failure = { ok: false; error: string };
-export type CheckResponse = { ok: true; result: CheckResult } | Failure;
+/**
+ * `askFirst`: cloud help needs a tap for this message (ask-before-cloud on, or automatic and Nano unavailable).
+ * `cloudPreview`: then, exactly the masked text a tap would send (placeholders only; no names, no map).
+ */
+export type CheckResponse = { ok: true; result: CheckResult; askFirst?: boolean; cloudPreview?: string } | Failure;
 export type ExplainResponse = { ok: true; opinion: SecondOpinion } | Failure;
 export type FeedbackResponse = { ok: true } | Failure;
 export interface StatusInfo {
@@ -158,6 +180,23 @@ export type LinkCloudResponse = { ok: true; risk: LinkRisk; reason: string; late
 export type RcResponse = { ok: true; snapshot: RemoteSnapshot } | Failure;
 export type FamilyLookupResponse = { ok: true; familyName: string } | Failure;
 export type FamilyJoinResponse = { ok: true; familyId: string; familyName: string } | Failure;
+/** Exactly what will be written (maskedText) plus what the card shows. No names, no map, no raw text. */
+export interface ReportPreview {
+  maskedText: string;
+  truncated: boolean;
+  /** 7+ digits or an email left: "Share this report" stays disabled. */
+  hasLongNumber: boolean;
+  category: ReportCategory;
+  language: Language;
+  site: Site;
+}
+/**
+ * Preview errors: "unknown_message" (offscreen forgot it), "privacy" (core could not make a safe copy),
+ * "sharing_off" (user setting), "community_off" (Remote Config).
+ */
+export type ReportPreviewResponse = ({ ok: true } & ReportPreview) | Failure;
+/** Submit errors: offline | permission-denied | unauthenticated | error | has_long_number | sharing_off | community_off | unknown_message. */
+export type ReportSubmitResponse = { ok: true; already: boolean } | Failure;
 
 export interface ResponseFor {
   check: CheckResponse;
@@ -174,6 +213,9 @@ export interface ResponseFor {
   "family-lookup": FamilyLookupResponse;
   "family-join": FamilyJoinResponse;
   "family-leave": FeedbackResponse;
+  "report:preview": ReportPreviewResponse;
+  "report:hide": ReportPreviewResponse;
+  "report:submit": ReportSubmitResponse;
 }
 
 /** Sent with offscreen:check when this laptop is in a family circle with alerts on. */
@@ -194,11 +236,14 @@ export type OffscreenRequest =
   | { target: "offscreen"; type: "offscreen:family-lookup"; code: string }
   | { target: "offscreen"; type: "offscreen:family-join"; code: string; deviceLabel: string }
   | { target: "offscreen"; type: "offscreen:family-leave"; familyId: string }
-  | { target: "offscreen"; type: "offscreen:family-send"; familyId: string; alert: FamilyAlertFields; caughtAt: number };
+  | { target: "offscreen"; type: "offscreen:family-send"; familyId: string; alert: FamilyAlertFields; caughtAt: number }
+  | { target: "offscreen"; type: "offscreen:report-preview"; id: string; word?: string }
+  /** `reported` = SHA-256 hashes of masked texts already shared from this laptop (chrome.storage.local, SW-owned). */
+  | { target: "offscreen"; type: "offscreen:report-submit"; id: string; reported: string[] };
 
 export interface OffscreenResponseFor {
   /** `alert` (masked, built next to the raw text) is for the SW only; it is stripped before content scripts see it. */
-  "offscreen:check": CheckResponse | { ok: true; result: CheckResult; alert?: FamilyAlertFields };
+  "offscreen:check": CheckResponse | { ok: true; result: CheckResult; askFirst?: boolean; cloudPreview?: string; alert?: FamilyAlertFields };
   "offscreen:explain": ExplainResponse;
   "offscreen:forget": FeedbackResponse;
   "offscreen:status": ({ ok: true } & Omit<StatusInfo, "downloadProgress">) | Failure;
@@ -209,6 +254,9 @@ export interface OffscreenResponseFor {
   "offscreen:family-join": FamilyJoinResponse;
   "offscreen:family-leave": FeedbackResponse;
   "offscreen:family-send": FeedbackResponse;
+  "offscreen:report-preview": ReportPreviewResponse;
+  /** `hash` (of the masked text) lets the SW remember it for the duplicate guard. */
+  "offscreen:report-submit": { ok: true; already: boolean; hash: string } | Failure;
 }
 
 // ---------- guards ----------
@@ -253,6 +301,13 @@ export function parseRequest(m: unknown): Request | null {
         : null;
     case "family-leave":
       return { type: "family-leave" };
+    case "report:preview":
+    case "report:submit":
+      return isStr(m.id) && m.id.length <= 200 ? { type: m.type, id: m.id } : null;
+    case "report:hide":
+      return isStr(m.id) && m.id.length <= 200 && isStr(m.word) && m.word.trim().length > 0 && m.word.length <= 60
+        ? { type: "report:hide", id: m.id, word: m.word.trim() }
+        : null;
     default:
       return null;
   }

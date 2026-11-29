@@ -61,10 +61,24 @@ export function textElement(msg: Element): HTMLElement | null {
       return outer;
     }
   }
+  // Next: the [data-pre-plain-text] container itself (attribute-based, no class names), outside quotes.
+  const own = Array.from(containers).find((c) => !inQuote(c, msg) && (c.textContent ?? "").trim());
+  if (own) {
+    devLog("text", TEXT_CONTAINER_SELECTOR);
+    return own;
+  }
+  // Last resort only: WhatsApp's long-lived `selectable-text` class (QA1-P2-26). Warn once so a layout change shows up.
   const fb = Array.from(msg.querySelectorAll<HTMLElement>(TEXT_FALLBACK_SELECTOR)).find((d) => !inQuote(d, msg));
-  if (fb) devLog("text", TEXT_FALLBACK_SELECTOR);
+  if (fb) {
+    devLog("text", TEXT_FALLBACK_SELECTOR);
+    if (!warnedFallback) {
+      warnedFallback = true;
+      console.warn("[ScamShield] WhatsApp text found only through the .selectable-text fallback; the page layout may have changed.");
+    }
+  }
   return fb ?? null;
 }
+let warnedFallback = false;
 
 /** The message's own text (trimmed), or "" for media-only messages. */
 export function messageText(msg: Element): string {

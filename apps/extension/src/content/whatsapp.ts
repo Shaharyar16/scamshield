@@ -27,7 +27,12 @@ const controller = new WhatsAppController({
   check: (id, text) => send({ type: "check", id: `${SITE}:${id}`, text, site: SITE }),
   explain: (id, userAsked) => send({ type: "explain", id: `${SITE}:${id}`, ...(userAsked ? { userAsked: true } : {}) }),
   feedback: (id, notScam) => send({ type: "feedback", id: `${SITE}:${id}`, notScam }),
-  askBeforeCloud: () => state().settings.askBeforeCloud,
+  askBeforeCloud: () => state().settings.askBeforeCloud === true,
+  // report-flow.md: masked preview / hide a word / share, all built in the offscreen document.
+  reportable: () => state().communityEnabled,
+  reportPreview: (id) => send({ type: "report:preview", id: `${SITE}:${id}` }),
+  reportHide: (id, word) => send({ type: "report:hide", id: `${SITE}:${id}`, word }),
+  reportSubmit: (id) => send({ type: "report:submit", id: `${SITE}:${id}` }),
 });
 
 const links = new LinkWatcher({
@@ -35,6 +40,6 @@ const links = new LinkWatcher({
   inScope: (a) => !!findPanel(document)?.contains(a),
   modelCheck: (domain, reasons) => send({ type: "link-model-check", domain, reasons }),
   cloudCheck: (domain, reasons) => send({ type: "link-cloud-check", domain, reasons }),
-  cloudAllowed: () => !state().settings.askBeforeCloud && state().cloudEnabled && navigator.onLine,
+  cloudAllowed: () => state().settings.askBeforeCloud !== true && state().cloudEnabled && navigator.onLine,
   openUrl: (href) => void window.open(href, "_blank", "noopener"),
 });

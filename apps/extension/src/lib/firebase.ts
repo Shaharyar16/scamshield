@@ -14,22 +14,25 @@ import { getAuth, signInAnonymously } from "firebase/auth/web-extension";
 import { getAI, getGenerativeModel, GoogleAIBackend, InferenceMode, InferenceSource, type GenerativeModel } from "firebase/ai";
 import { verdictSchema, secondOpinionSchema, type ModelAdapters } from "@scamshield/core";
 import { onDeviceCreate, onDeviceStatus } from "./model.ts";
+import { CLOUD_BUILD } from "./build.ts";
 import { CloudBusy, DEFAULT_CLOUD_MODELS, isQuotaError, ModelCache, withQuotaFallback, type CloudModels } from "./cloudModels.ts";
 
-const env = import.meta.env;
-
+// Each variable is read by name so a build inlines only these (never the whole import.meta.env object).
 export const app = initializeApp({
-  apiKey: env.VITE_FIREBASE_API_KEY,
-  authDomain: env.VITE_FIREBASE_AUTH_DOMAIN,
-  projectId: env.VITE_FIREBASE_PROJECT_ID,
-  storageBucket: env.VITE_FIREBASE_STORAGE_BUCKET,
-  messagingSenderId: env.VITE_FIREBASE_MESSAGING_SENDER_ID,
-  appId: env.VITE_FIREBASE_APP_ID,
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
+  appId: import.meta.env.VITE_FIREBASE_APP_ID,
 });
 
 // Must be set before initializeAppCheck; the SDK then exchanges this registered debug token for App Check tokens.
-(self as unknown as { FIREBASE_APPCHECK_DEBUG_TOKEN: boolean | string }).FIREBASE_APPCHECK_DEBUG_TOKEN =
-  (env.VITE_APPCHECK_DEBUG_TOKEN as string | undefined) || true;
+// Release builds get their own token (VITE_APPCHECK_DEBUG_TOKEN_RELEASE, swapped in by vite.config.ts); a release
+// built without one has no cloud features (CLOUD_BUILD false), so no debug token is set at all.
+if (CLOUD_BUILD)
+  (self as unknown as { FIREBASE_APPCHECK_DEBUG_TOKEN: boolean | string }).FIREBASE_APPCHECK_DEBUG_TOKEN =
+    (import.meta.env.VITE_APPCHECK_DEBUG_TOKEN as string | undefined) || true;
 
 export const appCheck = initializeAppCheck(app, {
   provider: new CustomProvider({ getToken: () => Promise.reject(new Error("App Check in the extension uses the debug token flow")) }),

@@ -144,7 +144,10 @@ describe("card markup", () => {
     expect(cardMarkup(verdict(result("scam"), { expanded: true, opinion: { status: "error", code: "offline" } }))).toContain("You’re offline.");
     expect(cardMarkup(verdict(result("scam"), { expanded: true, opinion: { status: "error", code: "privacy" } }))).toContain("couldn’t hide every name and number");
     expect(cardMarkup(verdict(result("scam"), { expanded: true, opinion: { status: "error", code: "unknown" } }))).toContain("Try again");
-    expect(cardMarkup(verdict(result("scam"), { expanded: true, askBeforeCloud: true }))).toContain("Ask Gemini for more detail");
+    expect(cardMarkup(verdict(result("scam"), { expanded: true, askBeforeCloud: true }))).toContain("Check with Gemini in the cloud (masked)");
+    const withPreview = cardMarkup(verdict(result("scam"), { expanded: true, askBeforeCloud: true, cloudPreview: "Send Rs 500 to [PHONE_1] now, [PERSON_1]" }));
+    expect(withPreview).toContain("This is exactly what Gemini will see:");
+    expect(withPreview).toContain('aria-label="Phone 1, hidden phone number"');
     expect(cardMarkup(verdict(result("scam"), { expanded: true, cloudEnabled: false }))).not.toContain("Gemini");
   });
 

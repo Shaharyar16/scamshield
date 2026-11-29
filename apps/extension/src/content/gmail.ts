@@ -24,7 +24,12 @@ const controller = new GmailController({
   check: (id, text) => send({ type: "check", id, text, site: "gmail" }),
   explain: (id, userAsked) => send({ type: "explain", id, ...(userAsked ? { userAsked: true } : {}) }),
   feedback: (id, notScam) => send({ type: "feedback", id, notScam }),
-  askBeforeCloud: () => state().settings.askBeforeCloud,
+  askBeforeCloud: () => state().settings.askBeforeCloud === true,
+  // report-flow.md: masked preview / hide a word / share, all built in the offscreen document.
+  reportable: () => state().communityEnabled,
+  reportPreview: (id) => send({ type: "report:preview", id }),
+  reportHide: (id, word) => send({ type: "report:hide", id, word }),
+  reportSubmit: (id) => send({ type: "report:submit", id }),
 });
 
 const links = new LinkWatcher({
@@ -33,6 +38,6 @@ const links = new LinkWatcher({
   inScope: (a) => !!a.closest(`${SEL.main} ${SEL.message}`),
   modelCheck: (domain, reasons) => send({ type: "link-model-check", domain, reasons }),
   cloudCheck: (domain, reasons) => send({ type: "link-cloud-check", domain, reasons }),
-  cloudAllowed: () => !state().settings.askBeforeCloud && state().cloudEnabled && navigator.onLine,
+  cloudAllowed: () => state().settings.askBeforeCloud !== true && state().cloudEnabled && navigator.onLine,
   openUrl: (href) => void window.open(href, "_blank", "noopener"),
 });

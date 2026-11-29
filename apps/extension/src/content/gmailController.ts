@@ -3,17 +3,20 @@
 
 import type { CheckResult } from "@scamshield/core";
 import { errorCode, type CheckResponse, type ExplainResponse, type FeedbackResponse } from "../lib/messages.ts";
-import { WarningCard, type CardAction, type CardView, type OpinionState } from "./card.ts";
+import { WarningCard, type CardAction, type CardFocus, type CardView, type OpinionState } from "./card.ts";
+import { isReportAction, runReportAction, type ReportDeps } from "./reportFlow.ts";
 import { accountEmail, findBody, linksInBody, openedEmails, SEL } from "./gmailSelectors.ts";
 import { clearUnderline, underline } from "./highlights.ts";
 import { disableLinks, restoreLinks } from "./links.ts";
 
-export interface GmailDeps {
+export interface GmailDeps extends Partial<ReportDeps> {
   doc: Document;
   check(id: string, text: string): Promise<CheckResponse>;
   explain(id: string, userAsked: boolean): Promise<ExplainResponse>;
   feedback(id: string, notScam: boolean): Promise<FeedbackResponse>;
   askBeforeCloud(): boolean;
+  /** Remote Config community_enabled (report buttons); default true. */
+  reportable?(): boolean;
   checkingDelayMs?: number;
   debounceMs?: number;
 }
@@ -26,6 +29,10 @@ interface Entry {
   view?: CardView;
   linksOff: boolean;
   lastAsked: boolean;
+  /** Cloud help needs a tap for this message (from the check). */
+  askFirst?: boolean;
+  /** Exactly what that tap would send (masked). */
+  cloudPreview?: string;
 }
 
 export class GmailController {
@@ -133,6 +140,8 @@ export class GmailController {
       return;
     }
     e.result = res.result;
+    e.askFirst = res.askFirst;
+    e.cloudPreview = res.cloudPreview;
     const body = this.body(e);
     e.linksOff = !!body && res.result.verdict === "scam" && disableLinks(body, linksInBody(body), { moveHref: true }) > 0;
     if (body) this.underline(e, body);
@@ -144,14 +153,18 @@ export class GmailController {
   }
 
   private verdictView(e: Entry, v: { expanded: boolean; opinion: OpinionState }): CardView {
-    return { kind: "verdict", variant: "email", result: e.result as CheckResult, linksOff: e.linksOff, askBeforeCloud: this.deps.askBeforeCloud(), cloudEnabled: true, ...v };
+    return { kind: "verdict", variant: "email", result: e.result as CheckResult, linksOff: e.linksOff, askBeforeCloud: !!e.askFirst || this.deps.askBeforeCloud(), cloudPreview: e.cloudPreview, cloudEnabled: true, reportable: this.reportable(), ...v };
   }
 
-  private show(e: Entry, view: CardView, focus?: CardAction | "report-section") {
+  private reportable(): boolean {
+    return !!(this.deps.reportPreview && this.deps.reportSubmit && this.deps.reportHide) && (this.deps.reportable?.() ?? true);
+  }
+
+  private show(e: Entry, view: CardView, focus?: CardFocus) {
     const body = this.body(e);
     if (!body) return;
     if (!e.card) {
-      e.card = new WarningCard(this.deps.doc, `gmail:${e.messageId}`, (a) => void this.act(e, a), "email");
+      e.card = new WarningCard(this.deps.doc, `gmail:${e.messageId}`, (a, data) => void this.act(e, a, data), "email");
       e.card.setLarge(this.large);
     }
     if (body.previousElementSibling !== e.card.host) body.before(e.card.host);
@@ -159,10 +172,16 @@ export class GmailController {
     e.card.render(e.view, focus);
   }
 
-  private async act(e: Entry, action: CardAction) {
+  private async act(e: Entry, action: CardAction, data?: string) {
     const v = e.view;
     const body = this.body(e);
     if (!v || !e.result || !body) return;
+    if (isReportAction(action)) {
+      if (v.kind !== "verdict" || !this.reportable()) return;
+      const deps = this.deps as GmailDeps & ReportDeps;
+      await runReportAction(action, data, { id: `gmail:${e.messageId}`, view: () => (e.view?.kind === "verdict" ? e.view : null), show: (view, f) => this.show(e, view, f) }, deps);
+      return;
+    }
     if (action === "not-scam") {
       restoreLinks(body);
       clearUnderline(body);
@@ -178,12 +197,13 @@ export class GmailController {
       return;
     }
     if (v.kind !== "verdict") return;
-    if (action === "less" || (action === "explain" && v.expanded)) {
+    const reportOpen = !!v.report && v.report.status !== "closed";
+    if (action === "less" || (action === "explain" && v.expanded && !reportOpen)) {
       this.show(e, { ...v, expanded: false }, "explain");
       return;
     }
-    if (action === "explain" || action === "report") {
-      this.show(e, { ...v, expanded: true }, action === "report" ? "report-section" : undefined);
+    if (action === "explain") {
+      this.show(e, { ...v, expanded: true, report: { status: "closed" } });
       if (v.opinion.status === "idle" && !v.askBeforeCloud) await this.fetchOpinion(e, false);
       return;
     }

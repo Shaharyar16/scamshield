@@ -3,17 +3,20 @@
 
 import type { CheckResult } from "@scamshield/core";
 import { errorCode, type CheckResponse, type ExplainResponse, type FeedbackResponse } from "../lib/messages.ts";
-import { WarningCard, type CardAction, type CardView, type OpinionState } from "./card.ts";
+import { WarningCard, type CardAction, type CardFocus, type CardView, type OpinionState } from "./card.ts";
+import { isReportAction, runReportAction, type ReportDeps } from "./reportFlow.ts";
 import { clearUnderline, underline } from "./highlights.ts";
 import { disableLinks, restoreLinks } from "./links.ts";
 import { dataIdOf, findPanel, isIncoming, linksIn, messageElements, messageId, messageText, textElement } from "./whatsappSelectors.ts";
 
-export interface ControllerDeps {
+export interface ControllerDeps extends Partial<ReportDeps> {
   doc: Document;
   check(id: string, text: string): Promise<CheckResponse>;
   explain(id: string, userAsked: boolean): Promise<ExplainResponse>;
   feedback(id: string, notScam: boolean): Promise<FeedbackResponse>;
   askBeforeCloud(): boolean;
+  /** Remote Config community_enabled (report buttons); default true. */
+  reportable?(): boolean;
   /** Show "checking" only if a check takes longer than this. */
   checkingDelayMs?: number;
   /** When a chat opens, check only this many of its latest incoming messages. */
@@ -35,6 +38,10 @@ interface Entry {
   view?: CardView;
   linksOff: boolean;
   lastAsked: boolean;
+  /** Cloud help needs a tap for this message (from the check). */
+  askFirst?: boolean;
+  /** Exactly what that tap would send (masked). */
+  cloudPreview?: string;
 }
 
 export class WhatsAppController {
@@ -199,6 +206,8 @@ export class WhatsAppController {
       return;
     }
     e.result = res.result;
+    e.askFirst = res.askFirst;
+    e.cloudPreview = res.cloudPreview;
     e.linksOff = res.result.verdict === "scam" && disableLinks(el, linksIn(el)) > 0;
     this.underline(e);
     this.show(e, this.verdictView(e, { expanded: false, opinion: { status: "idle" } }));
@@ -211,13 +220,17 @@ export class WhatsAppController {
   }
 
   private verdictView(e: Entry, v: { expanded: boolean; opinion: OpinionState }): CardView {
-    return { kind: "verdict", result: e.result as CheckResult, linksOff: e.linksOff, askBeforeCloud: this.deps.askBeforeCloud(), cloudEnabled: true, ...v };
+    return { kind: "verdict", result: e.result as CheckResult, linksOff: e.linksOff, askBeforeCloud: !!e.askFirst || this.deps.askBeforeCloud(), cloudPreview: e.cloudPreview, cloudEnabled: true, reportable: this.reportable(), ...v };
   }
 
-  private show(e: Entry, view: CardView, focus?: CardAction | "report-section") {
+  private reportable(): boolean {
+    return !!(this.deps.reportPreview && this.deps.reportSubmit && this.deps.reportHide) && (this.deps.reportable?.() ?? true);
+  }
+
+  private show(e: Entry, view: CardView, focus?: CardFocus) {
     const el = this.current(e);
     if (!e.card) {
-      e.card = new WarningCard(this.deps.doc, e.id, (a) => void this.act(e, a));
+      e.card = new WarningCard(this.deps.doc, e.id, (a, data) => void this.act(e, a, data));
       e.card.setLarge(this.large);
     }
     if (el.nextElementSibling !== e.card.host) el.after(e.card.host);
@@ -225,9 +238,15 @@ export class WhatsAppController {
     e.card.render(view, focus);
   }
 
-  private async act(e: Entry, action: CardAction) {
+  private async act(e: Entry, action: CardAction, data?: string) {
     const v = e.view;
     if (!v || !e.result) return;
+    if (isReportAction(action)) {
+      if (v.kind !== "verdict" || !this.reportable()) return;
+      const deps = this.deps as ControllerDeps & ReportDeps;
+      await runReportAction(action, data, { id: e.id, view: () => (e.view?.kind === "verdict" ? e.view : null), show: (view, f) => this.show(e, view, f) }, deps);
+      return;
+    }
     if (action === "not-scam") {
       const el = this.current(e);
       restoreLinks(el);
@@ -246,13 +265,13 @@ export class WhatsAppController {
       return;
     }
     if (v.kind !== "verdict") return;
-    if (action === "less" || (action === "explain" && v.expanded)) {
+    const reportOpen = !!v.report && v.report.status !== "closed";
+    if (action === "less" || (action === "explain" && v.expanded && !reportOpen)) {
       this.show(e, { ...v, expanded: false }, "explain");
       return;
     }
-    if (action === "explain" || action === "report") {
-      const focus = action === "report" ? "report-section" : undefined;
-      this.show(e, { ...v, expanded: true }, focus);
+    if (action === "explain") {
+      this.show(e, { ...v, expanded: true, report: { status: "closed" } });
       if (v.opinion.status === "idle" && !v.askBeforeCloud) await this.fetchOpinion(e, false);
       return;
     }
