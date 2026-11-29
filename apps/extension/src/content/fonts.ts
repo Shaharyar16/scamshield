@@ -16,6 +16,9 @@ const FACES: [family: string, weight: number, url: string][] = [
   ["ScamShield Fira Sans", 600, fira600],
 ];
 
+export const FLAG_UNDERLINE_FORCED_CSS =
+  "@media (forced-colors:active){::highlight(ss-flag){text-decoration:underline wavy 2px CanvasText;text-underline-offset:3px}}";
+
 /** Page-level styles: fonts + the red-flag underline (CSS Custom Highlight API). */
 export function injectPageStyles(doc: Document): void {
   if (doc.getElementById("scamshield-page-styles")) return;
@@ -25,6 +28,8 @@ export function injectPageStyles(doc: Document): void {
   style.textContent =
     FACES.map(([f, w, u]) => `@font-face{font-family:'${f}';font-style:normal;font-weight:${w};font-display:swap;src:url(${src(u)}) format('woff2')}`).join("\n") +
     `\n::highlight(ss-flag){text-decoration:underline 3px #F0C3C9;text-underline-offset:3px}` +
+    // Windows high contrast (QA6-P1-02): a pale pink line would be lost, so use a real underline in the text colour.
+    `\n${FLAG_UNDERLINE_FORCED_CSS}` +
     `\nscamshield-card{display:block}`;
   (doc.head ?? doc.documentElement).appendChild(style);
 }

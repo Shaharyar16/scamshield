@@ -3,6 +3,18 @@
 // 1px lines, accent borders and shadows stay fixed (large-text.md). Fonts are declared on the page (see fonts.ts) under private family
 // names, because Chrome ignores @font-face rules inside shadow roots.
 
+/**
+ * Windows high contrast (QA6-P1-02): multiply blending and the grain mask turn the stamp black, so the stamp goes
+ * flat and uses system colours; the red edge, the numbered flags and the quotes stay visible as real lines.
+ */
+export const FORCED_COLORS_CSS = `@media (forced-colors:active){
+.stamp,.stamp.amber,.stamp.mini{mix-blend-mode:normal;-webkit-mask-image:none;mask-image:none;forced-color-adjust:none;color:CanvasText;background:Canvas;border-color:CanvasText;outline-color:CanvasText}
+.guard,.guard.amber{border-color:CanvasText}
+.more ol li::before{forced-color-adjust:none;background:CanvasText;color:Canvas}
+.quote{text-decoration:underline 2px;text-underline-offset:3px}
+.mask{border:1px solid CanvasText}
+}`;
+
 export const CARD_CSS = `
 :host{all:initial;display:block;color-scheme:light;font-size:16px;--u:1px;margin:calc(2*var(--u)) 0 calc(8*var(--u));
   --paper:#EEF1EC;--surface:#FFFFFF;--sunk:#E4E8E2;--ink:#1B2A35;--ink-2:#4A5A66;--ink-3:#5D6973;--line:#D3D9D3;--line-2:#C2CAC3;
@@ -124,5 +136,6 @@ details .sent{margin-top:calc(6*var(--u));padding:calc(10*var(--u)) calc(12*var(
 .wrap{container-type:inline-size}
 @media (max-width:420px){.guard{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+${FORCED_COLORS_CSS}
 :host([data-text="large"]){font-size:20px;--u:1.25px}
 `;
