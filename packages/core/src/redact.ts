@@ -135,6 +135,15 @@ export function redact(text: string, names: string[] = [], hidden: readonly stri
     out = out.replace(re, (m) => place("PERSON", m));
   }
 
+  // A hidden word or name inside a link's domain ("leopards-pk.live") is masked there too, so the masked copy never
+  // shows it (otherwise the containsPii guard would refuse the whole cloud check).
+  for (let i = 0; i < links.length; i++) {
+    let l = links[i]!;
+    for (const h of cleanHidden) l = l.replace(new RegExp(`(?<![\\p{L}\\p{N}\\[])${escapeRe(h)}(?![\\p{L}\\p{N}\\]])`, "giu"), (m) => place("HIDDEN", m));
+    for (const n of cleanNames) l = l.replace(new RegExp(`(?<![\\p{L}\\[])${escapeRe(n)}(?![\\p{L}\\]])`, "giu"), (m) => place("PERSON", m));
+    links[i] = l;
+  }
+
   out = out.replace(/\u0000LINK(\d+)\u0000/g, (_m, i: string) => `[link: ${links[Number(i)]}]`);
   return { masked: out, map, counts };
 }

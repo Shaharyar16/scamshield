@@ -136,6 +136,19 @@ fun redact(text: String, names: List<String> = emptyList(), hidden: List<String>
         out = out.jsReplaceAll(re) { place(PiiKind.PERSON, it.value) }
     }
 
+    // A hidden word or name inside a link's domain ("leopards-pk.live") is masked there too, so the masked copy never
+    // shows it (otherwise the containsPii guard would refuse the whole cloud check). Mirrors redact.ts.
+    for (i in links.indices) {
+        var l = links[i]
+        for (h in cleanHidden) {
+            l = l.jsReplaceAll(jsRegex("""(?<![\p{L}\p{N}\[])${escapeRe(h)}(?![\p{L}\p{N}\]])""", "giu")) { place(PiiKind.HIDDEN, it.value) }
+        }
+        for (n in cleanNames) {
+            l = l.jsReplaceAll(jsRegex("""(?<![\p{L}\[])${escapeRe(n)}(?![\p{L}\]])""", "giu")) { place(PiiKind.PERSON, it.value) }
+        }
+        links[i] = l
+    }
+
     out = out.jsReplaceAll(LINK_SENTINEL) { "[link: ${links[it.groupValues[1].toInt()]}]" }
     return Redaction(out, map, counts)
 }

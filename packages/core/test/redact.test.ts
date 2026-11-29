@@ -102,3 +102,16 @@ test("redact: names are whole-word, case-insensitive, and never touch placeholde
   assert(containsPii("ali was here", r.map), "containsPii checks short names as words");
   assert(!containsPii("Alina was here", r.map), "but not inside other words");
 });
+
+test("redact: a hidden word inside a link domain is masked there too (containsPii passes)", () => {
+  const r = redact("Leopards Courier: parcel ruka hua hai. Rs 350 jama karwayein: leopards-pk.live/track", [], ["Leopards"]);
+  assert(!r.masked.toLowerCase().includes("leopards"), r.masked);
+  assert(r.masked.includes("[link: [HIDDEN_1]-pk.live/…]"), r.masked);
+  assert(!containsPii(r.masked, r.map), "containsPii should pass");
+});
+
+test("redact: a name inside a link domain is masked there too", () => {
+  const r = redact("Bilal sent this: bilal-gifts.shop/claim", ["Bilal"]);
+  assert(!r.masked.toLowerCase().includes("bilal"), r.masked);
+  assert(!containsPii(r.masked, r.map), "containsPii should pass");
+});
