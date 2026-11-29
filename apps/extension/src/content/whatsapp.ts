@@ -27,6 +27,7 @@ const state = watchSiteState(SITE, (s) => {
 const controller = new WhatsAppController({
   doc: document,
   check: (id, text) => send({ type: "check", id: `${SITE}:${id}`, text, site: SITE, ...(PRACTICE ? { practice: true } : {}) }),
+  checkLate: (id) => send({ type: "check-late", id: `${SITE}:${id}` }),
   explain: (id, userAsked) => send({ type: "explain", id: `${SITE}:${id}`, ...(userAsked ? { userAsked: true } : {}) }),
   feedback: (id, notScam) => send({ type: "feedback", id: `${SITE}:${id}`, notScam }),
   askBeforeCloud: () => state().settings.askBeforeCloud === true,

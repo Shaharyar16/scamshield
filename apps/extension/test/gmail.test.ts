@@ -148,12 +148,12 @@ describe("Gmail controller", () => {
     expect(body.querySelector("a")!.getAttribute("href")).toBe("http://wallet-verify-pk.top/update");
   });
 
-  it("suspicious keeps links clickable", async () => {
+  it("suspicious after a quick scam look keeps a high-risk link off (QA3-P1-01)", async () => {
     const { c } = make(() => "suspicious");
     c.start();
     await settle();
     const body = findBody(document.querySelector('[data-message-id="#msg-f:1789000000000301"]')!)!;
-    expect(isDisabled(body.querySelector("a")!)).toBe(false);
+    expect(isDisabled(body.querySelector("a")!)).toBe(true); // wallet-verify-pk.top: the link rules say high risk
     c.stop();
   });
 });

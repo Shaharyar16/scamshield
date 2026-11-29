@@ -30,9 +30,10 @@ describe("popupState", () => {
 
 describe("split bar", () => {
   it("matches the design ratio and hides when empty", () => {
-    expect(splitWidths({ rules: 150, onDevice: 61, cloud: 3 })).toEqual([98.6, 1.4]);
+    expect(splitWidths({ rules: 150, onDevice: 61, cloud: 3 })).toEqual([28.5, 70.1, 1.4]);
     expect(splitWidths({ rules: 0, onDevice: 0, cloud: 0 })).toBeNull();
-    expect(splitWidths({ rules: 0, onDevice: 0, cloud: 2 })).toEqual([0, 100]);
+    expect(splitWidths({ rules: 0, onDevice: 0, cloud: 2 })).toEqual([0, 0, 100]);
+    expect(splitWidths({ rules: 2, onDevice: 0, cloud: 0 })).toEqual([0, 100, 0]);
   });
 
   it("each message counts once: a second opinion moves it from laptop to cloud", () => {
@@ -41,7 +42,7 @@ describe("split bar", () => {
     s = addResult(s, { verdict: "safe", source: "rules" });
     s = shiftToCloud(s, "on-device");
     expect(s.rules + s.onDevice + s.cloud).toBe(s.checkedToday);
-    expect(splitWidths(s)).toEqual([50, 50]);
+    expect(splitWidths(s)).toEqual([0, 50, 50]);
   });
 });
 

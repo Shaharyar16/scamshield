@@ -9,7 +9,7 @@ import {
   type Request,
   type ResponseFor,
 } from "../lib/messages.ts";
-import { addError, addNotScam, addResult, removeNotScam, SETTINGS_KEY, settingsFrom, shiftToCloud, type KV, type SiteToggles, type StatsStore } from "../lib/stats.ts";
+import { addBusy, addError, addNotScam, lateUpgrade, addResult, removeNotScam, SETTINGS_KEY, settingsFrom, shiftToCloud, type KV, type SiteToggles, type StatsStore } from "../lib/stats.ts";
 import { ALERT_LOG_KEY, ALERT_QUEUE_KEY, FAMILY_KEY, familyFrom, mayAlert, pruneLog, pruneQueue, type AlertLogEntry, type FamilyState, type QueuedAlert } from "../lib/family.ts";
 
 export interface HandlerDeps {
@@ -29,7 +29,7 @@ export interface HandlerDeps {
 /** Where a request came from. Web pages (content scripts) may only check, explain, give feedback and check links. */
 export type SenderKind = "content" | "extension-page" | "offscreen";
 const CONTENT_ALLOWED: ReadonlySet<Request["type"]> = new Set([
-  "check", "explain", "feedback", "link-model-check", "link-cloud-check", "report:preview", "report:hide", "report:submit",
+  "check", "check-late", "explain", "feedback", "link-model-check", "link-cloud-check", "report:preview", "report:hide", "report:submit",
 ]);
 const OFFSCREEN_ONLY: ReadonlySet<Request["type"]> = new Set(["cloud-used", "rc:snapshot"]);
 
@@ -95,8 +95,8 @@ async function route(req: Request, deps: HandlerDeps): Promise<ResponseFor[Reque
       } catch (e) {
         res = { ok: false, error: errorMessage(e) };
       }
-      // A Nano timeout still counts the (rules) result, and also as an error so the popup can say so.
-      await deps.stats.update((s) => (res.ok ? (res.timedOut ? addError(addResult(s, res.result)) : addResult(s, res.result)) : addError(s)));
+      // A Nano timeout still counts the (rules) result, and as "busy" so the popup can say so (QA3-P2-10).
+      await deps.stats.update((s) => (res.ok ? (res.timedOut ? addBusy(addResult(s, res.result)) : addResult(s, res.result)) : addError(s)));
       if (!res.ok) return res;
       // The masked alert never goes back to the content script.
       if ("alert" in res && res.alert && family?.alertsEnabled && !req.practice) {
@@ -106,7 +106,15 @@ async function route(req: Request, deps: HandlerDeps): Promise<ResponseFor[Reque
         ok: true, result: res.result,
         ...("askFirst" in res && res.askFirst ? { askFirst: true, ...(res.cloudPreview ? { cloudPreview: res.cloudPreview } : {}) } : {}),
         ...(res.timedOut ? { timedOut: true } : {}),
+        ...("late" in res && res.late ? { late: true } : {}),
       };
+    }
+    case "check-late": {
+      // Gemini Nano answered after the timeout: hand the on-device verdict to the card and fix the counts.
+      const res = await deps.toOffscreen({ target: "offscreen", type: "offscreen:check-late", id: req.id }).catch((e: unknown) => ({ ok: false as const, error: errorMessage(e) }));
+      if (!res.ok) return res;
+      await deps.stats.update((s) => lateUpgrade(s, res.replaced, res.result));
+      return { ok: true, result: res.result, ...(res.askFirst ? { askFirst: true, ...(res.cloudPreview ? { cloudPreview: res.cloudPreview } : {}) } : {}) };
     }
     case "explain":
       return deps.toOffscreen({

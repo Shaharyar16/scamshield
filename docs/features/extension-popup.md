@@ -98,3 +98,8 @@ Notes: Gmail toggle enabled now that the Gmail script ships (2026-11-29); "Open 
 - The "not on a supported site" line uses `tab.url`, which is only visible for our host permissions (no `tabs` permission needed).
 - Screenshots: `docs/screenshots/ext-popup-{normal,offline,downloading,downloadable,empty,error,unavailable,paused}.png` (normal uses the seeded stats from acceptance 1).
 - **Needs human:** the real Gemini Nano download from a fresh profile (the dev profile already has the model): confirm the **Download Gemini Nano** click starts it from the popup and that progress events arrive while the popup is open.
+- **QA round 3 (P2-10), honest counts:**
+  - "Checked on this laptop" now counts only Gemini Nano verdicts. Quick checks (rules only) are shown on their own.
+  - The bar has three parts: green for Gemini Nano, grey for quick checks, blue for the cloud.
+  - The line "Gemini Nano was busy for N messages, so they got a quick check only." appears after timeouts or errors (`stats.busy` + `stats.errors`).
+  - A late Nano answer moves its message from quick check to on-device (`lateUpgrade`).

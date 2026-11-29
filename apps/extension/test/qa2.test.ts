@@ -72,7 +72,7 @@ describe("QA2-P1-01: instant stage 0 in the page", () => {
     expect(shadow.querySelector('[data-action="report"]')).toBeNull();
     release();
     await settle();
-    expect(a.hasAttribute("data-ss-disabled")).toBe(false); // the full check said safe
+    expect(a.hasAttribute("data-ss-disabled")).toBe(true); // safe, but the link rules rate it high risk (QA3-P1-01)
     expect(msg.nextElementSibling?.tagName.toLowerCase()).not.toBe("scamshield-card");
     c.stop();
   });

@@ -449,7 +449,7 @@ None found in this part. The privacy invariant held everywhere I could observe:
 
 ### P0: blocks the demo
 
-- [ ] **QA3-P0-01: On this laptop, the extension never shows "Checked on this laptop" for a scam. Every scam card ends with "Gemini Nano is busy on this laptop, so this is a quick check only."** (extension, core)
+- [x] **QA3-P0-01: On this laptop, the extension never shows "Checked on this laptop" for a scam. Every scam card ends with "Gemini Nano is busy on this laptop, so this is a quick check only."** (extension, core)
   - **Repro:**
     1. Load the release zip.
     2. Open https://scamshield-drgth.web.app/try/chat.html in a normal tab.
@@ -474,10 +474,16 @@ None found in this part. The privacy invariant held everywhere I could observe:
     5. Consider a lighter extension prompt or schema (at most 3 red flags, shorter advice) to cut output tokens.
     6. Re-record the extension shots once a real on-device card appears.
   - **Files:** `apps/extension/src/offscreen/handler.ts` (`ON_DEVICE_TIMEOUT_MS`, backstop race), `packages/core/src/router.ts` (`onDeviceTimeoutMs`).
+  - **Fixed (extension):**
+    - The offscreen handler runs one Nano call at a time, and a check's 90 s budget starts when it gets the model.
+    - Link reads don't run while a check is running or waiting. The welcome and popup only create a session on the download click.
+    - A late answer is kept for up to 2 more minutes and upgrades the card through `check-late`.
+    - Verified in a normal tab on the hosted practice pages: prize 52–61 s, wallet 28–43 s and parcel 40 s, all "Checked on this laptop" (`ext-chat-ondevice-1280.png`, `ext-email-parcel-ondevice-1280.png`).
+    - Item 5 (a lighter prompt) is not done; it is in core.
 
 ### P1: visible to judges
 
-- [ ] **QA3-P1-01: The on-device verdict downgrades a clear scam to "Check first" and turns the scam link back on** (core, extension)
+- [x] **QA3-P1-01: The on-device verdict downgrades a clear scam to "Check first" and turns the scam link back on** (core, extension)
   - **Repro:**
     1. With the extension loaded, open https://scamshield-drgth.web.app/try/email.html.
     2. Click "Parcel held at customs".
@@ -493,6 +499,9 @@ None found in this part. The privacy invariant held everywhere I could observe:
     2. In the extension, never re-enable a link that the link rules rate `high`, whatever the verdict.
     3. Show the stage-0 underlines on Check-first cards as well.
   - **Files:** `packages/core/src/router.ts` (`calibrateVerdict`, `HARD_EVIDENCE`), `apps/extension/src/content/` (the controller's link re-enable path).
+  - **Fixed (extension part):**
+    - A link that `analyzeLink` rates high stays off whatever the final verdict.
+    - A "Check first" result after a quick scam look keeps the stage-0 underlines and numbers (`src/content/verdictLinks.ts`, both controllers; `test/qa3.test.ts`).
 - [x] **QA3-P1-02: The tour's example has nothing to mask, so step 2 ("See exactly what was sent") contradicts itself** (web-pages)
   - **Repro:** go to `/judges`, then step 1 "Check the example message", then step 2 "Open the second opinion".
   - **Expected (step 2's own copy):** "the yellow words stayed on this laptop, the blue placeholders are all Gemini saw. Real names are put back into the answer on this laptop."
@@ -582,14 +591,22 @@ None found in this part. The privacy invariant held everywhere I could observe:
   - The chip says "Gemini Nano not on this laptop" while the line below says "This browser can't run Gemini Nano". Pick one.
   - At 390 the "Gemini Nano on this browser" status card comes last, after all five steps (`qa3-judges-390.png`). Put a one-line status under the header on small screens.
   - With large text at 390, the h1 breaks as "a 2-" / "minute tour" (`qa3-judges-largetext-390.png`). Use a non-breaking hyphen.
-- [ ] **QA3-P2-09 (web-pages, practice pages): the practice chat doesn't scroll new messages into view.**
+- [x] **QA3-P2-09 (web-pages, practice pages): the practice chat doesn't scroll new messages into view.**
   - A new message and its card land below the fold (`qa3-ext-chat-wallet-55s-1280.png`).
   - The chat list times (10:42, 10:15) don't match the bubble times (07:53…).
   - Fix: in `apps/web/public/try/try.js`, scroll the list to the bottom after adding, and use one invented clock.
-- [ ] **QA3-P2-10 (extension): the popup hides the timeouts.**
+  - **Fixed:**
+    - One invented clock: new messages arrive at 10:42, 10:43 and so on, and the chat list shows the newest time.
+    - The list follows the newest message, and the card that appears under it, for 4 s.
+    - Checked locally. The hosted page needs a Hosting deploy.
+- [x] **QA3-P2-10 (extension): the popup hides the timeouts.**
   - It says "5 checked on this laptop", but 4 of the 5 were rules-only quick checks (3 of them Nano timeouts). `stats.errors = 3` is shown nowhere.
   - The split bar is all green.
   - Fix: count only Gemini Nano verdicts as "checked on this laptop", show quick checks separately, and add a line such as "Gemini Nano was busy for 3 messages" (`qa3-ext-popup.png`).
+  - **Fixed:**
+    - Three-part bar: Nano, quick checks and cloud. Quick checks have their own count.
+    - The "Gemini Nano was busy for N messages, so they got a quick check only." line uses `stats.busy` + `stats.errors`.
+    - A late answer moves its message to on-device (`ext-popup-honest-counts.png`, `ext-popup-nano-busy.png`).
 - [x] **QA3-P2-11 (web-pages): bidi problems in the community board's Urdu row.** In the "Account blocked" row, the opening and closing quotes and the link chip land in the wrong places (`qa3-community-1280.png`). Fix: wrap the snippet in `<bdi dir="auto">`, with the quotes inside it.
 - [x] **QA3-P2-12 (no change: measured same size as /check, 36px) (web-pages): the practice "LOOKS SAFE" stamp is far larger than the slip stamps on /check.** It is about 280 px wide (`qa3-practice-feedback-1280.png`), so on the first, safe, practice message it is the loudest thing on the page. Fix: reuse the /check two-word stamp size (36px).
 - [x] **QA3-P2-13 (web-pages): Under the hood App Check card.**

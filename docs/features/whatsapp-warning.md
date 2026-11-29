@@ -119,3 +119,8 @@ Storage (keys from `apps/extension/src/lib/stats.ts`):
 - Deviations: card uses `chrome.storage.session` cache = no (in-memory per page instead; a page reload re-checks the last 10 messages). No `opinion-ready` push: background second opinions are picked up when the user taps "Why is this a scam?". "Report" expands the card and scrolls to the "Report it" rows (Tier 2 report flow not built). Offline second-opinion queue not built (shows the offline copy).
 - Findings for core: on-device Nano flagged the safe n27 message ("Can you call me when you're free? Need to discuss the plan for Eid.") as "Check first", and labelled u04 as scam (expected suspicious).
 - **Needs human:** verify every selector in `whatsappSelectors.ts` on a real logged-in WhatsApp Web session (incoming `false_` ids, `[data-pre-plain-text] [dir]` text, quoted replies, link anchors, card placement after the `[data-id]` element) with a second phone sending s02, s04, n02.
+- **QA round 3 (P0-01, P1-01):**
+  - The offscreen document runs one Gemini Nano call at a time. A message's budget (now 90 s) starts when its call gets the model, not when it was queued, and a link-hover read never runs while a message check is running or waiting.
+  - If Nano answers after the timeout, the answer is kept for up to 2 more minutes. The card shows "Quick check, still checking on this laptop" meanwhile, then upgrades to the on-device verdict through the new `check-late` message. Nothing goes to the cloud on its own.
+  - A link that the link rules rate high risk is never turned back on, whatever the final verdict. A "Check first" result after a quick "scam" look keeps the stage-0 underlines next to the model's (`src/content/verdictLinks.ts`).
+  - Tests: `test/qa3.test.ts`.

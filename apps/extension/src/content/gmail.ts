@@ -25,6 +25,7 @@ const state = watchSiteState("gmail", (s) => {
 const controller = new GmailController({
   doc: document,
   check: (id, text) => send({ type: "check", id, text, site: "gmail", ...(PRACTICE ? { practice: true } : {}) }),
+  checkLate: (id) => send({ type: "check-late", id }),
   explain: (id, userAsked) => send({ type: "explain", id, ...(userAsked ? { userAsked: true } : {}) }),
   feedback: (id, notScam) => send({ type: "feedback", id, notScam }),
   askBeforeCloud: () => state().settings.askBeforeCloud === true,

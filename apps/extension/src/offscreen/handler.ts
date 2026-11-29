@@ -22,8 +22,21 @@ export const LINK_MODEL_TIMEOUT_MS = 3000;
  * "model_timeout", never falls back to the cloud); this handler races a little longer as a backstop and then
  * answers with the instant rules result, so a stuck Gemini Nano never leaves a message "checking" forever.
  */
-export const ON_DEVICE_TIMEOUT_MS = 45_000;
+export const ON_DEVICE_TIMEOUT_MS = 90_000;
 const BACKSTOP_EXTRA_MS = 5_000;
+/**
+ * QA3-P0-01: after a timeout, keep waiting this much longer for Gemini Nano's answer and upgrade the card when it
+ * comes (the quick card already protects the user meanwhile). One verdict runs at a time, so the next message's
+ * budget only starts once this call has finished.
+ */
+export const LATE_ANSWER_MS = 120_000;
+
+/** An on-device verdict that arrived after the timeout (QA3-P0-01). */
+export interface LateAnswer {
+  result: CheckResult;
+  askFirst?: boolean;
+  cloudPreview?: string;
+}
 
 /** report-flow.md: words the user hid for a report are forgotten after this long, or on submit. */
 export const REPORT_SESSION_MS = 10 * 60_000;
@@ -61,6 +74,8 @@ export interface OffscreenDeps {
   config?: () => CheckOptions;
   remoteConfig?: { snapshot(): RemoteSnapshot; refresh(): Promise<RemoteSnapshot> };
   family?: FamilyBackend;
+  /** How long to keep waiting for a late on-device answer (default LATE_ANSWER_MS). */
+  lateAnswerMs?: number;
   /** On-device verdict budget (default ON_DEVICE_TIMEOUT_MS). */
   onDeviceTimeoutMs?: number;
   /** Firestore `reports` writer (offscreen/reports.ts in production). */
@@ -95,6 +110,28 @@ export function createOffscreenHandler(deps: OffscreenDeps) {
   });
   let linkBusy = false;
   const now = deps.now ?? Date.now;
+
+  // One Gemini Nano call at a time (message verdicts and link reads). A check's budget starts when it gets the
+  // model, not when it was queued, and a link read never runs while a message is waiting (QA3-P0-01).
+  let modelTail: Promise<void> = Promise.resolve();
+  let modelUsers = 0;
+  async function acquireModel(): Promise<() => void> {
+    let release!: () => void;
+    const mine = new Promise<void>((r) => (release = r));
+    const prev = modelTail;
+    modelTail = prev.then(() => mine);
+    modelUsers++;
+    await prev;
+    let done = false;
+    return () => {
+      if (done) return;
+      done = true;
+      modelUsers--;
+      release();
+    };
+  }
+  /** On-device answers that came after the timeout, per message id (picked up by offscreen:check-late). */
+  const late = new Map<string, Promise<(LateAnswer & { replaced: Pick<CheckResult, "verdict" | "source"> }) | null>>();
   /** Extra words the user chose to hide, per message, for the open report preview. */
   const reportWords = new Map<string, { words: string[]; at: number }>();
 
@@ -150,11 +187,16 @@ export function createOffscreenHandler(deps: OffscreenDeps) {
   }
 
   async function linkModel(domain: string, reasons: Parameters<typeof linkPrompt>[1]): Promise<OffscreenResponseFor["offscreen:link-model"]> {
-    if (linkBusy || !(await deps.adapters.isOnDeviceAvailable())) return { ok: false, error: "unavailable" };
+    // Message checks come first: no link read while one is running or waiting.
+    if (linkBusy || modelUsers > 0 || !(await deps.adapters.isOnDeviceAvailable())) return { ok: false, error: "unavailable" };
     const t0 = performance.now();
     linkBusy = true;
-    // ONLY_ON_DEVICE, domain + rule ids only. The call may outlive the timeout; linkBusy stops a pile-up.
-    const call = deps.adapters.runOnDevice(linkPrompt(domain, reasons), linkSchema).finally(() => (linkBusy = false));
+    const release = await acquireModel();
+    // ONLY_ON_DEVICE, domain + rule ids only. The call may outlive the timeout; it keeps the model until it ends.
+    const call = deps.adapters.runOnDevice(linkPrompt(domain, reasons), linkSchema).finally(() => {
+      linkBusy = false;
+      release();
+    });
     const timeout = new Promise<"timeout">((r) => setTimeout(() => r("timeout"), deps.linkTimeoutMs ?? LINK_MODEL_TIMEOUT_MS));
     try {
       const res = await Promise.race([call, timeout]);
@@ -196,25 +238,72 @@ export function createOffscreenHandler(deps: OffscreenDeps) {
         // Automatic ask-first (default): without Gemini Nano only the local name finder masks names, and it can
         // miss some, so nothing goes to the cloud until the user has seen the masked text and tapped (QA1-P0-01).
         let askFirst = req.settings?.askBeforeCloud ?? !(await deps.adapters.isOnDeviceAvailable());
+        const askFirstBefore = askFirst;
         const o = opts(req.settings, askFirst ? { askBeforeCloud: true } : {});
         const budget = deps.onDeviceTimeoutMs ?? ON_DEVICE_TIMEOUT_MS;
-        // Core bounds stage 1 itself (reason "model_timeout", nothing sent to the cloud); ours is only a backstop.
-        const run = checkMessage(req.text, deps.adapters, { ...o, onDeviceTimeoutMs: budget });
-        let timer: ReturnType<typeof setTimeout> | undefined;
-        const out = await Promise.race([run, new Promise<"timeout">((r) => (timer = setTimeout(() => r("timeout"), budget + BACKSTOP_EXTRA_MS)))]);
-        clearTimeout(timer);
-        let result: CheckResult;
-        let names: string[];
+        // Ordinary chat never reaches the model, so it doesn't wait for it either.
+        const release = analyzeHeuristics(req.text, o.extraKeywords).needsModel ? await acquireModel() : () => undefined;
+        let held = false;
+        let result!: CheckResult;
+        let names!: string[];
         let timedOut = false;
-        if (out === "timeout") {
-          run.catch(() => undefined); // the late answer (if any) is dropped
-          const h = analyzeHeuristics(req.text, o.extraKeywords);
-          result = { ...rulesOnlyVerdict(h, budget + BACKSTOP_EXTRA_MS), reason: "model_timeout" };
-          names = detectNames(req.text);
-          timedOut = true;
-        } else {
-          ({ result, names } = out);
-          timedOut = result.reason === "model_timeout";
+        let lateAnswer: Promise<LateAnswer | null> | undefined;
+        try {
+          // Remember the on-device call so an answer that comes after the timeout isn't thrown away.
+          let inflight: Promise<{ text: string }> | undefined;
+          const tracked: ModelAdapters = { ...deps.adapters, runOnDevice: (p, s) => (inflight = deps.adapters.runOnDevice(p, s)) };
+          // Core bounds stage 1 itself (reason "model_timeout", nothing sent to the cloud); ours is only a backstop.
+          const run = checkMessage(req.text, tracked, { ...o, onDeviceTimeoutMs: budget });
+          let timer: ReturnType<typeof setTimeout> | undefined;
+          const out = await Promise.race([run, new Promise<"timeout">((r) => (timer = setTimeout(() => r("timeout"), budget + BACKSTOP_EXTRA_MS)))]);
+          clearTimeout(timer);
+          if (out === "timeout") {
+            run.catch(() => undefined);
+            const h = analyzeHeuristics(req.text, o.extraKeywords);
+            result = { ...rulesOnlyVerdict(h, budget + BACKSTOP_EXTRA_MS), reason: "model_timeout" };
+            names = detectNames(req.text);
+            timedOut = true;
+          } else {
+            ({ result, names } = out);
+            timedOut = result.reason === "model_timeout";
+          }
+          if (timedOut && inflight) {
+            held = true; // the model stays ours until Nano answers (or gives up)
+            const call = inflight;
+            const quick = result;
+            let capTimer: ReturnType<typeof setTimeout> | undefined;
+            const capped = Promise.race([call, new Promise<null>((r) => (capTimer = setTimeout(() => r(null), deps.lateAnswerMs ?? LATE_ANSWER_MS)))]);
+            const p = capped
+              .then(async (raw) => {
+                if (!raw) return null;
+                // Run the same pipeline again with the answer Nano already gave (ONLY_ON_DEVICE, already checked).
+                const o2 = opts(req.settings, askFirstBefore ? { askBeforeCloud: true } : {});
+                const again = await checkMessage(req.text, { ...deps.adapters, isOnDeviceAvailable: async () => true, runOnDevice: async () => raw }, { ...o2, onDeviceTimeoutMs: budget });
+                if (again.result.source !== "on-device") return null;
+                const upgraded: Entry = { text: req.text, names: again.names, result: again.result, site: req.site, askFirst: askFirstBefore };
+                if (again.result.verdict !== "safe") remember(req.id, upgraded);
+                else memory.delete(req.id);
+                let cp: string | undefined;
+                if (askFirstBefore && again.result.verdict !== "safe" && o2.cloudEscalationEnabled !== false) {
+                  const r = maskText(req.text, again.names);
+                  if (!containsPii(r.masked, r.map)) cp = r.masked;
+                }
+                return {
+                  result: again.result, replaced: { verdict: quick.verdict, source: quick.source },
+                  ...(askFirstBefore ? { askFirst: true, ...(cp !== undefined ? { cloudPreview: cp } : {}) } : {}),
+                };
+              })
+              .catch(() => null)
+              .finally(() => {
+                clearTimeout(capTimer);
+                release();
+              });
+            late.set(req.id, p);
+            void p.then(() => setTimeout(() => late.delete(req.id), 60_000));
+            lateAnswer = p;
+          }
+        } finally {
+          if (!held) release();
         }
         // After a timeout the masked cloud check is offered, never sent on its own.
         if (timedOut) askFirst = true;
@@ -244,8 +333,17 @@ export function createOffscreenHandler(deps: OffscreenDeps) {
         const extra = {
           ...(askFirst ? { askFirst, ...(cloudPreview !== undefined ? { cloudPreview } : {}) } : {}),
           ...(timedOut ? { timedOut } : {}),
+          // Nano is still working on it: the content script asks for the late answer (offscreen:check-late).
+          ...(lateAnswer ? { late: true } : {}),
         };
         return alert ? { ok: true, result, ...extra, alert } : { ok: true, result, ...extra };
+      }
+      case "offscreen:check-late": {
+        const p = late.get(req.id);
+        if (!p) return { ok: false, error: "none" };
+        const a = await p;
+        late.delete(req.id);
+        return a ? { ok: true, ...a } : { ok: false, error: "none" };
       }
       case "offscreen:explain": {
         const entry = memory.get(req.id);

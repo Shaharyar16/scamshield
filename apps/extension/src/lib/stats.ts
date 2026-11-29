@@ -18,6 +18,8 @@ export interface DailyStats {
   markedNotScam: number;
   /** Checks that failed inside the extension (offscreen error). */
   errors: number;
+  /** Gemini Nano didn't answer in time, so the message got a quick check only (QA3-P2-10). */
+  busy: number;
 }
 
 /** Local-only user settings (the Tier 2 privacy page writes these too). */
@@ -72,7 +74,7 @@ export function dayKey(d: Date = new Date()): string {
 }
 
 export function emptyStats(day: string): DailyStats {
-  return { day, checkedToday: 0, scamsToday: 0, suspiciousToday: 0, rules: 0, onDevice: 0, cloud: 0, markedNotScam: 0, errors: 0 };
+  return { day, checkedToday: 0, scamsToday: 0, suspiciousToday: 0, rules: 0, onDevice: 0, cloud: 0, markedNotScam: 0, errors: 0, busy: 0 };
 }
 
 /** Returns today's stats, starting fresh if the stored ones are from another day (or missing/corrupt). */
@@ -105,6 +107,30 @@ export function shiftToCloud(s: DailyStats, from: Source): DailyStats {
 
 export function addError(s: DailyStats): DailyStats {
   return { ...s, errors: s.errors + 1 };
+}
+
+/** Gemini Nano timed out on this message; it got a quick check (QA3-P2-10). */
+export function addBusy(s: DailyStats): DailyStats {
+  return { ...s, busy: s.busy + 1 };
+}
+
+/**
+ * Gemini Nano's answer came after the timeout and replaced the quick result `from` (QA3-P0-01). The message is
+ * still counted once; it moves from "quick check" (and "busy") to the real on-device verdict.
+ */
+export function lateUpgrade(s: DailyStats, from: Pick<CheckResult, "verdict" | "source">, to: Pick<CheckResult, "verdict" | "source">): DailyStats {
+  const dec = (n: number, yes: boolean) => (yes ? Math.max(0, n - 1) : n);
+  const minus: DailyStats = {
+    ...s,
+    checkedToday: dec(s.checkedToday, true),
+    scamsToday: dec(s.scamsToday, from.verdict === "scam"),
+    suspiciousToday: dec(s.suspiciousToday, from.verdict === "suspicious"),
+    rules: dec(s.rules, from.source === "rules"),
+    onDevice: dec(s.onDevice, from.source === "on-device"),
+    cloud: dec(s.cloud, from.source === "cloud"),
+    busy: dec(s.busy, true),
+  };
+  return addResult(minus, to);
 }
 
 export function addNotScam(s: DailyStats): DailyStats {

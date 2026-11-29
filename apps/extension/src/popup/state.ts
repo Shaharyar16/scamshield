@@ -27,15 +27,17 @@ export function popupState({ status, stats, sites, online, setupDismissed }: Pop
 }
 
 /**
- * [laptop %, cloud %] of the split bar, one decimal. "Checked on this laptop" = rules + onDevice (nothing left
- * the laptop for those messages); cloud = messages for which masked text went to the cloud. null when empty.
+ * [Gemini Nano %, quick check %, cloud %] of the split bar, one decimal, summing to 100 (QA3-P2-10).
+ * "Checked on this laptop" is only real Gemini Nano verdicts; quick checks (rules only, including Nano
+ * timeouts) stayed on the laptop too but had no AI look; cloud = masked text went to Gemini. null when empty.
  */
-export function splitWidths(s: Pick<DailyStats, "rules" | "onDevice" | "cloud">): [number, number] | null {
-  const laptop = s.rules + s.onDevice;
-  const total = laptop + s.cloud;
+export function splitWidths(s: Pick<DailyStats, "rules" | "onDevice" | "cloud">): [number, number, number] | null {
+  const total = s.rules + s.onDevice + s.cloud;
   if (total <= 0) return null;
-  const l = Math.round((laptop / total) * 1000) / 10;
-  return [l, Math.round((100 - l) * 10) / 10];
+  const pct = (n: number) => Math.round((n / total) * 1000) / 10;
+  const n = pct(s.onDevice);
+  const c = pct(s.cloud);
+  return [n, Math.round((100 - n - c) * 10) / 10, c];
 }
 
 export function modelFooter(model: ModelStatus, progress?: number): string {

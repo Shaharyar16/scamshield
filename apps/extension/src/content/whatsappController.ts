@@ -2,17 +2,20 @@
 // newest first) and shows the warning card under scam / suspicious ones. Chrome APIs are injected (testable).
 
 import type { CheckResult } from "@scamshield/core";
-import { errorCode, type CheckResponse, type ExplainResponse, type FeedbackResponse } from "../lib/messages.ts";
+import { errorCode, type CheckLateResponse, type CheckResponse, type ExplainResponse, type FeedbackResponse } from "../lib/messages.ts";
 import { WarningCard, type CardAction, type CardFocus, type CardView, type OpinionState } from "./card.ts";
 import { isReportAction, runReportAction, type ReportDeps } from "./reportFlow.ts";
 import { clearUnderline, underline } from "./highlights.ts";
 import { disableLinks, restoreLinks } from "./links.ts";
 import { PendingLinkGuard, quickScam } from "./quickLook.ts";
+import { highRiskLinks, withQuickFlags } from "./verdictLinks.ts";
 import { dataIdOf, findPanel, isIncoming, linksIn, messageElements, messageId, messageText, textElement } from "./whatsappSelectors.ts";
 
 export interface ControllerDeps extends Partial<ReportDeps> {
   doc: Document;
   check(id: string, text: string): Promise<CheckResponse>;
+  /** Waits for Gemini Nano's answer after a timeout (QA3-P0-01). */
+  checkLate?(id: string): Promise<CheckLateResponse>;
   explain(id: string, userAsked: boolean): Promise<ExplainResponse>;
   feedback(id: string, notScam: boolean): Promise<FeedbackResponse>;
   askBeforeCloud(): boolean;
@@ -53,6 +56,8 @@ interface Entry {
   quick?: CheckResult;
   /** Gemini Nano didn't answer in time; result is the rules result (QA2-P1-02). */
   timedOut?: boolean;
+  /** Timed out, but Gemini Nano is still working on it: the card upgrades when it answers (QA3-P0-01). */
+  late?: boolean;
   linkCount?: number;
 }
 
@@ -244,7 +249,39 @@ export class WhatsAppController {
       res = { ok: false, error: String(err) };
     }
     clearTimeout(pending);
-    e.pending = false;
+    const late = res.ok && !!res.late && !!this.deps.checkLate;
+    this.apply(e, res, late);
+    if (late) void this.awaitLate(e);
+  }
+
+  /** Gemini Nano answered after the timeout: upgrade the card instead of dropping the answer (QA3-P0-01). */
+  private async awaitLate(e: Entry) {
+    let res: CheckLateResponse;
+    try {
+      res = await (this.deps.checkLate as (id: string) => Promise<CheckLateResponse>)(e.id);
+    } catch (err) {
+      res = { ok: false, error: String(err) };
+    }
+    if (!e.late) return;
+    e.late = false;
+    if (!this.enabled || e.view?.kind === "not-scam") {
+      e.pending = false; // the user already decided, or the site was turned off
+      return;
+    }
+    if (!res.ok) {
+      e.pending = false;
+      e.timedOut = true;
+      if (e.view?.kind === "verdict") this.show(e, { ...e.view, pending: false, timedOut: true });
+      return;
+    }
+    const was = e.result?.verdict;
+    this.apply(e, res, false);
+    if (res.result.verdict === "scam" && was !== "scam") this.announce("ScamShield: this message looks like a scam.");
+  }
+
+  private apply(e: Entry, res: CheckResponse | CheckLateResponse, late: boolean) {
+    e.pending = late;
+    e.late = late;
     const el = this.current(e);
     const prev = e.view?.kind === "verdict" ? e.view : null;
     if (!res.ok) {
@@ -253,32 +290,46 @@ export class WhatsAppController {
       else this.removeCard(e);
       return;
     }
+    const timedOut = "timedOut" in res && !!res.timedOut;
     if (res.result.verdict === "safe") {
-      if (e.linksOff) restoreLinks(el);
-      e.linksOff = false;
+      this.settleLinks(e, el, res.result);
       const t = textElement(el);
       if (t) clearUnderline(t);
       e.result = res.result;
       this.removeCard(e);
       return;
     }
-    e.result = res.result;
+    e.result = withQuickFlags(res.result, e.quick);
     e.askFirst = res.askFirst;
     e.cloudPreview = res.cloudPreview;
-    e.timedOut = !!res.timedOut;
-    if (res.result.verdict === "scam" && !e.linksOff) {
-      const n = disableLinks(el, linksIn(el));
-      e.linksOff = n > 0;
-      e.linkCount = n;
-    } else if (res.result.verdict !== "scam" && e.linksOff) {
-      restoreLinks(el); // the quick look was stricter than the full check
-      e.linksOff = false;
-    }
+    e.timedOut = timedOut && !late;
+    this.settleLinks(e, el, res.result);
     const t = textElement(el);
     if (t) clearUnderline(t);
     this.underline(e);
-    this.show(e, this.verdictView(e, { expanded: prev?.expanded ?? false, opinion: { status: "idle" } }));
-    if (res.result.verdict === "scam" && !e.quick) this.announce("ScamShield: this message looks like a scam.");
+    const keep = prev && !late ? { ...(prev.report ? { report: prev.report } : {}) } : {};
+    this.show(e, { ...this.verdictView(e, { expanded: prev?.expanded ?? false, opinion: prev && prev.opinion.status !== "idle" ? prev.opinion : { status: "idle" } }), ...keep });
+    if (res.result.verdict === "scam" && !e.quick && !prev) this.announce("ScamShield: this message looks like a scam.");
+  }
+
+  /**
+   * Links after a full verdict: a scam turns them all off; otherwise the quick look's are turned back on, except
+   * the ones the link rules rate high risk, which stay off whatever the verdict (QA3-P1-01).
+   */
+  private settleLinks(e: Entry, el: HTMLElement, r: CheckResult) {
+    if (r.verdict === "scam") {
+      if (!e.linksOff) {
+        const n = disableLinks(el, linksIn(el));
+        e.linksOff = n > 0;
+        e.linkCount = n;
+      }
+      return;
+    }
+    if (!e.linksOff) return;
+    restoreLinks(el);
+    const n = disableLinks(el, highRiskLinks(linksIn(el)));
+    e.linksOff = n > 0;
+    e.linkCount = n;
   }
 
   private removeCard(e: Entry) {
@@ -296,7 +347,7 @@ export class WhatsAppController {
     return {
       kind: "verdict", result: e.result as CheckResult, linksOff: e.linksOff, linkCount: e.linkCount,
       askBeforeCloud: !!e.askFirst || this.deps.askBeforeCloud(), cloudPreview: e.cloudPreview, cloudEnabled: true,
-      reportable: this.reportable(), pending: e.pending && !!e.quick, timedOut: e.timedOut, ...v,
+      reportable: this.reportable(), pending: e.pending && (!!e.quick || !!e.late), timedOut: e.timedOut, ...v,
     };
   }
 

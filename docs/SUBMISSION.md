@@ -187,7 +187,7 @@ Paste this into Devpost's "Testing instructions" field.
 > 7. Also try **Scams this week** (masked community reports; the first ones are labelled as examples), **History** (stored only in your browser), **Privacy**, and **Spot the scam** (footer).
 >
 > **B. Chrome extension (WhatsApp Web and Gmail)**
-> 1. Download the extension: https://github.com/Shaharyar16/scamshield/releases/latest/download/scamshield-extension.zip (release v1.0.0). Unzip it.
+> 1. Download the extension: https://github.com/Shaharyar16/scamshield/releases/latest/download/scamshield-extension.zip (release v1.0.1). Unzip it.
 > 2. Go to `chrome://extensions`, turn on **Developer mode**, click **Load unpacked**, and choose the unzipped folder (the one with `manifest.json`).
 > 3. A welcome tab opens. Step 2 shows the Gemini Nano status and can start the download.
 > 4. **Easiest: the practice chat.** Open https://scamshield-drgth.web.app/try/chat.html. It is a **practice chat with invented messages, not WhatsApp**: a page on our site with WhatsApp Web's structure, so the extension runs on it. Use its buttons to "receive" example messages. After the on-device check, a scam gets a card underneath with a SCAM stamp, and its links are disabled. Ordinary messages get no card. https://scamshield-drgth.web.app/try/email.html does the same for Gmail.
@@ -203,7 +203,7 @@ Paste this into Devpost's "Testing instructions" field.
 ### Before submitting (checklist for the team)
 
 - [ ] Demo video uploaded, and the link added to the README and Devpost.
-- [ ] Release **v1.0.0** published with the asset `scamshield-extension.zip`, built with its own revocable App Check debug token (see PROGRESS.md "Needs human"), so `releases/latest/download/scamshield-extension.zip` serves it. The README and the testing steps above use that link.
+- [ ] Release **v1.0.1** published with the asset `scamshield-extension.zip`, built with its own revocable App Check debug token (see PROGRESS.md "Needs human"), so `releases/latest/download/scamshield-extension.zip` serves it. The README and the testing steps above use that link.
 - [ ] `/try/chat.html` and `/try/email.html` are live, and the release manifest's content scripts match them.
 - [ ] The on-device time limit and quick-check fallback are wired in both the web app and the extension (QA2-P1-02), as the README and the diagram describe.
 - [ ] The repo's About section shows the website URL and the Apache-2.0 license.

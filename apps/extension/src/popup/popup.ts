@@ -116,16 +116,21 @@ function split(x: Model, offline: boolean): string {
   const s = x.stats;
   const w = splitWidths(s);
   if (!w) return `<p class="line">Open WhatsApp Web or Gmail and ScamShield will start checking new messages.</p>`;
-  const laptop = s.rules + s.onDevice;
   const cloudOn = x.status.ok ? x.status.cloudEnabled : true;
-  const [l, c] = cloudOn ? w : [100, 0];
+  const [n, q, c] = w;
   const right = offline
     ? "" // "{waiting} waiting for internet": no offline queue yet, so waiting is always 0 (hidden)
-    : !cloudOn ? `<span>${CLOUD_BUILD ? "Second opinions are off" : CLOUD_OFF_COPY}</span>`
-    : `<span><b>${formatCount(s.cloud)}</b> ${plural(s.cloud, "second opinion", "second opinions")}</span>`;
-  const label = `${laptop} of ${laptop + s.cloud} messages checked on this laptop, ${s.cloud} sent masked to the cloud`;
-  return `<div class="split"><div class="barx" role="img" aria-label="${label}"><i style="width:${l}%"></i><u style="width:${c}%"></u></div>
-    <div class="key"><span><b>${formatCount(laptop)}</b> checked on this laptop</span>${right}</div></div>`;
+    : !cloudOn ? (s.cloud > 0 ? "" : `<span>${CLOUD_BUILD ? "Second opinions are off" : CLOUD_OFF_COPY}</span>`)
+    : `<span class="k-cloud"><b>${formatCount(s.cloud)}</b> ${plural(s.cloud, "second opinion", "second opinions")}</span>`;
+  // Honest split (QA3-P2-10): Gemini Nano verdicts, quick checks (rules only) and masked cloud checks.
+  const total = s.rules + s.onDevice + s.cloud;
+  const label = `${s.onDevice} of ${total} messages checked by Gemini Nano on this laptop, ${s.rules} quick ${plural(s.rules, "check", "checks")} on this laptop, ${s.cloud} sent masked to the cloud`;
+  const busyCount = s.busy + s.errors;
+  const busy = busyCount > 0
+    ? `<p class="busy">Gemini Nano was busy for ${formatCount(busyCount)} ${plural(busyCount, "message", "messages")}, so ${busyCount === 1 ? "it" : "they"} got a quick check only.</p>`
+    : "";
+  return `<div class="split"><div class="barx" role="img" aria-label="${label}"><i style="width:${n}%"></i><s style="width:${q}%"></s><u style="width:${c}%"></u></div>
+    <div class="key"><span class="k-nano"><b>${formatCount(s.onDevice)}</b> checked on this laptop</span><span class="k-quick"><b>${formatCount(s.rules)}</b> ${plural(s.rules, "quick check", "quick checks")}</span>${right}</div>${busy}</div>`;
 }
 
 function sitesList(x: Model): string {

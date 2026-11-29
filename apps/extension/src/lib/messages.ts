@@ -29,6 +29,11 @@ export interface CheckRequest {
   /** From the ScamShield practice chat / inbox: no family alerts, no reports (QA2-P1-06). */
   practice?: boolean;
 }
+/** Waits for the on-device verdict of a message whose check timed out (QA3-P0-01). */
+export interface CheckLateRequest {
+  type: "check-late";
+  id: string;
+}
 export interface ExplainRequest {
   type: "explain";
   id: string;
@@ -110,7 +115,7 @@ export interface ReportSubmitRequest {
   id: string;
 }
 export type Request =
-  | CheckRequest | ExplainRequest | FeedbackRequest | StatusRequest | RestartRequest | CloudUsedEvent
+  | CheckRequest | CheckLateRequest | ExplainRequest | FeedbackRequest | StatusRequest | RestartRequest | CloudUsedEvent
   | LinkModelCheckRequest | LinkCloudCheckRequest | RcGetRequest | RcRefreshRequest | RcSnapshotEvent
   | FamilyLookupRequest | FamilyJoinRequest | FamilyLeaveRequest
   | ReportPreviewRequest | ReportHideRequest | ReportSubmitRequest;
@@ -165,7 +170,10 @@ export type Failure = { ok: false; error: string };
  * `cloudPreview`: then, exactly the masked text a tap would send (placeholders only; no names, no map).
  */
 /** `timedOut`: Gemini Nano didn't answer in time, so `result` is the instant rules result (QA2-P1-02). */
-export type CheckResponse = { ok: true; result: CheckResult; askFirst?: boolean; cloudPreview?: string; timedOut?: boolean } | Failure;
+/** `late`: Gemini Nano is still working on it; ask with `check-late` for the upgraded result (QA3-P0-01). */
+export type CheckResponse = { ok: true; result: CheckResult; askFirst?: boolean; cloudPreview?: string; timedOut?: boolean; late?: boolean } | Failure;
+/** The on-device verdict that came after the timeout. */
+export type CheckLateResponse = { ok: true; result: CheckResult; askFirst?: boolean; cloudPreview?: string } | Failure;
 export type ExplainResponse = { ok: true; opinion: SecondOpinion } | Failure;
 export type FeedbackResponse = { ok: true } | Failure;
 export interface StatusInfo {
@@ -203,6 +211,7 @@ export type ReportSubmitResponse = { ok: true; already: boolean } | Failure;
 
 export interface ResponseFor {
   check: CheckResponse;
+  "check-late": CheckLateResponse;
   explain: ExplainResponse;
   feedback: FeedbackResponse;
   status: StatusResponse;
@@ -231,6 +240,7 @@ export interface FamilyContext {
 export type OffscreenRequest =
   | { target: "offscreen"; type: "offscreen:check"; id: string; text: string; site: Site; settings?: CheckSettings; family?: FamilyContext }
   | { target: "offscreen"; type: "offscreen:explain"; id: string; userAsked?: boolean; settings?: CheckSettings }
+  | { target: "offscreen"; type: "offscreen:check-late"; id: string }
   | { target: "offscreen"; type: "offscreen:forget"; id: string }
   | { target: "offscreen"; type: "offscreen:status" }
   | { target: "offscreen"; type: "offscreen:link-model"; domain: string; reasons: LinkReason[] }
@@ -246,7 +256,9 @@ export type OffscreenRequest =
 
 export interface OffscreenResponseFor {
   /** `alert` (masked, built next to the raw text) is for the SW only; it is stripped before content scripts see it. */
-  "offscreen:check": CheckResponse | { ok: true; result: CheckResult; askFirst?: boolean; cloudPreview?: string; timedOut?: boolean; alert?: FamilyAlertFields };
+  "offscreen:check": CheckResponse | { ok: true; result: CheckResult; askFirst?: boolean; cloudPreview?: string; timedOut?: boolean; late?: boolean; alert?: FamilyAlertFields };
+  /** `replaced`: the quick result it upgrades (for the popup counts). */
+  "offscreen:check-late": ({ ok: true; result: CheckResult; askFirst?: boolean; cloudPreview?: string; replaced: Pick<CheckResult, "verdict" | "source"> }) | Failure;
   "offscreen:explain": ExplainResponse;
   "offscreen:forget": FeedbackResponse;
   "offscreen:status": ({ ok: true } & Omit<StatusInfo, "downloadProgress">) | Failure;
@@ -275,6 +287,8 @@ export function parseRequest(m: unknown): Request | null {
       return isStr(m.id) && typeof m.text === "string" && (SITES as readonly unknown[]).includes(m.site)
         ? { type: "check", id: m.id, text: m.text, site: m.site as Site, ...(m.practice === true ? { practice: true } : {}) }
         : null;
+    case "check-late":
+      return isStr(m.id) && m.id.length <= 200 ? { type: "check-late", id: m.id } : null;
     case "explain":
       return isStr(m.id) ? { type: "explain", id: m.id, ...(m.userAsked === true ? { userAsked: true } : {}) } : null;
     case "feedback":

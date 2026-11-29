@@ -2,17 +2,20 @@
 // body for scam / suspicious results, and disables links in scams. Chrome APIs are injected (testable).
 
 import type { CheckResult } from "@scamshield/core";
-import { errorCode, type CheckResponse, type ExplainResponse, type FeedbackResponse } from "../lib/messages.ts";
+import { errorCode, type CheckLateResponse, type CheckResponse, type ExplainResponse, type FeedbackResponse } from "../lib/messages.ts";
 import { WarningCard, type CardAction, type CardFocus, type CardView, type OpinionState } from "./card.ts";
 import { isReportAction, runReportAction, type ReportDeps } from "./reportFlow.ts";
 import { accountEmail, findBody, linksInBody, openedEmails, SEL } from "./gmailSelectors.ts";
 import { clearUnderline, underline } from "./highlights.ts";
 import { disableLinks, restoreLinks } from "./links.ts";
+import { highRiskLinks, withQuickFlags } from "./verdictLinks.ts";
 import { PendingLinkGuard, quickScam } from "./quickLook.ts";
 
 export interface GmailDeps extends Partial<ReportDeps> {
   doc: Document;
   check(id: string, text: string): Promise<CheckResponse>;
+  /** Waits for Gemini Nano's answer after a timeout (QA3-P0-01). */
+  checkLate?(id: string): Promise<CheckLateResponse>;
   explain(id: string, userAsked: boolean): Promise<ExplainResponse>;
   feedback(id: string, notScam: boolean): Promise<FeedbackResponse>;
   askBeforeCloud(): boolean;
@@ -44,6 +47,8 @@ interface Entry {
   quick?: CheckResult;
   /** Gemini Nano didn't answer in time (QA2-P1-02). */
   timedOut?: boolean;
+  /** Timed out, but Gemini Nano is still working on it: the card upgrades when it answers (QA3-P0-01). */
+  late?: boolean;
 }
 
 export class GmailController {
@@ -168,7 +173,37 @@ export class GmailController {
       res = { ok: false, error: String(err) };
     }
     clearTimeout(pending);
-    e.pending = false;
+    const late = res.ok && !!res.late && !!this.deps.checkLate;
+    this.apply(e, res, late);
+    if (late) void this.awaitLate(e);
+  }
+
+  /** Gemini Nano answered after the timeout: upgrade the card instead of dropping the answer (QA3-P0-01). */
+  private async awaitLate(e: Entry) {
+    let res: CheckLateResponse;
+    try {
+      res = await (this.deps.checkLate as (id: string) => Promise<CheckLateResponse>)(`gmail:${e.messageId}`);
+    } catch (err) {
+      res = { ok: false, error: String(err) };
+    }
+    if (!e.late) return;
+    e.late = false;
+    if (e.view?.kind === "not-scam") {
+      e.pending = false;
+      return;
+    }
+    if (!res.ok) {
+      e.pending = false;
+      e.timedOut = true;
+      if (e.view?.kind === "verdict") this.show(e, { ...e.view, pending: false, timedOut: true });
+      return;
+    }
+    this.apply(e, res, false);
+  }
+
+  private apply(e: Entry, res: CheckResponse | CheckLateResponse, late: boolean) {
+    e.pending = late;
+    e.late = late;
     const body = this.body(e);
     const prev = e.view?.kind === "verdict" ? e.view : null;
     if (!res.ok) {
@@ -176,28 +211,38 @@ export class GmailController {
       else this.removeCard(e);
       return;
     }
+    const timedOut = "timedOut" in res && !!res.timedOut;
     if (res.result.verdict === "safe") {
-      if (body && e.linksOff) restoreLinks(body);
-      if (body) clearUnderline(body);
-      e.linksOff = false;
+      if (body) {
+        this.settleLinks(e, body, res.result);
+        clearUnderline(body);
+      }
       e.result = res.result;
       this.removeCard(e);
       return;
     }
-    e.result = res.result;
+    e.result = withQuickFlags(res.result, e.quick);
     e.askFirst = res.askFirst;
     e.cloudPreview = res.cloudPreview;
-    e.timedOut = !!res.timedOut;
+    e.timedOut = timedOut && !late;
     if (body) {
-      if (res.result.verdict === "scam" && !e.linksOff) e.linksOff = disableLinks(body, linksInBody(body), { moveHref: true }) > 0;
-      else if (res.result.verdict !== "scam" && e.linksOff) {
-        restoreLinks(body);
-        e.linksOff = false;
-      }
+      this.settleLinks(e, body, res.result);
       clearUnderline(body);
       this.underline(e, body);
     }
-    this.show(e, this.verdictView(e, { expanded: prev?.expanded ?? false, opinion: { status: "idle" } }));
+    const keep = prev && !late ? { ...(prev.report ? { report: prev.report } : {}) } : {};
+    this.show(e, { ...this.verdictView(e, { expanded: prev?.expanded ?? false, opinion: prev && prev.opinion.status !== "idle" ? prev.opinion : { status: "idle" } }), ...keep });
+  }
+
+  /** As in WhatsApp: high-risk links stay off whatever the verdict (QA3-P1-01). */
+  private settleLinks(e: Entry, body: HTMLElement, r: CheckResult) {
+    if (r.verdict === "scam") {
+      if (!e.linksOff) e.linksOff = disableLinks(body, linksInBody(body), { moveHref: true }) > 0;
+      return;
+    }
+    if (!e.linksOff) return;
+    restoreLinks(body);
+    e.linksOff = disableLinks(body, highRiskLinks(linksInBody(body)), { moveHref: true }) > 0;
   }
 
   private removeCard(e: Entry) {
@@ -214,7 +259,7 @@ export class GmailController {
     return {
       kind: "verdict", variant: "email", result: e.result as CheckResult, linksOff: e.linksOff,
       askBeforeCloud: !!e.askFirst || this.deps.askBeforeCloud(), cloudPreview: e.cloudPreview, cloudEnabled: true,
-      reportable: this.reportable(), pending: e.pending && !!e.quick, timedOut: e.timedOut, ...v,
+      reportable: this.reportable(), pending: e.pending && (!!e.quick || !!e.late), timedOut: e.timedOut, ...v,
     };
   }
 
