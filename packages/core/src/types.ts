@@ -54,7 +54,7 @@ export interface CheckResult {
   calibrated?: Calibration;
 }
 
-export interface Calibration { from: Verdict; to: Verdict; reason: "no_rule_evidence" | "safety_notice" }
+export interface Calibration { from: Verdict; to: Verdict; reason: "no_rule_evidence" | "safety_notice" | "reassurance" | "weak_evidence" }
 
 export type RulesReason = "ordinary" | "on_device_unavailable" | "cloud_not_allowed" | "model_error";
 
@@ -152,6 +152,11 @@ export interface CheckOptions {
    * Overrides askBeforeCloud for this call only. Never overrides cloudEscalationEnabled === false.
    */
   userConfirmed?: boolean;
+  /**
+   * Words the user chose to hide ("Anything else to hide?"). Always masked on every path that can reach the
+   * cloud (masked hybrid verdict, second opinion), even common words. Never sent anywhere themselves.
+   */
+  extraNames?: string[];
   /** Pause before the single on-device retry (default 300 ms). Tests pass 0. */
   onDeviceRetryDelayMs?: number;
   /** Clock injection for tests. */

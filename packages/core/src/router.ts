@@ -101,7 +101,8 @@ export async function checkMessage(message: string, models: ModelAdapters, opts:
   let ranOnDevice = false;
   let sentToCloud: string | undefined;
   let map: Record<string, string> | undefined;
-  const detected = detectNames(message);
+  const extra = (opts.extraNames ?? []).filter((n): n is string => typeof n === "string" && n.trim().length >= 2).map((n) => n.trim());
+  const detected = [...new Set([...extra, ...detectNames(message)])];
   const available = await models.isOnDeviceAvailable();
   const rulesOnly = (reason: RulesReason): CheckOutput =>
     ({ names: detected, result: { ...rulesOnlyVerdict(h, Math.round(now() - t0)), reason } });
@@ -197,7 +198,7 @@ export async function secondOpinion(message: string, first: CheckResult, names: 
   if (gate !== "ok") throw new CloudDisabled(gate);
   const now = opts.now ?? (() => performance.now());
   const t0 = now();
-  const r = maskText(message, names);
+  const r = maskText(message, [...names, ...(opts.extraNames ?? [])]);
   if (containsPii(r.masked, r.map)) throw new PrivacyViolation("Masking failed; refusing to send to the cloud.");
   const res = await models.runCloud(secondOpinionPrompt(r.masked, first.verdict, first.category), secondOpinionSchema);
   const raw = parseJson<RawVerdict & { title?: string; explanation?: string; steps?: unknown[]; reportTo?: unknown[] }>(res.text);
@@ -224,7 +225,7 @@ export const STRONG_SIGNALS: readonly string[] = ["credential_ask", "cnic_ask", 
   "has_link", "short_link", "suspicious_domain", "lookalike_domain", "urgency", "new_number", "dont_call", "fake_payment",
   "payment_claim", "prize", "threat_block", "fee_to_release", "upfront_fee", "investment", "job_easy_money", "loan_offer"];
 /** Below this model confidence, a verdict without any rule evidence is calibrated down one step. */
-export const CALIBRATION_MAX_CONFIDENCE = 0.8;
+export const CALIBRATION_MAX_CONFIDENCE = 0.8; // inclusive: Nano often answers exactly 0.8 on ordinary chat
 
 /**
  * Combine the model's verdict with stage-0 evidence (small models over-flag ordinary chat, e.g.
@@ -237,19 +238,52 @@ export const CALIBRATION_MAX_CONFIDENCE = 0.8;
 export function calibrateVerdict<T extends { verdict: Verdict; confidence: number; category: ScamCategory; redFlags: RedFlag[]; advice: string }>(
   v: T, h: Pick<ReturnType<typeof analyzeHeuristics>, "score" | "signals" | "script">,
 ): T & { calibrated?: Calibration } {
-  // A genuine "never share this code" notice (stage-0 `safety_notice`: no link, no money ask) is never a
-  // "scam", in any script and at any confidence. Real Nano called an Urdu bank OTP notice a scam (n33).
-  if (v.verdict === "scam" && h.signals.includes("safety_notice")) {
-    return { ...v, verdict: "suspicious", calibrated: { from: "scam", to: "suspicious", reason: "safety_notice" } };
+  if (v.verdict === "safe") return v; // never upgrade
+  const toSafe = (reason: Calibration["reason"]) => ({ ...v, verdict: "safe" as const, category: "none" as const, redFlags: [],
+    advice: "Looks like a normal message.", calibrated: { from: v.verdict, to: "safe" as const, reason } });
+  const toSuspicious = (reason: Calibration["reason"]) => ({ ...v, verdict: "suspicious" as const, calibrated: { from: v.verdict, to: "suspicious" as const, reason } });
+  const risky = h.signals.filter((s) => s !== "safety_notice" && s !== "reassurance");
+  const keyword = h.signals.some((s) => s.startsWith("keyword:"));
+
+  // A. Reassurance ("paid you back", "No payment is due", "card was used for Rs …"): money already moved and
+  //    nothing is asked. With no other warning sign it's safe; otherwise never more than "suspicious".
+  //    Real Nano called n12, n15, n28, n38 and n50 scams.
+  if (h.signals.includes("reassurance")) {
+    if (risky.length === 0 && !keyword) return toSafe("reassurance");
+    if (v.verdict === "scam") return toSuspicious("reassurance");
   }
-  if (v.verdict === "safe" || h.script !== "latin" || v.confidence >= CALIBRATION_MAX_CONFIDENCE) return v;
-  if (h.score >= RULE_THRESHOLDS.suspicious || h.signals.some((s) => STRONG_SIGNALS.includes(s) || s.startsWith("keyword:"))) return v;
-  if (v.verdict === "suspicious") {
-    return { ...v, verdict: "safe", category: "none", redFlags: [], advice: "Looks like a normal message.",
-      calibrated: { from: "suspicious", to: "safe", reason: "no_rule_evidence" } };
+
+  // B. A genuine "never share this code" notice (no link, no money ask) is never a "scam", in any script and at
+  //    any confidence (n33). If the only other signs are the code / verify / urgency / bank words such notices
+  //    always contain, it's safe (n13, n25, n31, n32).
+  if (h.signals.includes("safety_notice")) {
+    const other = risky.filter((s) => !NOTICE_WORDS.includes(s));
+    if (v.verdict === "suspicious" && other.length === 0 && !keyword) return toSafe("safety_notice");
+    if (v.verdict === "scam") return toSuspicious("safety_notice");
   }
-  return { ...v, verdict: "suspicious", calibrated: { from: "scam", to: "suspicious", reason: "no_rule_evidence" } };
+
+  // C. A "scam" needs hard evidence: an ask for money, a code, an ID, a fee, a link, a fake payment, a new
+  //    number... Without any, it's "Check first" (any script). Real Nano turned 9/15 suspicious fixtures into scams.
+  if (v.verdict === "scam" && !risky.some((s) => HARD_EVIDENCE.includes(s)) && !keyword) return toSuspicious("weak_evidence");
+
+  // D. No rule evidence at all and the model isn't very sure: one step down. Latin script, or any script when
+  //    stage 0 found nothing at all (Urdu-script family chat, n17/n18/n46).
+  if (v.confidence > CALIBRATION_MAX_CONFIDENCE) return v;
+  if (h.script !== "latin" && h.signals.length > 0) return v;
+  if (h.score >= RULE_THRESHOLDS.suspicious || risky.some((s) => STRONG_SIGNALS.includes(s)) || keyword) return v;
+  return v.verdict === "suspicious" ? toSafe("no_rule_evidence") : toSuspicious("no_rule_evidence");
 }
+
+/** Signals a genuine code notice always carries (asks nothing of you). */
+const NOTICE_WORDS: readonly string[] = ["credential_ask", "verify_update", "urgency", "impersonate_official"];
+
+/**
+ * Stage-0 signals that show the message actually ASKS for something risky. A model "scam" without one of these
+ * is capped at "suspicious". Every scam fixture has at least one; only suspicious fixtures lack them.
+ */
+export const HARD_EVIDENCE: readonly string[] = ["credential_ask", "cnic_ask", "money_request", "money_to_number", "money_need",
+  "has_link", "short_link", "suspicious_domain", "lookalike_domain", "fee_to_release", "upfront_fee", "fake_payment",
+  "payment_claim", "new_number", "dont_call", "investment", "job_easy_money", "loan_offer"];
 
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, Math.max(0, ms)));
 

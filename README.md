@@ -204,16 +204,21 @@ All test messages are invented, and every number in them uses a `0000` block. **
 
 **Real Gemini Nano through Firebase AI Logic** (`ONLY_ON_DEVICE`, prompt v3, cloud paths blocked; [`scripts/dev/nano-eval.mjs`](scripts/dev/nano-eval.mjs); results in [`docs/eval/`](docs/eval)). The test laptop is CPU-only: 6 cores, 15.4 GB RAM, no usable GPU.
 
-| Measure | Result (105 of 120 fixtures evaluated) |
-|---|---|
-| Right direction | 101/105 (96.2%) |
-| Exact label | 83/105 (79.0%) |
-| Safe called a scam | 3 |
-| Category right (scam and suspicious) | 44/54 (81.5%) |
-| Answered on-device / by the rules | 96 / 9 |
-| On-device latency, median / p90 | 17.2 s / 41.6 s |
+| Measure | Full run (all 120 fixtures) | Targeted re-run (the 26 the full run got wrong, after calibration fixes) |
+|---|---|---|
+| Right direction | 114/120 (95.0%) | 25/26 (was 21/26) |
+| Exact label | 93/120 (77.5%) | 14/26 (was 0/26) |
+| Safe called a scam | 5 | 0 (was 5) |
+| Category right (scam and suspicious) | 44/54 (81.5%) | 3/4 |
+| Answered on-device / by the rules | 110 / 10 | 26 / 0 |
+| On-device latency, median / p90 | 16.6 s / 41.7 s | 15.7 s / 37.4 s |
 
-Nano caught all 54 scams it was given as scam or "check first". Its main weakness is over-flagging: 9 of 15 "suspicious" messages and 3 safe ones came back as scam. Core's calibration step moves a model "scam" down a step only when the rules found no evidence and the model wasn't confident.
+Nano called 53 of the 54 scams "scam" and the last one "check first"; it missed none. Its weakness is over-flagging. In the full run, 9 of 15 "suspicious" messages and 5 genuine messages about money ("paid you back", "No payment is due", "card was used for Rs 1,250") came back as scam. Core now calibrates the model's verdict against the stage-0 evidence, and never moves a verdict up:
+- a message that only reports money that already moved is not a scam;
+- a genuine "never share this code" notice is at most "check first";
+- a "scam" needs a real ask (money, a code, an ID, a fee, a link) or it becomes "check first".
+
+Re-running only the 26 wrong fixtures removed every safe→scam, and 14 of the 26 now get the exact label. If we substitute those 26 results into the full run, we get about 119/120 right direction and 107/120 exact. That is a projection: the other 94 fixtures were not re-run, and Nano's answers vary from run to run. The rules and the calibration were tuned on these same fixtures, so expect lower numbers on real messages.
 
 **Latency.** These numbers are from the test laptop and the hosted app:
 

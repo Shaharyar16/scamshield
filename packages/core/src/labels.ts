@@ -77,6 +77,7 @@ export const SIGNAL_LABEL: Record<string, string> = {
   loan_offer: "Says a loan is approved, usually before asking for a fee.",
   stranger_friendly: "A stranger being unusually friendly.",
   account_alert: "Warns about unusual activity on your account.",
+  reassurance: "Reports money that already moved and asks for nothing.",
   too_good: "Sounds too good to be true.",
   investment: "Promises guaranteed or very high profit.",
   scarcity: "Says there are only a few places left.",

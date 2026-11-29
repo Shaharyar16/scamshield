@@ -27,7 +27,7 @@ const STOPWORDS = new Set([
   "salam", "salaam", "assalam", "asslam", "asalam", "alaikum", "walaikum", "aoa", "hello", "hi", "hey", "good",
   "morning", "evening", "night", "afternoon", "congratulations", "congrats", "mubarak", "thanks", "thank", "regards",
   "best", "cheers", "sincerely", "shukriya", "jazakallah", "please", "plz", "pls", "sorry", "ok", "okay", "yes", "no",
-  "haan", "han", "nahi", "theek", "acha", "achha", "main", "mein", "me", "mera", "meri", "mere", "aap", "ap", "tum",
+  "haan", "han", "nahi", "theek", "acha", "achha", "accha", "bilkul", "main", "mein", "me", "mera", "meri", "mere", "aap", "ap", "tum",
   "hum", "wo", "woh", "ye", "yeh", "kya", "kahan", "kal", "aaj", "abhi", "sab", "bas", "jee",
   // common English words that start sentences
   "i", "im", "i'm", "we", "you", "your", "my", "our", "the", "this", "that", "it", "its", "it's", "is", "are", "was",
@@ -79,6 +79,7 @@ review demo planning lecture lab manual slides room floor building road street t
 central north south east west new old first second third last next
 chamber commerce revenue industry baltistan khyber pakhtunkhwa azad federal provincial district tehsil union
 sirf pehle phir agar lekin bilkul zaroor mehrbani foran jaldi aaj abhi kal parso subah shaam raat din hafte mahine
+emirates etihad flydubai airblue serene pia airline airlines airways airport railway railways metro bus daewoo faisal movers skyways
 `.trim().split(/\s+/));
 
 /** Common first names (and a few surnames that follow them). Matched only when capitalised. */
@@ -127,7 +128,7 @@ const URDU_NAMES = new Set(`بلال علی احمد محمد حمزہ عثما�
 const URDU_STOPWORDS = new Set(["بڑے", "چھوٹے", "کے", "کی", "کا", "میرے", "میری", "میرا", "آپ", "اپنے", "پیارے", "ہمارے",
   "تمہارے", "وہ", "یہ", "اس", "ان", "سب", "جی", "اور", "بھی", "منیجر", "بینک", "ڈاکٹر"]);
 
-const KIN_AFTER = "bhai|bhaijan|bhaiya|bhaya|baji|apa|appi|aapi|bhabhi|sahab|sahib|uncle|aunty|auntie|khala|phuppo|chacha|mamu|mamoo";
+const KIN_AFTER = "bhai|bhaijan|bhaiya|bhaya|baji|apa|appi|aapi|bhabhi|sahab|sahib|uncle|aunty|auntie|khala|phuppo|chacha|mamu|mamoo|beta|beti|ji|jee";
 const KIN_BEFORE = "uncle|aunty|auntie|khala|chacha|mamu|phuppo|bhai|baji|apa|dr|mr|mrs|ms|miss|sir|madam|brother|sister|bro";
 const GREETINGS = [
   "dear", "hi", "hello", "hey", "hiya", "salam", "salaam", "aoa", "congratulations", "congrats", "mubarak ho",
@@ -142,7 +143,8 @@ const SIGN_OFF = "regards|kind regards|best regards|thanks|thank you|best|cheers
 // Name capture: one or two letter-words (verified in code for case and stopwords).
 const CAP = `([${L}'’]+)(?:\\s+([${L}]+))?`;
 
-const PATTERNS: { re: RegExp; needsCap: boolean }[] = [
+/** strict: the word must be Title Case (not an acronym) and not a known non-name word, even if unknown as a name. */
+const PATTERNS: { re: RegExp; needsCap: boolean; strict?: boolean }[] = [
   { re: new RegExp(`(?<![${L}])(?:${GREETINGS})[\\s,!.]+${CAP}`, "giu"), needsCap: true },
   { re: new RegExp(`(?<![${L}])(?:${SELF_INTRO})\\s+${CAP}`, "giu"), needsCap: true },
   { re: new RegExp(`(?<![${L}])(?:${SELF_INTRO_UR})\\s+([${L}]+)(?=\\s*(?:[,.!]|bol|hoon|hun|hu|here|$))`, "giu"), needsCap: true },
@@ -152,6 +154,10 @@ const PATTERNS: { re: RegExp; needsCap: boolean }[] = [
   // sign-offs at the end of a line: "Regards, Usman" / "- Kamran"
   { re: new RegExp(`(?<![${L}])(?:${SIGN_OFF})\\s*[,:\\-–—]?\\s*${CAP}\\s*[.!]?\\s*(?:$|\\n)`, "giu"), needsCap: true },
   { re: new RegExp(`(?:^|\\n|\\s)[-–—~]\\s*${CAP}\\s*[.!]?\\s*(?:$|\\n)`, "gu"), needsCap: true },
+  // "Zorawar here" at the start of a message or sentence
+  { re: new RegExp(`(?:^|[.!?\\n]\\s*)([${L}]+)\\s+here\\b`, "giu"), needsCap: true, strict: true },
+  // "from Zorawar", "to Zorawar", "with Zorawar": an unknown Title Case word right after these is likely a person
+  { re: new RegExp(`(?<![${L}])(?:from|to|with)\\s+([${L}]+)`, "giu"), needsCap: true, strict: true },
 ];
 
 const URDU_PATTERNS: RegExp[] = [
@@ -190,6 +196,7 @@ export function detectNames(text: string): string[] {
     for (const m of text.matchAll(p.re)) {
       const first = m[1];
       if (!first || !acceptLatin(first, p.needsCap)) continue;
+      if (p.strict && (!isCapWord(stripPossessive(first)) || isAllowed(stripPossessive(first)))) continue;
       const name = stripPossessive(first);
       add(name);
       if (acceptSecond(m[2])) add(`${name} ${m[2]}`);

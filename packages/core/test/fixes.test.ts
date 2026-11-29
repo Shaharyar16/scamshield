@@ -5,7 +5,7 @@ import { stripUnverifiedContacts, stripUnverifiedList, GENERIC_REPORT_TO } from 
 import { analyzeHeuristics } from "../src/heuristics.ts";
 import { verdictPrompt } from "../src/prompts.ts";
 import type { ModelAdapters } from "../src/types.ts";
-import { assert, eq, fixture, recorder, test } from "./harness.ts";
+import { assert, eq, fixture, fixtures, recorder, test } from "./harness.ts";
 
 const verdict = (o: object = {}) => ({ verdict: "scam", confidence: 0.9, category: "other", redFlags: [], advice: "Don't reply.", names: [], language: "en", ...o });
 
@@ -128,8 +128,68 @@ test("calibration: never downgrades verdicts with rule evidence, confident verdi
   eq(weakScam.result.verdict, "suspicious", "scam without any evidence → one step down only");
   const safe = await checkMessage(fixture("s01").text, recorder({ available: true, reply: () => verdict({ verdict: "safe", confidence: 0.6 }) }).models);
   eq(safe.result.verdict, "safe", "rules never upgrade a model's safe");
-  const urdu = calibrateVerdict({ verdict: "suspicious", confidence: 0.5, category: "other", redFlags: [], advice: "" }, analyzeHeuristics(fixture("n17").text));
-  eq(urdu.verdict, "suspicious", "Urdu script is not calibrated");
+  const urdu = calibrateVerdict({ verdict: "suspicious", confidence: 0.5, category: "other", redFlags: [], advice: "" }, analyzeHeuristics(fixture("u08").text));
+  eq(urdu.verdict, "suspicious", "Urdu script with stage-0 signals is not calibrated down");
+  const urduPlain = calibrateVerdict({ verdict: "suspicious", confidence: 0.7, category: "other", redFlags: [], advice: "" }, analyzeHeuristics(fixture("n17").text));
+  eq(urduPlain.verdict, "safe", "Urdu-script chat with no signals at all is (n17/n18/n46 in the real run)");
+});
+
+// ---- Phase 6b: real-Nano false positives ----
+const mockScam = (conf = 0.9) => recorder({ available: true, reply: () => verdict({ verdict: "scam", confidence: conf, category: "fake_payment" }) }).models;
+
+test("reassurance: n12, n15, n28, n38, n50 (model says scam at 0.9–1.0) are safe", async () => {
+  for (const id of ["n12", "n15", "n28", "n38", "n50"]) {
+    const f = fixture(id);
+    const h = analyzeHeuristics(f.text);
+    assert(h.signals.includes("reassurance"), `${id} has reassurance (${h.signals.join(",")})`);
+    const out = await checkMessage(f.text, mockScam(id === "n50" ? 1 : 0.9));
+    eq(out.result.verdict, "safe", `${id} verdict`);
+    eq(out.result.calibrated?.reason, "reassurance", `${id} marker`);
+  }
+  for (const t of ["I paid the gas bill online, it was Rs 2,800. Give it back whenever.", "Your Easypaisa payment of Rs 900 to the school was successful.", "آپ کے اکاؤنٹ میں 3,000 روپے وصول ہو گئے ہیں۔"]) {
+    eq((await checkMessage(t, mockScam())).result.verdict, "safe", `reassurance-like: ${t}`);
+  }
+});
+
+test("reassurance never shields a real scam: links, asks, codes and fake-payment claims switch it off", async () => {
+  const scams = [
+    "No payment is due, just confirm your card at parcel-confirm.top to receive the parcel.",
+    "I have paid you Rs 5,000, check the screenshot and send the phone with my driver.",
+    "Your payment was successful. Share the OTP sent to your number to complete the refund.",
+    "Bill paid. Now send Rs 2,000 to 0300 0000123 for the late fee.",
+  ];
+  for (const t of scams) {
+    const h = analyzeHeuristics(t);
+    assert(!h.signals.includes("reassurance"), `no reassurance for: ${t} (${h.signals.join(",")})`);
+    eq((await checkMessage(t, mockScam(0.95))).result.verdict, "scam", `still scam: ${t}`);
+  }
+});
+
+test("weak evidence: a model 'scam' with no ask/link/code/fee signal is capped at suspicious (u08, u14)", async () => {
+  for (const id of ["u08", "u14", "u03", "u15"]) {
+    const out = await checkMessage(fixture(id).text, mockScam(0.95));
+    eq(out.result.verdict, "suspicious", `${id}`);
+    eq(out.result.calibrated?.reason, "weak_evidence", `${id} marker`);
+  }
+  // every scam fixture keeps "scam" when the model says so
+  for (const f of fixtures.filter((x) => x.label === "scam")) {
+    const out = await checkMessage(f.text, mockScam(0.95));
+    if (out.result.stage === 1) eq(out.result.verdict, "scam", `${f.id} must stay scam`);
+  }
+});
+
+test("safety notices: genuine code notices the model calls suspicious become safe (n13, n25, n31, n32)", async () => {
+  for (const id of ["n13", "n25", "n31", "n32", "n33"]) {
+    const out = await checkMessage(fixture(id).text, recorder({ available: true, reply: () => verdict({ verdict: "suspicious", confidence: 0.95 }) }).models);
+    eq(out.result.verdict, "safe", `${id}`);
+  }
+});
+
+test("no rule evidence at exactly 0.8 confidence is calibrated (n34, n37)", async () => {
+  for (const id of ["n34", "n37"]) {
+    const out = await checkMessage(fixture(id).text, recorder({ available: true, reply: () => verdict({ verdict: "suspicious", confidence: 0.8 }) }).models);
+    eq(out.result.verdict, "safe", id);
+  }
 });
 
 test("calibration: genuine OTP notices (en, Roman Urdu, Urdu) are never 'scam', even when Nano is sure", async () => {
@@ -147,4 +207,65 @@ test("calibration: genuine OTP notices (en, Roman Urdu, Urdu) are never 'scam', 
 
 test("prompt: ordinary plans with family are described as safe", () => {
   assert(verdictPrompt("x", []).includes("Ordinary requests to talk, meet or plan with family or friends, with no money, codes or links, are safe."), "line present");
+});
+
+// ---- queued: screenshot prompt, extraNames, unknown names next to kinship / from / here ----
+import { screenshotPrompt } from "../src/prompts.ts";
+import { checkScreenshot } from "../src/screenshot.ts";
+import { maskText } from "../src/redact.ts";
+import { residualNameRisk } from "../src/names.ts";
+import * as core from "../src/index.ts";
+
+test("screenshotPrompt: short and asks for the edit checks and normalized boxes", () => {
+  const p = screenshotPrompt();
+  assert(p.length < 700, `screenshot prompt is ${p.length} chars`);
+  for (const k of ["14:72", "status-bar clock", "font", "cropped", "fractions 0 to 1"]) assert(p.includes(k), `prompt mentions ${k}`);
+});
+
+test("screenshot: a mocked Nano answer with fractional boxes and an impossible time maps to percent pins", async () => {
+  const models = {
+    ...recorder({ available: true }).models,
+    runOnDeviceImage: async () => ({ text: JSON.stringify({ verdict: "scam", confidence: 0.9, advice: "Check your own balance.", findings: [
+      { finding: "Time 14:72 doesn't exist", why: "Minutes only go to 59.", area: "time", box: [0.55, 0.32, 0.2, 0.05] },
+      { finding: "Phone clock says 9:41 but payment says 14:72", why: "The screenshot was edited.", area: "status_bar", box: [0.02, 0, 0.18, 0.03] },
+      { finding: "Amount in a different font", why: "Typed over.", area: "amount" },
+    ] }) }),
+  };
+  const r = await checkScreenshot({ mimeType: "image/png", base64: "x" }, models);
+  eq(JSON.stringify(r.findings.map((f) => f.box ?? null)), "[[55,32,20,5],[2,0,18,3],null]", "fractions → percent; no box → pin rail");
+  eq(r.editSignal, "looks_edited", "edited");
+});
+
+test("extraNames: words the user hides are masked in the masked verdict and the second opinion", async () => {
+  const text = "Please send the money to shopkeeper Xyloquent tonight, he knows Pindiwala bakery.";
+  const rec = recorder({ available: false });
+  const out = await checkMessage(text, rec.models, { extraNames: ["Xyloquent", "Pindiwala", "x"] });
+  assert(!rec.hybrid[0].includes("Xyloquent") && !rec.hybrid[0].includes("Pindiwala"), `masked verdict prompt: ${rec.hybrid[0].slice(-200)}`);
+  assert(out.names.includes("Xyloquent"), "extra names returned for later masking");
+  const rec2 = recorder({ available: true });
+  const first = (await checkMessage(text, rec2.models)).result;
+  await secondOpinion(text, first, [], rec2.models, { extraNames: ["Pindiwala"] });
+  assert(!rec2.cloud[0].includes("Pindiwala"), "second opinion prompt masks extraNames");
+});
+
+test("residualNameRisk / masking: unknown names next to kinship words, after from/to/with, and 'X here'", () => {
+  eq(maskText("Zorawar here, please call me back.").masked, "[PERSON_1] here, please call me back.", "X here");
+  eq(maskText("Got a message from Zorawar about the plot.").masked, "Got a message from [PERSON_1] about the plot.", "from X");
+  eq(maskText("Give the keys to Zorawar tonight").masked, "Give the keys to [PERSON_1] tonight", "to X");
+  eq(maskText("Zorawar bhai kal aa rahe hain").masked, "[PERSON_1] bhai kal aa rahe hain", "X bhai");
+  eq(maskText("Shukriya Zorawar beta").masked, "Shukriya [PERSON_1] beta", "X beta");
+  eq(maskText("mera naam Zorawar hai").masked, "mera naam [PERSON_1] hai", "mera naam X");
+  eq(maskText("main Zorawar bol raha hoon").masked, "main [PERSON_1] bol raha hoon", "main X bol raha");
+  // no over-masking of places/brands after from/to/with, or common words before "here"
+  for (const t of ["A parcel from Karachi to Lahore with TCS", "Payment from Meezan Bank", "Click here to see", "Everyone here is fine", "Come to Dubai with Emirates", "Haan ji, theek hai"]) {
+    assert(!maskText(t).masked.includes("[PERSON_"), `over-masked: ${t} → ${maskText(t).masked}`);
+  }
+  // residual check still flags an unknown Title Case word left mid-sentence
+  eq(JSON.stringify(residualNameRisk(maskText("Please ask Zorawar Uncle for the money").masked)), "[]", "Zorawar masked, kinship 'Uncle' itself is allowed");
+  eq(JSON.stringify(residualNameRisk("The money is with [PERSON_1] and Zorawar now")), '["Zorawar"]', "flagged");
+});
+
+test("index exports residualNameRisk (web couldn't see it)", () => {
+  eq(typeof core.residualNameRisk, "function", "exported from index.ts");
+  eq(typeof core.maskText, "function", "maskText");
 });

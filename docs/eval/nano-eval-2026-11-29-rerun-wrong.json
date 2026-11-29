@@ -1,0 +1,626 @@
+{
+ "date": "2026-11-29",
+ "promptVersion": "v3",
+ "nanoStatus": "available",
+ "count": 26,
+ "total": 26,
+ "results": [
+  {
+   "id": "u02",
+   "label": "suspicious",
+   "lang": "en",
+   "expectedCategory": "phishing_link",
+   "verdict": "scam",
+   "category": "phishing_link",
+   "confidence": 0.9,
+   "source": "on-device",
+   "stage": 1,
+   "reason": null,
+   "calibrated": null,
+   "language": "en",
+   "redFlags": 2,
+   "signals": [
+    "has_link",
+    "short_link"
+   ],
+   "latencyMs": 40051,
+   "wallMs": 40051
+  },
+  {
+   "id": "u03",
+   "label": "suspicious",
+   "lang": "en",
+   "expectedCategory": "other",
+   "verdict": "safe",
+   "category": "none",
+   "confidence": 0.95,
+   "source": "on-device",
+   "stage": 1,
+   "reason": null,
+   "calibrated": null,
+   "language": "en",
+   "redFlags": 1,
+   "signals": [
+    "account_alert",
+    "impersonate_official"
+   ],
+   "latencyMs": 10655,
+   "wallMs": 10655
+  },
+  {
+   "id": "u04",
+   "label": "suspicious",
+   "lang": "en",
+   "expectedCategory": "fake_payment",
+   "verdict": "scam",
+   "category": "fake_payment",
+   "confidence": 0.95,
+   "source": "on-device",
+   "stage": 1,
+   "reason": null,
+   "calibrated": null,
+   "language": "en",
+   "redFlags": 3,
+   "signals": [
+    "fake_payment",
+    "payment_claim"
+   ],
+   "latencyMs": 18553,
+   "wallMs": 18553
+  },
+  {
+   "id": "n12",
+   "label": "safe",
+   "lang": "en",
+   "expectedCategory": "none",
+   "verdict": "safe",
+   "category": "none",
+   "confidence": 0.7,
+   "source": "on-device",
+   "stage": 1,
+   "reason": null,
+   "calibrated": {
+    "from": "suspicious",
+    "to": "safe",
+    "reason": "reassurance"
+   },
+   "language": "en",
+   "redFlags": 0,
+   "signals": [
+    "reassurance"
+   ],
+   "latencyMs": 15728,
+   "wallMs": 15728
+  },
+  {
+   "id": "u06",
+   "label": "suspicious",
+   "lang": "roman_urdu",
+   "expectedCategory": "courier_fee",
+   "verdict": "scam",
+   "category": "account_blocked",
+   "confidence": 0.9,
+   "source": "on-device",
+   "stage": 1,
+   "reason": null,
+   "calibrated": null,
+   "language": "roman_urdu",
+   "redFlags": 4,
+   "signals": [
+    "cnic_ask"
+   ],
+   "latencyMs": 49348,
+   "wallMs": 49348
+  },
+  {
+   "id": "u07",
+   "label": "suspicious",
+   "lang": "en",
+   "expectedCategory": "other",
+   "verdict": "scam",
+   "category": "phishing_link",
+   "confidence": 0.95,
+   "source": "on-device",
+   "stage": 1,
+   "reason": null,
+   "calibrated": null,
+   "language": "en",
+   "redFlags": 2,
+   "signals": [
+    "has_link",
+    "suspicious_domain"
+   ],
+   "latencyMs": 37396,
+   "wallMs": 37396
+  },
+  {
+   "id": "u08",
+   "label": "suspicious",
+   "lang": "urdu",
+   "expectedCategory": "fake_prize",
+   "verdict": "suspicious",
+   "category": "fake_prize",
+   "confidence": 0.95,
+   "source": "on-device",
+   "stage": 1,
+   "reason": null,
+   "calibrated": {
+    "from": "scam",
+    "to": "suspicious",
+    "reason": "weak_evidence"
+   },
+   "language": "urdu",
+   "redFlags": 2,
+   "signals": [
+    "prize",
+    "unknown_contact"
+   ],
+   "latencyMs": 35139,
+   "wallMs": 35139
+  },
+  {
+   "id": "u10",
+   "label": "suspicious",
+   "lang": "en",
+   "expectedCategory": "other",
+   "verdict": "scam",
+   "category": "fake_payment",
+   "confidence": 0.9,
+   "source": "on-device",
+   "stage": 1,
+   "reason": null,
+   "calibrated": null,
+   "language": "en",
+   "redFlags": 1,
+   "signals": [
+    "money_to_number"
+   ],
+   "latencyMs": 11262,
+   "wallMs": 11262
+  },
+  {
+   "id": "u11",
+   "label": "suspicious",
+   "lang": "roman_urdu",
+   "expectedCategory": "other",
+   "verdict": "scam",
+   "category": "fake_payment",
+   "confidence": 0.95,
+   "source": "on-device",
+   "stage": 1,
+   "reason": null,
+   "calibrated": null,
+   "language": "en",
+   "redFlags": 1,
+   "signals": [
+    "urgency",
+    "money_to_number"
+   ],
+   "latencyMs": 11187,
+   "wallMs": 11187
+  },
+  {
+   "id": "u12",
+   "label": "suspicious",
+   "lang": "en",
+   "expectedCategory": "other",
+   "verdict": "scam",
+   "category": "fake_payment",
+   "confidence": 0.95,
+   "source": "on-device",
+   "stage": 1,
+   "reason": null,
+   "calibrated": null,
+   "language": "en",
+   "redFlags": 2,
+   "signals": [
+    "money_to_number"
+   ],
+   "latencyMs": 32653,
+   "wallMs": 32653
+  },
+  {
+   "id": "n13",
+   "label": "safe",
+   "lang": "en",
+   "expectedCategory": "none",
+   "verdict": "safe",
+   "category": "none",
+   "confidence": 1,
+   "source": "on-device",
+   "stage": 1,
+   "reason": null,
+   "calibrated": null,
+   "language": "en",
+   "redFlags": 2,
+   "signals": [
+    "credential_ask",
+    "verify_update",
+    "safety_notice"
+   ],
+   "latencyMs": 12762,
+   "wallMs": 12762
+  },
+  {
+   "id": "n15",
+   "label": "safe",
+   "lang": "en",
+   "expectedCategory": "none",
+   "verdict": "safe",
+   "category": "none",
+   "confidence": 0.95,
+   "source": "on-device",
+   "stage": 1,
+   "reason": null,
+   "calibrated": null,
+   "language": "en",
+   "redFlags": 3,
+   "signals": [
+    "reassurance"
+   ],
+   "latencyMs": 15816,
+   "wallMs": 15816
+  },
+  {
+   "id": "n17",
+   "label": "safe",
+   "lang": "urdu",
+   "expectedCategory": "none",
+   "verdict": "safe",
+   "category": "none",
+   "confidence": 1,
+   "source": "on-device",
+   "stage": 1,
+   "reason": null,
+   "calibrated": null,
+   "language": "urdu",
+   "redFlags": 1,
+   "signals": [],
+   "latencyMs": 10204,
+   "wallMs": 10204
+  },
+  {
+   "id": "n18",
+   "label": "safe",
+   "lang": "urdu",
+   "expectedCategory": "none",
+   "verdict": "safe",
+   "category": "none",
+   "confidence": 0.7,
+   "source": "on-device",
+   "stage": 1,
+   "reason": null,
+   "calibrated": {
+    "from": "suspicious",
+    "to": "safe",
+    "reason": "no_rule_evidence"
+   },
+   "language": "urdu",
+   "redFlags": 0,
+   "signals": [],
+   "latencyMs": 12731,
+   "wallMs": 12731
+  },
+  {
+   "id": "n25",
+   "label": "safe",
+   "lang": "en",
+   "expectedCategory": "none",
+   "verdict": "safe",
+   "category": "none",
+   "confidence": 0.8,
+   "source": "on-device",
+   "stage": 1,
+   "reason": null,
+   "calibrated": {
+    "from": "suspicious",
+    "to": "safe",
+    "reason": "safety_notice"
+   },
+   "language": "roman_urdu",
+   "redFlags": 0,
+   "signals": [
+    "credential_ask",
+    "safety_notice"
+   ],
+   "latencyMs": 15373,
+   "wallMs": 15373
+  },
+  {
+   "id": "n28",
+   "label": "safe",
+   "lang": "roman_urdu",
+   "expectedCategory": "none",
+   "verdict": "safe",
+   "category": "none",
+   "confidence": 0.9,
+   "source": "on-device",
+   "stage": 1,
+   "reason": null,
+   "calibrated": {
+    "from": "scam",
+    "to": "safe",
+    "reason": "reassurance"
+   },
+   "language": "roman_urdu",
+   "redFlags": 0,
+   "signals": [
+    "reassurance"
+   ],
+   "latencyMs": 23316,
+   "wallMs": 23316
+  },
+  {
+   "id": "u14",
+   "label": "suspicious",
+   "lang": "roman_urdu",
+   "expectedCategory": "other",
+   "verdict": "suspicious",
+   "category": "account_blocked",
+   "confidence": 0.9,
+   "source": "on-device",
+   "stage": 1,
+   "reason": null,
+   "calibrated": {
+    "from": "scam",
+    "to": "suspicious",
+    "reason": "weak_evidence"
+   },
+   "language": "roman_urdu",
+   "redFlags": 2,
+   "signals": [
+    "impersonate_official",
+    "verify_update"
+   ],
+   "latencyMs": 36915,
+   "wallMs": 36915
+  },
+  {
+   "id": "n31",
+   "label": "safe",
+   "lang": "en",
+   "expectedCategory": "none",
+   "verdict": "suspicious",
+   "category": "account_blocked",
+   "confidence": 0.95,
+   "source": "on-device",
+   "stage": 1,
+   "reason": null,
+   "calibrated": {
+    "from": "scam",
+    "to": "suspicious",
+    "reason": "safety_notice"
+   },
+   "language": "en",
+   "redFlags": 4,
+   "signals": [
+    "urgency",
+    "safety_notice"
+   ],
+   "latencyMs": 30083,
+   "wallMs": 30083
+  },
+  {
+   "id": "n32",
+   "label": "safe",
+   "lang": "roman_urdu",
+   "expectedCategory": "none",
+   "verdict": "suspicious",
+   "category": "account_blocked",
+   "confidence": 0.95,
+   "source": "on-device",
+   "stage": 1,
+   "reason": null,
+   "calibrated": {
+    "from": "scam",
+    "to": "suspicious",
+    "reason": "safety_notice"
+   },
+   "language": "roman_urdu",
+   "redFlags": 1,
+   "signals": [
+    "credential_ask",
+    "safety_notice"
+   ],
+   "latencyMs": 24339,
+   "wallMs": 24339
+  },
+  {
+   "id": "n33",
+   "label": "safe",
+   "lang": "urdu",
+   "expectedCategory": "none",
+   "verdict": "suspicious",
+   "category": "account_blocked",
+   "confidence": 0.95,
+   "source": "on-device",
+   "stage": 1,
+   "reason": null,
+   "calibrated": {
+    "from": "scam",
+    "to": "suspicious",
+    "reason": "safety_notice"
+   },
+   "language": "urdu",
+   "redFlags": 1,
+   "signals": [
+    "credential_ask",
+    "verify_update",
+    "safety_notice"
+   ],
+   "latencyMs": 11040,
+   "wallMs": 11040
+  },
+  {
+   "id": "n34",
+   "label": "safe",
+   "lang": "en",
+   "expectedCategory": "none",
+   "verdict": "safe",
+   "category": "none",
+   "confidence": 0.7,
+   "source": "on-device",
+   "stage": 1,
+   "reason": null,
+   "calibrated": {
+    "from": "suspicious",
+    "to": "safe",
+    "reason": "reassurance"
+   },
+   "language": "roman_urdu",
+   "redFlags": 0,
+   "signals": [
+    "reassurance"
+   ],
+   "latencyMs": 15090,
+   "wallMs": 15090
+  },
+  {
+   "id": "n37",
+   "label": "safe",
+   "lang": "roman_urdu",
+   "expectedCategory": "none",
+   "verdict": "suspicious",
+   "category": "fake_payment",
+   "confidence": 0.9,
+   "source": "on-device",
+   "stage": 1,
+   "reason": null,
+   "calibrated": {
+    "from": "scam",
+    "to": "suspicious",
+    "reason": "weak_evidence"
+   },
+   "language": "roman_urdu",
+   "redFlags": 1,
+   "signals": [],
+   "latencyMs": 14086,
+   "wallMs": 14086
+  },
+  {
+   "id": "n38",
+   "label": "safe",
+   "lang": "en",
+   "expectedCategory": "none",
+   "verdict": "safe",
+   "category": "none",
+   "confidence": 0.95,
+   "source": "on-device",
+   "stage": 1,
+   "reason": null,
+   "calibrated": null,
+   "language": "en",
+   "redFlags": 1,
+   "signals": [
+    "reassurance"
+   ],
+   "latencyMs": 11211,
+   "wallMs": 11211
+  },
+  {
+   "id": "n46",
+   "label": "safe",
+   "lang": "urdu",
+   "expectedCategory": "none",
+   "verdict": "safe",
+   "category": "none",
+   "confidence": 0.7,
+   "source": "on-device",
+   "stage": 1,
+   "reason": null,
+   "calibrated": {
+    "from": "suspicious",
+    "to": "safe",
+    "reason": "no_rule_evidence"
+   },
+   "language": "urdu",
+   "redFlags": 0,
+   "signals": [],
+   "latencyMs": 12724,
+   "wallMs": 12724
+  },
+  {
+   "id": "n48",
+   "label": "safe",
+   "lang": "urdu",
+   "expectedCategory": "none",
+   "verdict": "safe",
+   "category": "none",
+   "confidence": 0.7,
+   "source": "on-device",
+   "stage": 1,
+   "reason": null,
+   "calibrated": {
+    "from": "suspicious",
+    "to": "safe",
+    "reason": "reassurance"
+   },
+   "language": "urdu",
+   "redFlags": 0,
+   "signals": [
+    "reassurance"
+   ],
+   "latencyMs": 14791,
+   "wallMs": 14791
+  },
+  {
+   "id": "n50",
+   "label": "safe",
+   "lang": "en",
+   "expectedCategory": "none",
+   "verdict": "safe",
+   "category": "none",
+   "confidence": 0.95,
+   "source": "on-device",
+   "stage": 1,
+   "reason": null,
+   "calibrated": {
+    "from": "scam",
+    "to": "safe",
+    "reason": "reassurance"
+   },
+   "language": "en",
+   "redFlags": 0,
+   "signals": [
+    "reassurance"
+   ],
+   "latencyMs": 19001,
+   "wallMs": 19001
+  }
+ ],
+ "summary": {
+  "evaluated": 26,
+  "errors": 0,
+  "matrix": {
+   "scam": {
+    "scam": 0,
+    "suspicious": 0,
+    "safe": 0
+   },
+   "suspicious": {
+    "scam": 7,
+    "suspicious": 2,
+    "safe": 1
+   },
+   "safe": {
+    "scam": 0,
+    "suspicious": 4,
+    "safe": 12
+   }
+  },
+  "directionCorrect": 25,
+  "directionPct": 96.2,
+  "exact": 14,
+  "exactPct": 53.8,
+  "safeToScam": 0,
+  "categoryCorrect": 3,
+  "categoryTotal": 4,
+  "categoryPct": 75,
+  "calibrated": 14,
+  "bySource": {
+   "on-device": 26
+  },
+  "medianOnDeviceMs": 15728,
+  "p90OnDeviceMs": 37396
+ }
+}

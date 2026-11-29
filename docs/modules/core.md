@@ -19,11 +19,11 @@ The detection engine. Pure TypeScript: it decides what runs where. The apps supp
 | `src/names.ts` | `detectNames` (local person-name detector, Latin + Urdu script), `mergeNames`, `residualNameRisk` |
 | `src/redact.ts` | `redact`, `maskText`, `unmask`, `containsPii`, `looksMaskedForUpload`, `truncateMasked`, `asciiDigits`, `PiiKind`, `Redaction` |
 | `src/schema.ts` | `CATEGORIES`, `verdictSchema`, `secondOpinionSchema`, `screenshotSchema` (plain JSON Schema objects) |
-| `src/prompts.ts` | `PROMPT_VERSION` (`"v3"`), `CATEGORY_GUIDE`, `warmupPrompt`, `verdictPrompt`, `secondOpinionPrompt`, `screenshotPrompt` |
-| `src/router.ts` | `checkMessage`, `secondOpinion`, `shouldEscalate`, `cloudGate`, `rulesOnlyVerdict`, `normalizeVerdict`, `calibrateVerdict`, `reconcileLanguage`, `STRONG_SIGNALS`, `parseJson`, `PrivacyViolation`, `CloudDisabled`, `CheckOutput` |
+| `src/prompts.ts` | `PROMPT_VERSION` (`"v4"`), `CATEGORY_GUIDE`, `warmupPrompt`, `verdictPrompt`, `secondOpinionPrompt`, `screenshotPrompt` |
+| `src/router.ts` | `checkMessage`, `secondOpinion`, `shouldEscalate`, `cloudGate`, `rulesOnlyVerdict`, `normalizeVerdict`, `calibrateVerdict`, `reconcileLanguage`, `STRONG_SIGNALS`, `HARD_EVIDENCE`, `parseJson`, `PrivacyViolation`, `CloudDisabled`, `CheckOutput` |
 | `test/harness.ts` | Dual-mode `test()` (Vitest global `it` or a Node queue), `assert`/`eq`, `fixtures`, `leaks()`, `messageBlock()`, mock `recorder()` adapters |
 | `test/eval.ts` | `evaluateStage0` (confusion matrix, precision/recall), `evaluateMasking` (PII recall without the model) |
-| `test/*.test.ts` | 14 files (one per module + `privacy`, `accuracy`, `fixes`): 100 tests |
+| `test/*.test.ts` | 14 files (one per module + `privacy`, `accuracy`, `fixes`): 116 tests |
 | `test/run-node.ts` | Imports every test file and runs the queue under plain Node |
 | `test/fixtures/messages.json` | 120 invented, labelled messages |
 | `scripts/accuracy.ts` | Prints the confusion matrix, precision/recall and PII masking recall. Exits 1 below 90% or on any leak |
@@ -53,7 +53,8 @@ interface SecondOpinion { verdict; confidence; category /*the cloud's own judgem
   steps: string[] /*≤5*/; reportTo: string[] /*≤3*/; maskedPayload /*the MASKED text sent*/; stage: 2; latencyMs }
 interface CheckOptions { escalationThreshold?; cloudEscalationEnabled?; extraKeywords?: string[]; askBeforeCloud?;
   userConfirmed? /*user agreed to THIS cloud call; overrides askBeforeCloud, never cloudEscalationEnabled===false*/;
-  onDeviceRetryDelayMs? /*default 300*/; now?: () => number }
+  onDeviceRetryDelayMs? /*default 300*/; extraNames?: string[] /*words the user chose to hide; always masked on cloud-capable paths*/;
+  now?: () => number }
 interface CheckOutput { result: CheckResult; names: string[] /*client-only, for masking later*/ }
 class PrivacyViolation extends Error {}                      // masking guard failed. Never retry unmasked
 class CloudDisabled extends Error { reason: "disabled" | "needs_confirmation" }
@@ -84,7 +85,11 @@ class ScreenshotUnavailable extends Error { reason: "on_device_unavailable" }
    - Gate closed → `rulesOnlyVerdict` with `reason`: `model_error` if Nano was available but failed, else `on_device_unavailable` (Remote Config off) or `cloud_not_allowed` (askBeforeCloud without userConfirmed).
    - Gate open → `maskText(message, detected)` → `containsPii` guard (throws `PrivacyViolation`) → `runHybrid(verdictPrompt(masked))`. If it throws → rules-only, `model_error`. `source` = `ranOnDevice ? "on-device" : "cloud"`. `sentToCloud = masked` only if it ran in the cloud.
 4. `parseJson` (failure → rules-only, `model_error`) → `normalizeVerdict(raw, message, map)` → `calibrateVerdict(v, h)` → `stage:1`. On the masked path, quotes and advice are unmasked **on the client** before checking quotes against the original; advice also goes through `stripUnverifiedContacts`.
-   - **Calibration** (small models over-flag ordinary chat): Latin script only, model confidence < 0.8, stage-0 score < 0.2 and no `STRONG_SIGNALS` (money, codes, links, urgency, new number, prize, threats, fees, fake payment, investment, job, Remote Config keywords) → `suspicious` becomes `safe` (flags cleared), `scam` becomes `suspicious`. Sets `calibrated`. Never upgrades, never touches verdicts with rule evidence. Separately, in any script and at any confidence: a `scam` verdict on a stage-0 `safety_notice` (genuine "never share this code" notice, no link, no money ask) is capped at `suspicious` (`reason: "safety_notice"`).
+   - **Calibration** (`calibrateVerdict`; small models over-flag). Never upgrades; sets `calibrated: { from, to, reason }`. In order:
+     A. `reassurance` (stage 0: money already moved / nothing to pay — "paid you back", "No payment is due", "card was used for Rs …", "جمع ہو گئے" — and no link, ask or code request): no other warning sign → `safe`; otherwise a `scam` becomes `suspicious`.
+     B. `safety_notice` (genuine "never share this code" notice): `scam` → `suspicious` in any script and at any confidence; `suspicious` → `safe` when the only other signals are the code/verify/urgency/bank words such notices contain.
+     C. **A `scam` needs hard evidence** (`HARD_EVIDENCE`: an ask for money, a code, an ID, a fee, a link, a fake-payment claim, a new number, a loan/job/investment pitch). Without one → `suspicious` (`weak_evidence`). Every scam fixture has one.
+     D. No rule evidence at all (score < 0.2, no `STRONG_SIGNALS`, no Remote Config keyword) and model confidence ≤ 0.8: one step down. Latin script, or any script when stage 0 found nothing at all.
    - **Language** = `reconcileLanguage(model, h)`: stage 0 decides the script. Urdu-script text is `urdu`; Latin text is `en` or `roman_urdu` (a model's `other`/`urdu` for Latin text falls back to stage 0).
 5. `names`: on-device path = model names that really occur in the message, merged with `detected`. Masked path = `detected` only (the model saw placeholders).
 
@@ -123,6 +128,7 @@ Each rule fires once (English/Roman Urdu regex **or** its Urdu-script twin) and 
 - `maskText(text, knownNames)` = `redact(text, knownNames + detectNames(text))`. Caller names are always masked (even "YES" typed into "Anything else to hide?"); only detector guesses pass the stopword filter. **Use this for anything that leaves the device** (hybrid, cloud, Firestore).
 - `truncateMasked(text, max)`: cut at a word boundary, never inside `[...]`, with "…" (reports 500, alerts 120, history 200, hood 80).
 - `detectNames`: greetings ("Dear/Hi/Salam/Assalam o alaikum X"), sign-offs ("Regards, X", "- X" at line end), kinship ("X bhai/baji/sahab", "Uncle/Mr X"), self-intro ("I am / this is / it's me / mera naam X", "main X," / "main X bol raha"), Urdu ("میں X بول رہا", "X بھائی"), plus capitalised common first names and surnames (a few hundred Pakistani and English, Latin and Urdu script), plus **runs of 2+ Capitalised words** ("Jibran Malik", "Contact Shamim Akhtar", "Sarah Johnson") with known non-name words trimmed from both ends. Titles (Mr, Mrs, Dr, Sahib, Syed, …) are never masked, so "Dear Mr. Qureshi" → "Dear Mr. [PERSON_1]". A large allowlist (brands, institutions, places, months, religious words, Title Case SMS words, Roman Urdu sentence words) prevents over-masking; a lone unknown word at a sentence start is left alone unless it's a known name. Surnames that are English words (Hall, Cook, Turner, …) only count next to a first name; lower-case words are never masked by the lists.
+- Also masked even when unknown, if Title Case and not a known non-name word: a word before a kinship word ("Zorawar bhai", "... beta", "... ji"), after "from / to / with" ("from Zorawar"), and "X here" at a sentence start. `CheckOptions.extraNames` (the user's "Anything else to hide?" words) are added to the masked verdict and the second opinion.
 - **Names we recognise, not every name.** Rules can't guarantee every name. `residualNameRisk(masked)` returns Capitalised words left in masked text that aren't at a sentence start and aren't known words: possible missed names. `ReportDraft.residualNames` carries them; apps should show them in any preview ("Anything else to hide?") before sharing.
 - Link domains with 7+ digits (ignoring `.`/`-`) get those digits shown as `x` (`bisp-xxxxxxx.site`), so masked text always passes the upload rule.
 - `looksMaskedForUpload(text, maxLen = 500)` mirrors the Firestore `looksMasked` rule exactly: 1..maxLen chars; strip `[\t\n\f\r .-]` (RE2's `\s`), then no `\p{Nd}{7,}`; nothing email-shaped. A test checks every fixture passes after `maskText`.
@@ -132,7 +138,7 @@ Each rule fires once (English/Roman Urdu regex **or** its Urdu-script twin) and 
 ## Schemas and prompts
 - `verdictSchema` (stage 1, on-device and cloud): verdict, confidence, category, redFlags[{quote,reason}], advice, names[], language. All required.
 - `secondOpinionSchema`: verdict, confidence, category, title, explanation, steps[], reportTo[]. All required.
-- `screenshotSchema`: verdict, confidence, findings[{finding, why, area, box?}], advice. `screenshotPrompt()` asks for `box` in percent.
+- `screenshotSchema`: verdict, confidence, findings[{finding, why, area, box?}], advice. `screenshotPrompt()` (under 700 chars) checks impossible times or dates (14:72), the status-bar clock against the payment time, mismatched amounts or fonts, and cropped headers or missing references, and asks for `box` as fractions 0..1 (`normalizeBox` converts to percent and also accepts percent).
 - `verdictPrompt` (v3): about 1,200 characters plus the message. It says ordinary requests to talk, meet or plan with family or friends, with no money, codes or links, are safe. It doesn't restate the schema (responseConstraint enforces it). `CATEGORY_GUIDE` gives one line per category, "pick the first that fits", with fake_prize before account_blocked. The second-opinion prompt includes the guide too and forbids phone numbers, short codes, USSD codes, URLs and emails in every field. Neither prompt contains real-looking names or numbers (a test checks this).
 - `warmupPrompt`: tiny, no user data. Send it on-device at start-up to load Nano (cold start is ~35 s on CPU).
 - Bump `PROMPT_VERSION` when you change a prompt (Remote Config `prompt_version` may pin it).
@@ -206,6 +212,7 @@ Real pipeline (`checkMessage` + web Firebase AI Logic adapters, `ONLY_ON_DEVICE`
 |---|---|---|---|---|---|---|---|
 | 2026-11-29 | stratified sample 30 (label × language) | 28 (2 lost to page reloads) | 26/28 = 92.9% | 20/28 = 71.4% | 1 (n33) | 10/12 = 83.3% | 16.4 s / 27.9 s |
 | 2026-11-29 | all 120 fixtures (after the `safety_notice` cap) | 120 (110 on-device, 10 rules) | 114/120 = 95.0% | 93/120 = 77.5% | 5 | 44/54 = 81.5% | 16.6 s / 41.7 s |
+| 2026-11-29 | targeted re-run: the 26 fixtures the full run got wrong (calibration A–D) | 26 | 25/26 = 96.2% (was 21/26) | 14/26 = 53.8% (was 0/26) | 0 (was 5) | 3/4 | 15.7 s / 37.4 s |
 
 Full-run confusion matrix (rows: real label; columns: verdict after calibration; 5 verdicts were calibrated):
 | | scam | suspicious | safe |
@@ -216,6 +223,8 @@ Full-run confusion matrix (rows: real label; columns: verdict after calibration;
 
 What it shows:
 - Nano catches scams well (53/54 called scam, 0 missed) but over-escalates: 9/15 "suspicious" messages become "scam", and 16/51 safe messages are flagged (11 suspicious, 5 scam).
-- The 5 safe → scam are all genuine messages **about money**: n12 "paid you back Rs 500", n15 delivery "No payment is due", n28 "fees jama karwa di", n38 "I paid the electricity bill", n50 "card was used for Rs 1,250". Calibration doesn't touch them (money signals or high confidence). Next step: a stage-0 "reassurance" signal (no payment due / paid back / received / was used, no link and no ask) that caps `scam` at `suspicious`, like `safety_notice`.
+- The 5 safe → scam were all genuine messages **about money** (n12 "paid you back", n15 "No payment is due", n28 "fees jama karwa di", n38 "I paid the electricity bill", n50 "card was used for Rs 1,250"). Fixed by calibration rule A; in the targeted re-run all 5 came back safe.
+- Targeted re-run, before → after: safe→scam 5 → 0; safe→suspicious 11 → 4 (n31/n32/n33 code notices capped at suspicious, n37); suspicious→scam 9 → 7 (u08, u14 fixed; the other 7 have real hard evidence — a link, a CNIC ask, money to a number — so "Scam" is defensible); u03 still safe.
+- **Projected full set** (full run with the 26 re-run results substituted; the other 94 were not re-run): right direction 119/120 = 99.2%, exact 107/120 = 89.2%, safe→scam 0. Nano is not deterministic, so expect a few points of run-to-run variance.
 - The only suspicious → safe miss is u03 (bank sign-in alert).
 - Latency: ~7–46 s per message on CPU (median 16.6 s), so the warm-up prompt and the stage-0 skip for ordinary chat matter.

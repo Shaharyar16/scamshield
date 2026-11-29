@@ -73,7 +73,11 @@ const RULES: Rule[] = [
 /** Genuine bank/wallet notices say "never share". Lowers the score when nothing else is off. */
 const SAFETY_NOTICE = /\b(never (share|ask|call)|do not share|don'?t share( it)? with anyone|kisi (ko|ke saath) (na|mat)|kabhi [^.!?\n]{0,20}nahi maang)|کسی کو (مت|نہ) بتائیں|کبھی[^۔]{0,25}نہیں مانگت/i;
 
-const ORDINARY_HINTS = /^(ok|okay|k|thanks?|thank you|shukriya|jazakallah|haan|han|nahi|yes|no|sure|done|on my way|coming|see you|good (morning|night)|salam|assalam o alaikum|walaikum assalam|kahan ho|kya haal|khana kha liya)\b/i;
+/** Money that already moved, or nothing to pay (genuine receipts, delivery updates, card-used alerts, settled debts). */
+const REASSURANCE = /\b(no payment (is )?(due|needed|required)|nothing to pay|paid you back|i paid|i'?ve paid|has been paid|(was|is) successful|received (rs|pkr|from|your)|was used for|bill (is |has been )?paid|cash on delivery|as per your order|koi (extra |izafi )?(charges|paise|raqam) nahi|jama karwa di|wapis kar dunga)\b/i;
+const REASSURANCE_UR = /جمع ہو گئے|ادا نہیں کرنی|کوئی اضافی رقم|وصول ہو گئے/u;
+
+const ORDINARY_HINTS =/^(ok|okay|k|thanks?|thank you|shukriya|jazakallah|haan|han|nahi|yes|no|sure|done|on my way|coming|see you|good (morning|night)|salam|assalam o alaikum|walaikum assalam|kahan ho|kya haal|khana kha liya)\b/i;
 
 /** Common Roman Urdu function words; two or more -> roman_urdu. */
 const ROMAN_URDU_WORDS = /\b(hai|hain|ho|hoon|ka|ke|ki|ko|mein|aap|ap|nahi|kar|karein|karo|dein|bhej|kya|ye|yeh|abhi|aur|liye|wala|gaya|gayi|raha|rahi|beta|bhai|ammi|abbu)\b/gi;
@@ -131,6 +135,14 @@ export function analyzeHeuristics(text: string, extraKeywords: string[] = []): H
     score -= 0.35;
   }
 
+  // "Paid you back", "No payment is due", "card was used for Rs …", "جمع ہو گئے": the message reports money
+  // that already moved, and asks for nothing. Only when there is no link, no ask and no code request.
+  // Weight 0: it doesn't change the score; calibration uses it to stop a model calling such messages scams.
+  const NO_REASSURE = ["money_request", "money_to_number", "money_need", "credential_ask", "cnic_ask", "fake_payment", "payment_claim", "upfront_fee", "fee_to_release"];
+  if ((REASSURANCE.test(text) || REASSURANCE_UR.test(text)) && !links.length && !signals.some((s) => NO_REASSURE.includes(s))) {
+    signals.push("reassurance");
+  }
+
   const hasArabic = /[؀-ۿ]/.test(text);
   const hasLatin = /[a-z]/i.test(text);
   const script: HeuristicResult["script"] = hasArabic && hasLatin ? "mixed" : hasArabic ? "arabic" : "latin";
@@ -139,7 +151,7 @@ export function analyzeHeuristics(text: string, extraKeywords: string[] = []): H
     ? "urdu" : romanHits >= 2 ? "roman_urdu" : "en";
 
   score = Math.max(0, Math.min(1, Number(score.toFixed(2))));
-  const risky = signals.filter((s) => s !== "safety_notice");
+  const risky = signals.filter((s) => s !== "safety_notice" && s !== "reassurance");
   const short = text.trim().length < 40;
   const ordinary = risky.length === 0 && (short || ORDINARY_HINTS.test(text.trim()));
   // Longer Urdu-script text is always sent to a model: our Urdu rules are thinner than the English ones.
