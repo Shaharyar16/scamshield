@@ -93,6 +93,8 @@ dependencies {
     implementation(libs.firebase.ai.ondevice)
     implementation(libs.firebase.appcheck.debug)
     ksp(libs.firebase.ai.ksp)
+    // Screenshot words, read on the phone when Gemini Nano is not available (bundled model, no download, no network).
+    implementation(libs.mlkit.text.recognition)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.kotlinx.coroutines.core)
 

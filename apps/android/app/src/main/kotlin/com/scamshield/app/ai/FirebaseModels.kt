@@ -1,5 +1,6 @@
 package com.scamshield.app.ai
 
+import android.graphics.Bitmap
 import android.util.Log
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ProcessLifecycleOwner
@@ -12,11 +13,13 @@ import com.google.firebase.ai.OnDeviceModelStatus
 import com.google.firebase.ai.ai
 import com.google.firebase.ai.type.GenerativeBackend
 import com.google.firebase.ai.type.JsonSchema
+import com.google.firebase.ai.type.content
 import com.google.firebase.ai.type.generationConfig
 import com.scamshield.core.HybridText
 import com.scamshield.core.InferenceSourceTag
 import com.scamshield.core.ModelAdapters
 import com.scamshield.core.ModelText
+import com.scamshield.core.OnDeviceImageAdapter
 import com.scamshield.core.OnDeviceText
 import com.scamshield.core.SchemaRef
 import kotlinx.coroutines.Dispatchers
@@ -34,10 +37,12 @@ class OnDeviceUnavailable(message: String) : Exception(message)
  * (onDeviceExtension.checkStatus() == AVAILABLE) and that the app is in the foreground right before the call, and reports the SDK's
  * inferenceSource so core can reject anything that did not run ON_DEVICE. [runHybrid] (PREFER_ON_DEVICE) and
  * [runCloud] (ONLY_IN_CLOUD) only ever receive core's masked prompts.
+ * Images: only [runOnDeviceImage] (the same ONLY_ON_DEVICE model, same guard) takes a Bitmap. No cloud-capable
+ * method accepts an image at all (ScreenshotTripwireTest checks this by reflection).
  */
 class FirebaseModels(
     private val cloudModelName: String = CLOUD_MODEL,
-) : ModelAdapters {
+) : ModelAdapters, OnDeviceImageAdapter<Bitmap> {
 
     private val ai by lazy { Firebase.ai(backend = GenerativeBackend.googleAI()) }
 
@@ -101,6 +106,19 @@ class FirebaseModels(
 
     override suspend fun runCloud(prompt: String, schema: SchemaRef): ModelText = ModelText(generate(cloudModel, schema, prompt).first)
 
+    override suspend fun isOnDeviceImageAvailable(): Boolean = isOnDeviceAvailable()
+
+    /** One Bitmap plus text, ONLY_ON_DEVICE (the on-device API takes exactly one Bitmap). The picture never goes to the cloud. */
+    override suspend fun runOnDeviceImage(prompt: String, image: Bitmap): OnDeviceText {
+        if (!withContext(Dispatchers.Main.immediate) { inForeground() }) throw OnDeviceUnavailable("app is in the background")
+        if (modelStatus() != OnDeviceModelStatus.AVAILABLE) throw OnDeviceUnavailable("Gemini Nano is not available")
+        val result = onDeviceModel.generateObject(ScreenshotOutput.firebaseAISchema(), content { image(image); text(prompt) })
+        val source = sourceOf(result.response.inferenceSource)
+        if (source != InferenceSourceTag.ON_DEVICE) Log.e(TAG, "ONLY_ON_DEVICE image call reported $source; core will reject it")
+        val text = result.getObject()?.let { json.encodeToString(ScreenshotOutput.serializer(), it) } ?: result.response.text ?: ""
+        return OnDeviceText(text, source)
+    }
+
     /** Warm Nano up (cold start is slow). No user data. */
     suspend fun warmUp() {
         if (isOnDeviceAvailable()) runCatching { onDeviceModel.onDeviceExtension?.warmUp() }.onFailure { Log.w(TAG, "warmUp failed", it) }
@@ -115,15 +133,17 @@ class FirebaseModels(
 
     private suspend fun <T : Any> generateAs(model: GenerativeModel, schema: JsonSchema<T>, prompt: String, encode: (T) -> String): Pair<String, InferenceSourceTag> {
         val result = model.generateObject(schema, prompt)
-        val source = when (result.response.inferenceSource) {
-            InferenceSource.ON_DEVICE -> InferenceSourceTag.ON_DEVICE
-            InferenceSource.IN_CLOUD -> InferenceSourceTag.IN_CLOUD
-            else -> InferenceSourceTag.UNKNOWN
-        }
+        val source = sourceOf(result.response.inferenceSource)
         val obj: T? = result.getObject()
         // Fall back to the raw text: core's parser tolerates fences and extra words.
         val text = obj?.let(encode) ?: result.response.text ?: ""
         return text to source
+    }
+
+    private fun sourceOf(s: InferenceSource?): InferenceSourceTag = when (s) {
+        InferenceSource.ON_DEVICE -> InferenceSourceTag.ON_DEVICE
+        InferenceSource.IN_CLOUD -> InferenceSourceTag.IN_CLOUD
+        else -> InferenceSourceTag.UNKNOWN
     }
 
     companion object {

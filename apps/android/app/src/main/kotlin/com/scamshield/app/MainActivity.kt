@@ -1,16 +1,24 @@
 package com.scamshield.app
 
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
+import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import com.scamshield.app.check.CheckController
 import com.scamshield.app.check.CheckViewModel
+import com.scamshield.app.check.Copy
 import com.scamshield.app.debugtools.DebugTools
+import com.scamshield.app.shot.ShareInput
+import com.scamshield.app.sms.PendingSmsStore
+import com.scamshield.app.sms.SmsProtection
+import com.scamshield.app.sms.SmsSettings
 import com.scamshield.app.ui.CheckActions
 import com.scamshield.app.ui.CheckApp
 import com.scamshield.app.ui.theme.ScamShieldTheme
@@ -18,18 +26,33 @@ import com.scamshield.app.ui.theme.ScamShieldTheme
 class MainActivity : ComponentActivity() {
     private val vm: CheckViewModel by viewModels()
 
+    /** RECEIVE_SMS (+ POST_NOTIFICATIONS on Android 13+), asked for only when the user turns the switch on. */
+    private val smsPermissions = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+        val granted = SmsSettings.permissionsGranted(this)
+        if (granted) SmsProtection.ensureChannel(this)
+        vm.smsPermissionResult(granted)
+    }
+
+    /** The system photo picker: no storage permission, and only the chosen picture is shared with us. */
+    private val pickImage = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri: Uri? ->
+        if (uri != null) vm.openImage(uri)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         DebugTools.onIntent(this, intent)
         vm.refreshDebugNote()
-        val actions = ControllerActions(vm.controller)
+        val actions = Actions()
         setContent {
             val state by vm.controller.state.collectAsState()
-            ScamShieldTheme { CheckApp(state, actions) }
+            val shot by vm.screenshot.state.collectAsState()
+            val thumb by vm.thumbnail.collectAsState()
+            val sms by vm.sms.collectAsState()
+            ScamShieldTheme { CheckApp(state, actions, sms = sms, shot = shot, thumbnail = thumb) }
         }
-        // A fresh launch from the share sheet; not again after a rotation (the ViewModel already has it).
-        if (savedInstanceState == null) handleShare(intent)
+        // A fresh launch from the share sheet or a warning; not again after a rotation (the ViewModel already has it).
+        if (savedInstanceState == null) handleIntent(intent)
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -37,32 +60,63 @@ class MainActivity : ComponentActivity() {
         setIntent(intent)
         DebugTools.onIntent(this, intent)
         vm.refreshDebugNote()
-        handleShare(intent)
+        handleIntent(intent)
     }
 
-    /** Text shared into ScamShield (ACTION_SEND, text/plain): check it straight away. Text only in this version. */
-    private fun handleShare(intent: Intent?) {
-        if (intent?.action != Intent.ACTION_SEND || intent.type?.startsWith("text/") != true) return
-        val text = intent.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString()?.trim().orEmpty()
-        if (text.isNotEmpty()) vm.controller.checkShared(text)
+    override fun onResume() {
+        super.onResume()
+        vm.refreshSms() // the user may have changed the permissions in the phone's settings
     }
-}
 
-/** Screen actions straight to the controller. */
-private class ControllerActions(private val c: CheckController) : CheckActions {
-    override fun onText(text: String) = c.setText(text)
-    override fun onPaste(text: String) = c.setText(text)
-    override fun onCheck() = c.check()
-    override fun onStopWaiting() = c.stopWaiting()
-    override fun onExplain() = c.explain()
-    override fun onCheckAnother() = c.checkAnother()
-    override fun onAskCloud() = c.askCloud()
-    override fun onRetry() = c.retry()
-    override fun onShowQuickCheck() = c.showQuickCheck()
-    override fun onConfirmConsent() = c.confirmConsent()
-    override fun onDeclineConsent() = c.declineConsent()
-    override fun onToggleHide(word: String) = c.toggleHide(word)
-    override fun onAskBeforeCloud(value: Boolean) = c.setAskBeforeCloud(value)
-    override fun onBack() = c.back()
-    override fun onRetryOpinion() = c.retryOpinion()
+    private fun handleIntent(intent: Intent?) {
+        if (intent?.action == SmsProtection.ACTION_CHECK_SMS) {
+            // The warning carries only an id; the text comes from the app's own store (and is removed from it).
+            val text = PendingSmsStore.get(this).take(intent.getStringExtra(SmsProtection.EXTRA_SMS_ID))
+            vm.screenshot.close()
+            if (text != null) vm.controller.checkShared(text)
+            else { vm.controller.checkAnother(); vm.controller.showNotice(Copy.SMS_GONE) }
+            return
+        }
+        when (val share = ShareInput.from(intent)) {
+            is ShareInput.Text -> { vm.screenshot.close(); vm.controller.checkShared(share.text) }
+            is ShareInput.Image -> vm.openImage(share.uri)
+            ShareInput.Unsupported -> { vm.screenshot.close(); vm.controller.checkAnother(); vm.controller.showNotice(Copy.SHARE_UNSUPPORTED) }
+            null -> Unit
+        }
+    }
+
+    /** Screen actions: the check controller, the screenshot controller, and the permission / picker launchers. */
+    private inner class Actions : CheckActions {
+        private val c get() = vm.controller
+        override fun onText(text: String) = c.setText(text)
+        override fun onPaste(text: String) = c.setText(text)
+        override fun onCheck() = c.check()
+        override fun onStopWaiting() = c.stopWaiting()
+        override fun onExplain() = c.explain()
+        override fun onCheckAnother() = c.checkAnother()
+        override fun onAskCloud() = c.askCloud()
+        override fun onRetry() = c.retry()
+        override fun onShowQuickCheck() = c.showQuickCheck()
+        override fun onConfirmConsent() = c.confirmConsent()
+        override fun onDeclineConsent() = c.declineConsent()
+        override fun onToggleHide(word: String) = c.toggleHide(word)
+        override fun onAskBeforeCloud(value: Boolean) = c.setAskBeforeCloud(value)
+        override fun onBack() = c.back()
+        override fun onRetryOpinion() = c.retryOpinion()
+
+        override fun onSmsToggle(value: Boolean) { vm.smsToggle(value) }
+        override fun onSmsContinue() = smsPermissions.launch(SmsSettings.requiredPermissions())
+        override fun onSmsNotNow() = vm.smsNotNow()
+        override fun onSmsOpenSettings() {
+            startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)))
+        }
+
+        override fun onPickScreenshot() = pickImage.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+        override fun onShotRetry() = vm.screenshot.retry()
+        override fun onShotReadWords() = vm.screenshot.readWordsInstead()
+        override fun onShotClose() {
+            vm.screenshot.close()
+            c.checkAnother()
+        }
+    }
 }

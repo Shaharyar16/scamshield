@@ -58,9 +58,18 @@ import com.scamshield.app.check.ConsentRequest
 import com.scamshield.app.check.Copy
 import com.scamshield.app.check.NanoStatus
 import com.scamshield.app.check.Screen
+import com.scamshield.app.shot.ScreenshotUiState
+import com.scamshield.app.shot.ShotPhase
+import com.scamshield.app.sms.SmsSettingUi
+import androidx.compose.ui.graphics.ImageBitmap
 import com.scamshield.app.ui.components.GhostButton
 import com.scamshield.app.ui.components.MaskedText
 import com.scamshield.app.ui.components.MinTouch
+import com.scamshield.app.ui.components.Notice
+import com.scamshield.app.ui.components.NoticeTone
+import com.scamshield.app.ui.components.VSpace
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
 import com.scamshield.app.ui.components.PrimaryButton
 import com.scamshield.app.ui.components.SsIcon
 import com.scamshield.app.ui.components.SsIcons
@@ -88,6 +97,16 @@ interface CheckActions {
     fun onAskBeforeCloud(value: Boolean) {}
     fun onBack() {}
     fun onRetryOpinion() {}
+    // Incoming text messages (7c)
+    fun onSmsToggle(value: Boolean) {}
+    fun onSmsContinue() {}
+    fun onSmsNotNow() {}
+    fun onSmsOpenSettings() {}
+    // Screenshots (7d)
+    fun onPickScreenshot() {}
+    fun onShotRetry() {}
+    fun onShotReadWords() {}
+    fun onShotClose() {}
 }
 
 /** Fixed "now" for screenshot tests (elapsed seconds); null = the real clock. */
@@ -106,18 +125,28 @@ fun elapsedSeconds(startMs: Long, running: Boolean): Int {
 }
 
 @Composable
-fun CheckApp(state: CheckUiState, actions: CheckActions, fixedNow: Long? = null) {
+fun CheckApp(
+    state: CheckUiState,
+    actions: CheckActions,
+    fixedNow: Long? = null,
+    sms: SmsSettingUi = SmsSettingUi(),
+    shot: ScreenshotUiState = ScreenshotUiState(),
+    thumbnail: ImageBitmap? = null,
+) {
     val c = LocalScamShieldColors.current
     CompositionLocalProvider(LocalFixedNow provides fixedNow) {
         val sheetOpen = state.consent != null
+        val shotOpen = shot.phase != ShotPhase.IDLE
         BackHandler(enabled = sheetOpen) { actions.onDeclineConsent() }
-        BackHandler(enabled = !sheetOpen && state.screen == Screen.EXPLAIN) { actions.onBack() }
+        BackHandler(enabled = !sheetOpen && shotOpen) { actions.onShotClose() }
+        BackHandler(enabled = !sheetOpen && !shotOpen && state.screen == Screen.EXPLAIN) { actions.onBack() }
         Box(Modifier.fillMaxSize().background(c.paper)) {
             // While the sheet is open, TalkBack only sees the sheet.
             Box(Modifier.fillMaxSize().then(if (sheetOpen) Modifier.clearAndSetSemantics {} else Modifier)) {
-                when (state.screen) {
-                    Screen.CHECK -> CheckScreen(state, actions)
-                    Screen.EXPLAIN -> ExplainScreen(state, actions)
+                when {
+                    shotOpen -> ScreenshotScreen(shot, state.nano, thumbnail, actions)
+                    state.screen == Screen.CHECK -> CheckScreen(state, actions, sms, thumbnail)
+                    else -> ExplainScreen(state, actions)
                 }
             }
             state.consent?.let { ConsentSheet(it, state.hidden, actions) }
@@ -274,5 +303,57 @@ fun AskSettingRow(checked: Boolean, onChange: (Boolean) -> Unit, modifier: Modif
                 uncheckedThumbColor = c.surface, uncheckedTrackColor = c.line2, uncheckedBorderColor = c.line2,
             ),
         )
+    }
+}
+
+/**
+ * "Check incoming text messages". Off until the permissions are granted. Turning it on first shows one plain line
+ * about what ScamShield will do, then the system asks (RECEIVE_SMS, and POST_NOTIFICATIONS on Android 13+).
+ */
+@Composable
+fun SmsSettingRow(sms: SmsSettingUi, actions: CheckActions, modifier: Modifier = Modifier) {
+    if (!sms.available) return
+    val c = LocalScamShieldColors.current
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = 64.dp)
+                .toggleable(value = sms.on, role = Role.Switch, onValueChange = actions::onSmsToggle)
+                .padding(vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(Copy.SMS_SETTING, style = SsType.bodyMedium, color = c.ink)
+                Text(Copy.SMS_SETTING_HINT, style = SsType.meta, color = c.ink2)
+            }
+            Switch(
+                checked = sms.on,
+                onCheckedChange = null,
+                colors = SwitchDefaults.colors(
+                    checkedThumbColor = c.surface, checkedTrackColor = c.ink, checkedBorderColor = c.ink,
+                    uncheckedThumbColor = c.surface, uncheckedTrackColor = c.line2, uncheckedBorderColor = c.line2,
+                ),
+            )
+        }
+        if (sms.on && sms.checkedToday > 0) {
+            val warned = if (sms.warnedToday == 1) "1 warning" else "${sms.warnedToday} warnings"
+            val checked = if (sms.checkedToday == 1) "1 text message" else "${sms.checkedToday} text messages"
+            Text("Today: $checked checked on this phone, $warned.", style = SsType.meta, color = c.ink2)
+        }
+        if (sms.explaining) {
+            Notice(Copy.SMS_EXPLAIN_TITLE, tone = NoticeTone.PLAIN, body = Copy.SMS_EXPLAIN, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
+                VSpace(8.dp)
+                PrimaryButton(Copy.SMS_CONTINUE, onClick = actions::onSmsContinue, modifier = Modifier.fillMaxWidth())
+                VSpace(4.dp)
+                GhostButton(Copy.SMS_NOT_NOW, onClick = actions::onSmsNotNow, modifier = Modifier.fillMaxWidth())
+            }
+        } else if (sms.denied && !sms.on) {
+            Notice(Copy.SMS_DENIED, tone = NoticeTone.AMBER, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
+                VSpace(6.dp)
+                GhostButton(Copy.SMS_OPEN_SETTINGS, onClick = actions::onSmsOpenSettings, modifier = Modifier.fillMaxWidth())
+            }
+        }
     }
 }

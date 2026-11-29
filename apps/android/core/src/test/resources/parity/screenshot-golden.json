@@ -1,0 +1,724 @@
+{
+ "prompt": "Was this \"payment sent\" screenshot edited or faked? Look for:\n- a time or date that cannot exist on a real clock or calendar\n- the phone's clock at the very top vs the payment time\n- an amount or name in a different font, size or alignment from the rest\n- a missing logo, header or reference number\nReport only what you can see. Quote the exact value you read.\nverdict: scam = clear signs of editing; suspicious = something looks off; safe = nothing found.\nfindings: max 3; finding and why: max 12 words each; area = amount, time, date, name, reference, status_bar, logo, layout or other.",
+ "fallbackAdvice": "Don’t hand anything over until the money shows in your own account.",
+ "maxFindings": 3,
+ "stamps": [
+  {
+   "editSignal": "looks_edited",
+   "tone": "amber",
+   "big": "Check first",
+   "small": "Looks edited"
+  },
+  {
+   "editSignal": "cant_confirm",
+   "tone": "amber",
+   "big": "Check first",
+   "small": "Can’t confirm"
+  },
+  {
+   "editSignal": "no_edits_found",
+   "tone": "amber",
+   "big": "Check first",
+   "small": "No edits found"
+  }
+ ],
+ "times": [
+  {
+   "text": "Time 14:72",
+   "time": true,
+   "date": false
+  },
+  {
+   "text": "at 25:10",
+   "time": true,
+   "date": false
+  },
+  {
+   "text": "9:60 pm",
+   "time": true,
+   "date": false
+  },
+  {
+   "text": "14:59",
+   "time": false,
+   "date": false
+  },
+  {
+   "text": "9:41",
+   "time": false,
+   "date": false
+  },
+  {
+   "text": "00:00",
+   "time": false,
+   "date": false
+  },
+  {
+   "text": "Rs 25,000",
+   "time": false,
+   "date": false
+  },
+  {
+   "text": "TX-00213",
+   "time": false,
+   "date": false
+  },
+  {
+   "text": "12:30:45",
+   "time": false,
+   "date": false
+  },
+  {
+   "text": "1:5",
+   "time": false,
+   "date": false
+  },
+  {
+   "text": "Time: 23:59",
+   "time": false,
+   "date": false
+  },
+  {
+   "text": "31 Feb",
+   "time": false,
+   "date": true
+  },
+  {
+   "text": "Feb 30",
+   "time": false,
+   "date": true
+  },
+  {
+   "text": "32 March",
+   "time": false,
+   "date": true
+  },
+  {
+   "text": "31st Apr",
+   "time": false,
+   "date": true
+  },
+  {
+   "text": "0 Jan",
+   "time": false,
+   "date": true
+  },
+  {
+   "text": "29 Nov 2026",
+   "time": false,
+   "date": false
+  },
+  {
+   "text": "Feb 29",
+   "time": false,
+   "date": false
+  },
+  {
+   "text": "31 Dec",
+   "time": false,
+   "date": false
+  },
+  {
+   "text": "Nov 2026",
+   "time": false,
+   "date": false
+  },
+  {
+   "text": "29 Nov",
+   "time": false,
+   "date": false
+  },
+  {
+   "text": "Sept 31",
+   "time": false,
+   "date": true
+  },
+  {
+   "text": "30 FEB 2026",
+   "time": false,
+   "date": true
+  },
+  {
+   "text": "Date 31.Jun",
+   "time": false,
+   "date": false
+  },
+  {
+   "text": "the 2nd of May",
+   "time": false,
+   "date": false
+  },
+  {
+   "text": "Transfer successful 29 Nov 2026 14:72 Ref TX-00213",
+   "time": true,
+   "date": false
+  }
+ ],
+ "plausible": [
+  {
+   "finding": "Impossible time (14:72)",
+   "why": "Minutes only go to 59.",
+   "area": "time",
+   "keep": true
+  },
+  {
+   "finding": "Phone clock says 9:41, payment says 14:72",
+   "why": "Taken before the payment.",
+   "area": "status_bar",
+   "keep": true
+  },
+  {
+   "finding": "Amount is in a different font",
+   "why": "Edited numbers rarely match the app's font.",
+   "area": "amount",
+   "keep": true
+  },
+  {
+   "finding": "Impossible date (31 Feb)",
+   "why": "That day doesn't exist.",
+   "area": "date",
+   "keep": true
+  },
+  {
+   "finding": "Date is 29 Nov 2026",
+   "why": "2026 is in the future.",
+   "area": "date",
+   "keep": false
+  },
+  {
+   "finding": "The date is in the future",
+   "why": "Payments can't be made in the future.",
+   "area": "other",
+   "keep": false
+  },
+  {
+   "finding": "Impossible time",
+   "why": "The time can't exist.",
+   "area": "time",
+   "keep": false
+  },
+  {
+   "finding": "Time looks wrong",
+   "why": "Odd time.",
+   "area": "time",
+   "keep": false
+  },
+  {
+   "finding": "Invalid date shown",
+   "why": "The date does not exist.",
+   "area": "other",
+   "keep": false
+  },
+  {
+   "finding": "The status bar time is earlier",
+   "why": "The screenshot was taken first.",
+   "area": "time",
+   "keep": true
+  },
+  {
+   "finding": "This payment hasn’t happened yet",
+   "why": "Odd.",
+   "area": "other",
+   "keep": false
+  },
+  {
+   "finding": "No such reference number format",
+   "why": "Real ones are longer.",
+   "area": "reference",
+   "keep": true
+  },
+  {
+   "finding": "Logo missing",
+   "why": "Real receipts show it.",
+   "area": "logo",
+   "keep": true
+  },
+  {
+   "finding": "Minutes say 75",
+   "why": "That clock time is not real.",
+   "area": "other",
+   "keep": false
+  }
+ ],
+ "boxes": [
+  {
+   "raw": [
+    10,
+    10,
+    1,
+    10
+   ],
+   "box": null
+  },
+  {
+   "raw": [
+    -1,
+    10,
+    10,
+    10
+   ],
+   "box": null
+  },
+  {
+   "raw": [
+    10,
+    10,
+    10
+   ],
+   "box": null
+  },
+  {
+   "raw": [
+    10,
+    "a",
+    10,
+    10
+   ],
+   "box": null
+  },
+  {
+   "raw": {
+    "x": 5,
+    "y": 5,
+    "w": 20,
+    "h": 10
+   },
+   "box": [
+    5,
+    5,
+    20,
+    10
+   ]
+  },
+  {
+   "raw": [
+    0,
+    0,
+    100,
+    100
+   ],
+   "box": [
+    0,
+    0,
+    100,
+    100
+   ]
+  },
+  {
+   "raw": [
+    10,
+    20,
+    30,
+    6
+   ],
+   "box": [
+    10,
+    20,
+    30,
+    6
+   ]
+  },
+  {
+   "raw": [
+    0.7,
+    0.01,
+    0.25,
+    0.04
+   ],
+   "box": [
+    70,
+    1,
+    25,
+    4
+   ]
+  },
+  {
+   "raw": [
+    90,
+    10,
+    30,
+    5
+   ],
+   "box": null
+  },
+  {
+   "raw": {
+    "x": 0.1,
+    "y": 0.2,
+    "width": 0.3,
+    "height": 0.1
+   },
+   "box": [
+    10,
+    20,
+    30,
+    10
+   ]
+  },
+  {
+   "raw": null,
+   "box": null
+  },
+  {
+   "raw": "box",
+   "box": null
+  },
+  {
+   "raw": [
+    12.34,
+    56.78,
+    9.99,
+    3.05
+   ],
+   "box": [
+    12.3,
+    56.8,
+    10,
+    3.1
+   ]
+  },
+  {
+   "raw": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "box": null
+  },
+  {
+   "raw": [
+    0.5,
+    0.5,
+    0.5,
+    0.6
+   ],
+   "box": null
+  }
+ ],
+ "normalized": [
+  {
+   "raw": {
+    "verdict": "scam",
+    "confidence": 0.88,
+    "advice": "Check your own balance first.",
+    "findings": [
+     {
+      "finding": "The time says 14:72",
+      "why": "That time doesn't exist.",
+      "area": "time",
+      "box": [
+       10,
+       20,
+       30,
+       6
+      ]
+     },
+     {
+      "finding": "The amount uses a different font",
+      "why": "It may have been typed on.",
+      "area": "amount"
+     },
+     {
+      "finding": "Phone clock shows 9:41",
+      "why": "It doesn't match the receipt time.",
+      "area": "status_bar",
+      "box": [
+       0.7,
+       0.01,
+       0.25,
+       0.04
+      ]
+     }
+    ]
+   },
+   "out": {
+    "verdict": "scam",
+    "editSignal": "looks_edited",
+    "stamp": "check_first",
+    "confidence": 0.88,
+    "findings": [
+     {
+      "finding": "The time says 14:72",
+      "why": "That time doesn't exist.",
+      "area": "time",
+      "box": [
+       10,
+       20,
+       30,
+       6
+      ]
+     },
+     {
+      "finding": "The amount uses a different font",
+      "why": "It may have been typed on.",
+      "area": "amount"
+     },
+     {
+      "finding": "Phone clock shows 9:41",
+      "why": "It doesn't match the receipt time.",
+      "area": "status_bar",
+      "box": [
+       70,
+       1,
+       25,
+       4
+      ]
+     }
+    ],
+    "advice": "Check your own balance first.",
+    "source": "on-device",
+    "stage": 1
+   }
+  },
+  {
+   "raw": {
+    "verdict": "safe",
+    "confidence": 95,
+    "advice": "",
+    "findings": [
+     {
+      "finding": "f0",
+      "why": "w",
+      "area": "banner"
+     },
+     {
+      "finding": "f1",
+      "why": "w",
+      "area": "amount",
+      "box": [
+       90,
+       10,
+       30,
+       5
+      ]
+     },
+     {
+      "finding": "f2",
+      "why": "w",
+      "area": "amount"
+     },
+     {
+      "finding": "f3",
+      "why": "w",
+      "area": "amount"
+     },
+     {
+      "finding": "f4",
+      "why": "w",
+      "area": "amount"
+     },
+     {
+      "finding": "f5",
+      "why": "w",
+      "area": "amount"
+     }
+    ]
+   },
+   "out": {
+    "verdict": "safe",
+    "editSignal": "no_edits_found",
+    "stamp": "check_first",
+    "confidence": 0.95,
+    "findings": [
+     {
+      "finding": "f0",
+      "why": "w",
+      "area": "other"
+     },
+     {
+      "finding": "f1",
+      "why": "w",
+      "area": "amount"
+     },
+     {
+      "finding": "f2",
+      "why": "w",
+      "area": "amount"
+     }
+    ],
+    "advice": "Don’t hand anything over until the money shows in your own account.",
+    "source": "on-device",
+    "stage": 1
+   }
+  },
+  {
+   "raw": {
+    "verdict": "maybe",
+    "findings": "x"
+   },
+   "out": {
+    "verdict": "suspicious",
+    "editSignal": "cant_confirm",
+    "stamp": "check_first",
+    "confidence": 0.5,
+    "findings": [],
+    "advice": "Don’t hand anything over until the money shows in your own account.",
+    "source": "on-device",
+    "stage": 1
+   }
+  },
+  {
+   "raw": {
+    "verdict": "scam",
+    "confidence": 0.9,
+    "findings": [
+     {
+      "finding": "Impossible date",
+      "why": "The date shown can't exist.",
+      "area": "date"
+     },
+     {
+      "finding": "Date 29 Nov 2026",
+      "why": "2026 is in the future.",
+      "area": "date"
+     }
+    ]
+   },
+   "out": {
+    "verdict": "suspicious",
+    "editSignal": "cant_confirm",
+    "stamp": "check_first",
+    "confidence": 0.9,
+    "findings": [],
+    "advice": "Don’t hand anything over until the money shows in your own account.",
+    "source": "on-device",
+    "stage": 1
+   }
+  },
+  {
+   "raw": {
+    "verdict": "scam",
+    "confidence": 0.8,
+    "findings": [
+     {
+      "finding": "Impossible time 14:72",
+      "why": "Minutes only go to 59.",
+      "area": "time"
+     },
+     {
+      "finding": "Amount uses a different font",
+      "why": "Looks pasted in.",
+      "area": "amount"
+     },
+     {
+      "finding": "Phone clock 9:41 is before the payment time",
+      "why": "Screenshot taken before paying.",
+      "area": "status_bar"
+     },
+     {
+      "finding": "Logo missing",
+      "why": "Real receipts show it.",
+      "area": "logo"
+     }
+    ]
+   },
+   "out": {
+    "verdict": "scam",
+    "editSignal": "looks_edited",
+    "stamp": "check_first",
+    "confidence": 0.8,
+    "findings": [
+     {
+      "finding": "Impossible time 14:72",
+      "why": "Minutes only go to 59.",
+      "area": "time"
+     },
+     {
+      "finding": "Amount uses a different font",
+      "why": "Looks pasted in.",
+      "area": "amount"
+     },
+     {
+      "finding": "Phone clock 9:41 is before the payment time",
+      "why": "Screenshot taken before paying.",
+      "area": "status_bar"
+     }
+    ],
+    "advice": "Don’t hand anything over until the money shows in your own account.",
+    "source": "on-device",
+    "stage": 1
+   }
+  },
+  {
+   "raw": {
+    "verdict": "suspicious",
+    "confidence": -3,
+    "findings": [
+     {
+      "finding": "   ",
+      "why": "blank"
+     },
+     {
+      "finding": 7,
+      "why": "number"
+     },
+     "text",
+     null,
+     {
+      "finding": "One two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty twenty-one,",
+      "why": 5,
+      "area": "layout"
+     },
+     {
+      "finding": "  The reference number is missing  ",
+      "why": "  A real receipt always has one, every single time you pay anyone anywhere in the whole country;  ",
+      "area": "reference"
+     }
+    ]
+   },
+   "out": {
+    "verdict": "suspicious",
+    "editSignal": "cant_confirm",
+    "stamp": "check_first",
+    "confidence": 0,
+    "findings": [
+     {
+      "finding": "One two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty…",
+      "why": "",
+      "area": "layout"
+     },
+     {
+      "finding": "The reference number is missing",
+      "why": "A real receipt always has one, every single time you pay anyone anywhere in the whole country;",
+      "area": "reference"
+     }
+    ],
+    "advice": "Don’t hand anything over until the money shows in your own account.",
+    "source": "on-device",
+    "stage": 1
+   }
+  },
+  {
+   "raw": {
+    "verdict": "safe",
+    "confidence": "high",
+    "findings": [],
+    "advice": "  Looks fine.  "
+   },
+   "out": {
+    "verdict": "safe",
+    "editSignal": "no_edits_found",
+    "stamp": "check_first",
+    "confidence": 0.5,
+    "findings": [],
+    "advice": "Looks fine.",
+    "source": "on-device",
+    "stage": 1
+   }
+  },
+  {
+   "raw": {},
+   "out": {
+    "verdict": "suspicious",
+    "editSignal": "cant_confirm",
+    "stamp": "check_first",
+    "confidence": 0.5,
+    "findings": [],
+    "advice": "Don’t hand anything over until the money shows in your own account.",
+    "source": "on-device",
+    "stage": 1
+   }
+  }
+ ]
+}

@@ -67,3 +67,30 @@ data class SecondOpinionOutput(
 ) {
     companion object
 }
+
+@Serializable
+@Generable(description = "One sign that a payment screenshot was edited")
+data class ScreenshotFindingOutput(
+    @Guide(description = "What looks wrong, quoting the exact value, max 12 words")
+    val finding: String,
+    @Guide(description = "Why it matters, max 12 words")
+    val why: String,
+    // A plain string, not an enum: "name" can't be a Kotlin enum constant. Core maps anything unknown to "other".
+    @Guide(description = "amount, time, date, name, reference, status_bar, logo, layout or other")
+    val area: String,
+) {
+    companion object
+}
+
+/** Screenshot check (on-device only, image attached). No boxes and no advice: shorter output on the phone. */
+@Serializable
+@Generable(description = "Was this payment screenshot edited")
+data class ScreenshotOutput(
+    val verdict: VerdictValue,
+    @Guide(description = "How sure, from 0 to 1", minimum = 0.0, maximum = 1.0)
+    val confidence: Double,
+    @Guide(description = "Signs of editing, at most 3", maxItems = 3)
+    val findings: List<ScreenshotFindingOutput>,
+) {
+    companion object
+}

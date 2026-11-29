@@ -66,6 +66,12 @@ data class CheckUiState(
     val autoOpinion: Boolean = false,
     /** Debug builds only: cloud answers are simulated (no quota spent). Null in release. */
     val fakeCloudNote: String? = null,
+    /** The text was read from a screenshot on the phone (thumbnail and "never sent" line on the screen). */
+    val fromScreenshot: Boolean = false,
+    /** Set when the result is for words from a payment screenshot (amber "Check first" with this second line). */
+    val payment: PaymentShot? = null,
+    /** One calm line above the message box (for example "we can't check that kind of file"). */
+    val notice: String? = null,
 ) {
     val tooLong: Boolean get() = text.length > Copy.MAX_CHARS
     val canCheck: Boolean get() = text.isNotBlank() && !tooLong && phase != Phase.CHECKING

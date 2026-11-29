@@ -1,0 +1,127 @@
+package com.scamshield.app.sms
+
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.provider.Telephony
+import android.util.Log
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+import com.scamshield.app.MainActivity
+import com.scamshield.app.R
+import com.scamshield.core.Verdict
+
+/** One incoming text, with its parts already joined (multipart SMS arrive as several PDUs). */
+data class IncomingSms(val sender: String?, val body: String)
+
+/**
+ * SMS_RECEIVED (declared in the manifest, protected by BROADCAST_SMS so only the system can send it).
+ * Runs stage 0 only, on the spot: no network, no model, nothing leaves the phone.
+ */
+class SmsReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action != Telephony.Sms.Intents.SMS_RECEIVED_ACTION) return
+        val app = context.applicationContext
+        if (!SmsSettings.isActive(app)) return // switched off, or no permission: do nothing at all
+        val messages = runCatching { readMessages(intent) }.getOrElse { Log.w(TAG, "Could not read the SMS", it); return }
+        SmsProtection.handle(app, messages)
+    }
+
+    companion object {
+        private const val TAG = "SmsReceiver"
+
+        /** Parts of one multipart message come in order; join them per sender. */
+        fun readMessages(intent: Intent): List<IncomingSms> {
+            val parts = Telephony.Sms.Intents.getMessagesFromIntent(intent)?.filterNotNull().orEmpty()
+            val bySender = LinkedHashMap<String?, StringBuilder>()
+            for (p in parts) bySender.getOrPut(p.displayOriginatingAddress) { StringBuilder() }.append(p.displayMessageBody.orEmpty())
+            return bySender.map { (sender, body) -> IncomingSms(sender, body.toString()) }
+        }
+    }
+}
+
+object SmsProtection {
+    const val CHANNEL_ID = "scam_warnings"
+    const val ACTION_CHECK_SMS = "com.scamshield.app.action.CHECK_SMS"
+    const val EXTRA_SMS_ID = "com.scamshield.app.extra.SMS_ID"
+    private const val NOTIFICATION_TAG = "sms"
+    /** Same cap as text shared into the app. */
+    private const val MAX_CHARS = 8_000
+
+    /** Stage 0 for each message; a warning notification for scam / check-first ones. Returns the warnings posted. */
+    fun handle(context: Context, messages: List<IncomingSms>): List<SmsWarning> {
+        if (!SmsSettings.isActive(context)) return emptyList()
+        val posted = mutableListOf<SmsWarning>()
+        for (m in messages) {
+            val text = m.body.take(MAX_CHARS)
+            if (text.isBlank()) continue
+            val warning = triageSms(text)
+            SmsSettings.record(context, warned = warning != null)
+            if (warning == null) continue // ordinary message: no notification
+            val id = PendingSmsStore.get(context).put(text)
+            if (notify(context, id, warning, maskedSenderLabel(m.sender))) posted += warning
+        }
+        return posted
+    }
+
+    fun ensureChannel(context: Context) {
+        val nm = context.getSystemService(NotificationManager::class.java) ?: return
+        if (nm.getNotificationChannel(CHANNEL_ID) != null) return
+        val ch = NotificationChannel(CHANNEL_ID, SMS_CHANNEL_NAME, NotificationManager.IMPORTANCE_HIGH).apply {
+            description = SMS_CHANNEL_DESCRIPTION
+            lockscreenVisibility = Notification.VISIBILITY_PRIVATE
+        }
+        nm.createNotificationChannel(ch)
+    }
+
+    /** Opens the Check screen with the message behind [id]. Explicit component, immutable, carries only the id. */
+    fun contentIntent(context: Context, id: String): PendingIntent {
+        val open = Intent(context, MainActivity::class.java)
+            .setAction(ACTION_CHECK_SMS)
+            .putExtra(EXTRA_SMS_ID, id)
+            .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
+        return PendingIntent.getActivity(context, id.hashCode(), open, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+    }
+
+    /** The warning: category words only. On the lock screen only "ScamShield found a message to check". */
+    fun build(context: Context, id: String, warning: SmsWarning, senderLabel: String?): Notification {
+        val color = context.getColor(if (warning.verdict == Verdict.SCAM) R.color.stamp_red else R.color.amber_ink)
+        val public = NotificationCompat.Builder(context, CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_stat_shield)
+            .setColor(color)
+            .setContentTitle(SMS_PUBLIC_TITLE)
+            .build()
+        return NotificationCompat.Builder(context, CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_stat_shield)
+            .setColor(color)
+            .setContentTitle(warning.title)
+            .setContentText(warning.text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(warning.text))
+            .apply { if (senderLabel != null) setSubText(senderLabel) }
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setCategory(NotificationCompat.CATEGORY_RECOMMENDATION)
+            .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
+            .setPublicVersion(public)
+            .setContentIntent(contentIntent(context, id))
+            .setAutoCancel(true)
+            .setOnlyAlertOnce(true)
+            .build()
+    }
+
+    private fun notify(context: Context, id: String, warning: SmsWarning, senderLabel: String?): Boolean {
+        val nm = NotificationManagerCompat.from(context)
+        if (!nm.areNotificationsEnabled()) return false
+        ensureChannel(context)
+        return try {
+            nm.notify(NOTIFICATION_TAG, id.hashCode(), build(context, id, warning, senderLabel))
+            true
+        } catch (e: SecurityException) {
+            Log.w("SmsProtection", "POST_NOTIFICATIONS was revoked", e)
+            false
+        }
+    }
+}

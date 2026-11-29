@@ -1,6 +1,7 @@
 package com.scamshield.app.check
 
 import com.scamshield.core.CheckOptions
+import com.scamshield.core.CheckResult
 import com.scamshield.core.CheckOutput
 import com.scamshield.core.CloudDisabled
 import com.scamshield.core.DEFAULT_ON_DEVICE_TIMEOUT_MS
@@ -105,12 +106,28 @@ class CheckController(
 
     fun setText(text: String) =_state.update { if (it.phase == Phase.EDITING) it.copy(text = text) else it }
 
-    /** Text shared into the app (ACTION_SEND): start a fresh check with it. */
+    /** Text shared into the app (ACTION_SEND), or a warned SMS opened from its notification: check it straight away. */
     fun checkShared(text: String) {
         checkAnother()
         setText(text.take(Copy.MAX_CHARS * 2))
         check()
     }
+
+    /**
+     * Words read from a screenshot on the phone (no Gemini Nano): shown in the box so the user can correct them,
+     * then checked like any message when they tap Check. Payment screenshots get the "Check first" floor.
+     */
+    fun useScreenshotText(text: String) {
+        checkAnother()
+        _state.update { it.copy(text = text.take(Copy.MAX_CHARS * 2), fromScreenshot = true) }
+    }
+
+    /** A calm one-line note above the message box (for example a share we can't check). Cleared by the next check. */
+    fun showNotice(text: String?) = _state.update { it.copy(notice = text) }
+
+    /** Words from a payment screenshot: never a green stamp (see paymentScreenshotFloor). */
+    private fun floor(text: String, r: CheckResult): Pair<CheckResult, PaymentShot?> =
+        if (_state.value.fromScreenshot) paymentScreenshotFloor(text, r) else r to null
 
     fun check() {
         val s = _state.value
@@ -141,7 +158,8 @@ class CheckController(
         val cloudNext = s0.online && config.cloudEnabled && (!opts.askBeforeCloud || opts.userConfirmed)
         _state.update {
             it.copy(
-                text = text, phase = Phase.CHECKING, quick = if (needsModel) rulesOnlyVerdict(h, 0) else null, result = null,
+                text = text, phase = Phase.CHECKING, quick = if (needsModel) floor(text, rulesOnlyVerdict(h, 0)).first else null, result = null,
+                payment = null, notice = null,
                 quickReason = null, error = null, consent = null, screen = Screen.CHECK, opinion = OpinionUi.Idle, autoOpinion = false,
                 stage = when {
                     !needsModel -> null
@@ -169,12 +187,12 @@ class CheckController(
     }
 
     private fun finish(text: String, out: CheckOutput, opts: CheckOptions) {
-        val r = out.result
+        val (r, payment) = floor(text, out.result)
         val s = _state.value
         val names = mergeNames(out.names, s.hidden)
         if (r.source != Source.RULES) {
             if (r.sentToCloud != null && opts.userConfirmed) approvedMasked = r.sentToCloud
-            _state.update { it.copy(phase = Phase.RESULT, result = r, quickReason = null, names = names, stage = null) }
+            _state.update { it.copy(phase = Phase.RESULT, result = r, quickReason = null, names = names, stage = null, payment = payment) }
             if (shouldEscalate(r, opts) && s.online) startOpinion(confirmed = false, auto = true)
             return
         }
@@ -192,7 +210,7 @@ class CheckController(
         }
         // Ask first: open the sheet straight away with exactly what core would send (same maskText inputs).
         val consent = if (reason == QuickReason.ASK_FIRST && s.cloudEnabled) checkConsent(text, s.hidden) else null
-        _state.update { it.copy(phase = Phase.RESULT, result = r, quickReason = reason, names = names, stage = null, consent = consent) }
+        _state.update { it.copy(phase = Phase.RESULT, result = r, quickReason = reason, names = names, stage = null, consent = consent, payment = payment) }
     }
 
     /** Preview for the stage-1 masked check: core calls maskText(message, detectNames(message), extraNames). */
@@ -251,7 +269,7 @@ class CheckController(
         if (s.phase != Phase.CHECKING || s.quick == null) return
         checkId++
         checkJob?.cancel()
-        _state.update { it.copy(phase = Phase.RESULT, result = it.quick, quickReason = QuickReason.STOPPED, stage = null) }
+        _state.update { it.copy(phase = Phase.RESULT, result = it.quick, quickReason = QuickReason.STOPPED, stage = null, payment = it.quick?.let { q -> floor(it.text, q).second }) }
     }
 
     fun retry() {
@@ -263,8 +281,8 @@ class CheckController(
     fun showQuickCheck() {
         val s = _state.value
         if (s.phase != Phase.ERROR) return
-        val r = rulesOnlyVerdict(analyzeHeuristics(s.text, config.extraKeywords), 0)
-        _state.update { it.copy(phase = Phase.RESULT, result = r, quickReason = QuickReason.STOPPED, error = null) }
+        val (r, payment) = floor(s.text, rulesOnlyVerdict(analyzeHeuristics(s.text, config.extraKeywords), 0))
+        _state.update { it.copy(phase = Phase.RESULT, result = r, quickReason = QuickReason.STOPPED, error = null, payment = payment) }
     }
 
     fun checkAnother() {
@@ -276,6 +294,7 @@ class CheckController(
             it.copy(
                 text = "", phase = Phase.EDITING, quick = null, result = null, quickReason = null, names = emptyList(), hidden = emptyList(),
                 stage = null, error = null, consent = null, screen = Screen.CHECK, opinion = OpinionUi.Idle, autoOpinion = false,
+                fromScreenshot = false, payment = null, notice = null,
             )
         }
     }

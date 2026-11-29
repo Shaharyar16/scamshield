@@ -12,3 +12,7 @@ val VERDICT_FIELDS: List<String> = listOf("verdict", "confidence", "category", "
 
 /** Field names of the stage-2 second opinion object (TS secondOpinionSchema.required). */
 val SECOND_OPINION_FIELDS: List<String> = listOf("verdict", "confidence", "category", "title", "explanation", "steps", "reportTo")
+
+/** Field names of the screenshot object (TS screenshotSchema.required) and of one finding. No boxes, no advice. */
+val SCREENSHOT_FIELDS: List<String> = listOf("verdict", "confidence", "findings")
+val SCREENSHOT_FINDING_FIELDS: List<String> = listOf("finding", "why", "area")

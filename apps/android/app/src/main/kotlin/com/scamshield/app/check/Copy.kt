@@ -103,6 +103,44 @@ object Copy {
     const val LINK_ONLY_FOOTER = "Only the link was shortened to its website name. The message had no names or numbers to hide."
     const val GETTING_OPINION = "Getting a second opinion."
 
+    // Incoming text messages (7c)
+    const val SMS_SETTING = "Check incoming text messages"
+    const val SMS_SETTING_HINT = "A quick check on this phone as each text arrives. We warn you about scams. Nothing is sent."
+    const val SMS_EXPLAIN_TITLE = "Before you turn this on"
+    const val SMS_EXPLAIN = "To do this, ScamShield needs to see new text messages and show you warnings. Your phone will ask you next. Messages are checked on this phone and are never sent."
+    const val SMS_CONTINUE = "Continue"
+    const val SMS_NOT_NOW = "Not now"
+    const val SMS_DENIED = "ScamShield can’t check your text messages without these permissions. You can allow them in your phone’s settings."
+    const val SMS_OPEN_SETTINGS = "Open phone settings"
+    const val SMS_GONE = "That warning was already opened or is too old. Nothing was sent."
+
+    // Screenshots (7d)
+    const val SHOT_PICK = "Check a screenshot"
+    const val SHOT_TITLE = "Check a payment screenshot"
+    const val SHOT_SUB_NANO = "Gemini Nano looks at it on this phone. The picture is never uploaded."
+    const val SHOT_OCR_LINE = "We read the words in your screenshot on this phone. The picture is never sent."
+    const val SHOT_OCR_LABEL = "The words in your screenshot"
+    const val SHOT_OCR_HINT = "Check the words we read. You can change them before you check."
+    const val SHOT_PREPARING = "Opening the picture on this phone…"
+    const val SHOT_READING = "Reading the words in your screenshot on this phone…"
+    const val SHOT_CHECKING = "Looking for signs of editing on this phone…"
+    const val SHOT_SAFE_HEADING = "We didn’t find signs of editing, but a screenshot is never proof of payment."
+    const val SHOT_DO_INSTEAD_LEAD = "Do this instead:"
+    const val SHOT_DO_INSTEAD = "open your own wallet or bank app and check your balance. A screenshot is never proof of payment."
+    const val SHOT_NO_TEXT_TITLE = "We couldn’t find any words in this screenshot"
+    const val SHOT_NO_TEXT_BODY = "Try a clearer screenshot, or type what the message says. Nothing was sent anywhere."
+    const val SHOT_BAD_TITLE = "We couldn’t open that picture"
+    const val SHOT_BAD_BODY = "Try another screenshot. Nothing was sent anywhere."
+    const val SHOT_ERR_TITLE = "We couldn’t check this screenshot on this phone"
+    const val SHOT_ERR_BODY = "Nothing was sent anywhere. Try again, or read the words in it instead."
+    const val SHOT_TIMEOUT_TITLE = "Gemini Nano took too long on this phone"
+    const val SHOT_TIMEOUT_BODY = "Nothing was sent anywhere. The first check after the phone starts is often the slowest, so trying again may be quicker."
+    const val SHOT_READ_WORDS = "Read the words instead"
+    const val SHOT_TYPE = "Type it instead"
+    const val SHOT_ANOTHER = "Check another message"
+    const val SHOT_BACK = "Back to checking messages"
+    const val SHARE_UNSUPPORTED = "ScamShield can check text and pictures. That kind of file can’t be checked."
+
     val QUICK_TITLE: Map<Verdict, String> = mapOf(
         Verdict.SCAM to "This looks like a scam at first glance.",
         Verdict.SUSPICIOUS to "This has some warning signs.",

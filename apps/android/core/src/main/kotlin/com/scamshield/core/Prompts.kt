@@ -60,3 +60,16 @@ Message (masked):
 $TQ
 $maskedMessage
 $TQ"""
+
+/**
+ * Screenshot check (on-device only, image attached). Short on purpose: Nano re-reads it every call.
+ * Boxes are asked for as fractions (0..1); normalizeBox also accepts percent.
+ */
+fun screenshotPrompt(): String = """Was this "payment sent" screenshot edited or faked? Look for:
+- a time or date that cannot exist on a real clock or calendar
+- the phone's clock at the very top vs the payment time
+- an amount or name in a different font, size or alignment from the rest
+- a missing logo, header or reference number
+Report only what you can see. Quote the exact value you read.
+verdict: scam = clear signs of editing; suspicious = something looks off; safe = nothing found.
+findings: max 3; finding and why: max 12 words each; area = amount, time, date, name, reference, status_bar, logo, layout or other."""

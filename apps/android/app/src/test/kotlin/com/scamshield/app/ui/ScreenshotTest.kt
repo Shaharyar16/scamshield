@@ -18,6 +18,18 @@ import com.scamshield.app.check.Phase
 import com.scamshield.app.check.SpyAdapters
 import com.scamshield.app.check.fx
 import com.scamshield.app.ui.theme.ScamShieldTheme
+import com.scamshield.app.check.Copy
+import com.scamshield.app.shot.DESIGN_JSON
+import com.scamshield.app.shot.ImageLoading
+import com.scamshield.app.shot.RECEIPT_OCR
+import com.scamshield.app.shot.ScreenshotUiState
+import com.scamshield.app.shot.ShotPhase
+import com.scamshield.app.sms.SmsSettingUi
+import com.scamshield.core.normalizeScreenshot
+import com.scamshield.core.parseJson
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import kotlinx.serialization.json.jsonObject
 import com.scamshield.core.InferenceSourceTag
 import com.scamshield.core.OnDeviceText
 import com.scamshield.core.Verdict
@@ -80,9 +92,14 @@ class ScreenshotTest {
         return out!!
     }
 
-    private fun shot(name: String, state: CheckUiState, scrollToText: String? = null) {
+    private fun shot(
+        name: String, state: CheckUiState, scrollToText: String? = null,
+        sms: SmsSettingUi = SmsSettingUi(), screenshot: ScreenshotUiState = ScreenshotUiState(), thumbnail: ImageBitmap? = null,
+    ) {
         dir.mkdirs()
-        compose.setContent { ScamShieldTheme { CheckApp(state, object : CheckActions {}, fixedNow = state.startedAtMs + 4_000) } }
+        compose.setContent {
+            ScamShieldTheme { CheckApp(state, object : CheckActions {}, fixedNow = state.startedAtMs + 4_000, sms = sms, shot = screenshot, thumbnail = thumbnail) }
+        }
         compose.waitForIdle()
         if (scrollToText != null) compose.onNodeWithText(scrollToText, substring = true).performScrollTo()
         compose.onRoot().captureRoboImage(File(dir, "$name.png").path)
@@ -143,6 +160,37 @@ class ScreenshotTest {
         val s = drive { c -> c.go(fx("s04").text); advanceUntilIdle(); c.explain(); advanceUntilIdle() }
         val ready = s.opinion as OpinionUi.Ready
         shot("explain-result", s.copy(opinion = ready.copy(opinion = ready.opinion.copy(latencyMs = 2_380))))
+    }
+
+    /** The invented receipt from the web app (720 x 1480, made-up names and numbers), decoded like a shared picture. */
+    private fun receipt(): ImageBitmap {
+        val f = File(System.getProperty("scamshield.fixtures")!!).parentFile.resolve("../../../../apps/web/public/examples/fake-payment-example.png").canonicalFile
+        return ImageLoading.decode({ f.inputStream() })!!.asImageBitmap()
+    }
+
+    /** "Check incoming text messages" just turned on: the one-line explanation before the system dialog. */
+    @Test fun smsNotificationSettings() {
+        val s = drive(ask = null)
+        shot("sms-notification-settings", s, scrollToText = Copy.SMS_NOT_NOW, sms = SmsSettingUi(explaining = true))
+    }
+
+    /** No Gemini Nano: the words were read on the phone, checked (fake cloud, masked), payment floor applied. */
+    @Test @Config(qualifiers = "w411dp-h1500dp-xhdpi") fun screenshotOcrResult() {
+        val s = drive { c ->
+            c.useScreenshotText(RECEIPT_OCR)
+            c.check()
+            advanceUntilIdle()
+        }
+        assertEquals(Verdict.SUSPICIOUS, s.result!!.verdict)
+        check(s.payment != null)
+        shot("screenshot-ocr-result", s.latency(2_640), thumbnail = receipt())
+    }
+
+    /** Gemini Nano looked at the picture on the phone (fake on-device image adapter with the design's findings). */
+    @Test @Config(qualifiers = "w411dp-h1500dp-xhdpi") fun screenshotNanoResult() {
+        val result = normalizeScreenshot(parseJson(DESIGN_JSON).jsonObject).copy(latencyMs = 6_400)
+        val s = drive(nano = NanoStatus.AVAILABLE)
+        shot("screenshot-nano-result", s, screenshot = ScreenshotUiState(ShotPhase.RESULT, result = result), thumbnail = receipt())
     }
 
     @Test fun cloudLimit() {

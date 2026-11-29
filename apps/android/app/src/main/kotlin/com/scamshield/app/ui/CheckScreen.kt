@@ -78,6 +78,10 @@ import com.scamshield.app.ui.components.toneColor
 import com.scamshield.app.ui.theme.LocalScamShieldColors
 import com.scamshield.app.ui.theme.SsType
 import com.scamshield.core.CATEGORY_LABEL
+import com.scamshield.core.SCREENSHOT_FALLBACK_ADVICE
+import com.scamshield.core.screenshotStamp
+import com.scamshield.app.sms.SmsSettingUi
+import androidx.compose.ui.graphics.ImageBitmap
 import com.scamshield.core.CheckResult
 import com.scamshield.core.Source
 import com.scamshield.core.VERDICT_TONE
@@ -88,7 +92,7 @@ import com.scamshield.core.signalLabel
 import kotlinx.coroutines.launch
 
 @Composable
-fun CheckScreen(s: CheckUiState, actions: CheckActions) {
+fun CheckScreen(s: CheckUiState, actions: CheckActions, sms: SmsSettingUi = SmsSettingUi(), thumbnail: ImageBitmap? = null) {
     val c = LocalScamShieldColors.current
     Column(Modifier.fillMaxSize().safeDrawingPadding()) {
         TopBar(s.nano)
@@ -101,6 +105,8 @@ fun CheckScreen(s: CheckUiState, actions: CheckActions) {
             verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
             if (s.fakeCloudNote != null) Text(s.fakeCloudNote, style = SsType.meta, color = c.ink2)
+            if (s.notice != null) Notice(s.notice, tone = NoticeTone.PLAIN)
+            if (s.fromScreenshot) ScreenshotWords(thumbnail, editing = s.phase == Phase.EDITING)
             when (s.phase) {
                 Phase.EDITING -> Editing(s, actions)
                 Phase.CHECKING -> Checking(s, actions)
@@ -109,6 +115,10 @@ fun CheckScreen(s: CheckUiState, actions: CheckActions) {
             }
             Divider()
             AskSettingRow(s.askBeforeCloud, actions::onAskBeforeCloud)
+            if (sms.available) {
+                Divider()
+                SmsSettingRow(sms, actions)
+            }
         }
     }
 }
@@ -121,8 +131,9 @@ private fun Editing(s: CheckUiState, actions: CheckActions) {
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(Copy.LABEL, style = SsType.label, color = c.ink, modifier = Modifier.semantics { heading() })
-        Text(Copy.HINT, style = SsType.meta, color = c.ink2)
+        val label = if (s.fromScreenshot) Copy.SHOT_OCR_LABEL else Copy.LABEL
+        Text(label, style = SsType.label, color = c.ink, modifier = Modifier.semantics { heading() })
+        Text(if (s.fromScreenshot) Copy.SHOT_OCR_HINT else Copy.HINT, style = SsType.meta, color = c.ink2)
         BasicTextField(
             value = s.text,
             onValueChange = actions::onText,
@@ -131,7 +142,7 @@ private fun Editing(s: CheckUiState, actions: CheckActions) {
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = 200.dp, max = 420.dp)
-                .semantics { contentDescription = Copy.LABEL },
+                .semantics { contentDescription = label },
             decorationBox = { inner ->
                 Box(
                     Modifier.fillMaxWidth().background(c.surface, RoundedCornerShape(12.dp)).border(1.dp, c.line2, RoundedCornerShape(12.dp))
@@ -156,8 +167,11 @@ private fun Editing(s: CheckUiState, actions: CheckActions) {
             PrimaryButton(Copy.CHECK, onClick = actions::onCheck, enabled = s.canCheck, modifier = Modifier.weight(1f))
         }
         if (s.text.isBlank()) Text(Copy.PASTE_FIRST, style = SsType.meta, color = c.ink2)
+        if (!s.fromScreenshot) {
+            GhostButton(Copy.SHOT_PICK, icon = SsIcons.Image, onClick = actions::onPickScreenshot, modifier = Modifier.fillMaxWidth())
+        }
     }
-    EmptySlip(s)
+    if (!s.fromScreenshot) EmptySlip(s)
 }
 
 @Composable
@@ -274,13 +288,13 @@ private fun Result(s: CheckUiState, actions: CheckActions) {
         } else {
             val ordinary = r.source == Source.RULES && !quickOnly && r.verdict == Verdict.SAFE
             VerdictStamp(
-                r.verdict, r.confidence, small = if (ordinary || quickOnly) "Quick check" else null, landKey = r,
+                r.verdict, r.confidence, small = s.payment?.let { screenshotStamp(it.edit).small } ?: if (ordinary || quickOnly) "Quick check" else null, landKey = r,
                 modifier = Modifier.padding(start = 10.dp, top = 8.dp, bottom = 10.dp),
             )
         }
         Text(CATEGORY_LABEL.getValue(r.category), style = SsType.meta, color = c.ink2)
         Text(
-            curly(if (unchecked) Copy.NOT_CHECKED else headlineFor(r)), style = SsType.h2, color = c.ink,
+            curly(if (unchecked) Copy.NOT_CHECKED else if (s.payment != null) SCREENSHOT_FALLBACK_ADVICE else headlineFor(r)), style = SsType.h2, color = c.ink,
             modifier = Modifier.semantics { heading(); liveRegion = LiveRegionMode.Polite },
         )
         if (quickOnly) {
@@ -305,6 +319,7 @@ private fun Result(s: CheckUiState, actions: CheckActions) {
         } else if (r.verdict == Verdict.SAFE && r.source != Source.RULES) {
             Text(Copy.SAFE_LINE, style = SsType.body, color = c.ink2)
         }
+        if (s.payment != null) DoThisInstead()
         ProvenanceTag(r, quickOnly)
         OpinionLine(s)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -326,7 +341,7 @@ private fun Result(s: CheckUiState, actions: CheckActions) {
             Text(hint, style = SsType.meta, color = c.ink2)
         }
     }
-    MessageCard(s.text, flags)
+    MessageCard(s.text, flags, if (s.fromScreenshot) Copy.SHOT_OCR_LABEL else Copy.LABEL)
     WhereLine(r, s.quickReason)
     Provenance(r, flags.size, s.quickReason)
 }
@@ -383,10 +398,10 @@ private fun Slip(accent: Color, content: @Composable () -> Unit) {
 
 /** The message in read mode, red flags underlined and numbered like the list above. */
 @Composable
-private fun MessageCard(text: String, flags: List<com.scamshield.core.PlacedFlag>) {
+private fun MessageCard(text: String, flags: List<com.scamshield.core.PlacedFlag>, label: String = Copy.LABEL) {
     val c = LocalScamShieldColors.current
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(Copy.LABEL, style = SsType.label, color = c.ink, modifier = Modifier.semantics { heading() })
+        Text(label, style = SsType.label, color = c.ink, modifier = Modifier.semantics { heading() })
         Box(Modifier.fillMaxWidth().background(c.surface, RoundedCornerShape(12.dp)).border(1.dp, c.line2, RoundedCornerShape(12.dp)).padding(horizontal = 18.dp, vertical = 16.dp)) {
             FlaggedMessage(text, flags)
         }
@@ -462,4 +477,17 @@ private fun ErrorState(s: CheckUiState, actions: CheckActions) {
         GhostButton(Copy.CHECK_ANOTHER, onClick = actions::onCheckAnother, modifier = Modifier.fillMaxWidth())
     }
     MessageCard(s.text, emptyList())
+}
+
+/** The thumbnail and the promise, above words read from a screenshot (no Gemini Nano on this phone). */
+@Composable
+private fun ScreenshotWords(thumbnail: ImageBitmap?, editing: Boolean) {
+    val c = LocalScamShieldColors.current
+    Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (thumbnail != null) ScreenshotThumb(thumbnail, Modifier.width(if (editing) 96.dp else 72.dp))
+        Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
+            SsIcon(SsIcons.Phone, tint = c.green, size = 18.dp, modifier = Modifier.padding(top = 2.dp))
+            Text(Copy.SHOT_OCR_LINE, style = SsType.body, color = c.ink)
+        }
+    }
 }

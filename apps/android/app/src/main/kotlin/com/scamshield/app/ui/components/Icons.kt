@@ -38,6 +38,7 @@ object SsIcons {
     val Back = lineIcon("back", "M15 18l-6-6 6-6")
     val Paste = lineIcon("paste", "M9 4h6v3H9z", "M15 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2")
     val Check = lineIcon("check", "M5 12.5l4.5 4.5L19 7.5", stroke = 3.2f)
+    val Image = lineIcon("image", "M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z", "M4 16l5-5 4 4 2.5-2.5L20 17", "M15 7.5a1.5 1.5 0 1 0 0 3a1.5 1.5 0 1 0 0-3z")
 }
 
 /** Decorative icon (the text next to it carries the meaning, so TalkBack skips it). */

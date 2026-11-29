@@ -3,6 +3,7 @@ package com.scamshield.app.debugtools
 import android.content.Context
 import android.content.Intent
 import android.util.Log
+import com.scamshield.app.sms.SmsSettings
 import com.scamshield.core.ModelAdapters
 
 /**
@@ -14,12 +15,17 @@ import com.scamshield.core.ModelAdapters
  *   adb shell am start -n com.scamshield.app/.MainActivity --es fake_cloud limit   (every cloud call: 429 daily limit)
  *   adb shell am start -n com.scamshield.app/.MainActivity --es fake_cloud busy    (every cloud call: 429 per minute)
  * `--ez fake_cloud false|true` works too. On-device calls (ONLY_ON_DEVICE) are never faked.
+ *
+ * "Check incoming text messages" without tapping the switch (the permissions still have to be granted, e.g. with
+ * `adb shell pm grant com.scamshield.app android.permission.RECEIVE_SMS`):
+ *   adb shell am start -n com.scamshield.app/.MainActivity --ez sms_protection true
  */
 object DebugTools {
     private const val TAG = "DebugTools"
     private const val PREFS = "scamshield_debug_tools"
     private const val KEY = "fake_cloud"
     const val EXTRA = "fake_cloud"
+    const val SMS_EXTRA = "sms_protection"
 
     fun mode(context: Context): FakeCloudMode {
         val v = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY, null)
@@ -33,6 +39,11 @@ object DebugTools {
 
     fun onIntent(context: Context, intent: Intent?) {
         val extras = intent?.extras ?: return
+        if (extras.containsKey(SMS_EXTRA)) {
+            val on = intent.getBooleanExtra(SMS_EXTRA, false)
+            SmsSettings.setEnabled(context, on)
+            Log.i(TAG, "SMS protection switch: $on (active: ${SmsSettings.isActive(context)})")
+        }
         if (!extras.containsKey(EXTRA)) return
         @Suppress("DEPRECATION")
         val raw = extras.get(EXTRA)?.toString()
