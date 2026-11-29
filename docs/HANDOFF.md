@@ -2,7 +2,7 @@
 
 _Rewrite this whole file at the end of every session. Written for a FRESH session that has read only CLAUDE.md._
 
-**Last updated:** 2026-11-29 ~14:40 PKT by the orchestrator (Claude Code, Opus). Deadline: **Mon Dec 1, 03:00 PKT**. Feature freeze: **Mon 18:00 PKT**. From **Mon 12:00 PKT** make no real cloud calls (demo-video day). The human is treated as away: never ask, log under "Needs human".
+**Last updated:** 2026-11-29 ~14:50 PKT — PAUSED at the human's request (laptop on battery) by the orchestrator (Claude Code, Opus). Deadline: **Mon Dec 1, 03:00 PKT**. Feature freeze: **Mon 18:00 PKT**. From **Mon 12:00 PKT** make no real cloud calls (demo-video day). The human is treated as away: never ask, log under "Needs human".
 
 ## Current run (human's brief, 2026-11-29)
 Goal: Grand Prize ("strong consideration" for multi-platform). Track A = Android app (Phase 7), Track B = speed pass (Phase 8). Usage policy: Opus agents for building and privacy-sensitive work, Sonnet `helper` for chores, **max 2 subagents in parallel, 1 while the emulator runs**, no Fable. Free tier only, never enable anything paid; stub the cloud in tests; real cloud calls only to verify a feature (running count in PROGRESS.md "Cloud quota policy"); on a 429 switch to stubs.
@@ -10,7 +10,8 @@ Goal: Grand Prize ("strong consideration" for multi-platform). Track A = Android
 ## Where things stand
 - **Phase 8 speed pass: DONE and shipped.** Streamed ONLY_ON_DEVICE verdict: real-Nano 120 fixtures, verdict on screen p50 6.1 s / p90 8.3 s (was 13.3 / 25.5), 0 safe→scam (docs/eval/phase8-speed.md). Hosted (deploy-clean from f9829c5+), **extension v1.0.6** is the latest GitHub Release (zip SHA-256 4f190f25…, 799,007 bytes; tag at f9829c5, version bump in dbc0db4). Prompt still v7.
 - **Phase 7 Android (apps/android):** 7.0 toolchain, 7a core port (parity 120/120 + screenshot parity, PII tripwire), 7b Check screen + masked Explain + fake cloud, 7c SMS warnings, 7d share text/image + screenshot check (Nano: single Bitmap; no Nano: ML Kit on-device OCR → masked text) are committed. **Emulator-verified:** SMS → private warning notification → tap → full check with consent sheet → masked cloud (fake and 1 real call, App Check debug token works).
-- **In progress (android-builder agent):** image-share bug ("We couldn't open that picture" when sharing via adb), wrong screenshot subtitle on the no-Nano path, then 7e notification listener. Emulator is running for it.
+- **Stopped here (pause):** the android-builder task "image-share fix + 7e notification listener" was stopped before it changed any file. Working tree clean; Android `assembleDebug` and `pnpm typecheck` green.
+- **Exact next step on "continue":** relaunch the dev Chrome only if web/Nano work needs it (`.\scripts\dev-chrome.ps1`); cold-boot the emulator (`-no-snapshot-load`, wait for `gsm.sim.state`=READY), install `apps/android/app/build/outputs/apk/debug/app-debug.apk`, and re-launch the same android-builder brief: (a) sharing an image via `am start -a SEND -t image/png --eu android.intent.extra.STREAM content://media/external/images/media/<id> --grant-read-uri-permission` shows "We couldn't open that picture" with nothing logged — find the cause (shell URI grant vs decode vs onNewIntent), log errors in debug, verify via the photo picker if it's only the shell grant; (b) the screenshot screen subtitle says "Gemini Nano looks at it…" on the no-Nano OCR path — must say "We read the words in your screenshot on this phone. The picture is never sent."; then (c) 7e notification listener (allowlist + `com.android.shell` in debug for `cmd notification post` tests, stage 0 in background, private warning, off by default with an explanation before the system Notification access screen).
 - **Next:** 7f History (Room) / community (Firestore read) / report (masked write) / family alerts (families/) / settings / Under the hood → 7g onboarding → 7h qa-reviewer (Sonnet; Opus for the final pass) → 7i signed release APK in a GitHub Release, "Get the Android app (APK)" on landing + /judges, README/SUBMISSION/architecture SVG with three surfaces. Also: core fix for a hidden word inside a link domain (PROGRESS log 13:20) in TS + Kotlin + regenerate goldens.
 
 ## Android quick reference (details: docs/modules/android.md)
@@ -115,6 +116,5 @@ Goal: Grand Prize ("strong consideration" for multi-platform). Track A = Android
 (Billing: decided — stay on the free tier; SUBMISSION.md tells judges the cloud second opinion may be briefly unavailable at peak times.)
 
 ## What's running now
-- **Dev Chrome:** port 9222, profile `D:\dev\chrome-mcp-profile` (Nano downloaded). Left running on purpose.
-- **Android emulator** `ss_pixel_api36` (cold-booted, SIM ready) — in use by the android-builder agent; kill with `adb emu kill` when Android testing pauses.
+- **Nothing** (paused): emulator killed, Gradle daemons stopped, no dev servers, no subagents, dev Chrome closed. Relaunch with `.\scripts\dev-chrome.ps1` (profile `D:\dev\chrome-mcp-profile`, port 9222, Nano already downloaded).
 - **Deploy worktree:** `D:\dev\scamshield-deploy` is kept, because `deploy-clean.ps1` reuses it.
