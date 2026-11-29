@@ -2,33 +2,28 @@
 
 _Rewrite this whole file at the end of every session (and when context gets long). Keep it under 60 lines._
 
-**Last updated:** 2026-11-29 ~09:00 PKT by: orchestrator (Claude Code, Opus) — human asleep until "I'm here"
+**Last updated:** 2026-11-29 ~07:00 PKT by: orchestrator (Claude Code, Opus) — human asleep until "I'm here". Deadline: Mon Dec 1, 03:00 PKT.
 
 ## Current task
-Tier 2 finishing + Tier 3 in parallel. Running agents (non-overlapping files):
-- web-builder A (/check side): save checks to history → report flow → Remote Config wiring → screenshot check.
-- web-builder B: /practice and /family (pages/practice/**, pages/family/**, lib/practice*, lib/family*).
-- extension-builder: link hover check → Remote Config in offscreen → large text → family alerts.
-- core-engineer: fixtures to 110+, real-Nano eval harness `scripts/dev/nano-eval.mjs` (full run in progress).
-Then: qa-reviewer on Tier 1+2 → fix P0/P1 → redeploy → Phase 5.
+Phase 5/6 polish. Running agents:
+- web-builder A: full visual QA vs docs/design at 1440/390, fixing differences (owns apps/web/** now).
+- web-builder B: security pass → docs/SECURITY.md (rules auditor, secret/PII sweep, CSP review; firebase.json only if verified).
+- extension-builder: re-shoot old ext screenshots, welcome icon, ext P2s, bump version to 1.0.0.
+Next: qa-reviewer round 2 on everything → fix P0/P1/P2 → redeploy → tag v1.0.0 + GitHub Release v1.0.0 with the zip.
 
-## State (committed + pushed unless noted)
-- **Hosted:** https://scamshield-drgth.web.app — live, App Check reCAPTCHA Enterprise (site key 6Ldmijcu…), AI Logic enforcement ON; verified masked cloud check 2.0 s. Deploy with `.\scripts\dev\deploy-clean.ps1` (builds origin/main in `D:\dev\scamshield-deploy`, secret check, deploys hosting).
-- Web: shell, /check, /check/explain, landing (try box), /under-the-hood, /privacy, /community (live Firestore + 12 seeds), /history (IndexedDB).
-- Extension: offscreen inference, WhatsApp card + popup, onboarding, Gmail — all verified on local mocks with real Nano (real WhatsApp/Gmail need a human).
-- Core: 120 fixtures (in progress), calibration, sanitizer, 100+ tests; docs/modules/core.md has accuracy.
-- Firestore rules hardened + deployed; Remote Config template deployed.
+## State (all committed + pushed; hosted is current as of 72f4cb2)
+- Hosted https://scamshield-drgth.web.app — App Check reCAPTCHA Enterprise, AI Logic enforced. Verified 07:00: quick look (0 bytes) → confirm dialog with exact masked text → masked cloud verdict 2.7 s.
+- Tier 1, 2, 3 all built (web + extension). PLAN.md: only visual QA, security, Lighthouse/perf, v1.0.0 tag open.
+- Extension release: GitHub Release v0.9.0 `scamshield-extension.zip` (stable link releases/latest/download/scamshield-extension.zip, used by the landing page). Built with `pnpm --filter @scamshield/extension package` (uses VITE_APPCHECK_DEBUG_TOKEN_RELEASE — a separate registered token, revoke after judging).
+- Core: 120 fixtures, 116 tests; real Nano eval 95% right direction (full run), safe→scam 5→0 after calibration (targeted re-run). Prompt version v4 (Remote Config template + web + extension defaults all v4 — keep in sync).
+- Privacy: ask-before-cloud ON by default when Nano isn't available; residual-name warnings with Hide it; tracked-adapter tripwire; Firestore rules hardened (99/99 emulator cases).
+- Tests: core 116, web 98, extension 119, e2e 30 (Playwright: `pnpm e2e`, needs `pnpm dev:web` running; cloud stubbed).
+- Gemini free-tier quota is tight (flash ~20/day): both cloud models default to flash-lite via Remote Config; 429 fallback. Billing = Needs human.
 
 ## How to run things
-- Dev Chrome (9222, profile D:\dev\chrome-mcp-profile, Nano downloaded): `.\scripts\dev-chrome.ps1`. MCP-attached tabs report Nano "unavailable" (tooling quirk) — use `node scripts/dev/tab-eval.mjs <file>` for on-device checks.
-- Extension: `pnpm --filter @scamshield/extension build:dev`, `serve:mock` (http://localhost:5199/whatsapp-mock.html, gmail-mock.html), `node scripts/dev/load-ext.mjs <abs dist>`; helpers in scripts/dev/.
-- Web dev: `pnpm dev:web` (5173). Checks: `pnpm typecheck; pnpm test; pnpm build`.
-- Commit messages: use `git commit -F <file>` (PowerShell 5.1 mangles quotes).
+- Dev Chrome (9222, D:\dev\chrome-mcp-profile, Nano downloaded): `.\scripts\dev-chrome.ps1`. MCP-attached tabs report Nano "unavailable" (tooling quirk) — use `node scripts/dev/tab-eval.mjs <file>` for on-device checks; extension helpers in scripts/dev/.
+- Deploy web: `.\scripts\dev\deploy-clean.ps1` (don't redirect stderr). Remote Config: `firebase deploy --only remoteconfig`.
+- Commits: `git commit -F <file>`; gate on exit codes, not grep.
 
-## Next steps
-1. Integrate each agent's result (commit only that agent's files; others may be mid-edit).
-2. qa-reviewer (Tier 1+2): screenshots vs design, a11y, privacy → docs/QA.md → fix P0/P1.
-3. Phase 5: README (architecture SVG, setup, testing, hosted URL), docs/SUBMISSION.md, Lighthouse, security pass, tag v1.0.0.
-
-## Needs human (also in PROGRESS.md)
-- Real WhatsApp Web + Gmail selector check with a phone/test inbox; real first-time Nano download in a fresh profile; Google sign-in for /family; extension release zip debug token; demo video.
+## Needs human (details in PROGRESS.md)
+1. Blaze billing (Gemini quota) before judging. 2. Real WhatsApp Web + Gmail check (phone/test inbox). 3. Google sign-in for /family end to end. 4. Fresh-profile Nano download check. 5. Demo video. 6. After judging: revoke the release debug token.
