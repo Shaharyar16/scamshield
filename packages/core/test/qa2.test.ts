@@ -77,3 +77,46 @@ test("QA2W-P1-02: user-facing core strings use curly apostrophes", () => {
   for (const s of strings) assert(!straight.test(s), `straight apostrophe in: ${s}`);
   for (const i of PRACTICE_BANK) for (const f of i.redFlags) assert(i.text.includes(f.quote), `${i.id}: quote still in text after the apostrophe change`);
 });
+
+// ---- follow-ups: details category, specific quotes, neutral placeholder for hidden words ----
+import { guessCategory } from "../src/heuristics.ts";
+import { maskText, unmask, containsPii, looksMaskedForUpload } from "../src/redact.ts";
+import { placeholderLabel, splitMasked } from "../src/labels.ts";
+import { buildReport } from "../src/report.ts";
+import { secondOpinion } from "../src/router.ts";
+
+test("category: a bank-details request without a link is 'other', phishing_link only with a link", () => {
+  const noLink = analyzeHeuristics("Hi, I saw your ad for the sofa. Can you send me your bank details so I can pay the advance today?");
+  assert(noLink.signals.includes("details_ask"), "details_ask");
+  eq(guessCategory(noLink.signals), "other", "no link → other");
+  const withLink = analyzeHeuristics("Send your bank details at refund-verify.top to get the money");
+  eq(guessCategory(withLink.signals), "phishing_link", "link → phishing_link");
+});
+
+test("quotes: the most specific phrase is underlined ('new number', not 'phone fell')", () => {
+  const h = analyzeHeuristics(fixture("s04").text);
+  eq(h.matches.find((m) => m.signal === "new_number")?.quote, "new number", "s04");
+  eq(analyzeHeuristics("My phone fell in the river, call me later").matches.find((m) => m.signal === "new_number")?.quote, "phone fell", "falls back to the first match");
+});
+
+test("hidden words: [HIDDEN_n] placeholder, 'Hidden word n' label, unmasked locally, accepted for upload", () => {
+  const r = maskText("Send YES to Pindi Bakery and tell Bilal", [], ["YES", "Pindi Bakery"]);
+  eq(r.masked, "Send [HIDDEN_2] to [HIDDEN_1] and tell [PERSON_1]", "longest hidden first; names still PERSON");
+  eq(unmask(r.masked, r.map), "Send YES to Pindi Bakery and tell Bilal", "round-trip");
+  assert(!containsPii(r.masked, r.map) && containsPii("send yes now", r.map), "containsPii checks hidden words as words");
+  assert(looksMaskedForUpload(r.masked), "upload rule accepts the placeholder");
+  eq(placeholderLabel("[HIDDEN_2]"), "Hidden word 2", "label");
+  const chip = splitMasked(r.masked).find((p) => p.placeholder?.kind === "HIDDEN");
+  assert(chip?.placeholder?.label === "Hidden word 2" && chip.placeholder.aria === "hidden word", JSON.stringify(chip));
+  const d = buildReport(fixture("s07").text, [], { category: "fake_job", language: "en" }, ["YES"]);
+  assert(d.maskedText.includes("[HIDDEN_1]") && !/\bYES\b/.test(d.maskedText), `report: ${d.maskedText}`);
+});
+
+test("hidden words: second opinion masks them as [HIDDEN_n] and unmasks the answer locally", async () => {
+  const text = "Please pay shopkeeper Xyloquent tonight";
+  const rec = recorder({ available: true, cloudReply: () => ({ verdict: "suspicious", confidence: 0.6, category: "other", title: "Check [HIDDEN_1] first.", explanation: "", steps: [], reportTo: [] }) });
+  const first = (await checkMessage(text, rec.models)).result;
+  const op = await secondOpinion(text, first, [], rec.models, { extraNames: ["Xyloquent"] });
+  assert(rec.cloud[0].includes("[HIDDEN_1]") && !rec.cloud[0].includes("Xyloquent"), "cloud saw the placeholder only");
+  eq(op.title, "Check Xyloquent first.", "unmasked on the client");
+});

@@ -103,7 +103,7 @@ export async function checkMessage(message: string, models: ModelAdapters, opts:
   let sentToCloud: string | undefined;
   let map: Record<string, string> | undefined;
   const extra = (opts.extraNames ?? []).filter((n): n is string => typeof n === "string" && n.trim().length >= 2).map((n) => n.trim());
-  const detected = [...new Set([...extra, ...detectNames(message)])];
+  const detected = detectNames(message);
   const available = await models.isOnDeviceAvailable();
   const rulesOnly = (reason: RulesReason): CheckOutput =>
     ({ names: detected, result: { ...rulesOnlyVerdict(h, Math.round(now() - t0)), reason } });
@@ -137,7 +137,7 @@ export async function checkMessage(message: string, models: ModelAdapters, opts:
     }
     // PREFER_ON_DEVICE may run in the cloud: mask first (privacy invariant).
     // Nano isn't there to find names, so the local detector supplies them.
-    const r = maskText(message, detected);
+    const r = maskText(message, detected, extra);
     if (containsPii(r.masked, r.map)) throw new PrivacyViolation("Masking failed; refusing to send to the cloud.");
     sentToCloud = r.masked;
     map = r.map;
@@ -204,7 +204,7 @@ export async function secondOpinion(message: string, first: CheckResult, names: 
   if (gate !== "ok") throw new CloudDisabled(gate);
   const now = opts.now ?? (() => performance.now());
   const t0 = now();
-  const r = maskText(message, [...names, ...(opts.extraNames ?? [])]);
+  const r = maskText(message, names, opts.extraNames ?? []);
   if (containsPii(r.masked, r.map)) throw new PrivacyViolation("Masking failed; refusing to send to the cloud.");
   const res = await models.runCloud(secondOpinionPrompt(r.masked, first.verdict, first.category), secondOpinionSchema);
   const raw = parseJson<RawVerdict & { title?: string; explanation?: string; steps?: unknown[]; reportTo?: unknown[] }>(res.text);

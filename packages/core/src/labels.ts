@@ -119,12 +119,12 @@ export function signalLabel(id: string): string {
 }
 
 const PLACEHOLDER_KIND: Record<string, string> = {
-  PERSON: "Person", PHONE: "Phone", ACCOUNT: "Account", CNIC: "CNIC", CARD: "Card", EMAIL: "Email", IBAN: "IBAN",
+  PERSON: "Person", PHONE: "Phone", ACCOUNT: "Account", CNIC: "CNIC", CARD: "Card", EMAIL: "Email", IBAN: "IBAN", HIDDEN: "Hidden word",
 };
 
 /** Screen-reader text for a mask chip. */
 export const PLACEHOLDER_ARIA: Record<string, string> = {
-  PERSON: "hidden name", PHONE: "hidden phone number", ACCOUNT: "hidden account number", CNIC: "hidden CNIC number",
+  PERSON: "hidden name", HIDDEN: "hidden word", PHONE: "hidden phone number", ACCOUNT: "hidden account number", CNIC: "hidden CNIC number",
   CARD: "hidden card number", EMAIL: "hidden email address", IBAN: "hidden bank account (IBAN)", LINK: "link, website name only",
 };
 

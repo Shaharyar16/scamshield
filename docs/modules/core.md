@@ -19,11 +19,11 @@ The detection engine. Pure TypeScript: it decides what runs where. The apps supp
 | `src/names.ts` | `detectNames` (local person-name detector, Latin + Urdu script), `mergeNames`, `residualNameRisk` |
 | `src/redact.ts` | `redact`, `maskText`, `unmask`, `containsPii`, `looksMaskedForUpload`, `truncateMasked`, `asciiDigits`, `PiiKind`, `Redaction` |
 | `src/schema.ts` | `CATEGORIES`, `verdictSchema`, `secondOpinionSchema`, `screenshotSchema` (plain JSON Schema objects) |
-| `src/prompts.ts` | `PROMPT_VERSION` (`"v4"`), `CATEGORY_GUIDE`, `warmupPrompt`, `verdictPrompt`, `secondOpinionPrompt`, `screenshotPrompt` |
+| `src/prompts.ts` | `PROMPT_VERSION` (`"v5"`), `CATEGORY_GUIDE`, `warmupPrompt`, `verdictPrompt`, `secondOpinionPrompt`, `screenshotPrompt` |
 | `src/router.ts` | `checkMessage`, `secondOpinion`, `shouldEscalate`, `cloudGate`, `rulesOnlyVerdict`, `normalizeVerdict`, `calibrateVerdict`, `reconcileLanguage`, `STRONG_SIGNALS`, `HARD_EVIDENCE`, `parseJson`, `PrivacyViolation`, `CloudDisabled`, `CheckOutput` |
 | `test/harness.ts` | Dual-mode `test()` (Vitest global `it` or a Node queue), `assert`/`eq`, `fixtures`, `leaks()`, `messageBlock()`, mock `recorder()` adapters |
 | `test/eval.ts` | `evaluateStage0` (confusion matrix, precision/recall), `evaluateMasking` (PII recall without the model) |
-| `test/*.test.ts` | 15 files (one per module + `privacy`, `accuracy`, `fixes`, `qa2`): 129 tests |
+| `test/*.test.ts` | 15 files (one per module + `privacy`, `accuracy`, `fixes`, `qa2`): 133 tests |
 | `test/run-node.ts` | Imports every test file and runs the queue under plain Node |
 | `test/fixtures/messages.json` | 120 invented, labelled messages |
 | `scripts/accuracy.ts` | Prints the confusion matrix, precision/recall and PII masking recall. Exits 1 below 90% or on any leak |
@@ -121,12 +121,12 @@ Each rule fires once (English/Roman Urdu regex **or** its Urdu-script twin) and 
 - Wallet transfers count as a pay verb ("JazzCash karein 0312…"); Urdu-script twins exist for investment (منافع، سرمایہ کاری), fake payment (اسکرین شاٹ) and "آج ہی" urgency.
 - `language`: `urdu` if Urdu script dominates, `roman_urdu` if ≥2 Roman Urdu function words, else `en`. `script`: `latin`/`arabic`/`mixed`.
 - `needsModel`: longer non-Latin text always goes to a model. Otherwise false when there are no risk signals and the text is under 40 characters or starts with an ordinary phrase.
-- `matches`: first match per signal as an exact substring of the message (ordered by position, overlaps dropped, max 4; never `safety_notice`/`reassurance`). `rulesOnlyVerdict` turns them into `redFlags` with `signalLabel` reasons (none for a safe verdict), so rules-only results underline and number warning signs like model verdicts.
+- `matches`: first match per signal (a rule may name a more specific phrase to prefer, e.g. "new number" over "phone fell") as an exact substring of the message (ordered by position, overlaps dropped, max 4; never `safety_notice`/`reassurance`). `rulesOnlyVerdict` turns them into `redFlags` with `signalLabel` reasons (none for a safe verdict), so rules-only results underline and number warning signs like model verdicts.
 - `rulesVerdict`: score ≥0.6 scam, ≥0.2 suspicious, else safe; confidence `min(0.85, 0.4+score/2)`; category from `guessCategory(signals)`. `rulesOnlyVerdict` advice = `nextStepFor({ verdict, category })` (the category's one next step, same copy as the web's "What to do"), never a generic line.
 - The stage-0 "ordinary" result happens only when no warning signal fired (`safety_notice` / `reassurance` are not warning signals); a test checks every fixture.
 
 ## Redaction (`redact.ts`, `names.ts`)
-- Placeholders: `[KIND_n]`, numbered per kind. Kinds: `PERSON, PHONE, CNIC, ACCOUNT, CARD, EMAIL, IBAN`. The same value reuses one placeholder.
+- Placeholders: `[KIND_n]`, numbered per kind. Kinds: `PERSON, PHONE, CNIC, ACCOUNT, CARD, EMAIL, IBAN, HIDDEN`. `HIDDEN` is a word the user chose to hide (`extraNames`, `maskText(text, names, hiddenWords)`, `buildReport(..., hiddenWords)`, `redact(text, names, hidden)`): neutral, shown as "Hidden word n", unmasked locally like names, masked before names. Hidden words are not returned in `CheckOutput.names`; apps pass `extraNames` again for the second opinion. The same value reuses one placeholder.
 - Order: EMAIL → links protected (`[link: domain]` or `[link: domain/…]`; the domain stays as evidence) → IBAN → CNIC (5-7-1, dashes/spaces or 13 digits) → CARD (Luhn) → PK mobile → international `+cc` → ACCOUNT (4-4-4[-4] or 10–20 digits) → landline (`0[2-9]x…`) → catch-all: any 7+ digit run (any script, spaces/dots/dashes allowed between: `29-11-2026`, `ID0000123`) as ACCOUNT; commas and slashes break runs, so `Rs 25,000` and `29/11/2026` stay → names (longest first, whole word, case-insensitive).
 - Digits include Urdu `۰-۹` and Arabic-Indic `٠-٩`.
 - `maskText(text, knownNames)` = `redact(text, knownNames + detectNames(text))`. Caller names are always masked (even "YES" typed into "Anything else to hide?"); only detector guesses pass the stopword filter. **Use this for anything that leaves the device** (hybrid, cloud, Firestore).

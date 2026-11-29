@@ -33,6 +33,8 @@ interface Rule {
   re: RegExp;
   /** Urdu-script pattern (no \b: it does not work for Arabic letters) */
   ur?: RegExp;
+  /** The most specific phrase to underline when present (e.g. "new number" over "phone fell"). */
+  quote?: RegExp;
 }
 
 const AMOUNT = String.raw`(?:rs\.?\s?\d|pkr|rupees?|\d{1,3}(?:,\d{3})+|\d+\s?(?:k|hazar|hazaar|lakh)\b)`;
@@ -55,7 +57,7 @@ const RULES: Rule[] = [
   // Asks for bank / card / account details or a CNIC copy: "send me your bank details so I can pay"
   { id: "details_ask", weight: 0.3, re: /\b(send|share|give|provide|confirm|tell|bhej(o|ein|dein|do)?|bata(o|dein|do| do)?|de do)\b[^.!?\n]{0,30}\b(bank|account|card|atm|wallet|jazzcash|easypaisa)\s+(details?|number|info(rmation)?|tafseel)\b|\b(bank|account|card|atm|jazzcash|easypaisa) (details?|info|number)\b[^.!?\n]{0,25}\b(send|share|bhej(o|ein|dein|do)?|batao|bata do|de do)\b|\bcnic (copy|picture|photo|pic|front|back)\b|\b(picture|photo|copy) of (your )?(cnic|id card)\b/i, ur: /(بینک|اکاؤنٹ|کارڈ)[^۔.!?\n]{0,15}(تفصیل|نمبر)[^۔.!?\n]{0,20}(بھیج|بتائیں|دیں)|شناختی کارڈ کی (کاپی|تصویر)/u },
   { id: "money_need", weight: 0.2, re: /\b(need|chahiye|zaroorat)\b[^.!?\n]{0,25}(rs\.?\s?\d|pkr|rupees|\d{1,3}(,\d{3})+)|(rs\.?\s?\d[\d,]*|rupees)[^.!?\n]{0,15}\b(chahiye|chahiyen)\b/i },
-  { id: "new_number", weight: 0.3, re: /\b(new number|naya number|mera number|phone (fell|broke|lost|is broken)|mine is broken|friend'?s phone|phone kho|lost my phone|purana kho|phone is broken)\b/i, ur: /نیا نمبر/u },
+  { id: "new_number", weight: 0.3, quote: /\b(?:mera )?(?:new|naya) number\b/i, re: /\b(new number|naya number|mera number|phone (fell|broke|lost|is broken)|mine is broken|friend'?s phone|phone kho|lost my phone|purana kho|phone is broken)\b/i, ur: /نیا نمبر/u },
   { id: "dont_call", weight: 0.25, re: /\b(don'?t call|can'?t talk|call mat|call nahi kar|baat nahi kar sakta)\b/i, ur: /کال مت|فون مت|کال نہ کریں/u },
   { id: "fee_to_release", weight: 0.25, re: /\b(customs|parcel|package|courier|delivery|redelivery|deliver)\b[^.!?\n]{0,60}\b(fee|charges?|pay|held|ruka)\b|\b(redelivery|delivery) (fee|charges)\b/i },
   { id: "job_easy_money", weight: 0.25, re: /\b(work from home|earn rs|earn \d|daily earning|liking videos|videos like|part[- ]time job|online job|ghar baith(e)? kar|kamayein|kamaen|no experience needed)\b/i },
@@ -132,7 +134,7 @@ export function analyzeHeuristics(text: string, extraKeywords: string[] = []): H
     if (m) {
       signals.push(r.id);
       score += r.weight;
-      note(r.id, m);
+      note(r.id, (r.quote && r.quote.exec(text)) || m);
     }
   }
 
@@ -209,7 +211,6 @@ const CATEGORY_BY_SIGNAL: [string, ScamCategory][] = [
   ["investment", "investment"],
   ["fee_to_release", "courier_fee"],
   ["threat_block", "account_blocked"],
-  ["details_ask", "phishing_link"],
   ["loan_offer", "other"],
   ["suspicious_domain", "phishing_link"],
   ["short_link", "phishing_link"],

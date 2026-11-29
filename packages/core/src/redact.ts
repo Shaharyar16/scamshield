@@ -5,7 +5,8 @@
 
 import { detectNames, mergeNames } from "./names.ts";
 
-export type PiiKind ="PERSON" | "PHONE" | "CNIC" | "ACCOUNT" | "CARD" | "EMAIL" | "IBAN";
+/** HIDDEN = a word the user chose to hide ("Anything else to hide?"); neutral, not claimed to be a name. */
+export type PiiKind = "PERSON" | "PHONE" | "CNIC" | "ACCOUNT" | "CARD" | "EMAIL" | "IBAN" | "HIDDEN";
 
 export interface Redaction {
   masked: string;
@@ -83,7 +84,7 @@ function escapeRe(s: string): string {
  * Mask personal data.
  * @param names person names found on-device by Gemini Nano (stage 1 returns them), plus any the user typed.
  */
-export function redact(text: string, names: string[] = []): Redaction {
+export function redact(text: string, names: string[] = [], hidden: readonly string[] = []): Redaction {
   const map: Record<string, string> = {};
   const reverse = new Map<string, string>();
   const counts: Partial<Record<PiiKind, number>> = {};
@@ -119,6 +120,14 @@ export function redact(text: string, names: string[] = []): Redaction {
     });
   }
 
+  // Words the user chose to hide become [HIDDEN_n] (before names, so a hidden word that is also a name stays hidden).
+  const cleanHidden = [...new Set(hidden.filter((h): h is string => typeof h === "string").map((h) => h.trim()).filter((h) => h.length >= 2))]
+    .sort((a, b) => b.length - a.length);
+  for (const h of cleanHidden) {
+    const re = new RegExp(`(?<![\\p{L}\\p{N}\\[])${escapeRe(h)}(?![\\p{L}\\p{N}\\]])`, "giu");
+    out = out.replace(re, (m) => place("HIDDEN", m));
+  }
+
   const cleanNames = [...new Set(names.map((n) => n.trim()).filter((n) => n.length >= 2))]
     .sort((a, b) => b.length - a.length);
   for (const n of cleanNames) {
@@ -132,18 +141,18 @@ export function redact(text: string, names: string[] = []): Redaction {
 
 /** Swap placeholders back to the real values. Runs on the client only. */
 export function unmask(text: string, map: Record<string, string>): string {
-  return text.replace(/\[(PERSON|PHONE|CNIC|ACCOUNT|CARD|EMAIL|IBAN)_\d+\]/g, (ph) => map[ph] ?? ph);
+  return text.replace(/\[(PERSON|PHONE|CNIC|ACCOUNT|CARD|EMAIL|IBAN|HIDDEN)_\d+\]/g, (ph) => map[ph] ?? ph);
 }
 
 /**
  * Mask personal data, adding names found by the on-device-free detector to any names the caller knows.
  * Use this for anything that may leave the device (hybrid/cloud prompts, shared reports).
  */
-export function maskText(text: string, knownNames: readonly string[] = []): Redaction {
+export function maskText(text: string, knownNames: readonly string[] = [], hiddenWords: readonly string[] = []): Redaction {
   // Caller names (model names, words the user chose to hide) are always masked, even common words like "YES";
   // only the detector's own guesses go through the stopword filter.
   const known = knownNames.filter((n): n is string => typeof n === "string").map((n) => n.trim()).filter((n) => n.length >= 2 && !/^\[[A-Z]+_\d+\]$/.test(n));
-  return redact(text, [...new Set([...known, ...mergeNames(detectNames(text))])]);
+  return redact(text, [...new Set([...known, ...mergeNames(detectNames(text))])], hiddenWords);
 }
 
 /**
@@ -188,7 +197,7 @@ export function containsPii(text: string, map: Record<string, string>): boolean 
   const t = norm(text);
   return Object.entries(map).some(([ph, v]) => {
     // Names can be short ("Ali"): check them as whole words instead of by length.
-    if (ph.startsWith("[PERSON_")) return new RegExp(`(?<![\\p{L}\\[])${escapeRe(v)}(?![\\p{L}\\]])`, "iu").test(text);
+    if (ph.startsWith("[PERSON_") || ph.startsWith("[HIDDEN_")) return new RegExp(`(?<![\\p{L}\\[])${escapeRe(v)}(?![\\p{L}\\]])`, "iu").test(text);
     return norm(v).length >= 4 && t.includes(norm(v));
   });
 }

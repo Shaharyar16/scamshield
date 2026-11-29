@@ -241,7 +241,8 @@ test("extraNames: words the user hides are masked in the masked verdict and the 
   const rec = recorder({ available: false });
   const out = await checkMessage(text, rec.models, { extraNames: ["Xyloquent", "Pindiwala", "x"] });
   assert(!rec.hybrid[0].includes("Xyloquent") && !rec.hybrid[0].includes("Pindiwala"), `masked verdict prompt: ${rec.hybrid[0].slice(-200)}`);
-  assert(out.names.includes("Xyloquent"), "extra names returned for later masking");
+  assert(!out.names.includes("Xyloquent"), "hidden words are not returned as names (apps pass extraNames again)");
+  assert(rec.hybrid[0].includes("[HIDDEN_1]") && !rec.hybrid[0].includes("[PERSON_"), "hidden words use the neutral placeholder");
   const rec2 = recorder({ available: true });
   const first = (await checkMessage(text, rec2.models)).result;
   await secondOpinion(text, first, [], rec2.models, { extraNames: ["Pindiwala"] });

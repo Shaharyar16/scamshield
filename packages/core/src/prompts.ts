@@ -1,7 +1,7 @@
 // Prompts. Written for a small on-device model: short, concrete, with examples.
 // Bump PROMPT_VERSION when changing; Remote Config `prompt_version` can pin a version.
 
-export const PROMPT_VERSION = "v4";
+export const PROMPT_VERSION = "v5";
 
 /**
  * Tiny prompt apps send on-device right after start-up to load Gemini Nano before the first real check
@@ -50,7 +50,7 @@ ${message}
 export function secondOpinionPrompt(maskedMessage: string, firstVerdict: string, category: string): string {
   return `You are a calm fraud-prevention adviser helping families in Pakistan.
 A message was checked on the user's device and judged "${firstVerdict}" (category: ${category}).
-Personal details were replaced with placeholders like [PERSON_1], [PHONE_1], [ACCOUNT_1] before it reached you. Keep placeholders exactly as written when you refer to them.
+Personal details were replaced with placeholders like [PERSON_1], [PHONE_1], [ACCOUNT_1], [HIDDEN_1] before it reached you. Keep placeholders exactly as written when you refer to them.
 
 Give your own judgement first (you may disagree with the first check):
 - verdict: scam, suspicious or safe; confidence: 0 to 1.

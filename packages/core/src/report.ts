@@ -37,8 +37,8 @@ export interface ReportFields { category: ReportCategory; maskedText: string; si
  * Mask a message for sharing. `names` = CheckOutput.names plus any words the user chose to hide.
  * Throws PrivacyViolation if a known PII value survives masking.
  */
-export function buildReport(text: string, names: readonly string[], result: Pick<CheckResult, "category" | "language">): ReportDraft {
-  const r = maskText(text, names);
+export function buildReport(text: string, names: readonly string[], result: Pick<CheckResult, "category" | "language">, hiddenWords: readonly string[] = []): ReportDraft {
+  const r = maskText(text, names, hiddenWords);
   const cut = truncateMasked(r.masked, REPORT_MAX);
   if (containsPii(cut.text, r.map)) throw new PrivacyViolation("Report still contains private details; refusing to share.");
   return {

@@ -91,7 +91,7 @@ test("matches: every quote is an exact substring of the message, ordered, non-ov
 test("matches: quotes point at the actual warning words", () => {
   const h = analyzeHeuristics(fixture("s04").text);
   const q = Object.fromEntries(h.matches.map((m) => [m.signal, m.quote]));
-  eq(q.new_number, "phone fell", "first new-number phrase ('My phone fell in water')");
+  eq(q.new_number, "new number", "the most specific phrase wins over 'phone fell'");
   assert(/urgently/.test(q.urgency ?? ""), `urgency quote: ${q.urgency}`);
   const link = analyzeHeuristics("Update now: wallet-verify-pk.top/update and enter your PIN");
   assert(link.matches.some((m) => m.signal === "has_link" && m.quote === "wallet-verify-pk.top/update"), JSON.stringify(link.matches));
