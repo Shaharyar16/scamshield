@@ -2,39 +2,34 @@
 
 _Rewrite this whole file at the end of every session. Written for a FRESH session that has read only CLAUDE.md._
 
-**Last updated:** 2026-11-29 ~14:50 PKT — PAUSED at the human's request (laptop on battery) by the orchestrator (Claude Code, Opus). Deadline: **Mon Dec 1, 03:00 PKT**. Feature freeze: **Mon 16:00 PKT** (moved earlier by the human). From **Mon 12:00 PKT** make no real cloud calls (demo-video day). The human is treated as away: never ask, log under "Needs human".
+**Last updated:** 2026-11-30 04:30 PKT by the orchestrator (Claude Code, Opus), during the overnight run while the human sleeps. Deadline: **Tue Dec 1, 03:00 PKT**. **Feature freeze: Mon 16:00 PKT. Nothing new after 14:00**; 14:00–16:00 only fixes, screenshots, docs accuracy, final release + deploy, full gates. **No real cloud calls from Mon 12:00 PKT** unless the human asks. The human is away: never ask, log under "Needs human".
 
-## Current run (human's brief, 2026-11-29)
-Goal: Grand Prize ("strong consideration" for multi-platform). Track A = Android app (Phase 7), Track B = speed pass (Phase 8). Usage policy: Opus agents for building and privacy-sensitive work, Sonnet `helper` for chores, **max 2 subagents in parallel, 1 while the emulator runs**, no Fable. Free tier only, never enable anything paid; stub the cloud in tests; real cloud calls only to verify a feature (running count in PROGRESS.md "Cloud quota policy"); on a 429 switch to stubs.
+## Current state
+- **Latest release v1.0.10** (04:20), released and web deployed. Assets: scamshield-android-lite.apk (03e65b18…), scamshield-android.apk (dc7eaf5b…), scamshield-extension.zip 1.0.10 (31a5d1aa…). All three latest/download links were checked.
+- **Done tonight:**
+  - 2a chat-list row markers (extension);
+  - 9.2b learned check (gate CLOSED, evaluation only, all 3 surfaces);
+  - 9.3 ask family (all 3);
+  - 9.4 scam waves (all 3, Remote Config template v12);
+  - QA round 9: P1s fixed (docs/QA.md);
+  - video script on the J7 Prime;
+  - docs/MORNING.md written: checklist, probes, needs-you list.
+- **Gates:** core 247, web 151, extension 272, e2e 60/60, Android :core 63 / full 198 / lite 199 + parity (8 generators). Android 1.0.10 upgrades over 1.0.9 with history kept (Room v2 migration, emulator-verified).
+- **Real cloud calls since Nov 29 12:40:** 3 (none tonight).
 
-**(Resolved: v1.0.9 released + web deployed 23:45.)** Was: 766d87f switched the hosted practice chat (try/chat.html) to the new WhatsApp DOM, which released extension 1.0.8 can't read. Deploy together with the v1.0.9 release.
-- Done since: core rules fix 0f69f27 (TS), extension WhatsApp P0 766d87f (incoming detection, unread-on-open, background notifications, popup diagnostic). Android rules port + lite flavor IN PROGRESS.
+## Next (in order)
+1. 9.1c Nastaliq clipping audit: web 390 px + Android, normal + large text; fix with line-height/padding, never smaller fonts.
+2. 9.5 PWA only if everything is done by 12:00.
+3. When the human reports real WhatsApp / phone results: fix fast (chat-list selectors from probe 1, Gmail from probe 2), then the final release.
+4. 14:00–16:00: final screenshots, README/SUBMISSION/judges accuracy, final release + deploy, full gates.
+5. The human's phone (SM-G610F, serial 52035f5df05ba343): when connected, run `adb -s 52035f5df05ba343 install -r apps/android/release/scamshield-android.apk` (full) and launch it.
 
-## REAL-WORLD FINDINGS (human, 2026-11-29 ~23:00) — before any other Phase 9 work
-1. P0 extension checks nothing on real WhatsApp Web (new DOM: bare data-id, tail-in/tail-out icons, no ticks) → extension-builder fixing incoming detection (legacy prefix → tail icons → inherit → geometry), unread-on-open, background chrome.notifications, popup diagnostic, new-DOM mock + e2e. IN PROGRESS.
-2. P0 catch scams without the chat open: chat-list row markers (2a) WAIT for the human's chat-list probe result (snippet given in chat); 2b/2c in the item-1 brief; 2e video line added.
-3. P1 rules miss "you just won 10000rs … code sent to your whatsapp" → core-engineer IN PROGRESS (prize/AMOUNT, whatsapp_code, redteam.json); then Kotlin port + regenerate ALL goldens (golden, i18n, spoken) + regression test on both. Also fix spoken.ts String.replace "$" bug (use a replacer fn) and regenerate spoken-golden.
-4. P1 Play Protect blocks the full APK → "lite" flavor without RECEIVE_SMS/notification listener; assets scamshield-android-lite.apk (recommended) + scamshield-android.apk + scamshield-extension.zip; README, /judges step 5, SUBMISSION lead with lite.
-5. Ship 1–4 as v1.0.9, verify all 3 links, deploy, give the human exact retest steps.
-Then the order below. The human's phone (SM-G610F, Android 8.1) may be on USB: always `adb -s <serial>`; the emulator is emulator-5554.
-
-## PRIORITY ORDER until the freeze (human, 2026-11-29 ~21:30) — keep going overnight
-1. QA8b fixes → release v1.0.8 (same asset names; verify both latest/download links; README/SUBMISSION scoped to what actually ships).
-2. 9.1b "PRIORITY — review these first" section in docs/URDU_REVIEW.md (~100–150 main-flow/video strings, grouped by screen, English | Urdu | screen) — MUST exist before the human wakes.
-3. Android read aloud (TextToSpeech, spokenSummary port with parity, same no-Urdu-voice handling), then README claims all three surfaces.
-4. 9.2b learned first check (ship gate, honest LEARNED.md).
-5. 9.3 Ask family before you pay.
-6. 9.4 Scam-wave alerts only if done + QA'd before 14:00. DROP 9.5 PWA unless all above done by 12:00.
-- **Hard stops (Mon 30 Nov PKT):** nothing new after 14:00; 14:00–16:00 only bug fixes, final screenshots, README/SUBMISSION/judges accuracy, final release + deploy, full gate run. The last release before the freeze must be recordable. No real cloud calls from 12:00 unless asked.
-- **08:00 PKT: write docs/MORNING.md** (short): what shipped (release version + links), what's left, what needs the human (Urdu review, real-phone test steps, video notes).
-
-## Where things stand
-- **Phase 8 speed pass:** done and shipped (verdict on screen p50 6.1 s / p90 8.3 s on real Nano, 0 safe→scam).
-- **Phase 7 Android:** DONE. **GitHub release v1.0.7 (latest)** has `scamshield-android.apk` (judge build: not debuggable, minified, sideload App Check token, debug-signed; 47,795,191 B, SHA-256 dbdbc56b…) and `scamshield-extension.zip` (1.0.7, 799,078 B, SHA-256 dbdbdbec…). Both `releases/latest/download/…` links verified. Web deployed with "Get the Android app (APK)" (landing + /judges step 5). QA7 (Android): all P1 fixed; open P2s 01/02/04/07/09/10.
-- **Docs:** README has the Android sections; SUBMISSION has the 2:50 three-surface video script (captions, cross-device family alert, recording tips) and Android judge steps; architecture SVG shows three surfaces.
-- **Cloud calls today:** 2 real (PROGRESS "Cloud quota policy"). From Mon 12:00 PKT: none unless the human asks.
-- **Now: Phase 9** (PLAN.md), **feature freeze Mon 16:00 PKT**. 9.1 Urdu: core-engineer is adding `packages/core/src/i18n.ts` (`labelsFor("ur")`, shared Urdu fixed texts) + `scripts/urdu-review.mjs` → docs/URDU_REVIEW.md. Next: web-builder + extension-builder in parallel on Urdu UI (switch, RTL, bundled Urdu font, one strings file per surface), then android-builder (emulator), then Sonnet QA; then 9.2 read aloud, 9.3 ask family, 9.4 scam waves, 9.5 PWA.
-- **Emulator and Gradle are stopped.** Dev Chrome is not running (relaunch with `.\scripts\dev-chrome.ps1` when Nano/web checks need it).
+## Open P2s
+- QA7 01/02/04/07/09/10.
+- QA8b P2-09: the cloud prompt ignores the UI language.
+- QA9 P2s (docs/QA.md).
+- The extension popup counter discrepancy.
+- The popup diagnostic line persists after the tab closes.
 
 ## Android quick reference (details: docs/modules/android.md)
 - SDK `D:\devndroid-sdk` (cmdline-tools 19.0), JDK 21 `D:\dev\jdk21` via `org.gradle.java.home`, `GRADLE_USER_HOME=D:\dev\gradle`. Build: `apps/android/gradlew.bat testDebugUnitTest assembleDebug`; `gradlew --stop` after.
