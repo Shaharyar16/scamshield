@@ -86,7 +86,7 @@ After every task: `pnpm typecheck && pnpm test && pnpm build`, screenshots to `d
 - [x] 7g Onboarding (what it does, permissions one at a time, model status)
 - [x] 7g2 "Try it with a sample scam" (onboarding last step, Check, Under the hood): rotating invented fixture (fake prize / account blocked / family emergency) through the SAME pipeline as an incoming SMS, real warning notification labelled "Sample message"
 - [x] 7h qa-reviewer on Android; fix P0/P1
-- [ ] 7i Signed release APK in a GitHub Release; "Get the Android app (APK)" on landing + /judges; README, SUBMISSION, architecture SVG show three surfaces
+- [x] 7i Signed release APK in a GitHub Release; "Get the Android app (APK)" on landing + /judges; README, SUBMISSION, architecture SVG show three surfaces
 
 ## Phase 8 — Speed pass (on-device checks, web + extension)
 - [x] 8a Measure baseline (20-message real-Nano sample; p50/p90, accuracy)
