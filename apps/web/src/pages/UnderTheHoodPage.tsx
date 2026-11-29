@@ -108,8 +108,8 @@ export default function UnderTheHoodPage() {
   return (
     <div className="page uth">
       <PageHeader title="Under the hood">
-        Every check, step by step: what ran, where it ran, and exactly what left this laptop. This log is kept only on this
-        laptop.
+        Every check, step by step: what ran, where it ran, and exactly what left this laptop. The log shows checks from
+        this browser and is kept only on this laptop.
       </PageHeader>
       <p className="vh" role="status" aria-live="polite">
         {announce}
@@ -124,9 +124,8 @@ export default function UnderTheHoodPage() {
       <div className="uth-cards">
         <ModelCard />
         <AppCheckCard />
-        <ConfigCard />
         <section className="uth-card" aria-labelledby="c-session">
-          <h2 id="c-session">This session</h2>
+          <h2 id="c-session">This browser</h2>
           <p className="big-num">
             {checks.length} <span>{checks.length === 1 ? "check" : "checks"}</span>
           </p>
@@ -153,6 +152,8 @@ export default function UnderTheHoodPage() {
             ) : null}
           </p>
         </section>
+        {/* Full-width row: seven keys would make this card twice as tall as the others (QA5). */}
+        <ConfigCard />
       </div>
 
       <HowItWorks />
@@ -161,11 +162,11 @@ export default function UnderTheHoodPage() {
 
       <section className="uth-log" aria-labelledby="log-title">
         <div className="uth-log-head">
-          <h2 id="log-title">Recent checks</h2>
+          <h2 id="log-title">Recent checks from this browser</h2>
           {log.length > 0 && <ClearLog />}
         </div>
         {!persisted && (
-          <p className="uth-note">This log can&rsquo;t be saved in this browser window, so it only shows checks from this visit.</p>
+          <p className="uth-note">This log can&rsquo;t be saved in this browser window, so it only shows checks from this tab.</p>
         )}
         {log.length === 0 ? (
           <p className="uth-empty">
@@ -338,20 +339,22 @@ function ConfigCard() {
           Remote Config asks for {v.promptVersion}. This build only has {rc.activePromptVersion}, so {rc.activePromptVersion} is in use.
         </p>
       )}
-      <p className="uth-detail">{rc.realtime ? "Listening for changes: new values apply within seconds, no reload." : "New values apply on the next fetch."}</p>
-      <Button
-        variant="ghost"
-        size="sm"
-        className="rc-refresh"
-        disabled={busy}
-        aria-busy={busy || undefined}
-        onClick={() => {
-          setBusy(true);
-          void refreshRemoteConfig().finally(() => setBusy(false));
-        }}
-      >
-        Refresh values
-      </Button>
+      <div className="rc-foot">
+        <p className="uth-detail">{rc.realtime ? "Listening for changes: new values apply within seconds, no reload." : "New values apply on the next fetch."}</p>
+        <Button
+          variant="ghost"
+          size="sm"
+          className="rc-refresh"
+          disabled={busy}
+          aria-busy={busy || undefined}
+          onClick={() => {
+            setBusy(true);
+            void refreshRemoteConfig().finally(() => setBusy(false));
+          }}
+        >
+          Refresh values
+        </Button>
+      </div>
     </section>
   );
 }
@@ -493,7 +496,7 @@ function ClearLog() {
     );
   return (
     <span className="uth-confirm">
-      Clear the log on this laptop?
+      Clear the log in this browser?
       <Button size="sm" onClick={() => (clearCheckLog(), setCleared(true))}>
         Clear log
       </Button>

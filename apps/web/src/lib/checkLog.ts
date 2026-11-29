@@ -1,5 +1,8 @@
-// Recent checks log for "Under the hood". Memory + sessionStorage (this tab only), newest first, max 50.
-// PRIVACY: never stores the message. Only metadata and text that already left the device (masked).
+// Recent checks log for "Under the hood". Memory + localStorage (every tab of this browser), newest first, max 50.
+// PRIVACY: never stores the message. Only metadata and text that already left the device (masked). Every entry goes
+// through `sanitizeEntry` before it is kept or saved: known fields only, previews re-masked when they still look
+// unmasked, and any cloud prompt or payload that doesn't look masked is dropped.
+import { looksMaskedForUpload, maskText, truncateMasked } from "@scamshield/core";
 import type { Language, RulesReason, Source, Verdict, ScamCategory } from "@scamshield/core";
 import type { CallRecord } from "./trackedAdapters";
 
@@ -40,65 +43,142 @@ export interface CheckLogEntry {
 
 const KEY = "scamshield.checklog.v1";
 const MAX = 50;
+/** Previews are at most this long (the callers already cut them at 80). */
+export const PREVIEW_MAX = 80;
+/** Big enough for any real prompt; a cloud prompt is never this long. */
+const PROMPT_MAX = 100_000;
 const listeners = new Set<() => void>();
+
+const store = (): Storage | undefined => {
+  try {
+    return globalThis.localStorage;
+  } catch {
+    return undefined;
+  }
+};
+
+/** Text that may be shown in the log: a masked preview. Re-mask it if it still looks unmasked (numbers, emails). */
+function safePreview(p: unknown): string | undefined {
+  if (typeof p !== "string" || !p) return undefined;
+  const masked = looksMaskedForUpload(p, 10_000) ? p : maskText(p).masked;
+  return truncateMasked(masked, PREVIEW_MAX).text;
+}
+
+/** A cloud prompt or payload is kept only if it looks masked; otherwise it is dropped, never stored. */
+function safeCloudText(t: unknown): string | undefined {
+  return typeof t === "string" && t && looksMaskedForUpload(t, PROMPT_MAX) ? t : undefined;
+}
+
+function safeCall(c: CallRecord): CallRecord {
+  const out: CallRecord = { stage: c.stage, mode: c.mode, ms: c.ms, ok: c.ok };
+  if (c.adapter) out.adapter = c.adapter;
+  if (c.inferenceSource) out.inferenceSource = c.inferenceSource;
+  if (c.error) out.error = c.error;
+  if (typeof c.bytesSent === "number") out.bytesSent = c.bytesSent;
+  if (c.model) out.model = c.model;
+  // Prompts only exist for calls that went to the cloud. An on-device prompt holds the raw message: never kept.
+  const prompt = c.adapter === "runOnDevice" || c.adapter === "runOnDeviceImage" || c.mode === "ONLY_ON_DEVICE" || c.inferenceSource === "on_device" ? undefined : safeCloudText(c.prompt);
+  if (prompt) out.prompt = prompt;
+  return out;
+}
+
+/** Copy only the known fields, with every text field made safe. Anything else (e.g. a raw `text`) is dropped. */
+export function sanitizeEntry(e: CheckLogEntry): CheckLogEntry {
+  const out: CheckLogEntry = {
+    id: String(e.id),
+    at: Number(e.at),
+    kind: e.kind,
+    stage: e.stage,
+    source: e.source,
+    verdict: e.verdict,
+    category: e.category,
+    confidence: e.confidence,
+    latencyMs: e.latencyMs,
+    calls: Array.isArray(e.calls) ? e.calls.map(safeCall) : [],
+  };
+  const payload = safeCloudText(e.maskedPayload);
+  if (payload) out.maskedPayload = payload;
+  if (typeof e.note === "string") out.note = e.note;
+  const preview = safePreview(e.preview);
+  if (preview) out.preview = preview;
+  if (Array.isArray(e.signals)) out.signals = e.signals.filter((x) => typeof x === "string");
+  if (e.reason) out.reason = e.reason;
+  if (e.language) out.language = e.language;
+  if (e.escalation) out.escalation = { reason: e.escalation.reason, threshold: e.escalation.threshold, ...(typeof e.escalation.confidence === "number" ? { confidence: e.escalation.confidence } : {}) };
+  if (typeof e.availability === "string") out.availability = e.availability;
+  if (typeof e.threshold === "number") out.threshold = e.threshold;
+  if (typeof e.promptVersion === "string") out.promptVersion = e.promptVersion;
+  if (typeof e.parentId === "string") out.parentId = e.parentId;
+  if (typeof e.failed === "string") out.failed = e.failed;
+  return out;
+}
 
 function load(): CheckLogEntry[] {
   try {
-    const raw = globalThis.sessionStorage?.getItem(KEY);
-    return raw ? (JSON.parse(raw) as CheckLogEntry[]) : [];
+    const raw = store()?.getItem(KEY);
+    const list = raw ? (JSON.parse(raw) as CheckLogEntry[]) : [];
+    return Array.isArray(list) ? list.filter((e) => e && typeof e === "object").map(sanitizeEntry).slice(0, MAX) : [];
   } catch {
     return [];
   }
 }
 
 let entries: CheckLogEntry[] = load();
-
-// Live updates across tabs (each tab has its own sessionStorage, so entries are copied over).
-const channel: BroadcastChannel | null = typeof BroadcastChannel === "undefined" ? null : new BroadcastChannel("scamshield-hood");
-// Node (tests): don't keep the process alive.
-(channel as unknown as { unref?: () => void } | null)?.unref?.();
-channel?.addEventListener("message", (e: MessageEvent<{ type: "add"; entry: CheckLogEntry } | { type: "clear" }>) => {
-  const msg = e.data;
-  if (msg?.type === "add") {
-    const entry = msg.entry;
-    if (entries.some((x) => x.id === entry.id)) return;
-    entries = [entry, ...entries].sort((a, b) => b.at - a.at).slice(0, MAX);
-  } else if (msg?.type === "clear") entries = [];
-  else return;
-  save();
-  listeners.forEach((l) => l());
-});
+// Write the cleaned copy back, so nothing an older build stored stays on disk unsanitized.
+try {
+  if (store()?.getItem(KEY)) store()?.setItem(KEY, JSON.stringify(entries));
+} catch {
+  /* ignore */
+}
+// Older builds kept the log per tab in sessionStorage: remove that copy.
+try {
+  globalThis.sessionStorage?.removeItem(KEY);
+} catch {
+  /* ignore */
+}
 
 function save() {
   try {
-    globalThis.sessionStorage?.setItem(KEY, JSON.stringify(entries));
+    store()?.setItem(KEY, JSON.stringify(entries));
   } catch {
-    /* storage blocked: memory only */
+    /* storage blocked or full: memory only */
   }
 }
 
-/** False when this tab can't persist the log (private window, blocked storage). */
+function notify() {
+  listeners.forEach((l) => l());
+}
+
+// Other tabs of this browser: localStorage fires "storage" there, so their logs update live.
+if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
+  window.addEventListener("storage", (e: StorageEvent) => {
+    if (e.key !== KEY && e.key !== null) return;
+    entries = load();
+    notify();
+  });
+}
+
+/** False when this browser can't persist the log (private window, blocked storage). */
 export function logStorageAvailable(): boolean {
   try {
+    const s = store();
+    if (!s) return false;
     const k = "__ss_probe";
-    globalThis.sessionStorage?.setItem(k, "1");
-    globalThis.sessionStorage?.removeItem(k);
-    return !!globalThis.sessionStorage;
+    s.setItem(k, "1");
+    s.removeItem(k);
+    return true;
   } catch {
     return false;
   }
 }
 
 export function logCheck(entry: Omit<CheckLogEntry, "id" | "at"> & { at?: number }): CheckLogEntry {
-  const full: CheckLogEntry = { ...entry, at: entry.at ?? Date.now(), id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}` };
-  entries = [full, ...entries].slice(0, MAX);
+  const full = sanitizeEntry({ ...entry, at: entry.at ?? Date.now(), id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}` } as CheckLogEntry);
+  // Start from what is stored now, so a check made in another tab isn't overwritten.
+  const stored = logStorageAvailable() ? load() : entries;
+  entries = [full, ...stored.filter((x) => x.id !== full.id)].sort((a, b) => b.at - a.at).slice(0, MAX);
   save();
-  listeners.forEach((l) => l());
-  try {
-    channel?.postMessage({ type: "add", entry: full });
-  } catch {
-    /* ignore */
-  }
+  notify();
   return full;
 }
 
@@ -111,17 +191,18 @@ export function subscribeCheckLog(cb: () => void): () => void {
   return () => listeners.delete(cb);
 }
 
+/** "Clear log": removes the log from this browser (every tab). */
 export function clearCheckLog(): void {
   entries = [];
   try {
-    globalThis.sessionStorage?.removeItem(KEY);
+    store()?.removeItem(KEY);
   } catch {
     /* ignore */
   }
-  listeners.forEach((l) => l());
-  try {
-    channel?.postMessage({ type: "clear" });
-  } catch {
-    /* ignore */
-  }
+  notify();
+}
+
+/** Tests only: re-read the stored log. */
+export function __reloadCheckLogForTests(): void {
+  entries = load();
 }

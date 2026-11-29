@@ -4,7 +4,7 @@
 .uth-banner{background:var(--amber-wash);color:#4A3800;border-radius:0.625rem;padding:0.75rem 1rem;font-size:0.9375rem;margin-bottom:1.125rem}
 .uth-note,.uth-detail{font-size:0.8438rem;color:var(--ink-2);margin-top:0.625rem}
 
-.uth-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem;align-items:start}
+.uth-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;align-items:start}
 .uth-card{background:var(--surface);border:1px solid var(--line);border-radius:0.875rem;padding:1.375rem}
 .uth-card h2{font-size:1.1875rem;margin-bottom:0.75rem}
 .uth-card p{font-size:0.9062rem;color:var(--ink-2);margin-top:0.5rem}
@@ -76,7 +76,7 @@
 .prompt-details pre{white-space:pre-wrap;overflow-wrap:anywhere;font-family:ui-monospace,Consolas,monospace;font-size:0.7812rem;background:var(--surface);border-radius:0.5rem;padding:0.75rem;margin-top:0.5rem;color:var(--ink);max-height:22.5rem;overflow:auto}
 .meta{font-size:0.8125rem;color:var(--ink-2)}
 
-@media (max-width:1100px){ .uth-cards{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (max-width:1100px){ .uth-cards{grid-template-columns:repeat(2,minmax(0,1fr))} .uth-cards > .uth-card:nth-child(3){grid-column:1 / -1} }
 @media (min-width:761px) and (max-width:1024px){ .uth-table .col-mode,.uth-table .col-sent{display:none} }
 @media (max-width:760px){
   .uth-cards{grid-template-columns:minmax(0,1fr)}
@@ -124,3 +124,12 @@
   .uth-table td.col-mode::before,.uth-table td.col-sent::before,.uth-table td:nth-child(6)::before{content:attr(data-label);color:var(--ink-2);font-weight:500;min-width:5.25rem}
   .uth-table td.col-sent .sent-total{display:inline}
 }
+
+/* Remote Config spans the whole row under the three status cards, with the keys in columns (QA5). */
+.uth-cards > .rc-card{grid-column:1 / -1}
+.rc-card .rc-list{grid-template-columns:repeat(auto-fill,minmax(13.5rem,1fr));gap:0.875rem 1.5rem}
+.rc-card .rc-list > div{align-content:start}
+.rc-card .rc-foot{display:flex;flex-wrap:wrap;align-items:center;gap:0.5rem 1rem;margin-top:0.875rem}
+.rc-card .rc-foot .uth-detail{margin-top:0}
+.rc-card .rc-foot .rc-refresh{margin-top:0}
+@media (max-width:760px){ .uth-cards > .uth-card:nth-child(3){grid-column:auto} }
