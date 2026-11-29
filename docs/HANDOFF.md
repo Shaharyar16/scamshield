@@ -2,12 +2,12 @@
 
 _Rewrite this whole file at the end of every session (and when context gets long). Keep it under 60 lines._
 
-**Last updated:** 2026-11-29 09:50 PKT by: orchestrator (Claude Code, Opus) — human asleep until "I'm here". Deadline: Mon Dec 1, 03:00 PKT (~41 h left).
+**Last updated:** 2026-11-29 10:45 PKT by: orchestrator (Claude Code, Opus) — human asleep until "I'm here". Deadline: Mon Dec 1, 03:00 PKT (~41 h left).
 
 ## Current task
-Phase 6 polish loop (PLAN 6i). QA rounds 3 and 4 are fixed, deployed and released (v1.0.2). Next: QA round 5 (fresh-judge persona, README/SUBMISSION accuracy, screenshot pin rail polish, re-shoot extension "Never ask" hint live), then fix → deploy.
+Phase 6 polish loop (PLAN 6i). QA round 5 (judge persona) fixes: docs rewritten (/judges first, both paths, facts current, README shots re-shot), screenshot pins on real rows, Under the hood balanced + log per browser, extension hint + popup empty state — all committed; web deployed (05c4cde). IN PROGRESS: core-engineer (prize underline + real-Nano eval with prompt v7 → docs/eval, core.md). NEXT: commit core, update README eval numbers, deploy, package + release extension v1.0.3, re-verify on hosted with Nano.
 
-## State (all committed + pushed; hosted is current at 857e97d)
+## State (all committed + pushed; hosted is current at 05c4cde)
 - Hosted https://scamshield-drgth.web.app — App Check reCAPTCHA Enterprise (enforced on AI Logic), CSP, Remote Config live (prompt_version **v7**, cloud models flash-lite).
 - /judges 2-minute tour uses the family emergency example (masking visible in step 2). Verified on-device on hosted: SCAM, 52.6 s, 0 bytes (docs/screenshots/hosted-judges-ondevice.png).
 - Extension **v1.0.2** = GitHub Release latest (`releases/latest/download/scamshield-extension.zip`, 797,632 bytes, SHA-256 26853d5f…). Serialised Nano calls, 90 s budget from call start, late upgrade; high-risk links never re-enabled; low-risk links quiet; always asks before the cloud; honest popup counts.
