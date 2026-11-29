@@ -6,7 +6,7 @@ Built for Google's **#BuildHybridAI 2026** hackathon (Web/Chrome track) with **F
 
 - **Judges, start here:** https://scamshield-drgth.web.app/judges is a 2-minute guided tour that works with or without Gemini Nano.
 - **Hosted demo:** https://scamshield-drgth.web.app
-- **Chrome extension:** [download `scamshield-extension.zip`](https://github.com/Shaharyar16/scamshield/releases/latest/download/scamshield-extension.zip) (v1.0.2), then follow [Try it](#try-it). You don't need a WhatsApp or Gmail account: it runs on a hosted [practice chat](https://scamshield-drgth.web.app/try/chat.html) and [practice inbox](https://scamshield-drgth.web.app/try/email.html).
+- **Chrome extension:** [download `scamshield-extension.zip`](https://github.com/Shaharyar16/scamshield/releases/latest/download/scamshield-extension.zip) (v1.0.3), then follow [Try it](#try-it). You don't need a WhatsApp or Gmail account: it runs on a hosted [practice chat](https://scamshield-drgth.web.app/try/chat.html) and [practice inbox](https://scamshield-drgth.web.app/try/email.html).
 - **Demo video:** the link is on the Devpost page.
 
 ![A fake BISP prize message checked on /check. A rotated red SCAM stamp, four warning signs underlined and numbered in the message (a prize, a CNIC request, a code request, a deadline), one next step ("Delete it. A real prize or payment never asks you for a fee, a code or your CNIC by message."), and the line "Checked on this laptop in 47.4 s. Nothing was sent."](docs/screenshots/readme/check-result-scam-1280.png)
@@ -221,23 +221,24 @@ Stage-0 confusion matrix (rows are the real label, columns the rules' verdict):
 | Suspicious | 0 | 15 | 0 |
 | Safe | 0 | 0 | 51 |
 
-**Real Gemini Nano through Firebase AI Logic** (`ONLY_ON_DEVICE`, measured with prompt v3; the shipped prompt is v7 and has not been re-measured on the full set; cloud paths blocked; [`scripts/dev/nano-eval.mjs`](scripts/dev/nano-eval.mjs); results in [`docs/eval/`](docs/eval)). The test laptop is CPU-only: 6 cores, 15.4 GB RAM, no usable GPU.
+**Real Gemini Nano through Firebase AI Logic** (`ONLY_ON_DEVICE`, shipped prompt v7, every cloud endpoint blocked and counted: 0 cloud attempts; [`scripts/dev/nano-eval.mjs`](scripts/dev/nano-eval.mjs); results in [`docs/eval/`](docs/eval)). The test laptop is CPU-only: 6 cores, 15.4 GB RAM, no usable GPU.
 
-| Measure | Full run (all 120 fixtures) | Targeted re-run (the 26 the full run got wrong, after calibration fixes) |
+| Measure | Prompt v7 (shipped), all 120 fixtures | First run, prompt v3 |
 |---|---|---|
-| Right direction | 114/120 (95.0%) | 25/26 (was 21/26) |
-| Exact label | 93/120 (77.5%) | 14/26 (was 0/26) |
-| Safe called a scam | 5 | 0 (was 5) |
-| Category right (scam and suspicious) | 44/54 (81.5%) | 3/4 |
-| Answered on-device / by the rules | 110 / 10 | 26 / 0 |
-| On-device latency, median / p90 | 16.6 s / 41.7 s | 15.7 s / 37.4 s |
+| Right direction | **120/120 (100%)** | 114/120 (95.0%) |
+| Exact label | 110/120 (91.7%) | 93/120 (77.5%) |
+| Safe called a scam | **0** | 5 |
+| Category right (scam and suspicious) | 45/54 (83.3%) | 44/54 (81.5%) |
+| Answered on-device / by the rules | 110 / 10 | 110 / 10 |
+| On-device latency, median / p90 | 13.3 s / 25.5 s | 16.6 s / 41.7 s |
 
-Nano called 53 of the 54 scams "scam" and the last one "check first"; it missed none. Its weakness is over-flagging. In the full run, 9 of 15 "suspicious" messages and 5 genuine messages about money ("paid you back", "No payment is due", "card was used for Rs 1,250") came back as scam. Core now calibrates the model's verdict against the stage-0 evidence, and never moves a verdict up:
+Confusion matrix for v7 (rows are the true label): scam 54/0/0, suspicious 7/8/0, safe 0/3/48 (scam / check first / safe). Calibration adjusted 16 verdicts. Core calibrates the model's verdict against the stage-0 evidence:
 - a message that only reports money that already moved is not a scam;
 - a genuine "never share this code" notice is at most "check first";
-- a "scam" needs a real ask (money, a code, an ID, a fee, a link) or it becomes "check first".
+- a "scam" needs a real ask (money, a code, an ID, a fee, a link) or it becomes "check first";
+- the one upgrade: a fee, money, PIN or CNIC ask together with a scam-looking link stays "scam".
 
-Re-running only the 26 wrong fixtures removed every safe→scam, and 14 of the 26 now get the exact label. If we substitute those 26 results into the full run, we get about 119/120 right direction and 107/120 exact. That is a projection: the other 94 fixtures were not re-run, and Nano's answers vary from run to run. The rules and the calibration were tuned on these same fixtures, so expect lower numbers on real messages.
+The 10 misses: seven "suspicious" fixtures called scam (each has hard evidence such as a short link, a CNIC ask or money to a number) and three genuine "never share your code" notices kept at "check first". The rules and the calibration were tuned on these same fixtures, and Nano's answers vary from run to run, so expect lower numbers on real messages.
 
 **Latency.** On a laptop without a strong GPU, an on-device check takes **about 20 s to a minute**. It is faster with a GPU, and the first check after a browser restart is the slowest. Measured on our CPU-only test laptop with the hosted app:
 
@@ -276,7 +277,7 @@ Both paths end on the side-by-side page: yellow values stayed on the laptop, and
 
 ### Chrome extension
 
-1. Download [`scamshield-extension.zip`](https://github.com/Shaharyar16/scamshield/releases/latest/download/scamshield-extension.zip) from the latest [GitHub Release](https://github.com/Shaharyar16/scamshield/releases) (v1.0.2) and unzip it.
+1. Download [`scamshield-extension.zip`](https://github.com/Shaharyar16/scamshield/releases/latest/download/scamshield-extension.zip) from the latest [GitHub Release](https://github.com/Shaharyar16/scamshield/releases) (v1.0.3) and unzip it.
 2. Open `chrome://extensions` and turn on **Developer mode** (top right).
 3. Click **Load unpacked** and choose the unzipped folder (the one that contains `manifest.json`).
 4. The welcome tab opens. Follow its three steps. Step 2 starts the Gemini Nano download if Chrome doesn't have it yet.
@@ -354,9 +355,9 @@ pnpm check            # typecheck + test + build
 pnpm e2e              # Playwright: the judge demo path + axe accessibility on every route
 ```
 
-Test counts at submission time: core 167, web 114, extension 150, plus 37 Playwright end-to-end tests.
+Test counts at submission time: core 168, web 125, extension 151, plus 38 Playwright end-to-end tests.
 
-**Core engine** ([`packages/core/test`](packages/core/test), 167 tests):
+**Core engine** ([`packages/core/test`](packages/core/test), 168 tests):
 
 - `pnpm --filter @scamshield/core test` runs the tests with Vitest. `test:node` runs the same tests under plain Node, with no test framework.
 - `pnpm --filter @scamshield/core accuracy` prints the stage-0 confusion matrix, precision and recall, and masking recall. It **exits 1 below 90% right-direction or on any PII leak.**
@@ -407,7 +408,7 @@ packages/core/          Detection engine. Pure TypeScript, zero runtime dependen
   src/router.ts           The hybrid pipeline: checkMessage, secondOpinion, escalation, calibration
   src/schema.ts, prompts.ts  JSON schemas and prompts (on-device and cloud)
   src/screenshot.ts, links.ts, practice.ts, family.ts, report.ts, community.ts
-  test/                   120 invented fixtures and 167 tests
+  test/                   120 invented fixtures and 168 tests
 apps/web/               React 19 + Vite web app (Firebase Hosting)
   src/lib/firebase.ts     Firebase AI Logic adapters, App Check, anonymous auth
   src/lib/remoteConfig.ts Live Remote Config
@@ -434,7 +435,7 @@ Everything in this repository was built during the hackathon, Nov 28 to 30, 2026
   - Checked every `firebase/ai` API name against the 13.4.0 typings and source.
   - Found the `PREFER_ON_DEVICE` fallback behaviour and moved raw text to `ONLY_ON_DEVICE`, with the availability and `inferenceSource` guards.
 - **Core engine:**
-  - Grew from a few tests to 167 tests and 120 invented fixtures in English, Roman Urdu and Urdu script.
+  - Grew from a few tests to 168 tests and 120 invented fixtures in English, Roman Urdu and Urdu script.
   - Added local name detection (made stronger after QA found missed names), the 7+ digit catch-all mask, calibration against false alarms, language reconciliation, an on-device time limit with a rules fallback, and stripping of model-invented phone numbers and short codes.
   - Added the Tier 2 and 3 logic (screenshots, links, practice, family alerts, reports, community aggregation).
   - Built a real-Gemini-Nano evaluation harness: a full 120-fixture run, then a targeted re-run after the calibration fixes.
@@ -450,7 +451,7 @@ Everything in this repository was built during the hackathon, Nov 28 to 30, 2026
   - An offscreen document running Firebase AI Logic (we checked that the Prompt API is exposed there).
   - The WhatsApp Web card and the popup.
   - The welcome tab, the Gmail card, link hover checks, live Remote Config, larger text, family alerts and the report flow.
-  - Release packaging (v1.0.2 zip on GitHub Releases) and hosted practice pages for trying it.
+  - Release packaging (v1.0.3 zip on GitHub Releases) and hosted practice pages for trying it.
 - **Security and hosting:**
   - Hardened and audited Firestore rules (99 emulator cases).
   - reCAPTCHA Enterprise App Check with AI Logic enforcement on.
