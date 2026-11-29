@@ -41,6 +41,7 @@ const SOURCES = [
 { surface: "Web app", file: "apps/web/src/i18n/strings.ts", kind: "ts", load: (m) => ({ en: m.STRINGS.en, ur: m.STRINGS.ur, notes: m.UR_NOTES }) },
   { surface: "Shared (core): Read this to me", file: "packages/core/src/spoken.ts", kind: "ts", load: (m) => m.spokenUrduReview() },
   { surface: "Shared (core): Ask family before you pay", file: "packages/core/src/askFamily.ts", kind: "ts", load: (m) => m.askFamilyUrduReview() },
+  { surface: "Shared (core): Scam-wave banner", file: "packages/core/src/scamWave.ts", kind: "ts", load: (m) => m.scamWaveUrduReview() },
   { surface: "Chrome extension", file: "apps/extension/src/i18n/strings.ts", kind: "ts", load: (m) => ({ en: m.STRINGS.en, ur: m.STRINGS.ur, notes: m.UR_NOTES }) },
   { surface: "Android app", file: "apps/android/app/src/main/kotlin/com/scamshield/app/i18n/Strings.kt", kind: "kotlin" },
 ];
@@ -137,6 +138,7 @@ const cell = (s) => String(s ?? "").replace(/\\/g, "\\\\").replace(/\|/g, "\\|")
 const CORE = "packages/core/src/i18n.ts";
 const SPOKEN = "packages/core/src/spoken.ts";
 const ASKFAM = "packages/core/src/askFamily.ts";
+const WAVE = "packages/core/src/scamWave.ts";
 const WEB = "apps/web/src/i18n/strings.ts";
 const EXT = "apps/extension/src/i18n/strings.ts";
 const AND = "apps/android/app/src/main/kotlin/com/scamshield/app/i18n/Strings.kt";
@@ -147,6 +149,7 @@ const PRIORITY = [
   { screen: "Warning signs, numbered under the message (all three apps)", file: CORE, match: /^SIGNAL_LABEL\./ },
   { screen: "Read this to me: what is spoken", file: SPOKEN, match: /./, max: 12 },
   { screen: "Ask family before you pay (all three apps)", file: ASKFAM, match: /./ },
+  { screen: "Scam-wave banner (all three apps)", file: WAVE, match: /^(TITLE|BODY_COUNT|BODY_CONFIG)$/ },
   { screen: "Web: Check a message (buttons, tags, result)", file: WEB, match: /^(check\.(h1|submit|askCloud|another)|result\.(explain|isScam|notScam)|read\.(button|stop|noUrdu|inEnglish)|source\.(onDevice|cloud|rules)|slip\.(warningSigns|whatToDo)|quick\.(scam|suspicious|safe))$/ },
   { screen: "Web: Send a masked copy? (consent) and the privacy promise", file: WEB, match: /^(confirm\.(title|body|wouldBeSent|send|dontSend)|pcol\.(stayTitle|askTitle|neverTitle)|explain\.(stayed|sent))$/ },
   { screen: "Web: landing page first screen", file: WEB, match: /^landing\.(h1|lede|ctaExtension|androidButton)$/ },
