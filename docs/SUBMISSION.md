@@ -39,7 +39,12 @@ ScamShield is a web app and a Chrome extension.
 - **On the web app,** you paste a message (or a payment screenshot) and get the same verdict:
   - a stamp, a confidence meter, numbered red flags and one next step;
   - a tag that says exactly where the check ran: **Checked on this laptop** (green) or **Cloud, masked** (blue), with the time it took and the bytes sent.
-- **Explain in detail** gets a second opinion from cloud Gemini. Before anything leaves, the laptop masks names, phone numbers, CNIC, account and card numbers. The page shows "Stayed on your laptop" next to "Sent to Gemini", so you can see what the cloud saw (`[PERSON_1]`, `[PHONE_1]`). The real names are put back into the answer on the laptop.
+- **Explain in detail** gets a second opinion from cloud Gemini.
+  - Before anything leaves, the laptop masks names, phone numbers, CNIC, account and card numbers.
+  - By default you see the exact masked copy first. Words that might be names the masker missed are flagged with a **Hide it** button, and nothing is sent until you tap **Send**.
+  - The page then shows "Stayed on your laptop" next to "Sent to Gemini", so you can see what the cloud saw (`[PERSON_1]`, `[PHONE_1]`).
+  - The real names are put back into the answer on the laptop.
+- **Screenshots never leave the laptop.** The payment-screenshot check runs only on Gemini Nano, because images can't be masked.
 - **Under the hood** is a page for the curious (and for judges). It logs every check:
   - which stage it reached;
   - the Firebase AI Logic inference mode;
@@ -51,7 +56,7 @@ ScamShield is a web app and a Chrome extension.
   - a community board, "Scams this week", built from masked reports people choose to share;
   - a privacy page with real switches;
   - "Spot the scam", a practice game for older relatives with messages written on-device;
-  - a Family circle that alerts a guardian with only a category and a masked snippet;
+  - a Family circle that alerts a guardian with only a category and a masked snippet (with an example dashboard you can open without signing in);
   - link checks on hover;
   - larger text.
 
@@ -65,13 +70,14 @@ ScamShield is a web app and a Chrome extension.
 |---|---|---|
 | 0. Quick look | (none: rules in plain code) | Raw, stays local |
 | 1. Verdict, Nano available | `InferenceMode.ONLY_ON_DEVICE` | Raw text, 0 bytes sent |
-| 1. Verdict, Nano not available | `InferenceMode.PREFER_ON_DEVICE` | Masked text only |
+| 1. Verdict, Nano not available | `InferenceMode.PREFER_ON_DEVICE` | Masked text only, sent after you see it and confirm (default) |
 | 2. Second opinion | `InferenceMode.ONLY_IN_CLOUD` | Masked text only |
 
-We read the `@firebase/ai` source before choosing these modes. We found that `PREFER_ON_DEVICE` silently goes to the cloud when the SDK's own availability check fails. We also found that if `LanguageModel` is missing when a model is created, even `ONLY_ON_DEVICE` requests go to the cloud. So raw text only goes through `ONLY_ON_DEVICE`, and that path has two guards:
+We read the `@firebase/ai` source before choosing these modes. We found that `PREFER_ON_DEVICE` silently goes to the cloud when the SDK's own availability check fails. We also found that if `LanguageModel` is missing when a model is created, even `ONLY_ON_DEVICE` requests go to the cloud. So raw text only goes through `ONLY_ON_DEVICE`, and that path has three guards:
 
 - it re-checks `LanguageModel.availability()` with the SDK's exact options right before every call;
-- it throws away any response whose `response.inferenceSource` isn't `on_device`.
+- it throws away any response whose `response.inferenceSource` isn't `on_device`;
+- it has a time limit, after which a stalled Nano falls back to the rules-only quick check. It never silently falls back to the cloud.
 
 Anything that can reach the cloud is masked on the laptop and passes a `containsPii` guard first. A unit test fails if any fixture's names or numbers ever appear in a hybrid or cloud prompt.
 
@@ -84,19 +90,29 @@ Anything that can reach the cloud is masked on the laptop and passes a `contains
 - **Firestore** stores only masked reports. The security rules check the exact field set and reject text with long digit runs or email addresses (99 emulator test cases).
 - **Anonymous Auth** is used for reports, **Google sign-in** for Family circle, and **Firebase Hosting** for the demo.
 
-**Testing and measurement.** We wrote 120 invented, labelled messages in English, Roman Urdu and Urdu script, plus about 100 core tests. A harness drives real Chrome to run the fixtures through real Gemini Nano with every cloud endpoint blocked. On a CPU-only laptop, Nano got the direction right on 101 of 105 messages (96.2%), with a median of 17.2 s on-device.
+**Testing and measurement.**
+
+- **Fixtures:** 120 invented, labelled messages in English, Roman Urdu and Urdu script.
+- **Automated tests:** 100+ core tests and 330+ unit tests across core, web and extension. Playwright end-to-end tests walk the judge demo path and check every cloud request body for fixture PII. axe accessibility tests cover every route.
+- **Real Gemini Nano:** a harness drives real Chrome to run the fixtures through Gemini Nano, with every cloud endpoint blocked. These runs used prompt v3; the shipped prompt is v4.
+  - On a CPU-only laptop, Nano got the direction right on 114 of 120 messages (95.0%), with a median of 16.6 s on-device.
+  - After we added calibration, a re-run of the 26 messages it had got wrong removed every case of a safe message called a scam (5 to 0).
+- **Lighthouse:** 100 for accessibility, best practices and SEO on the landing page and `/check`.
 
 ### Challenges we ran into
 
 - **Nano on a CPU-only laptop is slow.** We measured 35 s cold and about 17 s warm, and the SDK opens a new session per call. Instead of hiding this, we show the instant stage-0 quick look while Nano reads, with an honest "Reading it on this laptop… 12 s" line. We also warm the model up when the message box gets focus, and keep the prompt short.
-- **Small models over-flag family chat.** "Can you call me when you're free? Need to discuss the plan for Eid." came back as "Check first". We added a calibration step: a model verdict is moved down a step only when the rules found no evidence and the model wasn't confident. Real scams always carry rule evidence, such as money, codes, links or "new number".
-- **Masking without a model.** When Nano isn't available, nothing on the laptop can find names for us. We built a local name detector that uses greetings, sign-offs, kinship words ("Ammi", "bhai"), self-introductions and name lists in Latin and Urdu script, plus a catch-all for any run of 7 or more digits. Our own QA found names it missed, and we kept extending it. The copy now says "names we find are masked", because a rule-based masker can miss an unusual name.
+- **Small models over-flag.** "Can you call me when you're free? Need to discuss the plan for Eid." came back as "Check first", and genuine messages like "paid you back" or "your card was used for Rs 1,250" came back as scam. We added a calibration step that checks the model's verdict against the stage-0 evidence and never moves a verdict up:
+  - a message that only reports money that already moved is not a scam;
+  - a genuine "never share this code" notice is at most "check first";
+  - a "scam" needs a real ask (money, a code, an ID, a fee or a link).
+- **Masking without a model.** When Nano isn't available, nothing on the laptop can find names for us. We built a local name detector that uses greetings, sign-offs, kinship words ("Ammi", "bhai"), self-introductions and name lists in Latin and Urdu script, plus a catch-all for any run of 7 or more digits. Our own QA found names it missed, and we kept extending it. Because a rule-based masker can still miss an unusual name, we made "ask before using the cloud" the default. The confirm dialog flags capitalised words that might be names, each with a **Hide it** button, and the copy says "names we find are masked".
 - **The free-tier cloud quota.** Testing used up the daily limit of one model. We moved the cloud model names into Remote Config, added a one-step fallback to `gemini-3.5-flash-lite` on HTTP 429, and wrote an honest "busy" state.
 - **App Check on a public site** without leaking a debug token. Vite inlines `.env.local` into production builds. We moved the hosted site to reCAPTCHA Enterprise and added a secret check that blocks any deploy containing the token.
 
 ### Accomplishments that we're proud of
 
-- The privacy rule is enforced in code and in tests, not just promised in copy. The UI shows the exact bytes that left the laptop: "0 bytes" for on-device checks.
+- The privacy rule is enforced in code and in tests, not just promised in copy. The UI shows the exact bytes that left the laptop: "0 bytes" for on-device checks. By default, nothing goes to the cloud until you have seen the masked copy.
 - Every verdict says where it was checked, and the label comes from the SDK's own `inferenceSource`.
 - It works in English, Roman Urdu and Urdu script, for the messages people in Pakistan actually get.
 - It is a finished product, not a prototype: every screen has designed empty, loading, offline and error states, and the design was made for worried parents.
@@ -117,7 +133,7 @@ Anything that can reach the cloud is masked on the laptop and passes a `contains
 
 ### Built with
 
-Firebase AI Logic (`firebase/ai`, hybrid inference), Gemini Nano (Chrome Prompt API), Gemini Developer API (`gemini-3.5-flash-lite`, `gemini-3.5-flash`), Firebase App Check (reCAPTCHA Enterprise), Firebase Authentication, Cloud Firestore, Firebase Remote Config, Firebase Hosting, Chrome Extensions Manifest V3 (offscreen documents), TypeScript, React 19, Vite, CRXJS, Vitest, pnpm workspaces, IndexedDB.
+Firebase AI Logic (`firebase/ai`, hybrid inference), Gemini Nano (Chrome Prompt API), Gemini Developer API (`gemini-3.5-flash-lite`, `gemini-3.5-flash`), Firebase App Check (reCAPTCHA Enterprise), Firebase Authentication, Cloud Firestore, Firebase Remote Config, Firebase Hosting, Chrome Extensions Manifest V3 (offscreen documents), TypeScript, React 19, Vite, CRXJS, Vitest, Playwright, axe-core, pnpm workspaces, IndexedDB.
 
 ---
 
@@ -139,7 +155,7 @@ On this CPU-only laptop, an on-device check takes 15 to 20 s. **Cut the wait in 
 | 0:00–0:12 | Close-up of the phone: a WhatsApp message arrives. "Mubarak ho! Aap ka number BISP qurandazi mein Rs 50,000 jeet gaya hai…" | "My mother gets messages like this every week. A prize, a blocked account, a son on a new number who needs money right now." | Caption: invented example |
 | 0:12–0:25 | Landing page `/`: hero with the stamped example, then scroll through the three steps | "ScamShield checks them on your own laptop with Gemini Nano. Only when it needs a second opinion does it ask Gemini in the cloud, and only after names and numbers are masked." | |
 | 0:25–0:55 | `/check`: tap **BISP prize**, then **Check this message**. The quick look appears instantly, then "Reading it on this laptop…", then the SCAM stamp lands | "The quick look is instant. Then Gemini Nano reads the whole message, here on the laptop. Scam. Every warning sign is underlined and numbered, and it ends with one thing to do." | Zoom on the green tag **Checked on this laptop** and the **0 bytes** stat. Caption: "Firebase AI Logic, InferenceMode.ONLY_ON_DEVICE" |
-| 0:55–1:25 | `/check`: tap **Family emergency**, check it, then **Explain in detail**. The `/check/explain` side-by-side view | "For a deeper look, ScamShield asks Gemini in the cloud. But look at what it sends. Bilal becomes Person 1. The phone number becomes Phone 1. The account becomes Account 1. The answer comes back, and the real names are put back in on the laptop." | Highlight the "Stayed on your laptop" (yellow) vs "Sent to Gemini" (blue chips) boxes. Caption: "ONLY_IN_CLOUD, masked text only" |
+| 0:55–1:25 | `/check`: tap **Family emergency**, check it, then **Explain in detail**. The confirm dialog shows the masked copy; tap **Send it and explain**. Then the `/check/explain` side-by-side view | "For a deeper look, ScamShield can ask Gemini in the cloud. First it shows you exactly what it would send. Bilal becomes Person 1. The phone number becomes Phone 1. The account becomes Account 1. Only when you say yes does it go. The answer comes back, and the real names are put back in on the laptop." | Highlight the "Stayed on your laptop" (yellow) vs "Sent to Gemini" (blue chips) boxes. Caption: "ONLY_IN_CLOUD, masked text only" |
 | 1:25–2:00 | WhatsApp Web on the laptop. The second phone sends the BISP message, and a few seconds later (cut) the card appears under it. Hover the struck-through link, click it: nothing opens. Tap **Why is this a scam?** Then send an ordinary "Khana kha liya?": no card | "Most people won't paste messages into a website, so the Chrome extension does it for them on WhatsApp Web and Gmail. The scam gets a card and its link is switched off. Ordinary messages are left alone." | Caption: "Chrome extension. Gemini Nano in an offscreen document" |
 | 2:00–2:10 | Extension popup: messages checked today, scams caught, the on-device vs cloud split bar | "The popup shows what was checked today, and how much of it never left the laptop." | |
 | 2:10–2:30 | `/under-the-hood`: the status cards (Gemini Nano ready, App Check reCAPTCHA Enterprise, Remote Config). Expand a log row: quick look, then verdict, with `ONLY_ON_DEVICE`, `on_device`, 0 bytes. Expand the second-opinion row: `ONLY_IN_CLOUD` and the masked payload | "Under the hood shows every step: which inference mode ran, where the SDK says it ran, how long it took, and exactly what was sent." | Caption: "response.inferenceSource from the SDK" |
@@ -147,7 +163,7 @@ On this CPU-only laptop, an on-device check takes 15 to 20 s. **Cut the wait in 
 | 2:45–2:55 | `/community`: the board with categories, masked examples and the "where they arrive" bars | "When people choose to report a scam, only the masked text is shared, so everyone can see what's going around this week." | Caption: "Example reports" (the seeds are labelled as examples) |
 | 2:55–3:00 | Back to the phone message with the SCAM card. Logo and URL | "ScamShield. Know it's a scam before you reply." | scamshield-drgth.web.app · github.com/Shaharyar16/scamshield |
 
-**Fallback shots** if live WhatsApp Web isn't ready: use the local WhatsApp-structure mock (`pnpm --filter @scamshield/extension serve:mock`) and caption it "Test page with WhatsApp Web's structure". Don't present the mock as WhatsApp.
+**Fallback shots** if live WhatsApp Web isn't ready: use the hosted practice chat (https://scamshield-drgth.web.app/try/chat.html) and caption it "Practice chat (invented messages, not WhatsApp)". Don't present it as WhatsApp.
 
 ---
 
@@ -165,17 +181,20 @@ Paste this into Devpost's "Testing instructions" field.
 > 3. Tap the **BISP prize** example, then **Check this message**. Expect a red SCAM stamp, numbered underlined warning signs and one next step.
 >    - With Nano available, the tag says **"Checked on this laptop"** and the stats show **0 bytes** sent.
 >    - On a laptop without a GPU, an on-device check can take 15 to 40 s. The quick look shows straight away.
-> 4. Tap **Family emergency**, check it, then **Explain in detail**. The page shows what stayed on your laptop next to what was sent to Gemini (names and numbers as "Person 1", "Phone 1", "Account 1"), and the cloud's explanation with the real values put back in locally.
+> 4. Tap **Family emergency**, check it, then **Explain in detail**. By default a dialog first shows the exact masked copy that would be sent, and flags any word that might be a missed name (**Hide it**). Tap **Send it and explain**. The page shows what stayed on your laptop next to what was sent to Gemini (names and numbers as "Person 1", "Phone 1", "Account 1"), and the cloud's explanation with the real values put back in locally.
 > 5. Tap **Check another message** and type an ordinary message ("ok see you at 5"), or use the **Ordinary message** example. Ordinary chat is answered instantly by the rules, with no model call.
 > 6. Open **Under the hood** (link in the footer). Each check shows the Firebase AI Logic mode (`ONLY_ON_DEVICE`, `PREFER_ON_DEVICE` or `ONLY_IN_CLOUD`), the SDK's `inferenceSource`, the latency, the bytes sent and the masked payload. The **Try a sample** buttons run the real pipeline. The Remote Config card shows the live values.
 > 7. Also try **Scams this week** (masked community reports; the first ones are labelled as examples), **History** (stored only in your browser), **Privacy**, and **Spot the scam** (footer).
 >
 > **B. Chrome extension (WhatsApp Web and Gmail)**
-> 1. Download the extension zip from the latest release: https://github.com/Shaharyar16/scamshield/releases. Unzip it.
+> 1. Download the extension: https://github.com/Shaharyar16/scamshield/releases/latest/download/scamshield-extension.zip (release v1.0.0). Unzip it.
 > 2. Go to `chrome://extensions`, turn on **Developer mode**, click **Load unpacked**, and choose the unzipped folder (the one with `manifest.json`).
 > 3. A welcome tab opens. Step 2 shows the Gemini Nano status and can start the download.
-> 4. Open WhatsApp Web or Gmail and have someone send you a message from the examples (e.g. "Congratulations! Your number has won Rs 50,000 in the BISP lucky draw. Send your CNIC number and the 6-digit code we just sent you before 6 PM today."). After the on-device check, a card appears under it with a SCAM stamp, and its links are disabled. Ordinary messages get no card.
-> 5. Click the ScamShield icon to see today's counts and the on-device vs cloud split.
+> 4. **Easiest: the practice chat.** Open https://scamshield-drgth.web.app/try/chat.html. It is a **practice chat with invented messages, not WhatsApp**: a page on our site with WhatsApp Web's structure, so the extension runs on it. Use its buttons to "receive" example messages. After the on-device check, a scam gets a card underneath with a SCAM stamp, and its links are disabled. Ordinary messages get no card. https://scamshield-drgth.web.app/try/email.html does the same for Gmail.
+> 5. **Optional, the real sites:** open WhatsApp Web or Gmail and have someone send you one of the examples (e.g. "Congratulations! Your number has won Rs 50,000 in the BISP lucky draw. Send your CNIC number and the 6-digit code we just sent you before 6 PM today."). **Gmail skips messages you sent yourself, so send the test email from a different address.**
+> 6. Click the ScamShield icon to see today's counts and the on-device vs cloud split.
+>
+> If Gemini Nano is slow or stuck, the check falls back to the instant rules-only "Quick check" after the on-device time limit, instead of waiting forever.
 >
 > **App Check:** the hosted web app uses reCAPTCHA Enterprise, and App Check is enforced for Firebase AI Logic. The extension uses a registered App Check debug token. Cloud second opinions use the Gemini Developer API free tier. If its daily quota runs out, the page says so, and on-device checks keep working.
 >
@@ -184,8 +203,9 @@ Paste this into Devpost's "Testing instructions" field.
 ### Before submitting (checklist for the team)
 
 - [ ] Demo video uploaded, and the link added to the README and Devpost.
-- [ ] Extension release zip attached to a GitHub Release, built with its own revocable App Check debug token (see PROGRESS.md "Needs human"). The README and the testing steps above point to it.
-- [ ] The default for "Ask me before using the cloud" when Nano isn't available matches the README Privacy section.
+- [ ] Release **v1.0.0** published with the asset `scamshield-extension.zip`, built with its own revocable App Check debug token (see PROGRESS.md "Needs human"), so `releases/latest/download/scamshield-extension.zip` serves it. The README and the testing steps above use that link.
+- [ ] `/try/chat.html` and `/try/email.html` are live, and the release manifest's content scripts match them.
+- [ ] The on-device time limit and quick-check fallback are wired in both the web app and the extension (QA2-P1-02), as the README and the diagram describe.
 - [ ] The repo's About section shows the website URL and the Apache-2.0 license.
 - [ ] Gemini quota: consider Blaze plus a budget alert before judging (PROGRESS.md "Needs human").
 - [ ] Screenshots in the README re-shot on the final build (QA1-P2-27).
