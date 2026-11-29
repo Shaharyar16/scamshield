@@ -10,6 +10,8 @@ a{color:inherit}
 :focus:not(:focus-visible){outline:none}
 .btn:focus-visible{outline-offset:3px}
 main:focus{outline:none}
+/* Headings that receive focus programmatically (results, dialogs) aren't controls; screen readers announce them, no ring. */
+:is(h1,h2,h3)[tabindex="-1"]:focus{outline:none}
 
 .skip{position:absolute;left:1rem;top:-3.75rem;z-index:100;background:var(--ink);color:#fff;padding:0.625rem 1rem;border-radius:0.5rem;font-size:0.9375rem;font-weight:500;text-decoration:none}
 .skip:focus{top:0.75rem}

@@ -67,10 +67,10 @@ After every task: `pnpm typecheck && pnpm test && pnpm build`, screenshots to `d
 ## Phase 6 — Extra polish (started early, overnight)
 - [x] 6a Fixtures to 120 (24 Urdu script, 33 Roman Urdu) + accuracy script + real Gemini Nano eval harness; calibration tuned
 - [x] 6b Playwright e2e for the demo path (cloud stubbed) + axe accessibility suite for every route
-- [ ] 6c qa-reviewer round 2 on everything; fix P0, P1, P2
+- [x] 6c qa-reviewer round 2 on everything; fix P0, P1 (P2s carried into round 3)
 - [x] 6d Mobile/tablet layouts + keyboard/screen-reader (axe) pass — continue in QA round 2
-- [ ] 6e Micro-interactions (stamp lands once, reduced-motion aware) — verify everywhere
+- [x] 6e Micro-interactions verified: stamp lands once (animate prop, off under reduced motion), skeleton/progress/sheet animations all reduced-motion aware in web, popup, welcome, cards and /try pages; no ring on programmatically focused headings
 - [x] 6f Architecture diagram (docs/architecture.svg)
-- [x] 6g Demo readiness: seeded board (52 reports), extension zip in GitHub Releases (v0.9.0), store screenshots; [ ] demo-mode polish
+- [x] 6g Demo readiness: seeded board (52 reports), extension zip in GitHub Releases (v0.9.0), store screenshots; [x] /judges 2-minute guided tour (8efe120, hosted)
 - [x] 6h Performance: lazy Firebase, landing loads no Auth/AI/Firestore
 - [ ] 6i Loop: QA → fix → redeploy
