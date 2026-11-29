@@ -27,7 +27,7 @@ export const REMOTE_DEFAULTS: Record<RemoteKey, string> = {
   escalation_threshold: "0.6",
   cloud_escalation_enabled: "true",
   scam_keywords_extra: "[]",
-  prompt_version: "v3",
+  prompt_version: "v4",
   community_enabled: "true",
   cloud_model_fast: LITE_MODEL,
   cloud_model_deep: LITE_MODEL,
@@ -166,7 +166,7 @@ let realtime = false;
 
 function load(): Promise<{ m: RcModule; rc: Rc }> {
   if (!rcPromise) {
-    rcPromise = Promise.all([import("firebase/remote-config"), import("./firebase")]).then(([m, fb]) => {
+    rcPromise = Promise.all([import("firebase/remote-config"), import("./firebaseApp")]).then(([m, fb]) => {
       const rc = m.getRemoteConfig(fb.app);
       rc.settings = { minimumFetchIntervalMillis: MIN_FETCH_INTERVAL_MS, fetchTimeoutMillis: 10_000 };
       rc.defaultConfig = { ...REMOTE_DEFAULTS };

@@ -3,7 +3,7 @@
     "escalation_threshold": { "defaultValue": { "value": "0.6" }, "description": "Below this on-device confidence, ask the cloud for a masked second opinion", "valueType": "NUMBER" },
     "cloud_escalation_enabled": { "defaultValue": { "value": "true" }, "description": "Master switch for cloud second opinions", "valueType": "BOOLEAN" },
     "scam_keywords_extra": { "defaultValue": { "value": "[]" }, "description": "JSON array of extra stage-0 keywords for new scam waves", "valueType": "JSON" },
-    "prompt_version": { "defaultValue": { "value": "v3" }, "description": "Prompt set in use", "valueType": "STRING" },
+    "prompt_version": { "defaultValue": { "value": "v4" }, "description": "Prompt set in use", "valueType": "STRING" },
     "community_enabled": { "defaultValue": { "value": "true" }, "description": "Show the Scams this week board", "valueType": "BOOLEAN" },
     "cloud_model_fast": { "defaultValue": { "value": "gemini-3.5-flash-lite" }, "description": "Cloud model for masked verdicts (hybrid fallback) and the quota fallback", "valueType": "STRING" },
     "cloud_model_deep": { "defaultValue": { "value": "gemini-3.5-flash-lite" }, "description": "Cloud model for masked second opinions (set to gemini-3.5-flash when quota allows; falls back to cloud_model_fast on 429)", "valueType": "STRING" }
