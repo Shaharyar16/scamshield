@@ -17,6 +17,7 @@ Newest entries at the bottom. One line per finished task: `YYYY-MM-DD HH:MM — 
 - 2026-11-29 04:45 — Verified in browser (DevTools MCP, localhost:5173) via `apps/web/src/dev/setupChecks.ts`: anonymous sign-in ✅ (isAnonymous), real cloud call through Firebase AI Logic `ONLY_IN_CLOUD` `gemini-3.5-flash` returned valid schema JSON ✅ (~13 s first call), Firestore rules: masked report create ✅ allowed, report with 11-digit number ✅ rejected. Core tests 8/8, typecheck + build pass. Test doc deleted.
 - 2026-11-29 06:00–07:50 — Core 79 fixtures/100 tests + calibration (7422410); web shell (e7e5330); /check + /check/explain real hybrid (b263014); extension foundation (3a9c1be) + WhatsApp card/popup on mock (49ec440); rules hardened (bbcc28b); 12 seed reports; Hosting live with reCAPTCHA Enterprise App Check, AI Logic enforced — hosted masked cloud check verified 2.0 s / 186 bytes.
 - 2026-11-29 06:20 — Extension report flow + release packaging (cdf8900); GitHub Release v0.9.0 with scamshield-extension.zip (stable latest/download URL) linked from the landing page (QA1-P0-02 fixed); hosting redeployed.
+- 2026-11-29 07:20 — Security pass (9717e50): rules audit 4/5 no major findings, secret/PII sweep clean, CSP + security headers live and verified (fresh-context reCAPTCHA + masked cloud check 3.0 s).
 
 ## Decisions
 (Record every decision made without the human: what, why, alternatives.)
@@ -48,4 +49,5 @@ Newest entries at the bottom. One line per finished task: `YYYY-MM-DD HH:MM — 
 - [x] Register App Check debug token (shared by web dev + extension) — done 2026-11-29
 - [x] ~~Hosted App Check provider~~ — done overnight without billing (see Decisions 07:45).
 - [ ] **After judging:** revoke the App Check debug token named "extension-release-judging (revoke after judging)" (Firebase console → App Check → ScamShield Web → Manage debug tokens). It ships inside the public extension zip (GitHub Release v0.9.0).
+- [ ] (Optional, after verifying traffic) Enforce App Check for Firestore (console → App Check → APIs → Cloud Firestore); add a TTL policy on joinCodes.expiresAt; restrict the browser API key to the Firebase APIs it uses (by API, not referrer). See docs/SECURITY.md (QA1-SEC-01/03/07).
 - [ ] Record the demo video with a second phone sending fake scam texts to WhatsApp
