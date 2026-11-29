@@ -3,7 +3,7 @@
 Newest entries at the bottom. One line per finished task: `YYYY-MM-DD HH:MM — task — result (commit sha)`.
 
 ## Status
-- Phase: 5 done, v1.0.0 released; Phase 6 polish loop
+- Phase: 5 done, v1.0.1 released; Phase 6 polish loop (QA round 3 fixed)
 - Firebase project: `scamshield-drgth` (Firestore `(default)` in asia-south1, web app `1:329928957735:web:92d92ebce9092237c7d302`)
 - Repo: https://github.com/Shaharyar16/scamshield (public, Apache-2.0 detected)
 - Hosted URL: **https://scamshield-drgth.web.app** (live; App Check reCAPTCHA Enterprise, AI Logic enforced)
@@ -19,10 +19,12 @@ Newest entries at the bottom. One line per finished task: `YYYY-MM-DD HH:MM — 
 - 2026-11-29 06:20 — Extension report flow + release packaging (cdf8900); GitHub Release v0.9.0 with scamshield-extension.zip (stable latest/download URL) linked from the landing page (QA1-P0-02 fixed); hosting redeployed.
 - 2026-11-29 07:20 — Security pass (9717e50): rules audit 4/5 no major findings, secret/PII sweep clean, CSP + security headers live and verified (fresh-context reCAPTCHA + masked cloud check 3.0 s).
 - 2026-11-29 08:40 — QA round 2 (extension+docs and web): 0 P0, 12 P1 — all P1 fixed (no unearned green stamp, numbered quick-look flags, on-device timeout → rules, link guard while checking, ask-first setting in extension, hosted practice chat /try/chat.html + /try/email.html). Prompt version single-sourced from core (v5). Visual QA vs designs done. Lighthouse 100 a11y/best-practices/SEO. Tagged **v1.0.0**; GitHub Release v1.0.0 with the extension zip; verified the release build on the hosted practice chat.
-- 2026-11-29 09:10 — Hosted /check verified ON-DEVICE in a normal tab of the dev Chrome (Gemini Nano, CPU-only laptop): BISP prize scam → SCAM "Very likely", 4 numbered flags, "Checked on this laptop in 47.0 s. Nothing was sent.", 0 bytes sent (docs/screenshots/hosted-check-ondevice.png). Note for QA3: the focused advice heading shows a dark focus outline after a programmatic click.
+- 2026-11-29 07:35 — Hosted /check verified ON-DEVICE in a normal tab of the dev Chrome (Gemini Nano, CPU-only laptop): BISP prize scam → SCAM "Very likely", 4 numbered flags, "Checked on this laptop in 47.0 s. Nothing was sent.", 0 bytes sent (docs/screenshots/hosted-check-ondevice.png). Note for QA3: the focused advice heading shows a dark focus outline after a programmatic click.
+- 2026-11-29 08:35 — /judges 2-minute tour (8efe120). QA round 3 (1 P0, 6 P1, 17 P2) → all P0/P1 and P2 fixed except P2-12 (measured: no change needed): extension on-device verdicts now finish on this CPU laptop (serialised Nano, 90 s budget from call start, late upgrade), high-risk links never re-enabled, core scam floor + strongest flags first + prompt v6 (RC deployed), tour uses the family example (masking visible), one next step per verdict, example screenshot always offered, Under the hood fits 390. Hosted at b1059c9, verified on-device (/judges example 52.6 s, 0 bytes; extension parcel email "Checked on this laptop", link still off). GitHub Release **v1.0.1** (latest; zip SHA-256 f195b10f…). Repo About website set.
 
 ## Decisions
 (Record every decision made without the human: what, why, alternatives.)
+- 2026-11-29 08:35 — QA3: on-device budget 90 s everywhere (core default + extension), measured scam verdicts take 16-61 s on this CPU laptop; the quick card already protects the user meanwhile. Late Nano answers still upgrade the card; never auto-escalate to cloud. Calibration may only upgrade suspicious→scam on hard evidence + scam link (rule_floor), never touch safe. Headline is always the hand-written step for the category, not model text.
 - 2026-11-29 — **Starter review fixes (Phase 0):**
   - Upgraded all deps to latest that work together: firebase 13.4.0 (@firebase/ai 3.1.0), TypeScript 7.0.2, Vite 8.4, Vitest 5.1, React 19.3, react-router 8.5, @crxjs/vite-plugin 3.0 (supports Vite 8), @types/chrome 0.3.9. `packageManager` → pnpm@11.28.3, engines node ≥22 (needed for `--experimental-strip-types` runner).
   - pnpm 11 blocks unapproved build scripts: approved `esbuild`, `protobufjs`; denied `@firebase/util` (not needed) → `allowBuilds` in pnpm-workspace.yaml.
