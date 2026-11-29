@@ -927,3 +927,230 @@ None found in this part. The privacy invariant held everywhere I could observe:
   - links that never come back on;
   - a popup whose three-part bar matches `chrome.storage` exactly.
 - **Accessibility:** axe is clean everywhere, every keyboard stop has a ring, and the popup toggles are named switches.
+
+---
+
+## QA round 5: a first-time judge with 10 minutes, docs vs. product, release zip, extension "Never ask" hint (2026-11-29)
+
+**Persona and method.**
+
+- I started only from what a judge gets: the GitHub repo page (`gh repo view`, the rendered page at 1280), `README.md`, and `docs/SUBMISSION.md` section 3 (the Devpost testing instructions). I followed A1–A7 and B1–B6 literally.
+- **Targets:** hosted https://scamshield-drgth.web.app (hosted = 857e97d), and the release asset `releases/latest/download/scamshield-extension.zip`. The asset's SHA-256 is `26853d5f…20bd2c`, identical to `apps/extension/release/scamshield-extension-1.0.2.zip`. I unzipped it into a scratch folder, loaded it with `load-ext.mjs`, and removed it with `uninstall.mjs`, which returned `{}`.
+- **Nano path:** normal tabs in the dev Chrome (9222), driven over raw CDP by a scratch driver. The driver logs every request and request body to `generateContent`, plus console errors and warnings. `LanguageModel.availability()` returned `available`.
+- **No-Nano path:** a DevTools-MCP isolated context, whose chip showed "Gemini Nano not on this laptop".
+- **Cloud budget: 2 calls, both `gemini-3.5-flash-lite`, both 200:**
+  1. Nano tab, A4: "Explain in detail", then "Send it and explain" on the family emergency example (`ONLY_IN_CLOUD`).
+  2. No-Nano tab, A4: "Check with Gemini in the cloud (masked)", then "Send the masked copy" (`PREFER_ON_DEVICE`, header `x-goog-api-client: gl-js/3.1.0 fire/3.1.0 hybrid`).
+  - The extension hint was shot with **0** cloud calls.
+- **Screenshots:** `docs/screenshots/qa5/` (prefix `qa5-`). The requested hint shot is `docs/screenshots/qa5-ext-never-ask-hint-1280.png`, with a copy in `qa5/`.
+
+### Summary
+
+The product holds up on the judge path:
+
+- **BISP prize:** SCAM on-device in 47.4 s, 0 bytes, 0 AI requests.
+- **Family emergency:** SCAM on-device in 18.4 s, then the masked explain worked (2.3 s).
+- **No-Nano path:** masked cloud verdict in 2.7 s, 186 bytes.
+- **Ordinary message:** instant "Looks safe", with no model call.
+- The release zip matches the instructions.
+- Every link in README.md and SUBMISSION.md resolves.
+
+**What a judge would trip over is the paperwork:**
+
+- The testing instructions never mention the `/judges` tour.
+- Step A4 names buttons that don't exist on the no-Nano path, which is the path most judges will be on.
+- The README's three headline screenshots show an older build that contradicts the README's own claims.
+- Several numbers are stale: prompt v4, the 60 s time limit, the 15–40 s latency and the test counts.
+
+**Counts: P0 1 (owned by a human), P1 5, P2 9.**
+
+### Link and release check
+
+| Item | Result |
+|---|---|
+| External URLs in README.md and SUBMISSION.md (11) | All **200**: repo, `.git`, releases, `releases/latest/download/scamshield-extension.zip` (redirects to the v1.0.2 asset), `/`, `/check`, `/try/chat.html`, `/try/email.html`, `/under-the-hood`, web.whatsapp.com. Only the `localhost:5173/5199` local-dev URLs don't resolve, as expected |
+| Relative links in README (33 files and folders) | All tracked in git; all 14 `#anchors` match headings |
+| GitHub About | Public, **Apache-2.0** shown in the sidebar, homepage = hosted URL, 5 topics (`qa5-github-repo-1280.png`) |
+| Releases | v1.0.2 is **Latest**, tag = `b5842ea`, one asset `scamshield-extension.zip` (797,632 B); the body has install steps and the SHA |
+| Zip contents vs B1–B2 | `manifest.json` is at the zip root (version **1.0.2**, min Chrome 139, permissions `storage` and `offscreen`, hosts WhatsApp, Gmail and `/try/chat.html` and `/try/email.html`). "Choose the folder with manifest.json" is correct. The welcome tab opened on load (B3). The popup shows counts and the split (B6) |
+| Secrets | `git grep` finds no `AIza…` keys and no UUID tokens in tracked files. Release zips are gitignored (`apps/extension/.gitignore: release/`). The App Check debug token is only in the release asset, which is documented and revocable. `check-no-secrets.mjs` says OK |
+
+### Privacy verification (network)
+
+| Call | Page showed | Request body | Result |
+|---|---|---|---|
+| BISP, Nano tab | "Checked on this laptop in 47.4 s. Nothing was sent." | **No** `generateContent` request during the check | Clean |
+| Family emergency explain, Nano tab (`ONLY_IN_CLOUD`) | Bilal / 0321 0000917 / 0110 0000 4455 | 0 matches for `Bilal`, `0321`, `0000917`, `0110` or `4455`. It contains `[PERSON_1]`, `[PHONE_1]` and `[ACCOUNT_1]` | Clean |
+| Family emergency masked verdict, no-Nano (`PREFER_ON_DEVICE`) | Same | 0 PII matches; App Check header `provider: recaptcha_enterprise` | Clean |
+| Extension parcel email, "Never ask" set | Card "Checked on this laptop" | Nothing was sent (the card waits for "Why is this a scam?") | Clean |
+
+Console: the Nano tabs had **0** errors or warnings. The no-Nano tab shows only the known QA4-P2-10 warning ("Unable to create a text session…", ×2), which was left on purpose.
+
+### P0: blocks the submission
+
+- [ ] **QA5-P0-01: There is no demo video. The README says "Demo video: coming soon".** (docs, human)
+  - Devpost requires a video, and the README's second line points at it. A judge reading the repo sees an unfinished submission.
+  - **Fix:**
+    - Record it using SUBMISSION.md section 2, then replace line 8 of README.md with the link.
+    - Until then, change the line to something neutral, or remove it. Don't leave "coming soon" at submission time.
+  - **Files:** `README.md:8`, `docs/SUBMISSION.md` checklist.
+
+### P1: visible to judges
+
+- [ ] **QA5-P1-01: The testing instructions never mention the `/judges` 2-minute tour, the best entry point for a judge.** (docs)
+  - The landing page has "For judges: a 2-minute tour", and the footer has "For judges". But SUBMISSION.md section 3, the README "Try it" and the README feature list don't mention `/judges` anywhere (`grep judges` only finds "judges accept").
+  - A judge with 10 minutes follows 13 dense steps instead of one guided page that already adapts to Nano or no Nano. Round 4 fixed the tour's own copy for both paths.
+  - **Fix:**
+    - Make A1: "**Start here: https://scamshield-drgth.web.app/judges**. It is a 2-minute guided tour that works with or without Gemini Nano."
+    - Move the current A1–A7 under "Want to explore more?".
+    - Add the same line near the top of the README, next to Hosted demo.
+  - **Files:** `docs/SUBMISSION.md` §3, `README.md:7–9` and "Try it".
+- [ ] **QA5-P1-02: Step A4 (and README "Try it" step 4) names buttons that don't exist on the no-Nano path.** (docs)
+  - **Repro:** in the no-Nano context, open /check, tap **Family emergency**, then look for **Explain in detail**.
+  - **Actual:**
+    1. The quick-check result offers **Check with Gemini in the cloud (masked)**, **Report this scam** and **It's not a scam** (`qa5-check-family-nonano-1280.png`).
+    2. That button opens "Send a masked copy to Gemini?" with **Send the masked copy**, not "Send it and explain" (`qa5-check-family-nonano-ask-1280.png`).
+    3. Only after the masked cloud verdict (2.7 s) does **Explain in detail** appear. It needs a second consent and a second cloud call to reach the side-by-side page (`qa5-check-family-nonano-cloud-result-1280.png`).
+  - **Expected:** steps that match what a judge without Nano sees. Most judges are on a fresh profile, and the instructions say Nano "can take a while".
+  - **Fix:** write A4 for both paths. For example:
+    - "With Nano: **Explain in detail**, then **Send it and explain**."
+    - "Without Nano: **Check with Gemini in the cloud (masked)**, then **Send the masked copy**. Then **Explain in detail**, then **Send it and explain**."
+    - Or point to `/judges` step 2, which already handles both.
+  - **Files:** `docs/SUBMISSION.md` §3 A4, `README.md:262`.
+- [ ] **QA5-P1-03: The three main README screenshots show an older build and contradict the README.** (docs)
+  - **`docs/screenshots/check-result-scam.png` (the hero, the first image a judge sees):**
+    - The header says "Install the extension" and has no "More" menu.
+    - The flags are raw Nano text ("Claims a prize from BISP without providing legitimate verification").
+    - The headline is "Report this message to the relevant authorities".
+    - A blue "Getting a second opinion. Gemini Nano works best with English…" box appears on an **English** message.
+    - Today's build shows plain rule labels, the hand-written next step and no auto cloud call (`qa5-check-bisp-nano-1280.png`).
+  - **`docs/screenshots/under-the-hood-1440.png`:**
+    - The Remote Config card says **"Source: built-in defaults. Remote Config isn't connected in this build yet."**, with `prompt_version v3`.
+    - The README section right above it says "Remote Config drives the routing… the web app listens for real-time updates". A judge checking the claim sees the opposite.
+    - Today's page shows 7 live keys "From Remote Config" (`qa5-uth-1280.png`).
+  - **`docs/screenshots/explain-result.png`:**
+    - "Report the scam number 0321 0000917 to PTA by **dialing 8866** or visiting their complaint portal" and "File a report with the FIA Cybercrime Wing". That is an invented helpline number, which CLAUDE.md forbids, and exactly what QA4-P2-05 removed from the product.
+    - The subtitle "Your laptop removed everything that could identify you" is old over-claiming copy.
+    - Today: generic report rows and "masked every number and the names it recognised" (`qa5-explain-result-1280.png`).
+  - `ext-whatsapp-card-scam.png` shows a **Report** button on the card. The v1.0.2 card has **Why is this a scam?** and **It's not a scam**, and Report sits inside the expanded panel (`qa5-ext-never-ask-hint-1280.png`). This one is minor.
+  - **Fix:**
+    - Re-shoot the four images on the hosted build at 1440. You can reuse `qa5-check-bisp-nano-1280.png`, `qa5-explain-result-1280.png` and `qa5-uth-1280.png` as they are.
+    - Update the alt text: the hero alt says "19.2 s" and "four red flags".
+    - This is the open SUBMISSION checklist item "Screenshots in the README re-shot on the final build (QA1-P2-27)".
+  - **Files:** `docs/screenshots/{check-result-scam,explain-result,under-the-hood-1440,ext-whatsapp-card-scam}.png`, `README.md:11,166,170`.
+- [ ] **QA5-P1-04: Stale technical facts in the README, SUBMISSION and the diagram.** (docs)
+
+  | Claim | Where | Truth |
+  |---|---|---|
+  | `prompt_version` default `v4` | README:109 (RC table) | `remoteconfig.template.json` and the live Under the hood: **v7** (`packages/core/src/prompts.ts:4`) |
+  | "the shipped prompt is v4 and has not been re-measured" | README:221, README:459, SUBMISSION "Real Gemini Nano" | Shipped is **v7** |
+  | On-device time limit "60 s by default" | README:59, `docs/architecture.svg` (desc and the box "No answer in time (60 s)") | `DEFAULT_ON_DEVICE_TIMEOUT_MS = 90_000` (`router.ts:408`), extension `ON_DEVICE_TIMEOUT_MS = 90_000` |
+  | "The extension does it [the second opinion] in the background when Nano is available" | README:63 | v1.0.2 never does: `handler.ts:238–241` asks first unless "Never ask" |
+  | "Extension: when Nano is available, tapping **Why is this a scam?** sends the masked text" | README:195 | v1.0.2 shows the masked text inline with **Send the masked copy** first (default "Always ask") |
+  | Test counts "core about 120, web about 100, extension about 120, plus 30 Playwright" | README:346 | 167 / 114 / 150 / 37 (HANDOFF). "330+" is now "430+" |
+  | "Two independent QA rounds" | README:452 | Four, now five |
+  | Built with "`gemini-3.5-flash`" | SUBMISSION "Built with" | Both RC cloud models are `gemini-3.5-flash-lite`; flash is only a possible setting |
+
+  - **Why P1:** the judging criterion is technological implementation. A judge who opens Under the hood (prompt v7, 90 s) next to the README (v4, 60 s) sees docs that weren't kept up. Two of the rows understate the privacy behaviour, which is the core idea.
+  - **Fix:** update the rows above. Then either re-run `nano-eval.mjs` on the 120 fixtures with v7 (see top-5 #4), or say plainly "measured with prompt v3; shipped v7".
+- [ ] **QA5-P1-05: The latency promise is too optimistic, so a judge may think it has hung.** (docs)
+  - A3 says "On a laptop without a GPU, an on-device check can take 15 to 40 s". The README says "about 17 s warm, 35 s cold".
+  - Measured today on the hosted site, Nano warm:
+    - BISP 47.4 s;
+    - family emergency 18.4 s;
+    - example screenshot 50.6 s.
+  - HANDOFF records 52.6 s for the /judges tour.
+  - **Fix:**
+    - Say "can take up to about a minute on a laptop without a GPU. The quick look shows straight away, and **Stop waiting and keep the quick check** is always there."
+    - Mention that the first check after a browser restart is the slowest.
+    - In the video script, change "Real time: 18 s" to the real time measured on the recording.
+  - **Files:** `docs/SUBMISSION.md` §3 A3, §2 note, `README.md:243–244,458`.
+
+### P2: polish
+
+- [ ] **QA5-P2-01 (docs): example chips run the check straight away. There is no "Check this message" step.**
+  - A3, the README "Try it" step 2 and the video script (0:25) say "Tap **BISP prize**, then **Check this message**".
+  - Tapping a chip starts the check immediately. The "Check this message" button disappears and the quick look appears (`qa5-check-bisp-pending-1280.png`).
+  - A literal judge looks for a button that isn't there.
+  - **Fix:** "Tap the **BISP prize** example. It is checked straight away."
+- [ ] **QA5-P2-02 (web-check-side): the screenshot result's pin rail sits on top of the image, repeats labels, and doesn't point at anything.**
+  - **Evidence:** `hosted-screenshot-ondevice.png`, `qa5-screenshot-nano-result-1280.png`, `qa5-screenshot-nano-result-390.png`.
+  - **Actual:**
+    - When Nano returns no `box`, `.pin-rail` is placed `position:absolute; right:.75rem; top:.75rem` inside the stage. Measured at 1280: the rail spans x 373–476 px and the image x 119–417 px, so the chips cover 44 px of the picture. That is the "4G 82%" status bar, which is itself evidence for a clock-mismatch finding.
+    - At 390 they cover "4G 82%" completely.
+    - The labels are the area name only, so two time findings read "1 Time", "2 Time". Today's run read "1 Time", "2 Reference".
+    - Design 06 puts each pin **next to a ring on the actual row**. A rail stuck in the corner reads as a leftover.
+  - **Judgement:** it looks unfinished, and it is the most visible defect on the strongest on-device multimodal screen.
+  - **Fix, in order of value:**
+    1. **The example image is ours, so give it known regions.** Add a static map for the bundled example, area to box: `time` = the "Time 14:72" row, `clock` = the status-bar clock, `reference` = the Reference row, `amount` = the "Rs 25,000" line. When a finding has no `box` but its `area` is in the map, draw the ring and pin there, as in design 06. That way the example, which every judge uses, always matches the design.
+    2. **For user images with no boxes, take the rail off the image.** Render it as a one-line legend under the picture, inside the stage below the `<img>`, or drop it. The numbered list on the right already carries the findings. Never use `position:absolute` over the image.
+    3. **Label each chip with the finding's value, not just the area.** For example "1 Time 14:72", "2 Clock 9:41". Merge findings that share an area.
+  - **Related (core):** today's second finding, "Reference: TX-00213 — Reference number seems inconsistent with a typical payment transaction", is vague and unsupported. The real second giveaway, the 9:41 clock against 14:72, was missed. Consider dropping findings whose reason has no concrete value or contradiction (no digit, time or amount in the quote), the way prompt v7 already filters invented ones.
+  - **Files:** `apps/web/src/pages/check/ScreenshotCheck.tsx:272,516–523`, `apps/web/src/pages/check/screenshot.css:21–23`, `packages/core/src/screenshot.ts`.
+- [ ] **QA5-P2-03 (extension): the "Never ask" hint line, re-shot live. It works but reads detached.**
+  - **Setup:** v1.0.2 release, popup Settings > "Never ask" (`settings.askBeforeCloud: false`), /try/email.html in a normal tab, "Parcel held at customs".
+  - **What happened:**
+    - The quick card appeared in about 3 s, with "Quick check, still checking on this laptop".
+    - The final card showed SCAM / "Fake delivery fee" / "Checked on this laptop" within 75 s.
+    - Under the buttons: a cloud icon and "Gets a second opinion from Gemini in the cloud. Names and numbers are masked first." (`qa5-ext-never-ask-hint-1280.png`). No cloud call was made.
+  - **Judgement:** it is the right content in the right place, and the icon size is fixed. Two issues:
+    - The sentence has no subject, so it isn't clear which button it describes. It sits under both "Why is this a scam?" and "It's not a scam".
+    - Grey text next to a blue icon makes it look like a status line, not a note about a button.
+  - **Fix:**
+    - Reword as "**Why is this a scam?** sends a masked copy to Gemini in the cloud. Names and numbers are hidden first."
+    - Tie it to the button with `aria-describedby`.
+    - Optionally put it on one line at 12–13 px, aligned with the button's left edge.
+  - **File:** `apps/extension/src/content/card.ts:317`.
+- [ ] **QA5-P2-04 (web-pages): Under the hood's top row is unbalanced at 1280.**
+  - The Remote Config card is about 590 px tall (7 keys stacked, each with a "From Remote Config" line). Gemini Nano, App Check and This session are about 230 px, leaving a large empty area under three of the four cards (`qa5-uth-1280.png`).
+  - **Fix:** keep three status cards in the row. Move Remote Config to a full-width card below, laid out as a 2–3 column key/value grid with one "All values from Remote Config, fetched just now" line instead of seven.
+  - **File:** `apps/web/src/pages/UnderTheHoodPage.tsx` and its CSS.
+- [ ] **QA5-P2-05 (web-pages, docs): the Under the hood log is per tab.**
+  - `checkLog.ts` uses sessionStorage, and entries are copied only to tabs that are already open.
+  - The README links straight to `/under-the-hood`, so a judge who opens it from the README or a new tab sees "1 check" or an empty log. In this run the log held only that tab's check, not the BISP and family checks from other tabs.
+  - **Fix:**
+    - Say "in the same tab" in A6.
+    - Or keep the masked log in localStorage or IndexedDB, like History. It already holds masked previews only.
+- [ ] **QA5-P2-06 (core): the on-device BISP result underlines "Congratulations" for "Says you won a prize".**
+  - The prize claim itself ("has won Rs 50,000 in the BISP lucky draw") is left plain (`qa5-check-bisp-nano-1280.png`).
+  - **Fix:** take the `prize` quote from the win phrase, as was done for the courier fee quote in QA4-P2-04.
+  - **File:** `packages/core/src/heuristics.ts`.
+- [ ] **QA5-P2-07 (extension): the popup's empty state doesn't mention the practice pages.**
+  - The empty state says "Open WhatsApp Web or Gmail and ScamShield will start checking new messages."
+  - The instructions send judges to `/try/chat.html`.
+  - **Fix:** add "Or try it on the practice chat", linking to the hosted page.
+  - **File:** `apps/extension/src/popup/`.
+- [ ] **QA5-P2-08 (docs): B4 wording.** B4 says "a scam gets a card underneath". In the practice inbox (and Gmail) the card sits **above** the email body, and the page itself says "A warning appears above scam emails". Say "under the message (above the email body in Gmail)".
+- [ ] **QA5-P2-09 (docs): the testing instructions are too long for a 10-minute judge.**
+  - Section A has 7 steps with nested bullets, B has 6, plus three paragraphs: about 650 words before the judge sees anything.
+  - **Fix:** after P1-01, keep at most 5 short lines for A ("/judges; or /check, then a chip, then Explain in detail; Under the hood") and 4 for B. Move the Nano download explanation into a single "If the chip says 'not on this laptop'" line.
+
+### Earlier rounds: checked again and still fixed
+
+- QA4-P2-05 (no invented report rows): the explain page shows "Report the sender's number to PTA if it came by SMS or WhatsApp." and "Tell your family…". The prompt still gives "Complain to FIA's cybercrime wing" as an example, but the UI maps report rows to its own fixed list.
+- QA4-P2-07 (extension consent): the default is "Always ask"; "Never ask" shows the hint, and no call is made without a tap.
+- QA4-P0-01 (screenshot CSP): fixed. The hosted example screenshot runs on-device (50.6 s) with 0 console errors.
+- The family example in the ask dialog: Person 1, Phone 1 and Account 1 are masked, "Ammi" (a kinship word) is kept, and focus starts on "Send it and explain".
+
+### Judged against the criteria
+
+- **Technological implementation (strong).**
+  - The routing is correct and visible: on-device verdicts send 0 requests, the hybrid call carries the SDK's `hybrid` client tag, the explain call goes to `ONLY_IN_CLOUD`, and no body contains PII.
+  - Every verdict states where it ran and how many bytes left, and "See every step of this check" links to the log.
+  - Weak spots: docs that lag the code (P1-04) and an accuracy table measured on prompt v3.
+- **Design (good, almost finished).**
+  - The verdict slip, the explain side by side, the landing page, the welcome tab and the extension card are coherent with the design system.
+  - The rough edges a judge will see: the screenshot pin rail (P2-02), the unbalanced Under the hood row (P2-04) and the stale README images (P1-03).
+- **Potential impact (strong).**
+  - Real local scams in English, Roman Urdu and Urdu, calm copy for parents, Family circle and practice.
+  - It would land harder with a short "who this is for" moment in the video.
+- **Quality of idea (strong and clear).**
+  - "Raw text only to ONLY_ON_DEVICE, masked text anywhere else, ask first" is easy to grasp, and the yellow/blue side by side makes it obvious in one screen.
+
+### Top 5 things that would most raise the score (under 10 hours in total), ranked
+
+1. **Send judges to `/judges` first, and make the instructions match both paths** (P1-01, P1-02, P2-01, P2-09): about 45 min. It is the cheapest change with the biggest effect on what a judge actually experiences in 10 minutes.
+2. **Record and link the demo video** (P0-01): about 3 h. It is required, and judges often score from the video alone. Show the on-device stamp, the masked side by side and the extension card, and caption the real latency.
+3. **Re-shoot the README screenshots and fix the stale facts** (P1-03, P1-04, P1-05): about 1 h. Right now the hero image shows the old raw-Nano output, the Under the hood image says Remote Config "isn't connected", and the explain image has an invented "8866" helpline. These undercut exactly the claims the README makes.
+4. **Re-run the real-Nano evaluation with prompt v7 and publish it** (`scripts/dev/nano-eval.mjs`, 120 fixtures, cloud blocked): about 1 to 2 h of machine time plus 20 min to update the tables. "Measured on the shipped prompt" turns the accuracy section from a projection into evidence for the technical criterion.
+5. **Finish the screenshot check's on-image pins** (P2-02): about 1.5 h. Use known regions for the bundled example, take the rail off the image, and label pins with values. It is the only on-device multimodal feature and the most "AI-visible" screen. Also balance the Under the hood top row (P2-04, about 30 min) while in the web app.
