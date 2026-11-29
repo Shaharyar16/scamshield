@@ -403,3 +403,237 @@ None found in this part. The privacy invariant held everywhere I could observe:
   - "It's not a scam" turns the links back on, and "Undo" turns them off again, with focus kept.
   - The safe "Eid" message (n27) no longer gets a false "Check first".
   - The live region announces "ScamShield: this message looks like a scam."
+
+---
+
+## QA round 3: hosted judge path, /judges tour, extension on the practice pages (2026-11-29)
+
+**Scope and method.**
+
+- **Target:** production https://scamshield-drgth.web.app (the build with /judges, commit `8efe120`), reviewed as a judge would on a first visit: `/`, then `/judges` with every step followed, then every page at 1280 and 390.
+- **Two browser paths:**
+  1. **Normal tabs** in the dev Chrome (port 9222), driven over raw CDP with a scratch driver modelled on `scripts/dev/page-shot.mjs`. Gemini Nano is **available** there, so this is the on-device path.
+  2. **A DevTools MCP isolated context.** Nano is reported unavailable there, so this is the no-Nano path: quick look, then ask first, then masked cloud. Most judges will see this path.
+- **Extension:** release zip `apps/extension/release/scamshield-extension-1.0.0.zip`, unzipped and loaded with `load-ext.mjs`, then tried on the hosted `/try/chat.html` and `/try/email.html` in normal tabs. Uninstalled afterwards (`uninstall.mjs`); the tabs I opened are closed.
+- **Cloud budget:** exactly **3** cloud calls, all `gemini-3.5-flash-lite`, all returned 200:
+  1. Normal tab: "Explain in detail" on the tour example s03 (`ONLY_IN_CLOUD`).
+  2. MCP: masked verdict on s04 "Family emergency" (`PREFER_ON_DEVICE`, hybrid SDK).
+  3. MCP: "Explain in detail" on s04. It was sent without a second dialog, because the same masked text had already been approved.
+- **Accessibility:** axe-core 4.14.1 injected into the hosted pages (WCAG 2.0/2.1 A+AA plus best-practice), on 12 routes at both widths plus a /check result. Lighthouse (mobile) on /judges. Keyboard-only walks on /judges and /check.
+- **Screenshots:** `docs/screenshots/qa3/` (prefix `qa3-`).
+
+### Summary
+
+- **P0: 1.** On this demo laptop, the extension's on-device verdict times out on every scam message, so its cards always say "Gemini Nano is busy… quick check only". The web app in the same Chrome gets on-device verdicts in 16 to 46 s.
+- **P1: 6.**
+  - The on-device "Check first" downgrade turns a scam link back on.
+  - The tour example has nothing to mask, so step 2 can't show masking.
+  - The on-device headline is raw Nano advice.
+  - The quick look underlines the first 4 signs, not the strongest 4.
+  - Under the hood scrolls sideways at 390.
+  - Judges with Nano have no sample screenshot to try.
+- **P2: 17** polish items.
+- **Privacy held:** request bodies were clean. axe reported **0 violations** on every route at both widths, and Lighthouse gave /judges 100 / 100 / 100 (a11y / best practices / SEO). There were no console errors or CSP violations.
+
+### Privacy verification (network)
+
+| Call | What the page showed | What left the laptop | Result |
+|---|---|---|---|
+| s03 on-device verdict (normal tab, Nano ready) | "Checked on this laptop in 45.9 s. Nothing was sent." | No `generateContent` request in the network log for the whole check | Clean: "0 bytes" is true |
+| Cloud call 2: s04 masked verdict, `x-goog-api-client: gl-js/3.1.0 fire/3.1.0 hybrid`, App Check `provider: recaptcha_enterprise` | "Ammi, it's me Bilal… 0321 0000917… 0110 0000 4455" | Body: 0 matches for `Bilal`, `0321`, `0000917`, `0110`, `4455`; contains `[PERSON_1]`, `[PHONE_1]`, `[ACCOUNT_1]` | Clean |
+| Cloud call 1: s03 second opinion, `ONLY_IN_CLOUD` | The link `wallet-verify-pk.top/update` | `Link: wallet-verify-pk.top` (path stripped) | Clean |
+| Cloud call 3: s04 explain | Footer: "1 name, 1 phone number and 1 account number were swapped back in on your laptop" | Body not captured separately. It is the same masked text approved for call 2, and the "Sent to Gemini" box showed only placeholders | Clean as far as visible |
+
+- **Ask first:** with Nano unavailable, nothing was sent until **Send the masked copy**. The dialog shows the exact masked text.
+- **Extension:** the practice pages made no AI requests from the page. All checks ran in the offscreen document or as rules.
+
+### P0: blocks the demo
+
+- [ ] **QA3-P0-01: On this laptop, the extension never shows "Checked on this laptop" for a scam. Every scam card ends with "Gemini Nano is busy on this laptop, so this is a quick check only."** (extension, core)
+  - **Repro:**
+    1. Load the release zip.
+    2. Open https://scamshield-drgth.web.app/try/chat.html in a normal tab.
+    3. Click "A fake prize message", then "A wallet "account blocked" threat", then "A message with links".
+  - **Expected:** the quick card appears at once (it does, with links off). Then the on-device verdict replaces it with the green "Checked on this laptop" tag, which is the product's core idea and the demo video's main shot.
+  - **Actual:**
+    - All three cards show "Gemini Nano is busy on this laptop, so this is a quick check only." with the grey "Quick check" tag.
+    - Timing on the links message: still "Quick check, still checking on this laptop" at about 30 s, and "busy" by about 44 s.
+    - `chrome.storage.local.stats` afterwards: `{ rules: 4, onDevice: 1, errors: 3 }`. The only on-device answer was the short ordinary message.
+  - **Nano itself is healthy:**
+    - In the offscreen document, `LanguageModel.availability()` returned `available` in 0 ms, and `create()` plus `prompt("Say OK.")` took 0.9 s.
+    - In the same Chrome, the web app's `ONLY_ON_DEVICE` verdicts for s03 took 45.9 s, 16.8 s and 38 s.
+    - So the 45 s budget (`ON_DEVICE_TIMEOUT_MS = 45_000`) is simply shorter than a scam verdict takes on this CPU-only laptop. The Nano eval has p90 41.7 s, before any queueing.
+  - **Evidence:**
+    - Prize, wallet and links timelines: `qa3-ext-chat-prize-final-1280.png`, `qa3-ext-chat-wallet-card-1280.png`, `qa3-ext-links-10s-1280.png`, `qa3-ext-links-30s-1280.png`, `qa3-ext-links-44s-1280.png`.
+    - Popup: `qa3-ext-popup.png` ("5 checked on this laptop", with no sign of the 3 timeouts).
+  - **Suggested fix:**
+    1. Start the budget when the model call starts, not when the message is queued.
+    2. Raise it to about 90 s. The quick card already protects the user (links off), so a longer wait costs nothing.
+    3. If the on-device answer arrives after the timeout, still upgrade the card instead of dropping it.
+    4. Check whether the link-hover model or the welcome page's warm-up holds the session.
+    5. Consider a lighter extension prompt or schema (at most 3 red flags, shorter advice) to cut output tokens.
+    6. Re-record the extension shots once a real on-device card appears.
+  - **Files:** `apps/extension/src/offscreen/handler.ts` (`ON_DEVICE_TIMEOUT_MS`, backstop race), `packages/core/src/router.ts` (`onDeviceTimeoutMs`).
+
+### P1: visible to judges
+
+- [ ] **QA3-P1-01: The on-device verdict downgrades a clear scam to "Check first" and turns the scam link back on** (core, extension)
+  - **Repro:**
+    1. With the extension loaded, open https://scamshield-drgth.web.app/try/email.html.
+    2. Click "Parcel held at customs".
+    3. Wait about 50 s.
+  - **Expected:** the result stays "Scam / Fake delivery fee". The `parcel-delivery-pk.online/pay` link stays off.
+  - **Actual:**
+    - At once: a SCAM "Fake delivery fee" card, "We've disabled the links in this email", and the link struck through.
+    - About 50 s later, Nano replaces it with **CHECK FIRST**, "This email has warning signs", "Checked on this laptop". The underlines disappear, and the fake payment link is blue and clickable again.
+    - The AI result is less safe than the instant rules result, on a fee demand with a lookalike domain.
+  - **Evidence:** `qa3-ext-email-parcel-quick-1280.png` → `qa3-ext-email-parcel-50s-1280.png`.
+  - **Fix:**
+    1. In `calibrateVerdict`, add a floor: when stage 0 has hard evidence (`upfront_fee` / `fee_to_release` / `money_request`) **and** a `suspicious_domain` or `lookalike_domain`, a model "suspicious" stays "scam".
+    2. In the extension, never re-enable a link that the link rules rate `high`, whatever the verdict.
+    3. Show the stage-0 underlines on Check-first cards as well.
+  - **Files:** `packages/core/src/router.ts` (`calibrateVerdict`, `HARD_EVIDENCE`), `apps/extension/src/content/` (the controller's link re-enable path).
+- [ ] **QA3-P1-02: The tour's example has nothing to mask, so step 2 ("See exactly what was sent") contradicts itself** (web-pages)
+  - **Repro:** go to `/judges`, then step 1 "Check the example message", then step 2 "Open the second opinion".
+  - **Expected (step 2's own copy):** "the yellow words stayed on this laptop, the blue placeholders are all Gemini saw. Real names are put back into the answer on this laptop."
+  - **Actual:**
+    - The example is s03 ("account blocked"). It has no name, phone or account number.
+    - The page shows the same text twice, with "We found no names or numbers to hide".
+    - It has no yellow/blue legend.
+    - The footer says "This message had no names or numbers, so it was sent as it is."
+    - The masking, which is the privacy proof and what design `03-explain.html` shows with the Bilal message, never appears on the tour.
+  - **Evidence:** `qa3-explain-ask-1280.png`, `qa3-explain-result-1280.png`. Compare `qa3-explain-family-1280.png`, the same page with s04, which matches the design.
+  - **Fix:** use s04 "Family emergency" (Bilal, phone, account) as the tour example. Or give step 2 its own button that starts s04 and opens /check/explain. s04 also has "new number" and "Don't call" underlines, so step 1 still shows every kind of flag.
+  - **Files:** `apps/web/src/pages/JudgesPage.tsx` (`TOUR_EXAMPLE`).
+- [ ] **QA3-P1-03: The on-device verdict headline is raw Gemini Nano advice. It varies every run, is sometimes a semicolon chain or alarming, and sits above a second "What to do" step** (web-check-side, core)
+  - **Repro:** run `/judges` step 1 twice with Nano available.
+  - **Headlines seen for the same message:**
+    - "Do not click on the link. Contact your mobile wallet provider directly."
+    - "Do not click the link; your wallet will likely be compromised." This is semicolon-chained, and alarming for a worried parent.
+  - **Red-flag reasons are verbatim and sometimes ungrammatical:** "Threats account blocking with a short timeframe.", "Misleading explanation for needing verification."
+  - **Two next steps:** under the headline, "What to do" gives a different step ("Delete it. If you're worried, open your wallet or bank app yourself…"). That breaks "one plain next step", and QA1-P1-08 comes back on the on-device path.
+  - **A missed flag:** on one run, Nano left out the PIN request ("enter your 4-digit PIN"), although the quick look shown seconds earlier listed "Asks for a code, PIN or password." The AI result looked dumber than the rules.
+  - **Evidence:** `qa3-check-ondevice-result-1280.png`, `qa3-check-ondevice-keyboard-focus-1280.png`, `qa3-check-ondevice-loading-1280.png`.
+  - **Fix:**
+    1. For scam and suspicious results, make the h2 the hand-written `NEXT_STEP_BY_CATEGORY` line (as quick-look results already do). Drop the "What to do" box, or put the model's advice under "What Gemini Nano said".
+    2. Append strong stage-0 signals the model omitted (`credential_ask`, `cnic_ask`, `money_to_number`) as extra numbered flags with their quotes.
+    3. Optionally, tighten the prompt for red-flag reasons: one short, plain sentence each.
+  - **Files:** `apps/web/src/components/VerdictSlip.tsx:63-64`, `apps/web/src/lib/verdictLabels.ts`, `packages/core/src/router.ts`, `packages/core/src/prompts.ts`.
+- [ ] **QA3-P1-04: The quick look underlines the first 4 signs by position, not the 4 that matter, so the PIN request on the tour example isn't underlined** (core)
+  - **Repro:** use an MCP or no-Nano browser. Go to `/judges`, then "Check the example message".
+  - **Actual:**
+    - Underlined: "BLOCKED", "in 2 hours", "biometric" (labelled "Asks you to verify or update your details") and the link.
+    - "Asks for a code, PIN or password." is an unnumbered bullet, and "4-digit PIN" isn't marked in the message.
+  - **Cause:** `heuristics.ts:189-197` keeps the first 4 matches by position and stops.
+  - **Evidence:** `qa3-check-nonano-quicklook-1280.png`, `qa3-check-nonano-quicklook-lower-1280.png`.
+  - **Fix:** choose the 4 by priority (`HARD_EVIDENCE` / `STRONG_SIGNALS` first, then weight), then sort by position for numbering. Also make the `verify_update` quote cover "verification" or "Update now" rather than "biometric".
+  - **Files:** `packages/core/src/heuristics.ts`, `packages/core/src/router.ts`.
+- [ ] **QA3-P1-05: Under the hood scrolls sideways on phones** (web-pages)
+  - **Repro:** open `/under-the-hood` at 390 px.
+  - **Actual:**
+    - `document.documentElement.scrollWidth` is **547**.
+    - The cause is the button "Run a family emergency and explain it (sends a masked, invented message)", which has `white-space: nowrap` and is 531 px wide.
+    - Scrolling it into view shifts the whole page left with no gutter.
+    - This is a regression from round 2 (390 was clean then): the label got longer in the QA2W-P2-08 fix.
+  - **Evidence:** `qa3-uth-sample-overflow-390.png`.
+  - **Fix:** let `.btn` wrap inside `.uth` samples (`white-space: normal; text-align: left`). Or shorten the label to "Run a family emergency and explain it" and put "Sends a masked, invented message" in a hint line under it.
+  - **Files:** `apps/web/src/pages/UnderTheHoodPage.tsx` and its CSS.
+- [ ] **QA3-P1-06: Judges with Gemini Nano can't try the screenshot check, because there is no sample image and no example** (web-check-side)
+  - **Repro:** in a normal tab with "Gemini Nano ready", open `/check?mode=screenshot` (or `/judges` step 5, "Check a payment screenshot").
+  - **Actual:**
+    - The page shows only the drop zone and "Check a message instead".
+    - "See an example result" exists only when Nano is unavailable (`ScreenshotCheck.tsx:250-274`).
+    - A judge has no invented fake-payment screenshot to hand, so the Tier 2 feature with the best on-device story (images never leave) can't be tried.
+    - The right column stays empty beside a 740 px tall grey drop zone, which looks unfinished next to design 06.
+  - **Evidence:** `qa3-screenshot-1280.png`. For comparison, the no-Nano example works: `qa3-screenshot-example-1280.png`.
+  - **Fix:** always offer **Try it with our example screenshot**. It should load `/examples/fake-payment-example.png` into the real on-device path when Nano is ready, and show the recorded example when it isn't. Keep "Check a message instead" as the secondary action.
+  - **Files:** `apps/web/src/pages/check/ScreenshotCheck.tsx`.
+
+### P2: polish
+
+- [x] **QA3-P2-01 (web-check-side; the "known" heading-focus question): drop the outline on headings that take focus from code.**
+  - **What I saw:**
+    - With a real pointer click (CDP mouse events), the verdict h2 gets focus with **no** ring: `:focus-visible` false, outline none.
+    - After keyboard activation (Enter on "Check the example message"), or a synthetic `element.click()`, a 2px ink box hugs the h2 (`qa3-check-ondevice-keyboard-focus-1280.png`, `qa3-check-nonano-cloud-result-1280.png`, `qa3-screenshot-example-1280.png`).
+  - **Judgment: hide it.** These headings are `tabindex="-1"` targets that move the screen-reader position. They are not operable controls, so WCAG 2.4.7 doesn't require a ring, and the box makes the verdict look selected or broken. The extension already did this (QA2-P2-01).
+  - **Fix:** `h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }` in `apps/web/src/styles/components.css`. Keep the live-region announcement. Every real control keeps its ring; the keyboard walks on /judges and /check showed a ring on all 29 stops.
+- [ ] **QA3-P2-02 (web-check-side): the ask dialog starts focus on the inline link "change this in Privacy".**
+  - Pressing Enter right away leaves the page.
+  - Round 2 found focus on the primary action, so this is a regression.
+  - Fix: start focus on "Send the masked copy" (or the dialog title). Evidence: `qa3-check-ask-dialog-1280.png`.
+- [ ] **QA3-P2-03 (web-check-side): wrong explain copy when only the link was trimmed.**
+  - "We found no names or numbers to hide" and "This message had no names or numbers, so it was sent as it is." are both shown, but the link path was removed.
+  - Fix: "Only the link was shortened to its website name." File: `ExplainPage.tsx:125,388`.
+- [ ] **QA3-P2-04 (web-check-side, core): explain-page answer copy.**
+  - "Before you send anything" heads the steps for every scam, including "account blocked", where nothing is being sent. Use a per-category heading, or "What to do now". File: `ExplainPage.tsx:22`.
+  - The model's title keeps straight quotes ("This is a "family emergency" scam."). Apply `curly()` there too.
+  - "Report the number to PTA" appears for a link-only message (`qa3-explain-result-1280.png`).
+- [ ] **QA3-P2-05 (core, web-check-side): the quick-look counts disagree on one screen.**
+  - The pending view lists 6 bullets.
+  - The result says "7 warning signs" (4 numbered plus 3 bullets).
+  - Under the hood says "7 signals".
+  - "Contains a link", "The link goes to an unusual website" and "The link looks like a fake copy of a real website" read as one sign counted three times.
+  - Fix: fold `has_link` into the domain signals when they fire, and count what is shown.
+- [ ] **QA3-P2-06 (web-check-side): wrong report label on a "Check first" result.** The result offers "Report this scam" (sofa probe). Fix: "Report this message".
+- [ ] **QA3-P2-07 (web-check-side): "Check another message" keeps the scroll position.** The h1 and the top bar stay scrolled off (`qa3-check-empty-nonano-1280.png`). Fix: `scrollTo(0,0)` on reset.
+- [ ] **QA3-P2-08 (web-pages): /judges copy and order.**
+  - Step 1's h2 says "Check a scam on this laptop" even when Nano is unavailable. Make it status-aware, or just "Check a scam".
+  - "the Family circle example is not real alerts" is ungrammatical. Use "the Family circle example shows made-up alerts".
+  - The chip says "Gemini Nano not on this laptop" while the line below says "This browser can't run Gemini Nano". Pick one.
+  - At 390 the "Gemini Nano on this browser" status card comes last, after all five steps (`qa3-judges-390.png`). Put a one-line status under the header on small screens.
+  - With large text at 390, the h1 breaks as "a 2-" / "minute tour" (`qa3-judges-largetext-390.png`). Use a non-breaking hyphen.
+- [ ] **QA3-P2-09 (web-pages, practice pages): the practice chat doesn't scroll new messages into view.**
+  - A new message and its card land below the fold (`qa3-ext-chat-wallet-55s-1280.png`).
+  - The chat list times (10:42, 10:15) don't match the bubble times (07:53…).
+  - Fix: in `apps/web/public/try/try.js`, scroll the list to the bottom after adding, and use one invented clock.
+- [ ] **QA3-P2-10 (extension): the popup hides the timeouts.**
+  - It says "5 checked on this laptop", but 4 of the 5 were rules-only quick checks (3 of them Nano timeouts). `stats.errors = 3` is shown nowhere.
+  - The split bar is all green.
+  - Fix: count only Gemini Nano verdicts as "checked on this laptop", show quick checks separately, and add a line such as "Gemini Nano was busy for 3 messages" (`qa3-ext-popup.png`).
+- [ ] **QA3-P2-11 (web-pages): bidi problems in the community board's Urdu row.** In the "Account blocked" row, the opening and closing quotes and the link chip land in the wrong places (`qa3-community-1280.png`). Fix: wrap the snippet in `<bdi dir="auto">`, with the quotes inside it.
+- [ ] **QA3-P2-12 (web-pages): the practice "LOOKS SAFE" stamp is far larger than the slip stamps on /check.** It is about 280 px wide (`qa3-practice-feedback-1280.png`), so on the first, safe, practice message it is the loudest thing on the page. Fix: reuse the /check two-word stamp size (36px).
+- [ ] **QA3-P2-13 (web-pages): Under the hood App Check card.**
+  - It reads "gemini-3.5-flash-lite (masked verdicts), gemini-3.5-flash-lite (second opinions). If one is over its daily limit, we try the other once." With both the same, the fallback sentence is meaningless. Show "Both use gemini-3.5-flash-lite" when they are equal (`UnderTheHoodPage.tsx:258`).
+  - At 390, log rows drop the Mode and Sent columns, the two things judges look for.
+- [ ] **QA3-P2-14 (web-check-side): screenshot example pin hides the evidence.** Pin 2 sits on "14:72" and hides its last digit (`qa3-screenshot-example-1280.png`). Fix: offset pins outside the highlight box.
+- [ ] **QA3-P2-15 (web-check-side): mobile result button alignment.** On mobile /check results, "It's not a scam" is a left-aligned text button under two full-width buttons (`qa3-check-ondevice-result-390.png`). Fix: centre it or make it full width.
+- [ ] **QA3-P2-16 (web-pages): example labels differ.** The landing try-box examples ("Fake prize", "New number, send money") use different names from /check ("BISP prize", "Family emergency") for the same messages.
+- [x] **QA3-P2-17 (docs, human): the repo About still has no website.** QA1-P2-28 is still open: `gh repo view` gives `homepageUrl: ""`. The latest release is now v1.0.0, which fixes the version half of QA2-P2-12.
+
+### Earlier findings: sample re-verified on the hosted build
+
+| Item | Status | Evidence |
+|---|---|---|
+| QA1-P0-01 names reach the cloud | **Still fixed** | Call 2 body: placeholders only |
+| QA1-P1-06 slip first on mobile | **Still fixed** | `qa3-check-ondevice-result-390.png` |
+| QA2W-P1-01 green stamp on an unchecked message | **Fixed** | The sofa / bank-details probe now gives CHECK FIRST, "Asks for your bank, card or account details." |
+| QA2W-P1-03 quick-look flags numbered and underlined | **Fixed**, with the selection issue in QA3-P1-04 | `qa3-check-nonano-quicklook-1280.png` |
+| QA2W-P1-04 practice tag overflow | **Fixed** | The tag sits on its own line under the stamp |
+| QA2W-P1-05 screenshot dead end without Nano | **Fixed** for no-Nano; QA3-P1-06 covers the Nano path | `qa3-screenshot-example-1280.png` |
+| QA2W-P1-06 courier fee: "send money to a number" | **Fixed** | Courier quick look lists the fee, send money, rush and link signs only |
+| QA2W-P2-01 approving the same masked text twice | **Fixed** | Explain sent without a second dialog after approval |
+| QA2W-P2-03 explain heading tense | **Fixed** | "What we'd send for a second opinion" before sending |
+| QA2W-P2-09 empty /check contradicts the chip | **Fixed** | "This browser can't run Gemini Nano, so numbers and recognised names are masked first…" |
+| QA2W-P2-11 / P2-12 / P2-13 footer, extension label, "6-digit" | **Fixed** | Screenshots of the landing page and footer |
+| QA2-P2-12 release tag vs zip version | **Fixed** (v1.0.0 is latest); homepage still open (QA3-P2-17) | `gh release list` |
+
+### Hackathon requirements (round 3 view)
+
+| # | Requirement | Status | Evidence |
+|---|---|---|---|
+| 1 | Firebase AI Logic hybrid called at runtime | **Pass** | Hosted `firebasevertexai…/gemini-3.5-flash-lite:generateContent` 200 with `x-goog-api-client … hybrid` |
+| 2 | Nano via the Prompt API, plus cloud fallback | **Pass on the web; at risk in the extension** | Web on-device verdicts with 0 requests. Extension: QA3-P0-01 |
+| 3 | App Check | **Pass** | The `x-firebase-appcheck` token has `provider: recaptcha_enterprise` |
+| 4 | Apache-2.0, public | **Pass** | `gh repo view`: PUBLIC, apache-2.0 |
+| 6 | No secrets | **Pass** | `scripts/check-no-secrets.mjs` OK; only `.env.example` is tracked |
+| 8 | Hosted demo | **Pass** | All routes 200; the zip, `/try/*.html` and `/examples/fake-payment-example.png` all return 200 |
+
+### What's strong
+
+- **The /judges page is a good idea, well executed.** It is calm, it uses the same system, it changes copy to the browser's Nano status, the "What's real and what's an example" card is honest, and axe and Lighthouse are clean. Fix QA3-P1-02 and it tells the whole story in 2 minutes.
+- **The on-device web path is convincing:**
+  - the quick look arrives in under 0.1 s with "Reading it on this laptop with Gemini Nano… 2 s" and "Stop waiting and keep the quick look";
+  - the result says "0 bytes sent to any server", and the network log agrees;
+  - Under the hood shows `ONLY_ON_DEVICE` / "Nothing sent" next to `ONLY_IN_CLOUD` / "211 bytes of the message, masked / 2.0 KB prompt in all".
+- **The no-Nano path matches the privacy promise exactly.** The ask dialog shows the masked text, the request body matches it, and /check/explain with s04 is very close to design 03, with names swapped back in locally.
+- **No horizontal scroll on any page at 390, except Under the hood (QA3-P1-05).** There were no console errors or CSP violations, empty and error states are designed (404, "Nothing to explain yet", family signed out), and the practice chat and inbox are a clever answer to "judges can't install WhatsApp test data".
