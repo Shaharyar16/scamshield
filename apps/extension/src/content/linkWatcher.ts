@@ -191,7 +191,7 @@ export class LinkWatcher {
     const res = await this.deps.cloudCheck(view.check.domain, view.check.reasons.map((r) => r.id)).catch((): LinkCloudResponse => ({ ok: false, error: "failed" }));
     if (this.current?.a !== a) return;
     if (!res.ok) {
-      this.current = { a, view: { ...this.current.view, cloud: { status: "error" } } };
+      this.current = { a, view: { ...this.current.view, cloud: { status: "error", busy: res.error === "busy" } } };
     } else {
       this.cache.set(view.check.domain, { risk: res.risk, reason: res.reason, source: "cloud" });
       this.current = { a, view: { ...this.current.view, check: mergeModelRisk(view.check, res, "cloud"), cloud: { status: "done", sent: res.sent } } };

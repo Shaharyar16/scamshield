@@ -10,6 +10,7 @@ import {
   errorMessage, type CheckSettings, type ErrorCode, type FamilyJoinResponse, type FamilyLookupResponse, type FeedbackResponse,
   type ModelStatus, type OffscreenRequest, type OffscreenResponseFor, type RemoteSnapshot,
 } from "../lib/messages.ts";
+import { isQuotaError } from "../lib/cloudModels.ts";
 
 /** Built-in defaults (= remoteconfig.template.json); Remote Config values replace them when available. */
 export const CONFIG_DEFAULTS = { escalationThreshold: 0.6, cloudEscalationEnabled: true } satisfies CheckOptions;
@@ -53,6 +54,7 @@ export function toErrorCode(e: unknown, online = true): ErrorCode {
   if (e instanceof CloudDisabled) return e.reason === "disabled" ? "cloud_disabled" : "ask_first";
   if (e instanceof PrivacyViolation) return "privacy";
   if (!online) return "offline";
+  if (isQuotaError(e)) return "busy";
   if (/json|parse/i.test(errorMessage(e))) return "model";
   return "unknown";
 }

@@ -96,7 +96,10 @@ export type Request =
   | LinkModelCheckRequest | LinkCloudCheckRequest | RcGetRequest | RcRefreshRequest | RcSnapshotEvent
   | FamilyLookupRequest | FamilyJoinRequest | FamilyLeaveRequest;
 
-export const REMOTE_KEYS = ["escalation_threshold", "cloud_escalation_enabled", "scam_keywords_extra", "prompt_version", "community_enabled"] as const;
+export const REMOTE_KEYS = [
+  "escalation_threshold", "cloud_escalation_enabled", "scam_keywords_extra", "prompt_version", "community_enabled",
+  "cloud_model_fast", "cloud_model_deep",
+] as const;
 export type RemoteKey = (typeof REMOTE_KEYS)[number];
 export interface RemoteValues {
   escalationThreshold: number;
@@ -104,6 +107,10 @@ export interface RemoteValues {
   scamKeywordsExtra: string[];
   promptVersion: string;
   communityEnabled: boolean;
+  /** Cloud model for the PREFER_ON_DEVICE fallback and the quota retry. */
+  cloudModelFast: string;
+  /** Cloud model for masked second opinions and link reads. */
+  cloudModelDeep: string;
 }
 export interface RemoteSnapshot {
   values: RemoteValues;
@@ -121,6 +128,7 @@ export type ErrorCode =
   | "cloud_disabled" // Remote Config switched cloud second opinions off
   | "ask_first" // the user wants to be asked before any cloud call
   | "model" // the model failed or returned unusable output
+  | "busy" // Gemini in the cloud is out of quota (429 / RESOURCE_EXHAUSTED), even after the fast-model retry
   | "site_disabled"
   | "empty_message"
   | "unknown_message" // offscreen no longer remembers this message (e.g. it was restarted)
@@ -266,6 +274,6 @@ export function send<R extends Request>(req: R): Promise<ResponseFor[R["type"]]>
 
 export const errorMessage = (e: unknown): string => (e instanceof Error ? e.message : String(e));
 
-const CODES: readonly string[] = ["privacy", "offline", "cloud_disabled", "ask_first", "model", "site_disabled", "empty_message", "unknown_message"];
+const CODES: readonly string[] = ["privacy", "offline", "cloud_disabled", "ask_first", "model", "busy", "site_disabled", "empty_message", "unknown_message"];
 /** Maps any error string from a Failure to a known code. */
 export const errorCode = (error: string): ErrorCode => (CODES.includes(error) ? (error as ErrorCode) : "unknown");

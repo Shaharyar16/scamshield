@@ -5,14 +5,17 @@
 
 import { checkMessage } from "@scamshield/core";
 import { isOffscreenRequest } from "../lib/messages.ts";
-import { adapters, app, auth, cloudStatus, onDeviceStatus, ready } from "../lib/firebase.ts";
-import { checkOptionsFrom } from "../lib/remoteValues.ts";
+import { adapters, app, auth, cloudStatus, onDeviceStatus, ready, setCloudModelSource } from "../lib/firebase.ts";
+import { checkOptionsFrom, cloudModelsFrom } from "../lib/remoteValues.ts";
 import { createFamilyBackend } from "./family.ts";
 import { CONFIG_DEFAULTS, createOffscreenHandler } from "./handler.ts";
 import { initRemoteConfig } from "./remoteConfig.ts";
 
 // Every activate is posted to the SW, which keeps it in chrome.storage.local["remoteConfig"] for the pages.
 const rc = initRemoteConfig(app, (snapshot) => void chrome.runtime.sendMessage({ type: "rc:snapshot", snapshot }).catch(() => undefined));
+
+// Cloud model names follow the active Remote Config values (read on every call).
+setCloudModelSource(() => cloudModelsFrom(rc.snapshot().values));
 
 const handler = createOffscreenHandler({
   adapters,

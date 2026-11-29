@@ -14,6 +14,7 @@ import { getAuth, signInAnonymously } from "firebase/auth/web-extension";
 import { getAI, getGenerativeModel, GoogleAIBackend, InferenceMode, InferenceSource, type GenerativeModel } from "firebase/ai";
 import { verdictSchema, secondOpinionSchema, type ModelAdapters } from "@scamshield/core";
 import { onDeviceCreate, onDeviceStatus } from "./model.ts";
+import { CloudBusy, DEFAULT_CLOUD_MODELS, isQuotaError, ModelCache, withQuotaFallback, type CloudModels } from "./cloudModels.ts";
 
 const env = import.meta.env;
 
@@ -43,50 +44,48 @@ export const ready: Promise<void> = signInAnonymously(auth).then(
 
 const ai = getAI(app, { backend: new GoogleAIBackend() });
 
-/** Cloud models. Hybrid default in the SDK is gemini-3.5-flash-lite. */
-export const CLOUD_MODEL_FAST = "gemini-3.5-flash-lite";
-export const CLOUD_MODEL_DEEP = "gemini-3.5-flash";
+/**
+ * Cloud model names come from Remote Config (cloud_model_fast / cloud_model_deep, both gemini-3.5-flash-lite by
+ * default; the deep one can be switched to gemini-3.5-flash there). The offscreen document plugs in the getter.
+ */
+let cloudModels: () => CloudModels = () => DEFAULT_CLOUD_MODELS;
+export function setCloudModelSource(get: () => CloudModels): void {
+  cloudModels = get;
+}
 
 const jsonCloud = (model: string, schema: object) => ({
   model,
   generationConfig: { responseMimeType: "application/json", responseJsonSchema: schema as Record<string, unknown> },
 });
 
-const caches = { device: new WeakMap<object, GenerativeModel>(), hybrid: new WeakMap<object, GenerativeModel>(), cloud: new WeakMap<object, GenerativeModel>() };
-function model(kind: keyof typeof caches, schema: object, make: () => GenerativeModel): GenerativeModel {
-  let m = caches[kind].get(schema);
-  if (!m) caches[kind].set(schema, (m = make()));
-  return m;
-}
+/** One model object per (mode, model, schema). */
+const models = new ModelCache<GenerativeModel>((mode, model, schema) => {
+  if (mode === InferenceMode.ONLY_ON_DEVICE)
+    return getGenerativeModel(ai, {
+      mode: InferenceMode.ONLY_ON_DEVICE,
+      onDeviceParams: { createOptions: onDeviceCreate, promptOptions: { responseConstraint: schema } },
+    });
+  if (mode === InferenceMode.PREFER_ON_DEVICE)
+    return getGenerativeModel(ai, {
+      mode: InferenceMode.PREFER_ON_DEVICE,
+      onDeviceParams: { createOptions: onDeviceCreate, promptOptions: { responseConstraint: schema } },
+      inCloudParams: jsonCloud(model, schema),
+    });
+  return getGenerativeModel(ai, { mode: InferenceMode.ONLY_IN_CLOUD, inCloudParams: jsonCloud(model, schema) });
+});
 
 /**
  * ONLY_ON_DEVICE. PRIVACY: in @firebase/ai 3.1.0, if `LanguageModel` is undefined when getGenerativeModel() runs,
  * the SDK builds no on-device adapter and sends even ONLY_ON_DEVICE requests to the cloud. So this model is created
  * lazily, and only from runOnDevice after availability() === "available" (which implies LanguageModel exists).
  */
-const onDeviceModel = (schema: object) =>
-  model("device", schema, () =>
-    getGenerativeModel(ai, {
-      mode: InferenceMode.ONLY_ON_DEVICE,
-      onDeviceParams: { createOptions: onDeviceCreate, promptOptions: { responseConstraint: schema } },
-    }),
-  );
+const onDeviceModel = (schema: object) => models.get(InferenceMode.ONLY_ON_DEVICE, "on-device", schema);
 
-/** PREFER_ON_DEVICE: may run in the cloud. Masked text only. */
-const hybridModel = (schema: object) =>
-  model("hybrid", schema, () =>
-    getGenerativeModel(ai, {
-      mode: InferenceMode.PREFER_ON_DEVICE,
-      onDeviceParams: { createOptions: onDeviceCreate, promptOptions: { responseConstraint: schema } },
-      inCloudParams: jsonCloud(CLOUD_MODEL_FAST, schema),
-    }),
-  );
+/** PREFER_ON_DEVICE: may run in the cloud (fast model). Masked text only. */
+const hybridModel = (schema: object) => models.get(InferenceMode.PREFER_ON_DEVICE, cloudModels().fast, schema);
 
-/** ONLY_IN_CLOUD: masked second opinions. */
-const cloudModel = (schema: object) =>
-  model("cloud", schema, () =>
-    getGenerativeModel(ai, { mode: InferenceMode.ONLY_IN_CLOUD, inCloudParams: jsonCloud(CLOUD_MODEL_DEEP, schema) }),
-  );
+/** ONLY_IN_CLOUD: masked second opinions and link reads. */
+const cloudModel = (model: string, schema: object) => models.get(InferenceMode.ONLY_IN_CLOUD, model, schema);
 
 /** Auth + App Check health, for the popup's status and for end-to-end checks. */
 export async function cloudStatus(): Promise<{ auth: boolean; appCheck: boolean; error?: string }> {
@@ -113,12 +112,18 @@ export const adapters: ModelAdapters = {
   },
   runHybrid: async (prompt, schema) => {
     await ready;
-    const res = await hybridModel(schema).generateContent(prompt);
+    let res;
+    try {
+      res = await hybridModel(schema).generateContent(prompt);
+    } catch (e) {
+      throw isQuotaError(e) ? new CloudBusy(cloudModels().fast, e) : e;
+    }
     return { text: res.response.text(), ranOnDevice: res.response.inferenceSource === InferenceSource.ON_DEVICE };
   },
   runCloud: async (prompt, schema) => {
     await ready;
-    const res = await cloudModel(schema).generateContent(prompt);
+    // Deep model first; on 429 / RESOURCE_EXHAUSTED one retry with the fast model, else CloudBusy.
+    const res = await withQuotaFallback(cloudModels(), (m) => cloudModel(m, schema).generateContent(prompt));
     return { text: res.response.text() };
   },
 };

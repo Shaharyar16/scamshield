@@ -115,6 +115,8 @@ function opinionBlock(v: Extract<CardView, { kind: "verdict" }>, c: Copy): strin
     if (o.code === "offline") return `<p class="note" role="status">You’re offline. We’ll get more detail when you’re back online.</p>`;
     if (o.code === "privacy") return `<p class="note" role="status">We didn’t send this message for more detail because we couldn’t hide every name and number.</p>`;
     if (o.code === "ask_first") return askBlock(c);
+    // Out of quota even after the fast-model retry: say so plainly, no "Try again" (it would fail the same way).
+    if (o.code === "busy") return `<p class="note" role="status">Gemini in the cloud has hit its daily limit. The check on this laptop still works.</p>`;
     return `<div class="opinion"><p class="note" role="status">We couldn’t get more detail right now. Only masked text was sent.</p><div class="acts" style="margin-top:0"><button class="btn ghost" data-action="retry">Try again</button></div></div>`;
   }
   const op = o.opinion;

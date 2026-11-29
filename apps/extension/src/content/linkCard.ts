@@ -3,7 +3,7 @@
 
 import { LINK_CARD, linkReasonText, type LinkCheck } from "@scamshield/core";
 
-export type CloudState = { status: "hidden" } | { status: "idle" } | { status: "loading" } | { status: "error" } | { status: "done"; sent: string };
+export type CloudState = { status: "hidden" } | { status: "idle" } | { status: "loading" } | { status: "error"; busy?: boolean } | { status: "done"; sent: string };
 
 export interface LinkView {
   check: LinkCheck;
@@ -40,6 +40,7 @@ export function linkCardMarkup(v: LinkView, mode: "hover" | "guard"): string {
   if (v.cloud.status === "idle")
     cloud = `<div class="cloud"><button class="btn ghost" data-act="ask-cloud">Ask Gemini about this address</button><p class="hint">Only the address ${esc(c.domain)} is sent. Nothing from your chat.</p></div>`;
   else if (v.cloud.status === "loading") cloud = `<p class="hint" role="status">Asking Gemini…</p>`;
+  else if (v.cloud.status === "error" && v.cloud.busy) cloud = `<p class="hint" role="status">Gemini in the cloud has hit its daily limit. The check on this laptop still works.</p>`;
   else if (v.cloud.status === "error") cloud = `<p class="hint" role="status">Couldn’t reach Gemini. The check above still stands.</p>`;
   const where = c.source === "cloud"
     ? `<span class="tag cloud">${CLOUD}Cloud, masked</span>`

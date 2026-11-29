@@ -24,7 +24,7 @@ function memKV(init: Record<string, unknown> = {}): KV & { data: Record<string, 
 describe("Remote Config values", () => {
   it("built-in defaults equal remoteconfig.template.json", () => {
     const tpl = JSON.parse(TEMPLATE) as { parameters: Record<string, { defaultValue: { value: string } }> };
-    for (const k of REMOTE_KEYS) expect(REMOTE_DEFAULTS[k]).toBe(tpl.parameters[k].defaultValue.value);
+    for (const k of REMOTE_KEYS) expect(REMOTE_DEFAULTS[k]).toBe(tpl.parameters[k]?.defaultValue.value);
     expect(Object.keys(tpl.parameters).sort()).toEqual([...REMOTE_KEYS].sort());
   });
 

@@ -2,6 +2,7 @@
 // this copy of the spec's rules; swap to core's parseRemoteValues when it lands.
 
 import type { CheckOptions } from "@scamshield/core";
+import { DEFAULT_CLOUD_MODEL, type CloudModels } from "./cloudModels.ts";
 import { REMOTE_KEYS, type RemoteKey, type RemoteSnapshot, type RemoteValues } from "./messages.ts";
 
 export { REMOTE_KEYS };
@@ -13,10 +14,15 @@ export const REMOTE_DEFAULTS: Record<RemoteKey, string> = {
   scam_keywords_extra: "[]",
   prompt_version: "v1",
   community_enabled: "true",
+  cloud_model_fast: DEFAULT_CLOUD_MODEL,
+  cloud_model_deep: DEFAULT_CLOUD_MODEL,
 };
 
 /** The only prompt set this build has. */
 export const PROMPT_VERSION = "v1";
+
+/** A Gemini model id such as gemini-3.5-flash-lite; anything else falls back to the default. */
+const modelName = (x: string) => (/^gemini-[a-z0-9][a-z0-9.-]{0,58}$/.test(x.trim()) ? x.trim() : DEFAULT_CLOUD_MODEL);
 
 const bool = (x: string, d: boolean) => (/^true$/i.test(x.trim()) ? true : /^false$/i.test(x.trim()) ? false : d);
 
@@ -39,6 +45,8 @@ export function parseRemoteValues(get: (key: RemoteKey) => string): RemoteValues
     scamKeywordsExtra: keywords,
     promptVersion: /^v\d+$/.test(pv) ? pv : "v1",
     communityEnabled: bool(get("community_enabled"), true),
+    cloudModelFast: modelName(get("cloud_model_fast")),
+    cloudModelDeep: modelName(get("cloud_model_deep")),
   };
 }
 
@@ -54,4 +62,9 @@ export function defaultSnapshot(): RemoteSnapshot {
 /** Remote Config values as core CheckOptions. */
 export function checkOptionsFrom(v: RemoteValues): CheckOptions {
   return { escalationThreshold: v.escalationThreshold, cloudEscalationEnabled: v.cloudEscalationEnabled, extraKeywords: v.scamKeywordsExtra };
+}
+
+/** Remote Config values as the cloud model pair firebase.ts uses. */
+export function cloudModelsFrom(v: RemoteValues): CloudModels {
+  return { fast: v.cloudModelFast, deep: v.cloudModelDeep };
 }
