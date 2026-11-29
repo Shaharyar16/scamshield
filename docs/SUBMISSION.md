@@ -199,7 +199,7 @@ Paste this into Devpost's "Testing instructions" field.
 ### Before submitting (checklist for the team)
 
 - [ ] **Human:** record the demo video (section 2), upload it, and put the link on Devpost. The README line already says "the link is on the Devpost page"; optionally add the direct link there too.
-- [x] Release **v1.0.5** published with the asset `scamshield-extension.zip`, built with its own revocable App Check debug token (see PROGRESS.md "Needs human"), so `releases/latest/download/scamshield-extension.zip` serves it. The README and the testing steps above use that link.
+- [x] Release **v1.0.6** published with the asset `scamshield-extension.zip`, built with its own revocable App Check debug token (see PROGRESS.md "Needs human"), so `releases/latest/download/scamshield-extension.zip` serves it. The README and the testing steps above use that link.
 - [x] `/try/chat.html` and `/try/email.html` are live, and the release manifest's content scripts match them.
 - [x] The on-device time limit (90 s) and quick-check fallback are wired in both the web app and the extension, as the README and the diagram describe.
 - [x] The repo's About section shows the website URL and the Apache-2.0 license.

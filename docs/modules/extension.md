@@ -83,3 +83,8 @@ Storage keys (proposed): `stats:<YYYY-MM-DD>` `{checked, scams, onDevice, cloud,
 - WhatsApp re-renders rows when you scroll. Re-attach cards idempotently (key the host element by message id) and avoid infinite observer loops caused by the card's own insertion.
 - The manifest has no `sidePanel` permission yet. Add it only if the offscreen route fails.
 - 05-popup.html shows a "Facebook Messages" toggle, but there's no Facebook content script. Show only supported sites.
+
+## Streamed early verdict (Phase 8)
+- The streaming adapter is `apps/extension/src/offscreen/streaming.ts`. It calls `generateContentStream` with `ONLY_ON_DEVICE` and the same guards as `runOnDevice` (availability checked right before the call, every chunk's `inferenceSource` must be `on_device`).
+- The warning card shows Nano's verdict as soon as it is read, about 6 s in, and fills in red flags and advice when the full result arrives.
+- No privacy change: raw text never reaches a cloud-capable path. See docs/eval/phase8-speed.md.

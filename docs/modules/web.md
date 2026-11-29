@@ -90,3 +90,8 @@ Nav (app pages, from the designs): Check a message · History · Scams this week
 - The Prompt API may need a flag or origin trial on the web for judges (unverified). Design the "not available" state as a full product state: checks run in the cloud, masked, with the blue tag.
 - DevTools-MCP-attached tabs may report `unavailable` even when Nano is downloading in that profile. Don't "fix" the app for this.
 - `src/dev/` must never be imported by app code (it writes test docs to Firestore).
+
+## Streamed early verdict (Phase 8)
+- `/check` passes `onEarlyResult` to the core router. Gemini Nano's verdict, confidence and category show on the slip about 6 s in (median 6.4 s, versus about 15 s before), while the red flags and advice are still loading (`result.partial`).
+- The final result replaces the early one; the early verdict matched the final verdict and category on 101 of 101 on-device checks. See docs/eval/phase8-speed.md and docs/modules/core.md ("speed").
+- Raw text still goes only through `ONLY_ON_DEVICE`; no privacy change.
