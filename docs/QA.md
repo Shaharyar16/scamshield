@@ -1159,3 +1159,207 @@ Console: the Nano tabs had **0** errors or warnings. The no-Nano tab shows only 
 3. **Re-shoot the README screenshots and fix the stale facts** (P1-03, P1-04, P1-05): about 1 h. Right now the hero image shows the old raw-Nano output, the Under the hood image says Remote Config "isn't connected", and the explain image has an invented "8866" helpline. These undercut exactly the claims the README makes.
 4. **Re-run the real-Nano evaluation with prompt v7 and publish it** (`scripts/dev/nano-eval.mjs`, 120 fixtures, cloud blocked): about 1 to 2 h of machine time plus 20 min to update the tables. "Measured on the shipped prompt" turns the accuracy section from a projection into evidence for the technical criterion.
 5. **Finish the screenshot check's on-image pins** (P2-02): about 1.5 h. Use known regions for the bundled example, take the rail off the image, and label pins with values. It is the only on-device multimodal feature and the most "AI-visible" screen. Also balance the Under the hood top row (P2-04, about 30 min) while in the web app.
+
+
+---
+
+## QA round 6: phones and assistive technology (2026-11-29)
+
+**Method and targets.**
+
+- **Web:** hosted https://scamshield-drgth.web.app (14d876c).
+- **Phone and tablet sweep:** a raw-CDP driver in normal dev-Chrome tabs (9222) ran 12 routes at 360x780, 390x844, 430x932, 768x1024 and landscape 844x390, with mobile and touch emulation on. Each route got an in-page audit: overflow, interactive boxes under 44 px, text under 16 px, fixed and sticky elements, headings, landmarks, Urdu `lang`/`dir`, link text and unnamed controls.
+- **Large text:** the same sweep at 390 with `largeText: true`. The settings were restored afterwards.
+- **Keyboard and screen reader (Nano path):** a keyboard-only /check flow in a normal tab. A MutationObserver logged every live-region change with its timestamp, as a proxy for what a screen reader would hear. I also took full AX-tree dumps, the focus position and ring after every Tab, and the dialog trap, Escape and return focus. The dialog was then shrunk to 390x420 (on-screen keyboard) and turned to 844x390.
+- **No-Nano path:** a DevTools-MCP isolated context, covering the quick result, report sheet, ask dialog, offline cloud error, screenshot example, practice, menu, an Urdu message, and forced-colors plus reduced-motion emulation.
+- **Extension v1.0.4:** unzipped from `apps/extension/release/scamshield-extension-1.0.4.zip`, loaded with `load-ext.mjs` and uninstalled with `uninstall.mjs`, which returned `{}`. It was tested on `/try/chat.html` in a normal tab: closed-shadow HTML through `DOM.getDocument({pierce:true})`, the AX tree, keyboard focus read from the AX `focused` node, and forced colors.
+- **Cloud budget: 1 call.** One "Explain in detail" on the family example, on the Nano path. The request body (2,737 B) had 0 matches for `Bilal`, `0321`, `0000917`, `0110` or `4455`; it held only `[PERSON_1]`, `[PHONE_1]` and `[ACCOUNT_1]`. A second `generateContent` entry with no inline body was logged next to it. It is probably the same call seen twice by the Network domain, but I did not check its method. The Nano checks made 0 AI requests.
+- **Screenshots:** `docs/screenshots/qa6/` (prefix `qa6-`). Route shots are named `qa6-<route>-<WxH>.png` (full page at 360 and 390) and `qa6-<route>-large-390.png`.
+
+### Summary
+
+The layout is solid on phones:
+
+- No horizontal scroll on any route at any width or orientation, in default or large-text mode.
+- Large-text mode leaves 0 text under 16 px.
+- Every page has one `h1`.
+- Every keyboard stop shows a 2 px ring.
+- Dialogs start on the primary action, close on Escape and return focus to their trigger.
+
+The two real problems are elsewhere:
+
+- **Windows high contrast (forced colors):** the verdict stamp and the underlined warning words disappear.
+- **Screen-reader announcements on /check:** the quick verdict is never announced, but a seconds counter is announced every second.
+
+**Counts: P0 0, P1 5, P2 10.**
+
+### P0: blocks the demo
+
+None.
+
+### P1: visible to judges / blocks assistive-tech users
+
+- [ ] **QA6-P1-01: In forced colors (Windows high contrast), the underlined warning words disappear from the message.** (web, shared)
+  - **Repro:**
+    1. In DevTools, set Rendering, then "Emulate CSS forced-colors: active" (or use the MCP `emulate forcedColors=active`).
+    2. Open `/check` at 390 and click **Account blocked**.
+    3. Scroll to "The message you got".
+  - **Expected:** the flagged words stay readable and visibly marked.
+  - **Actual:**
+    - The message reads "your mobile wallet account will be ___ due to … Update now: ___ and enter your ___ to keep your account active". **BLOCKED**, the link and **4-digit PIN** are invisible. Only the superscript numbers remain.
+    - Computed `mark.flag`: `color: rgb(0,0,0)` (forced `MarkText`) on a black Canvas, with `background-color: rgba(255,255,0,0)`. The underline is a `linear-gradient` background image, and forced colors strips those.
+    - The same `mark.flag` is used on /practice, so it has the same risk.
+  - **Fix:** in `apps/web/src/styles/tokens.css`, after line 60, add:
+    `@media (forced-colors: active){ mark.flag{background:none;color:CanvasText;text-decoration:underline 2px;text-underline-offset:3px} mark.flag sup{color:CanvasText} }`
+    - The extension card is fine here: its highlights keep the system Mark colours (`qa6-ext-prize-forced-colors-1280.png`).
+  - **Evidence:** `qa6-forced-colors-message-flags-390.png`.
+- [ ] **QA6-P1-02: In forced colors, the verdict stamp is invisible on every surface, including the extension card.** (web, extension)
+  - **Repro:** use the same emulation, then open `/` (hero), or `/check` with any example, or a card on `/try/chat.html` with the extension.
+  - **Expected:** a bordered "SCAM" / "CHECK FIRST" stamp.
+  - **Actual:**
+    - An empty gap where the stamp should be. The AX name ("Verdict: Scam. Quick check") is still there, so screen readers are fine, but low-vision high-contrast users lose the one loud element.
+    - **Cause:** `.stamp { mix-blend-mode: multiply }` together with `-webkit-text-fill-color: var(--red)` and the grain mask. In forced colors the text and border become white, and white multiplied on a black Canvas is black.
+  - **Fix:** add
+    `@media (forced-colors: active){ .stamp{mix-blend-mode:normal;-webkit-mask-image:none;mask-image:none;border-color:CanvasText;outline-color:CanvasText} .stamp .big,.stamp .small{-webkit-text-fill-color:CanvasText;color:CanvasText} }`
+    - **Files:** `apps/web/src/styles/components.css` (the `.stamp` rules) and the card stylesheet in `apps/extension/src/content/` (the `.stamp`/guard CSS injected into the shadow root).
+  - **Evidence:** `qa6-forced-colors-quick-result-390.png`, `qa6-forced-colors-landing-hero-390.png`, `qa6-ext-prize-forced-colors-1280.png`.
+- [ ] **QA6-P1-03: Screen readers hear a seconds counter every second, but never the quick verdict. The explain page doubles the counter and then reads the whole answer.** (web: check, explain, screenshot)
+  - **Repro (Nano path, keyboard only):**
+    1. On `/check`, Tab to **Family emergency** and press Enter.
+    2. Log changes to `[role=status],[aria-live],[role=alert]` (logger in `scratchpad/qa6/flow.mjs`).
+  - **Actual (logged, with times):**
+    - **4.1 s:** the LiveSummary says "Checking the message."
+    - **4.1–46.2 s:** `div.pending-box[role=status]` changed **42 times**: "Reading it on this laptop with Gemini Nano… 0 s / 1 s / 2 s …", each time with "On this laptop / Stop waiting and keep the quick check" in the text. It sits inside `article[aria-busy=true]`. Depending on the screen reader, that is either 42 announcements or none.
+    - **Never announced:** the quick result. The red "SCAM, This looks like a scam at first glance" and its 4 signs are only on screen. The LiveSummary has no text for the pending-with-quick state.
+    - **46.3 s:** "Result: Scam, very likely. Call them on the number you already have…" At the same moment, focus moves to the h2 with the same text, so it is read twice.
+    - **On `/check/explain`:** `aside.answer[aria-live=polite]` wraps `p.loading-line[role=status]`, so each second's "…It only sees the blue placeholders. 1 s" changes 2 live regions. When the answer lands, the whole aside (about 600 characters of explanation and steps) is announced, again while focus moves to its h2. `/check?mode=screenshot` has the same pattern (`.shot-result aria-live` around the whole result).
+  - **Expected:** one short announcement per stage:
+    - "Quick check: this looks like a scam, 4 warning signs. Gemini Nano is still checking."
+    - Then "Checked on this laptop: scam, very likely."
+    - No ticking counter.
+  - **Fix:**
+    1. `CheckPage.tsx:542`: remove `role="status"` from `.pending-box` and put `aria-hidden` on the `<b className="elapsed">`. Announce `slowNote` once at most.
+    2. `LiveSummary` (`CheckPage.tsx:439`): when `view.kind === "pending" && view.quick`, say the quick verdict and the number of signs.
+    3. For the final result, either announce or move focus, not both. The simplest is to keep the focus move and make the live text short ("Result ready.").
+    4. `ExplainPage.tsx:165`: drop `aria-live` from `aside.answer` and announce "Gemini’s answer is ready" through a `vh` status. Line 284: hide the seconds.
+    5. `ScreenshotCheck.tsx:295`: the same change as step 4.
+- [ ] **QA6-P1-04: Keyboard focus falls to `<body>` after starting a check, and again after a failed cloud check.** (web: check)
+  - **Repro:**
+    1. On `/check`, Tab to an example button (or type and Tab to **Check this message**) and press Enter. `document.activeElement` is `BODY` 1.5 s later, because the focused button unmounts.
+    2. On the no-Nano path: **Check with Gemini in the cloud (masked)**, go offline, then **Send the masked copy**. The error card shows, and focus is on `BODY` again.
+  - **Impact:**
+    - A screen-reader or keyboard user is dropped to the top of the page, and the next Tab goes to "Skip to content".
+    - During the 15–60 s on-device wait, they have no way to find the result except by searching.
+  - **Fix:** in `submit()`/`startCheck`, move focus to the result aside (`<aside className="check-side" tabIndex={-1}>`) or to the quick slip's h2 as soon as the pending view renders. In the model-error branch, focus the error title.
+  - **File:** `apps/web/src/pages/CheckPage.tsx` (submit, `PendingSlip`, `ErrorState` usage at lines 343–360).
+- [ ] **QA6-P1-05: Urdu-script messages render left to right with `lang="en"` on /check and the other message views.** (web)
+  - **Repro:** in the no-Nano context, paste
+    `آپ کا موبائل والیٹ اکاؤنٹ دو گھنٹے میں بند ہو جائے گا۔ ابھی wallet-verify-pk.top پر جا کر اپنا 4 ہندسوں کا PIN درج کریں۔`
+    into `/check` and press **Check this message**.
+  - **Actual:**
+    - The textarea is `direction: ltr`.
+    - The checked message (`p.msg-text`) is LTR, left-aligned and inherits `lang=en`.
+    - The full stop "۔" and the warning-sign superscripts land on the wrong side of their words, and lines start mid-sentence.
+    - A screen reader reads it with the English voice.
+    - /community's Urdu row has `dir="auto"` but `lang=en`.
+  - **Expected:** `dir="auto"` on the message views, plus `lang="ur"` when the text is mostly Arabic script. Urdu is a headline audience for this product and the reason the router escalates to the cloud.
+  - **Fix:**
+    - Add `dir="auto"` to the `<textarea id="check-text">` (`CheckPage.tsx:246`) and to `<p className="msg-text">` (`MessageWithFlags.tsx:22`).
+    - Add `lang={isArabicScript(text) ? "ur" : undefined}`. Core already detects script for routing.
+    - Do the same in `CommunityBoard.tsx:104` (`<bdi>`), `HistoryRow.tsx:53`, `FamilyViews.tsx:137` and the explain page's two boxes.
+  - **Evidence:** `qa6-check-urdu-message-ltr-390.png`.
+
+### P2: polish
+
+- [ ] **QA6-P2-01: Tap targets under 44 px on phones in default text size.** (web)
+  - **Under 44 px tall (the full list is in the route audit):**
+    - Every `Button size="sm"` is 36 px tall at 360–430. That covers Menu; the five example buttons; Check a screenshot; Explain in detail, Report this scam, It’s not a scam and Check with Gemini in the cloud on the result; Check another message; Show filters; Delete all checks; Refresh values; Clear log; Share with ScamShield; and the 404 buttons.
+    - Footer links are 33 px.
+    - Community filter chips and report-sheet "Where you got it" chips are 32 px.
+    - Under the hood log "details" toggles are 30 px.
+    - /judges "Want to explore more" links are 24 px.
+    - Privacy switches are 38×22. The row label is not a click target.
+  - **Very small:**
+    - /family "See an example dashboard" is 197×16.
+    - "See every step of this check" is 17 px.
+    - "Back to the verdict" is 21 px.
+  - **Note:** large-text mode fixes most of these (chips 40, toggles 48×28).
+  - **Fix:** `@media (pointer: coarse){ .btn.sm, .chip, .row-toggle{min-height:2.75rem} footer nav a{padding-block:.375rem} .toggle{…48×28…} }`. Give the link-style buttons `padding-block` so the hit area reaches 44.
+  - **Files:** `components/chips.css`, `styles/components.css` (`.btn.sm`), `layout` footer CSS, `components/Toggle.tsx` CSS, `pages/family/family.css`.
+- [ ] **QA6-P2-02: Body text under 16 px on phones in default mode.** (web)
+  - **13–14 px:** source tags (13), history time and site (13.5), footer copy (13.5), the empty slip's step copy (14), privacy setting descriptions (14), the screenshot drop hint (13.5), and explain `.cap` and foot (13.5).
+  - **15–15.5 px:** most `p`/`li` copy.
+  - **11 px:** the flag superscript numbers in the message (`mark.flag sup{font-size:0.6875rem}`). These are the numbers the whole "numbered signs" idea depends on.
+  - **Note:** large-text mode clears all of it (0 nodes under 16 px).
+  - **Fix:** at `max-width:640px`, set body copy to 1rem and the sup to about 0.8125rem.
+  - **File:** `styles/tokens.css:61`.
+- [ ] **QA6-P2-03: On phones, the visual order and the reading or Tab order disagree on /check, and the numbered signs point at underlines about 900 px below.** (web)
+  - **Order:**
+    - At 390 the result is first on screen (aside top 88 px, message top 963 px, by CSS order).
+    - The DOM, and so the screen reader and Tab order, is message, Check another, Check a screenshot, provenance, then the result.
+  - **Numbering:**
+    - The result's "1 … 4" refer to underlines the user can't see without scrolling past the whole slip.
+    - /practice has the same problem: after answering, the page scrolls to "You got it right" and the underlined message is off screen (`qa6-practice-feedback-390.png`).
+  - **Fix:** keep verdict-first, but render the aside first in the DOM at phone widths (or drop the CSS reorder). Under the flags list on phones, add "The numbers match the underlined words in your message below" with a "Show the message" link.
+  - **Evidence:** `qa6-fam-result-390.png`, `qa6-fam-result-full-390.png`.
+- [ ] **QA6-P2-04: /history skips a heading level.** An expanded row's `<h3>Warning signs</h3>` and `<h3>What to do</h3>` sit directly under the h1 (`HistoryRow.tsx:73,88`). **Fix:** add a visually hidden `<h2>Your past checks</h2>` above the list, or use h2 in the rows.
+- [ ] **QA6-P2-05: In forced colors, masked placeholders lose their box.**
+  - In the ask dialog, report sheet and explain page, "Person 1", "Phone 1" and "Link: wallet-verify-pk.top" become plain inline text. The copy still says "Blue boxes hide names…", and the yellow highlights on the explain page also vanish.
+  - **Fix:** `@media (forced-colors: active){ .mask,.pii{border:1px solid CanvasText;padding:0 .25em} }` (MaskedText CSS).
+  - **Evidence:** `qa6-forced-colors-ask-dialog-390.png`.
+- [ ] **QA6-P2-06: When a masked cloud check fails, the red quick verdict is replaced by a grey error, and the copy is wrong when offline.**
+  - **Repro (no Nano):**
+    1. Run Family emergency.
+    2. Choose **Check with Gemini in the cloud (masked)**.
+    3. Go offline.
+    4. Choose **Send the masked copy**.
+  - **Actual:**
+    - The SCAM card disappears, and the screen says "We couldn’t reach Gemini in the cloud. Only masked text was sent." Nothing was sent, because the browser was offline.
+    - A worried user is left with no verdict on screen.
+  - **Fix:** keep the quick result and add an inline amber notice. When `!navigator.onLine`, say "Nothing was sent. Check your internet and try again."
+  - **File:** `CheckPage.tsx:343–358`.
+  - **Evidence:** `qa6-nonano-cloud-error-offline-390.png`.
+- [ ] **QA6-P2-07: The on-screen keyboard (short viewport) and landscape views hide the main actions.**
+  - **Dialog at 390×420:** the confirm dialog scrolls internally (scrollHeight 556, clientHeight 381). The focused **Send it and explain** button sits at y 458–502, below the visible area, and nothing scrolls it into view (`qa6-fam-dialog-short-390x420.png`).
+  - **Landscape 844×390:** the /check textarea fills the screen and **Check this message** is below the fold (`qa6-check-844x390.png`). At 844×390 the dialog itself fits (`qa6-fam-dialog-844x390.png`).
+  - **Fix:**
+    - Make `.confirm-acts` sticky at the dialog bottom (`position:sticky;bottom:0;background:var(--surface)`).
+    - Give the textarea `height:min(14rem,40dvh)`.
+- [ ] **QA6-P2-08: Modals don't lock page scroll.** With the confirm dialog or report sheet open, `html` and `body` overflow stay `visible`, so on touch the page behind scrolls under the modal. **Fix:** `html:has(dialog[open]){overflow:hidden}`.
+- [ ] **QA6-P2-09 (extension): the on-device upgrade isn't announced.**
+  - The quick card's `role=status` "Quick check, still checking on this laptop" is removed when Nano finishes. "Checked on this laptop" appears as plain text. The page-level live line stays at "ScamShield: this message looks like a scam."
+  - That is fine when the verdict is unchanged. I did **not** test a verdict change (scam to check first), where silence would be wrong.
+  - **Fix:** when the source upgrades, update the page-level live text once ("Checked on this laptop: still looks like a scam."), and always do so when the verdict changes. Files: `apps/extension/src/content/card.ts` and the controllers.
+- [ ] **QA6-P2-10 (web, 768 tablet): the empty result slip is narrower than the column above it.** Its right edge is at 688 px against 720 px for the textarea and buttons (`qa6-check-768x1024.png`). **Fix:** remove the `max-width` on `.slip-empty` at the single-column breakpoint.
+
+### Verified good (round 6)
+
+| Area | Result | Evidence |
+|---|---|---|
+| Horizontal scroll | None: 12 routes × (360, 390, 430, 768, 844×390), plus large text at 390. `scrollWidth` equals the viewport everywhere | `qa6-*-360x780.png` … `qa6-*-844x390.png` |
+| Sticky and fixed elements | None on any route, so nothing overlaps in landscape | route audit |
+| Large text at 390 | Root 20 px, 0 text nodes under 16 px, no overflow on any route | `qa6-*-large-390.png` |
+| Headings and landmarks | One h1 per route; header, `nav "Main"` (the duplicate desktop copy is `display:none`), main, `aside "Result"`, footer, `nav "More pages"`; skip link works | AX dumps |
+| Verdict order in the slip | Stamp (`role=img`, "Verdict: Scam. Very likely"), then category, then h2 = the one next step, then meter, then "Warning sign 1: …" list, then actions, then "Where this was checked" | `qa6-fam-result-390.png` |
+| Flag numbers for screen readers | Each mark reads "new number, warning sign 1" (`vh` text inside the `sup`) | AX snapshot |
+| Focus ring | 2 px ink outline on every stop; cyan system outline in forced colors | flow report |
+| Dialogs | Focus starts on **Send it and explain** / **Send the masked copy**; Tab and Shift+Tab stay in the dialog (plus browser chrome, as native `<dialog>` does); Escape closes and returns focus to the trigger. The report sheet does the same, its chips are a labelled `radiogroup`, and "Anything else to hide?" is labelled | `qa6-fam-dialog-390.png`, `qa6-nonano-report-sheet-390.png` |
+| Menu (390) | `aria-expanded`/`aria-controls`; focus goes to the first link; 52 px items; Escape returns focus to Menu | `qa6-menu-open-390.png` |
+| Reduced motion | Global `animation-duration:.01ms`; stamp `animation: none`; indeterminate bars stopped | `components.css:158` |
+| Practice | 56 px answer buttons; focus to "You got it right."; one concise status ("You got it right. This was a scam. 2 warning signs.") | `qa6-practice-feedback-390.png` |
+| Explain at 390 | h1, then "Stayed on your laptop", then "Sent to Gemini", then the answer (QA4-P2-06 holds); 1 name, 1 phone and 1 account swapped back in locally | `qa6-explain-result-full-390.png` |
+| Extension card (keyboard, AX) | `region "ScamShield warning: Scam"`, h3 title, **Why is this a scam?** with `aria-expanded`. Enter moves focus to the h4 "What gave it away", whose signs are listed with quotes. The inline cloud ask is a labelled group with **Send the masked copy** / **Not now**. The scam link is `aria-disabled` and struck through. The page-level live text says "ScamShield: this message looks like a scam." once | `qa6-ext-prize-quick-1280.png`, `qa6-ext-prize-final-1280.png`, `qa6-ext-prize-why-open-1280.png` |
+| Privacy | Explain request: placeholders only, 0 PII; on-device checks: 0 AI requests | network log |
+
+### Not covered this round
+
+- **Extension popup** (keyboard and AX tree) and the **onboarding welcome tab**.
+- **Gmail practice inbox card.**
+- **Some web states:**
+  - `/family` signed-in and the example dashboard at phone widths;
+  - `/history` delete-all dialog;
+  - Under the hood "Run …" buttons at phone widths;
+  - the screenshot check with a real upload on Nano.
+- **The on-device 90 s timeout state.** I couldn't reproduce it; I used the offline cloud error instead.
+- **A real screen reader** (NVDA or Narrator). Live-region behaviour is inferred from DOM changes and the Chrome AX tree, including whether Chrome suppresses updates inside `aria-busy`.
+- **430 and 768** were checked only by the automated audit, not by eye.
