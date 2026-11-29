@@ -251,6 +251,6 @@ export function linkedLaptops(f: FamilyDoc): { uid: string; label: string }[] {
   return f.members.filter((m) => m !== f.ownerUid).map((uid) => ({ uid, label: f.labels[uid] ?? "A linked laptop" }));
 }
 
-export const SITE_NAME: Record<AlertSite, string> = { whatsapp: "WhatsApp Web", gmail: "Gmail", web: "ScamShield website" };
+export const SITE_NAME: Record<AlertSite, string> = { whatsapp: "WhatsApp Web", gmail: "Gmail", web: "ScamShield website or app" };
 
 export { JOIN_CODE_ALPHABET };
