@@ -111,3 +111,6 @@
 /* Tighter placeholder chips so punctuation sits close (QA1-P2-14). */
 .fam .mask{padding:1px 0.25rem}
 .fam-laptops .fam-muted{margin-top:0;font-size:0.875rem}
+
+/* Headings and notes that get focus programmatically: a softer ring with room around it (QA2W-P2-17). */
+.page.fam h1[tabindex="-1"]:focus-visible,.page.fam h2[tabindex="-1"]:focus-visible,.fam-example-banner:focus-visible{outline-offset:4px;border-radius:0.25rem}

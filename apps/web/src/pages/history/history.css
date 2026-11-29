@@ -10,6 +10,9 @@
 
 /* filters + search */
 .hfilters{display:flex;flex-wrap:wrap;align-items:flex-end;gap:1.125rem 2rem;margin-top:1.625rem}
+/* The groups wrapper is transparent to the flex layout on wider screens. */
+.hfilter-groups{display:contents}
+.hfilters .hfilter-toggle{display:none}
 .hsearch{flex:1 1 13.75rem;min-width:12.5rem;max-width:21.25rem}
 .hsearch label{display:block;font-size:0.8438rem;color:var(--ink-2);margin-bottom:0.5rem}
 .hsearch input{width:100%;height:2.5rem;border:1px solid var(--line-2);border-radius:0.75rem;background:var(--surface);color:var(--ink);font:inherit;font-size:0.9375rem;padding:0 0.875rem}
@@ -67,6 +70,17 @@
   .hist-head .sub{font-size:1rem}
   .hfilters{flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:1rem}
   .hsearch{flex:none;max-width:none;min-width:0}
+  .hfilter-groups{display:flex;flex-direction:column;gap:1rem}
+}
+/* Phones: search first, then one "Show filters" button; the chip groups unfold under it (QA2W-P2-16). */
+@media (max-width:639px){
+  .hfilters{gap:0.75rem}
+  .hfilters .hsearch{order:-1}
+  .hfilters .hfilter-toggle{display:inline-flex;align-self:flex-start}
+  .hfilter-groups:not([data-open]){display:none}
+  .hfilter-groups[data-open]{padding-top:0.25rem}
+}
+@media (max-width:767px){
   /* Chip groups wrap instead of scrolling sideways, so no option is hidden (QA1-P2-16). */
   .hist .chips{flex-wrap:wrap;overflow:visible;margin:0;padding:0}
   /* Row stacks: stamp + category on one line, preview, then the meta line. */
@@ -94,3 +108,6 @@
 .hist .hrow-stamp .stamp.mini .big{font-size:1.1875rem}
 .hist .hrow-stamp .stamp.mini.amber{color:var(--amber)}
 .hist .tag .tag-lat{opacity:1}
+
+/* Title and count get focus programmatically (after delete): a softer ring with room around it (QA2W-P2-17). */
+.hist h1[tabindex="-1"]:focus-visible,.hist .hcount:focus-visible{outline-offset:4px;border-radius:0.25rem}

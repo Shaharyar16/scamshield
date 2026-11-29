@@ -33,7 +33,7 @@ export const COMMUNITY_COPY = {
   error: "We couldn’t load the scams board. Try again in a minute.",
   off: "The scams board is turned off for now. Checking messages still works.",
   reportTitle: "Got one we haven’t seen?",
-  reportBody: "Share it and ScamShield hides names, numbers and accounts on your laptop first. Nobody can see who reported it.",
+  reportBody: "Share it and ScamShield hides names, numbers and accounts on your laptop first. Your own name and number are never included.",
 } as const;
 
 export interface CommunityBoardProps {

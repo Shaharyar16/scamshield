@@ -68,6 +68,8 @@ export default function HistoryPage() {
   const [records, setRecords] = useState<HistoryRecord[]>([]);
   const [openId, setOpenId] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
+  /** Phones only (CSS): whether the chip filter groups are unfolded. */
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [announce, setAnnounce] = useState("");
   const [now, setNow] = useState(() => Date.now());
   const deleteAllRef = useRef<HTMLButtonElement>(null);
@@ -160,7 +162,8 @@ export default function HistoryPage() {
     () => filterChecks(records, { verdict, source, site, q }),
     [records, verdict, source, site, q],
   );
-  const chipFiltered = verdict !== "all" || source !== "any" || site !== "anywhere";
+  const activeFilters = Number(verdict !== "all") + Number(source !== "any") + Number(site !== "anywhere");
+  const chipFiltered = activeFilters > 0;
 
   async function confirmDeleteAll() {
     await deleteAll();
@@ -205,9 +208,23 @@ export default function HistoryPage() {
     content = (
       <>
         <div className="hfilters">
-          <ChipGroup label="Verdict" showLabel options={VERDICT_OPTIONS} value={verdict} onChange={(v) => setParam("verdict", v, "all")} />
-          <ChipGroup label="Where checked" showLabel options={SOURCE_OPTIONS} value={source} onChange={(v) => setParam("source", v, "any")} />
-          <ChipGroup label="Site" showLabel options={SITE_OPTIONS} value={site} onChange={(v) => setParam("site", v, "anywhere")} />
+          {/* Phones: the chip groups fold away behind one button so the first screen shows checks (QA2W-P2-16).
+              The button is hidden by CSS on wider screens, where the groups are always shown. */}
+          <Button
+            variant="ghost"
+            size="sm"
+            className="hfilter-toggle"
+            aria-expanded={filtersOpen}
+            aria-controls="hist-filter-groups"
+            onClick={() => setFiltersOpen((o) => !o)}
+          >
+            {filtersOpen ? "Hide filters" : activeFilters ? `Show filters (${activeFilters} on)` : "Show filters"}
+          </Button>
+          <div className="hfilter-groups" id="hist-filter-groups" data-open={filtersOpen || undefined}>
+            <ChipGroup label="Verdict" showLabel options={VERDICT_OPTIONS} value={verdict} onChange={(v) => setParam("verdict", v, "all")} />
+            <ChipGroup label="Where checked" showLabel options={SOURCE_OPTIONS} value={source} onChange={(v) => setParam("source", v, "any")} />
+            <ChipGroup label="Site" showLabel options={SITE_OPTIONS} value={site} onChange={(v) => setParam("site", v, "anywhere")} />
+          </div>
           <div className="hsearch">
             <label htmlFor="hist-q">Search your checks</label>
             <input

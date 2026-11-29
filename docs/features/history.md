@@ -123,3 +123,7 @@ Notes: `db.ts` is shared with under-the-hood; build it first. Extension bridge i
 - `ChipGroup` moved to `components/ChipGroup.tsx` + `components/chips.css` (imports in `/community` and `/history` updated).
 - `/history?confirm=delete-all` opens the delete-all dialog (when there is something to delete) and removes the param; "Delete my history" on `/privacy` links there. Screenshot `history-confirm-from-privacy.png`.
 - Visual QA 2026-11-29: screenshot rows show the amber "Check first" stamp they showed on /check (never "Scam"/"Looks safe"), and the verdict filter files them under "Check first" (test in `history.test.ts`).
+- QA round 2 (2026-11-29):
+  - **QA2W-P2-16 fixed.** Below 640px, search comes first, then one "Show filters" button (reads "Show filters (N on)" when chips are active), and the chip groups unfold under it. Desktop is unchanged. Screenshots: `history-mobile-390.png`, `history-mobile-filters-390.png`, `history-list.png`.
+  - **QA2W-P2-17:** softer focus ring on the programmatically focused title and count.
+  - **Known issue (QA2W-P2-04, check flow):** one check makes two rows when the user approves the cloud check after a quick look. `startCheck(text, { userConfirmed: true })` starts a new session without the old `historyId`. Fix belongs in `lib/checkSession.ts`; `saveCheck` already upserts by `id`.

@@ -129,7 +129,11 @@ test("an ordinary message is answered on this laptop with zero cloud calls", asy
   await page.goto("/");
   await page.getByRole("button", { name: "Ordinary message" }).click();
   await expect(page).toHaveURL(/\/check$/);
-  await expect(page.getByRole("img", { name: /Verdict: Looks safe/ })).toBeVisible();
+  // Without Nano and with "ask before cloud" on, a message with no warning signs gets either the green quick-look
+  // stamp (clearly ordinary chat) or the neutral "Not checked yet" slip (QA2W-P1-01). Neither may call the cloud.
+  await expect(
+    page.getByRole("img", { name: /Verdict: Looks safe/ }).or(page.getByRole("heading", { name: /haven.t checked this with Gemini yet/ })),
+  ).toBeVisible();
   await expect(page.getByText(/0 bytes/).first()).toBeVisible();
   // Give any stray request a moment to show up, then prove nothing went to the cloud.
   await page.waitForTimeout(1500);
