@@ -206,9 +206,17 @@ All test messages are invented, and every number in them uses a `0000` block. **
 | Measure | Result |
 |---|---|
 | Right direction (scams and suspicious flagged, safe not called a scam) | 120/120 (100%) |
-| Exact label | 111/120 (92.5%); 9 scams read as "suspicious" |
+| Exact label | 113/120 (94.2%); 7 scams read as "suspicious" |
 | Safe called a scam | 0 |
 | PII masking recall without the model | 60/60 labelled names and numbers masked |
+
+Stage-0 confusion matrix (rows are the real label, columns the rules' verdict):
+
+| | Scam | Suspicious | Safe |
+|---|---|---|---|
+| Scam | 47 | 7 | 0 |
+| Suspicious | 0 | 15 | 0 |
+| Safe | 0 | 0 | 51 |
 
 **Real Gemini Nano through Firebase AI Logic** (`ONLY_ON_DEVICE`, measured with prompt v3; the shipped prompt is v4 and has not been re-measured yet; cloud paths blocked; [`scripts/dev/nano-eval.mjs`](scripts/dev/nano-eval.mjs); results in [`docs/eval/`](docs/eval)). The test laptop is CPU-only: 6 cores, 15.4 GB RAM, no usable GPU.
 
