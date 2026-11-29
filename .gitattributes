@@ -4,3 +4,5 @@
 *.pdf binary
 *.woff2 binary
 
+*.bat text eol=crlf
+apps/android/gradlew text eol=lf
