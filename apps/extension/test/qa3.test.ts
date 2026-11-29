@@ -158,7 +158,7 @@ describe("QA3: WhatsApp card upgrades late, high-risk links stay off", () => {
     await settle();
     const [bad, plain] = Array.from(msg.querySelectorAll("a"));
     expect(bad!.hasAttribute("data-ss-disabled")).toBe(true);
-    expect(plain!.hasAttribute("data-ss-disabled")).toBe(false); // low risk: never struck out (QA4-P1-03)
+    expect(plain!.hasAttribute("data-ss-disabled")).toBe(true); // quick scam look: every link off (audit H1)
     const host = msg.nextElementSibling as HTMLElement;
     const entry = c._entry(host.getAttribute("data-ss-for")!)!;
     expect(entry.card!._shadow.textContent).toContain("Quick check, still checking on this laptop");

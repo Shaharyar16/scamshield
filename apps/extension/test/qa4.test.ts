@@ -52,12 +52,19 @@ describe("QA4-P1-03: a harmless link is not a 'Dangerous link'", () => {
     expect(withoutLowRiskLinkFlags(r).redFlags.map((f) => f.quote)).toEqual(["bisp-inaam.site/claim"]);
   });
 
-  it("a scam message's low-risk link stays clickable; its risky link goes off", () => {
-    const row = addRow(`x ${link("https://www.google.com/maps")} ${link("http://bisp-inaam.site/claim")}`);
-    const [plain, bad] = Array.from(row.querySelectorAll("a"));
+  it("a scam turns off every link (audit H1); a downgrade turns only low-risk links back on", () => {
+    const row = addRow(`x ${link("https://www.google.com/maps")} ${link("http://bisp-inaam.site/claim")} ${link("https://bit.ly/3abcd")}`);
+    const [plain, bad, short] = Array.from(row.querySelectorAll("a"));
     expect(isLowRiskLink(plain!)).toBe(true);
-    expect(linksToDisable("scam", [plain!, bad!])).toEqual([bad]);
-    expect(linksToDisable("suspicious", [plain!, bad!])).toEqual([bad]);
+    expect(isLowRiskLink(short!)).toBe(false); // a link shortener is "check", not "low"
+    expect(linksToDisable("scam", [plain!, bad!, short!])).toEqual([plain, bad, short]);
+    expect(linksToDisable("suspicious", [plain!, bad!, short!])).toEqual([bad, short]);
+    expect(linksToDisable("safe", [plain!, bad!, short!])).toEqual([bad, short]);
+  });
+
+  it("on a scam the link red flags stay underlined, low risk or not", () => {
+    const r = result("scam", { redFlags: [{ quote: "https://forms.gle/AbCdEf123", reason: "A form asking for your CNIC." }] });
+    expect(withoutLowRiskLinkFlags(r)).toBe(r);
   });
 
   it("controller: the shared Maps link is not struck out or underlined on a Check first card", async () => {
@@ -131,5 +138,22 @@ describe("QA4-P2-07: the cloud waits for a yes", () => {
     expect((res as { cloudPreview?: string }).cloudPreview).toBeDefined();
     expect(await h.handle({ target: "offscreen", type: "offscreen:explain", id: "m", settings: { askBeforeCloud: null } })).toEqual({ ok: false, error: "ask_first" });
     expect(cloud).not.toHaveBeenCalled(); // low confidence, but no background second opinion without a yes
+  });
+});
+
+describe("audit L3: a stored null means 'ask' in the offscreen document too", () => {
+  it("checked under 'Never ask', switched back to 'Always ask': 'Try again' doesn't send without the masked copy", async () => {
+    const cloud = vi.fn();
+    const adapters: ModelAdapters = {
+      isOnDeviceAvailable: async () => true,
+      runOnDevice: async () => ({ text: JSON.stringify({ verdict: "scam", confidence: 0.95, category: "fake_prize", redFlags: [], advice: "Don't reply.", names: [], language: "en" }) }),
+      runHybrid: async () => { cloud(); throw new Error("never"); },
+      runCloud: async () => { cloud(); throw new Error("never"); },
+    };
+    const h = createOffscreenHandler({ adapters, modelStatus: async () => "available", cloudStatus: async () => ({ auth: true, appCheck: true }) });
+    const res = await h.handle({ target: "offscreen", type: "offscreen:check", id: "m", text: S02, site: "whatsapp", settings: { askBeforeCloud: false } });
+    expect(res).not.toHaveProperty("askFirst");
+    expect(await h.handle({ target: "offscreen", type: "offscreen:explain", id: "m", settings: { askBeforeCloud: null } })).toEqual({ ok: false, error: "ask_first" });
+    expect(cloud).not.toHaveBeenCalled();
   });
 });

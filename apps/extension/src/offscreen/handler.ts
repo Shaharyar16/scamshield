@@ -106,10 +106,12 @@ export function createOffscreenHandler(deps: OffscreenDeps) {
   const capacity = deps.capacity ?? 200;
   const online = deps.online ?? (() => (typeof navigator === "undefined" ? true : navigator.onLine));
   const opts = (s?: CheckSettings, extra: CheckOptions = {}): CheckOptions => ({
-    ...CONFIG_DEFAULTS, ...deps.config?.(), ...(s?.askBeforeCloud ? { askBeforeCloud: true } : {}), ...extra,
+    ...CONFIG_DEFAULTS, ...deps.config?.(), ...(s?.askBeforeCloud !== false ? { askBeforeCloud: true } : {}), ...extra, // null = ask (audit L3)
   });
   let linkBusy = false;
   const now = deps.now ?? Date.now;
+  /** Ids the user marked "It's not a scam": a late Gemini Nano answer must not put their text back (audit L1). */
+  const forgotten = new Set<string>();
 
   // One Gemini Nano call at a time (message verdicts and link reads). A check's budget starts when it gets the
   // model, not when it was queued, and a link read never runs while a message is waiting (QA3-P0-01).
@@ -212,7 +214,9 @@ export function createOffscreenHandler(deps: OffscreenDeps) {
 
   async function linkCloud(domain: string, reasons: Parameters<typeof linkPrompt>[1], s?: CheckSettings): Promise<OffscreenResponseFor["offscreen:link-cloud"]> {
     if (!canAskCloudAboutDomain(domain)) return { ok: false, error: "privacy" };
-    const gate = cloudGate(opts(s));
+    // The "Ask Gemini about this link" tap is the consent here (domain only, no message text), so only an explicit
+    // "Always ask" holds it back; the card offers that button only then (linkWatcher cloudAllowed).
+    const gate = cloudGate({ ...opts(s), askBeforeCloud: s?.askBeforeCloud === true });
     if (gate === "disabled") return { ok: false, error: "cloud_disabled" };
     if (gate === "needs_confirmation") return { ok: false, error: "ask_first" };
     if (!online()) return { ok: false, error: "offline" };
@@ -240,6 +244,7 @@ export function createOffscreenHandler(deps: OffscreenDeps) {
         // Only "Never ask" (askBeforeCloud === false) skips the question.
         let askFirst = req.settings?.askBeforeCloud !== false;
         const askFirstBefore = askFirst;
+        forgotten.delete(req.id); // a new check of this message starts fresh
         const o = opts(req.settings, askFirst ? { askBeforeCloud: true } : {});
         const budget = deps.onDeviceTimeoutMs ?? ON_DEVICE_TIMEOUT_MS;
         // Ordinary chat never reaches the model, so it doesn't wait for it either.
@@ -281,6 +286,7 @@ export function createOffscreenHandler(deps: OffscreenDeps) {
                 const o2 = opts(req.settings, askFirstBefore ? { askBeforeCloud: true } : {});
                 const again = await checkMessage(req.text, { ...deps.adapters, isOnDeviceAvailable: async () => true, runOnDevice: async () => raw }, { ...o2, onDeviceTimeoutMs: budget });
                 if (again.result.source !== "on-device") return null;
+                if (forgotten.has(req.id)) return null; // "It's not a scam" came first: keep nothing
                 const upgraded: Entry = { text: req.text, names: again.names, result: again.result, site: req.site, askFirst: askFirstBefore };
                 if (again.result.verdict !== "safe") remember(req.id, upgraded);
                 else memory.delete(req.id);
@@ -359,6 +365,8 @@ export function createOffscreenHandler(deps: OffscreenDeps) {
         }
       }
       case "offscreen:forget":
+        forgotten.add(req.id);
+        if (forgotten.size > 500) forgotten.delete(forgotten.values().next().value as string);
         memory.delete(req.id);
         reportWords.delete(req.id);
         return { ok: true };

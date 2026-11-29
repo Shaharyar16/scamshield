@@ -132,3 +132,8 @@ Storage (keys from `apps/extension/src/lib/stats.ts`):
   - The popup select is now "Always ask" or "Never ask".
   - Tests: `test/qa4.test.ts`.
 - **QA round 5 (P2-03):** the "Never ask" line names its button ("**Why is this a scam?** sends a masked copy to Gemini in the cloud…") and is linked to it with `aria-describedby`.
+- **Privacy audit (H1, L1, L3):**
+  - **H1:** a scam verdict turns off every link again. The low-risk exception only applies when a quick scam look is downgraded; then only links rated low come back, and "check" or "high" stay off. Link red flags stay underlined on scams.
+  - **L1:** after "It's not a scam", a late Gemini Nano answer no longer puts the text back in offscreen memory.
+  - **L3:** a stored null means "ask" in the offscreen document too. A link cloud read still needs only its own tap.
+  - Tests: `test/privacyAudit.test.ts`, `test/qa4.test.ts`. Live: `docs/screenshots/audit-ext-chat-links-1280.png`, all three links off, no cloud call.

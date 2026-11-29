@@ -32,20 +32,28 @@ export function isLowRiskLink(a: HTMLAnchorElement): boolean {
   return riskOf(a.getAttribute("href") ?? a.getAttribute("data-scamshield-href") ?? "", a.textContent?.trim()) === "low";
 }
 
-/** The links a scam verdict turns off: every link except the ones the link rules rate low risk. */
+/** Every link except the ones the link rules rate low risk. */
 export function riskyLinks(links: HTMLAnchorElement[]): HTMLAnchorElement[] {
   return links.filter((a) => !isLowRiskLink(a));
 }
 
-/** The links to keep off for a verdict: scam = all but low risk; otherwise only high risk (QA3-P1-01). */
+/**
+ * The links to keep off for a verdict (audit H1). A scam turns off EVERY link: the link rules only look at the host,
+ * so a Google Form, a free site builder or an open redirect can be rated "low". Otherwise (a quick scam look
+ * downgraded to "Check first" or safe) only links rated "low" come back on; "check" and "high" stay off (QA3-P1-01).
+ */
 export function linksToDisable(verdict: CheckResult["verdict"], links: HTMLAnchorElement[]): HTMLAnchorElement[] {
-  return verdict === "scam" ? riskyLinks(links) : highRiskLinks(links);
+  return verdict === "scam" ? links : riskyLinks(links);
 }
 
 const LINKISH = /^(?:https?:\/\/)?[a-z0-9-]+(?:\.[a-z0-9-]+)+(?:[/?#]\S*)?$/i;
 
-/** Drops red flags whose quote is just a web address the link rules rate low risk (no underline, no number). */
+/**
+ * Drops red flags whose quote is just a web address the link rules rate low risk (no underline, no number). Only
+ * for non-scam verdicts: on a scam every link is off and stays underlined (audit H1).
+ */
 export function withoutLowRiskLinkFlags(r: CheckResult): CheckResult {
+  if (r.verdict === "scam") return r;
   const keep = r.redFlags.filter((f) => {
     const q = f.quote.trim().replace(/[.,;:!?)]+$/, "");
     if (!LINKISH.test(q)) return true;
