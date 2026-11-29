@@ -12,6 +12,7 @@ import {
   maskText,
   truncateMasked,
   checkMessage,
+  formatLatency,
   rulesOnlyVerdict,
   secondOpinion,
   shouldEscalate,
@@ -41,6 +42,11 @@ export interface CheckSession {
   startedAt: number;
   /** Stage-0 result shown instantly while the model reads the message (null for ordinary chat). */
   quick: CheckResult | null;
+  /**
+   * Phase 8: Gemini Nano's verdict (CheckResult.partial), shown while it is still writing the red flags and advice.
+   * Same verdict, confidence and category as the final result. Kept after the check finishes (no second stamp animation).
+   */
+  early?: CheckResult;
   /** Which model call is running now. */
   running?: StageName;
   /** Stages that were attempted, in order (to tell on-device from cloud failures). */
@@ -97,7 +103,12 @@ function restore(): CheckSession | null {
     const raw = globalThis.sessionStorage?.getItem(STORAGE_KEY);
     if (!raw) return null;
     const s = JSON.parse(raw) as CheckSession;
-    // A check that was still running when the page unloaded can't be resumed: keep the quick look.
+    // A check that was still running when the page unloaded can't be resumed: keep Gemini Nano's verdict if it had
+    // one (its details never came), else the quick look.
+    if (s.phase === "checking" && s.early && !s.output) {
+      const { partial: _partial, ...result } = s.early;
+      return { ...s, phase: "done", running: undefined, output: { result, names: [] } };
+    }
     if (s.phase === "checking") return { ...s, phase: "done", quickOnly: true, running: undefined, output: s.output ?? (s.quick ? { result: s.quick, names: [] } : undefined) };
     if (s.opinionState === "loading") return { ...s, opinionState: "idle" };
     return s;
@@ -204,7 +215,11 @@ export async function startCheck(
     });
     // Privacy audit M1: words the user hid are names from here on, so every later masker (check log, local
     // history, family alert, report sheet) hides them too, not only the cloud prompt.
-    output = withNames(await checkMessage(text, adapters, opts), hidden);
+    // Phase 8: Gemini Nano's verdict goes on screen as soon as it is written; the details follow.
+    const onEarlyResult = (early: CheckResult) => {
+      if (session?.id === id && session.phase === "checking" && !session.quickOnly) patch(id, { early });
+    };
+    output = withNames(await checkMessage(text, adapters, { ...opts, onEarlyResult }), hidden);
   } catch (e) {
     if (session?.id !== id || session.quickOnly) return;
     const kind: CheckErrorKind = e instanceof PrivacyViolation ? "privacy" : "unknown";
@@ -239,7 +254,8 @@ export async function startCheck(
     latencyMs: output.result.latencyMs,
     calls,
     maskedPayload: output.result.sentToCloud,
-    note: output.result.reason,
+    // Phase 8: when the verdict was streamed, say when it reached the screen (the latency above is the full result).
+    note: output.result.reason ?? (session?.id === id && session.early ? `Verdict on screen after ${formatLatency(session.early.latencyMs)}, red flags and advice after ${formatLatency(output.result.latencyMs)}` : undefined),
   }, output.names);
 
   if (session?.id !== id || session.quickOnly) return; // replaced, or the user stopped waiting
@@ -434,6 +450,8 @@ export function setFeedback(fb: CheckSession["feedback"] | undefined) {
 export type CheckView =
   | { kind: "empty" }
   | { kind: "pending"; quick: CheckResult | null; stage: StageName | undefined }
+  /** Phase 8: Gemini Nano's verdict is in (result.partial); its red flags and advice are still being written. */
+  | { kind: "early"; result: CheckResult }
   | { kind: "result"; result: CheckResult; quickOnly: boolean }
   | { kind: "model-error"; failedStage: "on-device" | "cloud" }
   | { kind: "privacy" }
@@ -441,7 +459,7 @@ export type CheckView =
 
 export function deriveView(s: CheckSession | null): CheckView {
   if (!s) return { kind: "empty" };
-  if (s.phase === "checking") return { kind: "pending", quick: s.quick, stage: s.running };
+  if (s.phase === "checking") return s.early ? { kind: "early", result: s.early } : { kind: "pending", quick: s.quick, stage: s.running };
   if (s.phase === "error") return s.error === "privacy" ? { kind: "privacy" } : { kind: "error" };
   const result = s.output?.result;
   if (!result) return { kind: "error" };

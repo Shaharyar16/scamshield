@@ -2,7 +2,7 @@
 // Spec: docs/features/check-message.md. Design: docs/design/02-scan.html.
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode, type Ref } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
-import { maskText, residualNameRisk, verdictSchema, warmupPrompt, type CheckResult } from "@scamshield/core";
+import { maskText, residualNameRisk, warmupPrompt, warmupSchema, type CheckResult } from "@scamshield/core";
 import { Button } from "../components/Button";
 import { ConfirmCloudDialog } from "../components/ConfirmCloudDialog";
 import { ReportSheet } from "../components/ReportSheet";
@@ -64,7 +64,7 @@ function warmUp() {
   if (warmedUp || getModelStatus() !== "available") return;
   warmedUp = true;
   void import("../lib/firebase")
-    .then(({ adapters }) => adapters.runOnDevice(warmupPrompt, verdictSchema))
+    .then(({ adapters }) => adapters.runOnDevice(warmupPrompt, warmupSchema))
     .catch(() => undefined);
 }
 
@@ -113,9 +113,18 @@ export default function CheckPage() {
         h.focus({ preventScroll: false });
       } else asideRef.current?.focus({ preventScroll: false });
     });
+  const seenEarly = useRef<number | null>(session?.early ? session.id : null);
   useEffect(() => {
     if (!session) return;
     if (session.phase === "checking") {
+      // Phase 8: Gemini Nano's verdict replaces the "still checking" slip: stamp it and move focus to its heading.
+      if (session.early && seenEarly.current !== session.id) {
+        seenEarly.current = session.id;
+        seenPending.current = session.id;
+        setAnimateId(session.id);
+        focusResultSide();
+        return;
+      }
       if (seenPending.current === session.id) return;
       seenPending.current = session.id;
       focusResultSide();
@@ -124,7 +133,8 @@ export default function CheckPage() {
     if (seenDone.current === session.id) return;
     seenDone.current = session.id;
     seenPending.current = session.id;
-    setAnimateId(session.id);
+    // The stamp already landed with the early verdict (same verdict): don't stamp it twice.
+    if (seenEarly.current !== session.id) setAnimateId(session.id);
     focusResultSide();
   }, [session]);
 
@@ -286,7 +296,7 @@ export default function CheckPage() {
               spellCheck={false}
             />
           ) : (
-            <MessageWithFlags text={session.text} redFlags={view.kind === "result" && view.result.verdict !== "safe" ? view.result.redFlags : []} />
+            <MessageWithFlags text={session.text} redFlags={(view.kind === "result" || view.kind === "early") && view.result.verdict !== "safe" ? view.result.redFlags : []} />
           )}
 
           {editing && (
@@ -365,6 +375,9 @@ export default function CheckPage() {
           {view.kind === "pending" && (
             <PendingSlip session={session!} quick={view.quick} stage={view.stage} modelReady={model.status === "available"} headingRef={headingRef} />
           )}
+          {view.kind === "early" && session && (
+            <EarlySlip session={session} result={view.result} animate={animateId === session.id} headingRef={headingRef} />
+          )}
           {view.kind === "model-error" && (
             <ErrorState
               className="slip-error"
@@ -410,7 +423,7 @@ export default function CheckPage() {
               result={view.result}
               quickOnly={view.quickOnly}
               online={online}
-              animate={animateId === session.id}
+              animate={animateId === session.id && seenEarly.current !== session.id}
               headingRef={headingRef}
               maskedPreview={maskedPreview}
               onExplain={() => explain(session)}
@@ -480,6 +493,9 @@ function LiveSummary({ view }: { view: ReturnType<typeof deriveView> }) {
       const verdict = q.verdict === "safe" ? "nothing obvious" : stampFor(q.verdict, q.confidence).big;
       text = `Quick check: ${verdict}. ${signs}. ${where}`;
     }
+  } else if (view.kind === "early") {
+    const st = stampFor(view.result.verdict, view.result.confidence);
+    text = `Gemini Nano on this laptop: ${st.big}. Still writing the details.`;
   } else if (view.kind === "result") {
     const r = view.result;
     const st = stampFor(r.verdict, r.confidence);
@@ -635,6 +651,46 @@ function PendingSlip({
       )}
       {status}
     </article>
+  );
+}
+
+/**
+ * Phase 8: Gemini Nano's verdict is in; it is still writing its red flags and advice. Same stamp, heading and meter
+ * as the final result (they can't change); the warning signs shown so far are the quick check's, and the slip says so.
+ */
+function EarlySlip({ session, result, animate, headingRef }: { session: CheckSession; result: CheckResult; animate: boolean; headingRef: Ref<HTMLHeadingElement> }) {
+  const elapsed = useElapsed(session.startedAt, true);
+  const safe = result.verdict === "safe";
+  return (
+    <VerdictSlip
+      result={result}
+      message={session.text}
+      animateStamp={animate}
+      headingRef={headingRef}
+      className="slip-early"
+      notice={
+        <div className="notices">
+          <div className="notice pending-details" aria-busy="true">
+            <div className="pending-line">
+              <span className="chip-prog indet" aria-hidden="true">
+                <i />
+              </span>
+              <span>
+                <b>Checked on this laptop in {formatLatency(result.latencyMs)}.</b>{" "}
+                {safe
+                  ? "Gemini Nano is still writing its reasons."
+                  : result.redFlags.length
+                    ? "Gemini Nano is still writing its warning signs and advice. The signs below are from the quick check until then."
+                    : "Gemini Nano is still writing its warning signs and advice."}{" "}
+                <b className="elapsed" aria-hidden="true">
+                  {elapsed} s
+                </b>
+              </span>
+            </div>
+          </div>
+        </div>
+      }
+    />
   );
 }
 

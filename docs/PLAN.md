@@ -88,6 +88,6 @@ After every task: `pnpm typecheck && pnpm test && pnpm build`, screenshots to `d
 - [ ] 7i Signed release APK in a GitHub Release; "Get the Android app (APK)" on landing + /judges; README, SUBMISSION, architecture SVG show three surfaces
 
 ## Phase 8 — Speed pass (on-device checks, web + extension)
-- [ ] 8a Measure baseline (20-message real-Nano sample; p50/p90, accuracy)
-- [ ] 8b Try: warm session/model, short first-pass prompt + small schema (verdict/category/confidence) with a second pass for flags/advice, streaming into the UI, initialPrompts/prompt caching if supported, smarter stage-0 skipping — keep only changes with no accuracy loss and no safe→scam
-- [ ] 8c Full 120 real-Nano eval once at the end; before/after numbers in README and docs/modules/core.md; deploy + extension release
+- [x] 8a Measure baseline (20-message real-Nano sample; p50/p90, accuracy)
+- [x] 8b Try: warm session/model, short first-pass prompt + small schema (verdict/category/confidence) with a second pass for flags/advice, streaming into the UI, initialPrompts/prompt caching if supported, smarter stage-0 skipping — keep only changes with no accuracy loss and no safe→scam
+- [ ] 8c Full 120 real-Nano eval once at the end (done: verdict on screen p50 6.1 s / p90 8.3 s, was 13.3 / 25.5; 0 safe→scam; docs/eval/phase8-speed.md); deploy + extension release v1.0.6

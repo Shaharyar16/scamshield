@@ -8,6 +8,7 @@
 //   node scripts/dev/nano-eval.mjs --sample 30     stratified sample (label x language)
 //   node scripts/dev/nano-eval.mjs --limit 10      first N fixtures
 //   node scripts/dev/nano-eval.mjs --ids s01,n27   specific fixtures
+//   --no-stream                                    don't stream (the pre-Phase-8 single blocking call)
 //   --out docs/eval/custom.json                    output path (default docs/eval/nano-eval-<date>[-sampleN].json)
 // The JSON file is rewritten after every fixture, so a long background run keeps partial results.
 
@@ -24,6 +25,7 @@ const args = process.argv.slice(2);
 const opt = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
 const limit = opt("--limit") ? Number(opt("--limit")) : undefined;
 const sample = opt("--sample") ? Number(opt("--sample")) : undefined;
+const noStream = args.includes("--no-stream");
 const ids = opt("--ids") ? opt("--ids").split(",").map((s) => s.trim()).filter(Boolean) : undefined;
 
 const all = JSON.parse(readFileSync(resolve(root, "packages/core/test/fixtures/messages.json"), "utf8"));
@@ -80,22 +82,27 @@ const SETUP = `(async () => {
   const adapters = { ...fb.adapters, runHybrid: blocked("runHybrid"), runCloud: blocked("runCloud") };
   window.__nanoEval = async (text) => {
     const t0 = performance.now();
+    // Time to the first verdict: the early (streamed) result when the adapter streams, else the full result.
+    let early = null;
+    const onEarlyResult = window.__noStream ? undefined : (r) => { early = { ms: Math.round(performance.now() - t0), verdict: r.verdict, category: r.category, redFlags: r.redFlags.length }; };
     try {
-      const out = await core.checkMessage(text, adapters);
+      const out = await core.checkMessage(text, window.__noStream ? { ...adapters, runOnDeviceStream: undefined } : adapters, { onEarlyResult });
       const r = out.result;
       return { verdict: r.verdict, category: r.category, confidence: r.confidence, source: r.source, stage: r.stage,
         reason: r.reason ?? null, calibrated: r.calibrated ?? null, language: r.language, redFlags: r.redFlags.length,
-        signals: r.signals, latencyMs: r.latencyMs, wallMs: Math.round(performance.now() - t0), cloudAttempts: window.__cloudAttempts };
+        signals: r.signals, latencyMs: r.latencyMs, firstVerdictMs: early ? early.ms : r.latencyMs, early,
+        wallMs: Math.round(performance.now() - t0), cloudAttempts: window.__cloudAttempts };
     } catch (e) { return { error: String(e && e.message || e), wallMs: Math.round(performance.now() - t0) }; }
   };
-  return { status, promptVersion: core.PROMPT_VERSION };
+  window.__noStream = ${JSON.stringify(noStream)};
+  return { status, promptVersion: core.PROMPT_VERSION, streams: typeof fb.adapters.runOnDeviceStream === "function" && !window.__noStream };
 })()`;
 const setup = await evaluate(SETUP);
-console.error(`Nano status: ${setup.status}; prompt ${setup.promptVersion}; ${fixtures.length} fixtures → ${outPath}`);
+console.error(`Nano status: ${setup.status}; prompt ${setup.promptVersion}; streaming ${setup.streams}; ${fixtures.length} fixtures → ${outPath}`);
 if (setup.status !== "available") console.error("WARNING: Nano is not 'available'; results will be rules-only (model_error).");
 
 const results = [];
-const save = () => writeFileSync(outPath, JSON.stringify({ date, promptVersion: setup.promptVersion, nanoStatus: setup.status, count: results.length, total: fixtures.length, results, summary: summarize() }, null, 1));
+const save = () => writeFileSync(outPath, JSON.stringify({ date, promptVersion: setup.promptVersion, streaming: setup.streams, nanoStatus: setup.status, count: results.length, total: fixtures.length, results, summary: summarize() }, null, 1));
 
 function summarize() {
   const L = ["scam", "suspicious", "safe"];
@@ -103,6 +110,8 @@ function summarize() {
   const cloudAttempts = results.reduce((m, r) => Math.max(m, r.cloudAttempts ?? 0), 0);
   let dir = 0, exact = 0, catTotal = 0, catOk = 0, errors = 0, calibrated = 0, safeToScam = 0;
   const lat = [];
+  const first = [];
+  let earlyCount = 0, earlySame = 0;
   const bySource = {};
   for (const r of results) {
     if (r.error || !r.verdict) { errors++; continue; }
@@ -113,15 +122,20 @@ function summarize() {
     if (r.label !== "safe" && r.expectedCategory && r.expectedCategory !== "other" && r.verdict !== "safe") { catTotal++; if (r.category === r.expectedCategory) catOk++; }
     if (r.calibrated) calibrated++;
     bySource[r.source] = (bySource[r.source] || 0) + 1;
-    if (r.source === "on-device") lat.push(r.latencyMs);
+    if (r.source === "on-device") { lat.push(r.latencyMs); first.push(r.firstVerdictMs ?? r.latencyMs); }
+    if (r.early) { earlyCount++; if (r.early.verdict === r.verdict && r.early.category === r.category) earlySame++; }
   }
   lat.sort((a, b) => a - b);
+  first.sort((a, b) => a - b);
+  const q = (xs, p) => (xs.length ? xs[Math.min(xs.length - 1, Math.floor(xs.length * p))] : null);
   const n = results.length - errors;
   const pct = (a, b) => (b ? Math.round((a / b) * 1000) / 10 : 0);
   return {
     evaluated: n, errors, matrix, directionCorrect: dir, directionPct: pct(dir, n), exact, exactPct: pct(exact, n),
     safeToScam, cloudAttempts, categoryCorrect: catOk, categoryTotal: catTotal, categoryPct: pct(catOk, catTotal), calibrated, bySource,
-    medianOnDeviceMs: lat.length ? lat[Math.floor(lat.length / 2)] : null, p90OnDeviceMs: lat.length ? lat[Math.floor(lat.length * 0.9)] : null,
+    medianOnDeviceMs: q(lat, 0.5), p90OnDeviceMs: q(lat, 0.9),
+    // Time to the first on-device verdict on screen (= the full result when nothing streamed).
+    medianFirstVerdictMs: q(first, 0.5), p90FirstVerdictMs: q(first, 0.9), earlyResults: earlyCount, earlySameAsFinal: earlySame,
   };
 }
 
@@ -141,7 +155,7 @@ for (const [i, f] of fixtures.entries()) {
   results.push({ id: f.id, label: f.label, lang: f.lang, expectedCategory: f.category, ...r });
   save();
   const mark = r.error ? "ERR" : (f.label === "safe" ? r.verdict !== "scam" : r.verdict !== "safe") ? "ok " : "XX ";
-  console.error(`${String(i + 1).padStart(3)}/${fixtures.length} ${mark} ${f.id.padEnd(4)} ${f.label.padEnd(10)} → ${(r.verdict ?? r.error ?? "").toString().slice(0, 60).padEnd(10)} ${r.category ?? ""} ${r.source ?? ""} ${r.latencyMs ?? r.wallMs ?? ""}ms${r.calibrated ? " (calibrated)" : ""}${r.reason ? ` [${r.reason}]` : ""}`);
+  console.error(`${String(i + 1).padStart(3)}/${fixtures.length} ${mark} ${f.id.padEnd(4)} ${f.label.padEnd(10)} → ${(r.verdict ?? r.error ?? "").toString().slice(0, 60).padEnd(10)} ${r.category ?? ""} ${r.source ?? ""} ${r.early ? `first ${r.early.ms}ms / ` : ""}${r.latencyMs ?? r.wallMs ?? ""}ms${r.calibrated ? " (calibrated)" : ""}${r.reason ? ` [${r.reason}]` : ""}`);
 }
 
 const s = summarize();
@@ -154,6 +168,7 @@ console.log(`Right direction: ${s.directionCorrect}/${s.evaluated} = ${s.directi
 console.log(`Category (non-"other" scam/suspicious flagged not-safe): ${s.categoryCorrect}/${s.categoryTotal} = ${s.categoryPct}%`);
 console.log(`Blocked cloud adapter attempts: ${s.cloudAttempts} (should be 0: a failed on-device call becomes rules-only, not cloud)`);
 console.log(`Calibrated: ${s.calibrated}   Sources: ${JSON.stringify(s.bySource)}   Median on-device latency: ${s.medianOnDeviceMs} ms (p90 ${s.p90OnDeviceMs} ms)`);
+console.log(`First verdict on screen (on-device): median ${s.medianFirstVerdictMs} ms, p90 ${s.p90FirstVerdictMs} ms; early results ${s.earlyResults} (same verdict+category as final: ${s.earlySameAsFinal})`);
 console.log(`Saved ${outPath}`);
 
 ws.close();

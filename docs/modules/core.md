@@ -18,12 +18,12 @@ The detection engine. Pure TypeScript: it decides what runs where. The apps supp
 | `src/sanitize.ts` | `stripUnverifiedContacts`, `stripUnverifiedList`, `GENERIC_REPORT_TO`: remove model-invented phone numbers, short codes, URLs, emails |
 | `src/names.ts` | `detectNames` (local person-name detector, Latin + Urdu script), `mergeNames`, `residualNameRisk` |
 | `src/redact.ts` | `redact`, `maskText`, `unmask`, `containsPii`, `looksMaskedForUpload`, `truncateMasked`, `asciiDigits`, `PiiKind`, `Redaction` |
-| `src/schema.ts` | `CATEGORIES`, `verdictSchema`, `secondOpinionSchema`, `screenshotSchema` (plain JSON Schema objects) |
+| `src/schema.ts` | `CATEGORIES`, `verdictSchema`, `warmupSchema`, `secondOpinionSchema`, `screenshotSchema` (plain JSON Schema objects) |
 | `src/prompts.ts` | `PROMPT_VERSION` (`"v7"`; must match `prompt_version` in `remoteconfig.template.json`), `CATEGORY_GUIDE`, `warmupPrompt`, `verdictPrompt`, `secondOpinionPrompt`, `screenshotPrompt` |
-| `src/router.ts` | `checkMessage`, `secondOpinion`, `shouldEscalate`, `cloudGate`, `rulesOnlyVerdict`, `normalizeVerdict`, `calibrateVerdict`, `hasRuleFloor`, `FLOOR_*`, `CALIBRATED_MAX_CONFIDENCE`, `reconcileFlags`, `addMissingRuleFlags`, `MUST_SHOW_SIGNALS`, `tidySentence`, `reconcileLanguage`, `parseJson`, `PrivacyViolation`, `CloudDisabled`, `CheckOutput` |
+| `src/router.ts` | `checkMessage`, `earlyVerdictFields`, `modelCanChangeVerdict`, `secondOpinion`, `shouldEscalate`, `cloudGate`, `rulesOnlyVerdict`, `normalizeVerdict`, `calibrateVerdict`, `hasRuleFloor`, `FLOOR_*`, `CALIBRATED_MAX_CONFIDENCE`, `reconcileFlags`, `addMissingRuleFlags`, `MUST_SHOW_SIGNALS`, `tidySentence`, `reconcileLanguage`, `parseJson`, `PrivacyViolation`, `CloudDisabled`, `CheckOutput` |
 | `test/harness.ts` | Dual-mode `test()` (Vitest global `it` or a Node queue), `assert`/`eq`, `fixtures`, `leaks()`, `messageBlock()`, mock `recorder()` adapters |
 | `test/eval.ts` | `evaluateStage0` (confusion matrix, precision/recall), `evaluateMasking` (PII recall without the model) |
-| `test/*.test.ts` | 15 files (one per module + `privacy`, `accuracy`, `fixes`, `qa2`): 133 tests |
+| `test/*.test.ts` | 18 files (one per module + `privacy`, `accuracy`, `fixes`, `qa2`–`qa4`, `speed`): 182 tests |
 | `test/run-node.ts` | Imports every test file and runs the queue under plain Node |
 | `test/fixtures/messages.json` | 120 invented, labelled messages |
 | `scripts/accuracy.ts` | Prints the confusion matrix, precision/recall and PII masking recall. Exits 1 below 90% or on any leak |
@@ -48,12 +48,14 @@ interface RedFlag { quote: string /* exact substring of the ORIGINAL message */;
 interface CheckResult { verdict; confidence /*0..1*/; category; redFlags: RedFlag[] /*≤4*/; advice /*one next step*/;
   language; source: Source; latencyMs; signals: string[] /*stage-0 ids*/; stage: 0|1|2;
   sentToCloud?: string /*masked text that left, if any*/; reason?: RulesReason /*set only when source is "rules"*/;
-  calibrated?: { from: Verdict; to: Verdict; reason: "no_rule_evidence" } /*core moved the model's verdict down a step*/ }
+  calibrated?: { from: Verdict; to: Verdict; reason: "no_rule_evidence" | ... } /*core moved the model's verdict*/;
+  partial?: true /*Phase 8: only on the early result given to onEarlyResult*/ }
 interface SecondOpinion { verdict; confidence; category /*the cloud's own judgement*/; title; explanation;
   steps: string[] /*≤5*/; reportTo: string[] /*≤3*/; maskedPayload /*the MASKED text sent*/; stage: 2; latencyMs }
 interface CheckOptions { escalationThreshold?; cloudEscalationEnabled?; extraKeywords?: string[]; askBeforeCloud?;
   userConfirmed? /*user agreed to THIS cloud call; overrides askBeforeCloud, never cloudEscalationEnabled===false*/;
   onDeviceRetryDelayMs? /*default 300*/; onDeviceTimeoutMs? /*default 90000*/; cloudAfterTimeout? /*default false*/; extraNames?: string[] /*words the user chose to hide; always masked on cloud-capable paths*/;
+  onEarlyResult?: (early: CheckResult) => void /*Phase 8: Nano's verdict before its details; needs runOnDeviceStream*/;
   now?: () => number }
 interface CheckOutput { result: CheckResult; names: string[] /*client-only, for masking later*/ }
 class PrivacyViolation extends Error {}                      // masking guard failed. Never retry unmasked
@@ -69,7 +71,8 @@ class ScreenshotUnavailable extends Error { reason: "on_device_unavailable" | "t
 | Method | SDK mode | May receive raw text? | Notes |
 |---|---|---|---|
 | `isOnDeviceAvailable()` | none (`LanguageModel.availability(createOptions)`) | n/a | true only when `"available"` |
-| `runOnDevice(prompt, schema)` | `ONLY_ON_DEVICE` | **Yes, the only one** | SDK throws instead of falling back. Returns `{ text }` |
+| `runOnDevice(prompt, schema)` | `ONLY_ON_DEVICE` | **Yes** (with `runOnDeviceStream`, the only ones) | SDK throws instead of falling back. Returns `{ text }` |
+| `runOnDeviceStream?(prompt, schema, onText)` | `ONLY_ON_DEVICE`, `generateContentStream` | **Yes** | **Optional (Phase 8).** Same guards as `runOnDevice` (availability right before the call, lazy model, every chunk's `inferenceSource` must be on-device). `onText(textSoFar)` after every chunk. Used by `checkMessage` only when `onEarlyResult` is set |
 | `runHybrid(prompt, schema)` | `PREFER_ON_DEVICE` | **No, masked only** | SDK may silently go to the cloud. `ranOnDevice` from `response.inferenceSource` |
 | `runCloud(prompt, schema)` | `ONLY_IN_CLOUD` | **No, masked only** | Second opinions |
 | `runOnDeviceImage?(prompt, image, schema)` | `ONLY_ON_DEVICE` + image input | Image, on-device only | **Optional.** Absent = screenshots unsupported. No cloud path for images, ever |
@@ -79,7 +82,8 @@ class ScreenshotUnavailable extends Error { reason: "on_device_unavailable" | "t
 
 ## Pipeline, stage by stage (`router.ts`)
 **`checkMessage(message, models, opts)`**
-1. `analyzeHeuristics(message, opts.extraKeywords)`. If `!needsModel`, return `safe`, confidence 0.9, `source:"rules"`, `stage:0`, `reason:"ordinary"`, language from heuristics.
+1. `analyzeHeuristics(message, opts.extraKeywords)`. If `!needsModel`, **or `!modelCanChangeVerdict(h)`** (Phase 8: no warning sign, no Remote Config keyword, not Urdu script, and only `reassurance` and/or `low_risk_link`, so calibration would turn any model verdict into `safe`; a test proves it over every fixture and every answer), return `safe`, confidence 0.9, `source:"rules"`, `stage:0`, `reason:"ordinary"`, language from heuristics. No model call, nothing sent.
+1b. **Early verdict (Phase 8).** With `opts.onEarlyResult` and `models.runOnDeviceStream`, stage 1 streams the same prompt and schema. `earlyVerdictFields(textSoFar)` reads verdict, confidence and category once all three values are complete (they come first in the schema, so after about 20 tokens). The early result goes through the same `normalizeVerdict` → `calibrateVerdict` → `reconcileFlags` as the final one, so its verdict, confidence, category and calibration are **identical** to the final result's (tested over every fixture and six kinds of answer). Its red flags are the quick look's and its advice is `nextStepFor(category)`, marked `partial: true`. `onEarlyResult` is called once; a listener that throws is ignored. If the stream breaks, stalls past `onDeviceTimeoutMs`, or ends in unusable JSON **after** the early verdict, that verdict (without `partial`) is the result: no retry, nothing sent. Before it, the usual retry / timeout / masked fallback applies.
 2. `detected = detectNames(message)`. If `await isOnDeviceAvailable()`: `runOnDevice(verdictPrompt(raw, signals), verdictSchema)`. If it throws, wait `onDeviceRetryDelayMs` (300 ms) and retry **once** (still ONLY_ON_DEVICE); if that fails too, fall through. Each attempt races `onDeviceTimeoutMs` (`DEFAULT_ON_DEVICE_TIMEOUT_MS` = 90 s; long emails took ~50 s on CPU): a timeout is **not** retried and returns rules-only `model_timeout` (with stage-0 red flags) unless `cloudAfterTimeout: true`, in which case the masked path below runs (still gated). `checkScreenshot` throws `ScreenshotUnavailable("timeout")`.
 3. No on-device text yet: `cloudGate(opts)`.
    - Gate closed → `rulesOnlyVerdict` with `reason`: `model_error` if Nano was available but failed, else `on_device_unavailable` (Remote Config off) or `cloud_not_allowed` (askBeforeCloud without userConfirmed).
@@ -143,6 +147,16 @@ Each rule fires once (English/Roman Urdu regex **or** its Urdu-script twin) and 
 - `unmask(text, map)`: **client only.** `containsPii(text, map)`: names are checked as whole words; other values by normalized substring (≥4 chars).
 - The UI shows placeholders as friendly chips ("Person 1", "Phone 1"; see 03-explain.html). Core keeps the bracket form.
 
+## Speed (Phase 8)
+What the SDK does per on-device call (`@firebase/ai` 3.1.0 source, `ChromeAdapterImpl`): `LanguageModel.create(createOptions)` for **every** call, then `session.prompt(contents, promptOptions)` (or `promptStreaming` for `generateContentStream`); the previous session is destroyed after the new one exists, so Nano stays loaded and `create()` costs ~1–3 ms when warm. Measured on the CPU-only dev laptop (u02, warm): ~3.4 s to the first token (prefill of ~370–410 tokens incl. the schema Chrome injects), then ~9 tokens/s.
+- **Kept: streaming** (`generateContentStream` through Firebase AI Logic, ONLY_ON_DEVICE). Same prompt and model call, so the verdict can't change because of it (Nano itself still varies run to run); the verdict is on screen ~2 s after the first token instead of after the whole JSON.
+- **Kept: skip the model when it can't change the verdict** (`modelCanChangeVerdict`, above). 9 of 120 fixtures (all safe; 2 more qualify but are Urdu script) now answer instantly.
+- **Kept: `warmupSchema`** (one boolean) for `warmupPrompt`: the warm-up answer costs 1.3 s of Nano time instead of 5.7 s (it wrote a whole verdict before).
+- Result: first verdict on screen median 6.1 s / p90 8.3 s on-device (was 13.3 / 25.5 s), full result unchanged (12.3 / 27.3 s). Not under 5 s for model verdicts on this CPU-only laptop; the quick look stays instant.
+- **Dropped: `initialPrompts`** (reachable via `onDeviceParams.createOptions`): the SDK creates a new session per call, so the system prompt is prefilled again inside every `create()` (2.7–3.8 s each, no cross-session cache): same total. Session reuse / `clone()` (which did skip the prefill) isn't reachable through the SDK without patching `LanguageModel.create`, so it wasn't used.
+- **Dropped: `omitResponseConstraintInput: true`** (reachable via `promptOptions`): ~1 s less prefill, but Nano then writes pretty-printed JSON (more tokens, slower in total) and once answered `"confidence": 9.0`.
+- **Not kept: a shorter two-pass prompt** (see the eval notes in docs/eval/): a second prefill makes the full result slower and doubles Nano calls in the extension's one-at-a-time queue, while streaming already gives the verdict early with the proven v7 prompt.
+
 ## Schemas and prompts
 - `verdictSchema` (stage 1, on-device and cloud): verdict, confidence, category, redFlags[{quote,reason}], advice, names[], language. All required.
 - `secondOpinionSchema`: verdict, confidence, category, title, explanation, steps[], reportTo[]. All required.
@@ -166,7 +180,8 @@ Each rule fires once (English/Roman Urdu regex **or** its Urdu-script twin) and 
 - Read `CheckResult.reason` on rules-only results. Model failures no longer throw: they return rules-only with `reason: "model_error"`. Still catch `PrivacyViolation`.
 - Mask Firestore reports with `maskText(text, out.names)`, never with `redact(text)` alone. Then call `looksMaskedForUpload(masked)` (500 for reports, 120 for alert snippets and 30 for labels) and don't write if it returns false.
 - When a second opinion is shown, set `result.stage = op.stage` (2).
-- Send `warmupPrompt` through `runOnDevice` once Nano is available.
+- Send `warmupPrompt` through `runOnDevice` with `warmupSchema` once Nano is available.
+- Phase 8: implement `runOnDeviceStream` (ONLY_ON_DEVICE `generateContentStream`, same guards) and pass `onEarlyResult` to show Nano's verdict early; say which part (red flags, advice) is still loading while `result.partial` is set. The final result has the same verdict, confidence and category.
 - Keep `names` from `CheckOutput` on the client only.
 - Web: re-export the labels from `@scamshield/core` and delete `apps/web/src/lib/verdictLabels.ts` (the copy is identical today).
 
@@ -226,6 +241,9 @@ Real pipeline (`checkMessage` + web Firebase AI Logic adapters, `ONLY_ON_DEVICE`
 | 2026-11-29 | all 120 fixtures (after the `safety_notice` cap) | 120 (110 on-device, 10 rules) | 114/120 = 95.0% | 93/120 = 77.5% | 5 | 44/54 = 81.5% | 16.6 s / 41.7 s |
 | 2026-11-29 | targeted re-run: the 26 fixtures the full run got wrong (calibration A–D) | 26 | 25/26 = 96.2% (was 21/26) | 14/26 = 53.8% (was 0/26) | 0 (was 5) | 3/4 | 15.7 s / 37.4 s |
 | 2026-11-29 (**v7**, after QA3–QA5) | **all 120 fixtures** (stratified 40 + the other 80, back to back; `nano-eval-2026-11-29-v7-full120.json`) | 120 (110 on-device, 10 rules), 0 errors, 0 timeouts, **0 cloud attempts** | **120/120 = 100%** | **110/120 = 91.7%** | **0** | 45/54 = 83.3% | **13.3 s / 25.5 s** (max 38.5 s) |
+| 2026-11-29 (**Phase 8**: streamed verdict + model skip, same v7 prompt) | **all 120 fixtures** (`nano-eval-2026-11-29-phase8-full120.json`; Android build running in parallel) | 120 (101 on-device, 19 rules), 0 errors, 0 timeouts, **0 cloud attempts** | 119/120 = 99.2% (u03 → safe) | 106/120 = 88.3% | **0** | 48/54 = 88.9% | **first verdict 6.1 s / 8.3 s**; full result 12.3 s / 27.3 s |
+
+Phase 8 (docs/eval/phase8-speed.md): the early (streamed) verdict equalled the final verdict and category on 101/101 on-device checks. Exact dropped 110 → 106 with the same prompt; re-running the six changed fixtures through the old non-streamed call gave the same spread (3/6 and 4/6 exact vs 3/6 streamed; u03 "safe" every time), so it's Nano's run-to-run variance. 20-fixture sample before/after: first verdict 15.0 / 20.6 s → 6.4 / 8.4 s, accuracy identical (20/20, 17/20, 0 safe→scam).
 
 v7 full-run confusion matrix (rows: real label; columns: verdict after calibration; 16 verdicts were calibrated):
 | | scam | suspicious | safe |

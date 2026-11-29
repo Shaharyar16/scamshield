@@ -2,7 +2,7 @@
 // fakes in tests). This is the only place raw message text and on-device names live, and only in memory.
 
 import {
-  analyzeHeuristics, buildFamilyAlert, buildReport, canAskCloudAboutDomain, detectNames, rulesOnlyVerdict, toReportFields, checkMessage, cloudGate, CloudDisabled, linkPrompt, linkSchema, maskText, parseJson,
+  analyzeHeuristics, modelCanChangeVerdict, buildFamilyAlert, buildReport, canAskCloudAboutDomain, detectNames, rulesOnlyVerdict, toReportFields, checkMessage, cloudGate, CloudDisabled, linkPrompt, linkSchema, maskText, parseJson,
   containsPii, PrivacyViolation, secondOpinion, shouldEscalate,
   type CheckOptions, type CheckResult, type FamilyAlertFields, type LinkRisk, type ModelAdapters, type SecondOpinion, type Source,
 } from "@scamshield/core";
@@ -247,23 +247,73 @@ export function createOffscreenHandler(deps: OffscreenDeps) {
         forgotten.delete(req.id); // a new check of this message starts fresh
         const o = opts(req.settings, askFirst ? { askBeforeCloud: true } : {});
         const budget = deps.onDeviceTimeoutMs ?? ON_DEVICE_TIMEOUT_MS;
-        // Ordinary chat never reaches the model, so it doesn't wait for it either.
-        const release = analyzeHeuristics(req.text, o.extraKeywords).needsModel ? await acquireModel() : () => undefined;
+        // Ordinary chat (and reassurance-only messages, whose verdict no model can change) never reaches the model,
+        // so it doesn't wait for it either.
+        const h0 = analyzeHeuristics(req.text, o.extraKeywords);
+        const release = h0.needsModel && modelCanChangeVerdict(h0) ? await acquireModel() : () => undefined;
         let held = false;
         let result!: CheckResult;
         let names!: string[];
         let timedOut = false;
+        /** Phase 8: `result` is Gemini Nano's early verdict; its red flags and advice come as the late answer. */
+        let early = false;
         let lateAnswer: Promise<LateAnswer | null> | undefined;
         try {
           // Remember the on-device call so an answer that comes after the timeout isn't thrown away.
           let inflight: Promise<{ text: string }> | undefined;
-          const tracked: ModelAdapters = { ...deps.adapters, runOnDevice: (p, s) => (inflight = deps.adapters.runOnDevice(p, s)) };
+          const stream = deps.adapters.runOnDeviceStream;
+          const tracked: ModelAdapters = {
+            ...deps.adapters,
+            runOnDevice: (p, s) => (inflight = deps.adapters.runOnDevice(p, s)),
+            ...(stream ? { runOnDeviceStream: (p: string, s: object, cb: (t: string) => void) => (inflight = stream(p, s, cb)) } : {}),
+          };
+          // Phase 8: stream Gemini Nano's answer and answer the card with its verdict as soon as it is written.
+          // Not for family-linked laptops: their masked alert is built from the final result (with Nano's names).
+          let onEarly: ((r: CheckResult) => void) | undefined;
+          const earlyResult = new Promise<CheckResult>((r) => (onEarly = r));
+          const listen = stream && !req.family ? { onEarlyResult: (r: CheckResult) => onEarly?.(r) } : {};
           // Core bounds stage 1 itself (reason "model_timeout", nothing sent to the cloud); ours is only a backstop.
-          const run = checkMessage(req.text, tracked, { ...o, onDeviceTimeoutMs: budget });
+          const run = checkMessage(req.text, tracked, { ...o, onDeviceTimeoutMs: budget, ...listen });
           let timer: ReturnType<typeof setTimeout> | undefined;
-          const out = await Promise.race([run, new Promise<"timeout">((r) => (timer = setTimeout(() => r("timeout"), budget + BACKSTOP_EXTRA_MS)))]);
+          const out = await Promise.race([
+            run,
+            earlyResult.then((r) => ({ early: r }) as const),
+            new Promise<"timeout">((r) => (timer = setTimeout(() => r("timeout"), budget + BACKSTOP_EXTRA_MS))),
+          ]);
           clearTimeout(timer);
-          if (out === "timeout") {
+          if (out !== "timeout" && "early" in out) {
+            // The verdict now; the full on-device result (same verdict, Nano's red flags, advice and names) as the
+            // late answer. The model stays ours until it is done. Core's own budget bounds the rest of the call.
+            early = true;
+            held = true;
+            result = out.early;
+            names = detectNames(req.text);
+            const first = out.early;
+            const p = run
+              .then((full) => {
+                if (forgotten.has(req.id)) return null; // "It's not a scam" came first: keep nothing
+                const o2 = opts(req.settings, askFirstBefore ? { askBeforeCloud: true } : {});
+                const entry: Entry = { text: req.text, names: full.names, result: full.result, site: req.site, askFirst: askFirstBefore };
+                if (full.result.verdict !== "safe") {
+                  remember(req.id, entry);
+                  if (shouldEscalate(full.result, o2)) entry.opinion = startOpinion(entry, o2);
+                } else memory.delete(req.id);
+                let cp: string | undefined;
+                if (askFirstBefore && full.result.verdict !== "safe" && o2.cloudEscalationEnabled !== false) {
+                  const r = maskText(req.text, full.names);
+                  if (!containsPii(r.masked, r.map)) cp = r.masked;
+                }
+                return {
+                  result: full.result, replaced: { verdict: first.verdict, source: first.source },
+                  ...(askFirstBefore ? { askFirst: true, ...(cp !== undefined ? { cloudPreview: cp } : {}) } : {}),
+                };
+              })
+              .catch(() => null)
+              .finally(() => release());
+            late.set(req.id, p);
+            void p.then(() => setTimeout(() => late.delete(req.id), 60_000));
+            lateAnswer = p;
+          } else if (out === "timeout") {
             run.catch(() => undefined);
             const h = analyzeHeuristics(req.text, o.extraKeywords);
             result = { ...rulesOnlyVerdict(h, budget + BACKSTOP_EXTRA_MS), reason: "model_timeout" };
@@ -320,7 +370,8 @@ export function createOffscreenHandler(deps: OffscreenDeps) {
           remember(req.id, entry); // safe messages are never explained
           // Low-confidence or Urdu-script on-device verdicts get a masked cloud second opinion in the
           // background; the card's "Why is this a scam?" picks it up. The check result is not held back.
-          if (!timedOut && shouldEscalate(result, o)) entry.opinion = startOpinion(entry, o);
+          // An early verdict waits for the full result (and Nano's names, for masking) before any cloud call.
+          if (!timedOut && !early && shouldEscalate(result, o)) entry.opinion = startOpinion(entry, o);
         }
         if (req.family && result.verdict === "scam") {
           try {
@@ -333,7 +384,8 @@ export function createOffscreenHandler(deps: OffscreenDeps) {
         // The exact masked text a tap on "Check with Gemini in the cloud (masked)" would send (secondOpinion masks
         // the same way). Only when the cloud is actually allowed after a tap.
         let cloudPreview: string | undefined;
-        if (askFirst && result.verdict !== "safe" && o.cloudEscalationEnabled !== false) {
+        // Not with an early verdict: the late answer brings the preview masked with Gemini Nano's names too.
+        if (askFirst && !early && result.verdict !== "safe" && o.cloudEscalationEnabled !== false) {
           const r = maskText(req.text, names);
           if (!containsPii(r.masked, r.map)) cloudPreview = r.masked;
         }

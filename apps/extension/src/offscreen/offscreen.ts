@@ -13,6 +13,7 @@ import { createFamilyBackend } from "./family.ts";
 import { CONFIG_DEFAULTS, createOffscreenHandler } from "./handler.ts";
 import { initRemoteConfig } from "./remoteConfig.ts";
 import { createReportWriter } from "./reports.ts";
+import { onDeviceStreamFor } from "./streaming.ts";
 
 /** A release built without an App Check token has no cloud: second opinions read as switched off everywhere. */
 const forBuild = (s: RemoteSnapshot): RemoteSnapshot => (CLOUD_BUILD ? s : { ...s, values: { ...s.values, cloudEscalationEnabled: false } });
@@ -24,8 +25,11 @@ const rc = { ...rcRaw, snapshot: () => forBuild(rcRaw.snapshot()), refresh: asyn
 // Cloud model names follow the active Remote Config values (read on every call).
 setCloudModelSource(() => cloudModelsFrom(rc.snapshot().values));
 
+// Phase 8: verdicts stream, so the card shows Gemini Nano's verdict before its red flags and advice are written.
+const checkAdapters = { ...adapters, runOnDeviceStream: onDeviceStreamFor(app) };
+
 const handler = createOffscreenHandler({
-  adapters,
+  adapters: checkAdapters,
   modelStatus: onDeviceStatus,
   cloudStatus,
   config: () => checkOptionsFrom(rc.snapshot().values),

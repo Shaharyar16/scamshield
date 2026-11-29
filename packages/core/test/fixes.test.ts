@@ -142,9 +142,14 @@ test("reassurance: n12, n15, n28, n38, n50 (model says scam at 0.9–1.0) are sa
     const f = fixture(id);
     const h = analyzeHeuristics(f.text);
     assert(h.signals.includes("reassurance"), `${id} has reassurance (${h.signals.join(",")})`);
+    // Calibration makes any model "scam" safe...
+    const v = calibrateVerdict({ verdict: "scam", confidence: id === "n50" ? 1 : 0.9, category: "other", redFlags: [], advice: "x" }, h);
+    eq(v.verdict, "safe", `${id} calibrated verdict`);
+    eq(v.calibrated?.reason, "reassurance", `${id} marker`);
+    // ...so (Phase 8) the check doesn't wait for a model: same verdict, from the rules.
     const out = await checkMessage(f.text, mockScam(id === "n50" ? 1 : 0.9));
     eq(out.result.verdict, "safe", `${id} verdict`);
-    eq(out.result.calibrated?.reason, "reassurance", `${id} marker`);
+    eq(out.result.source, f.lang === "urdu" ? "on-device" : "rules", `${id} source`);
   }
   for (const t of ["I paid the gas bill online, it was Rs 2,800. Give it back whenever.", "Your Easypaisa payment of Rs 900 to the school was successful.", "آپ کے اکاؤنٹ میں 3,000 روپے وصول ہو گئے ہیں۔"]) {
     eq((await checkMessage(t, mockScam())).result.verdict, "safe", `reassurance-like: ${t}`);

@@ -31,6 +31,16 @@ export const verdictSchema = {
   required: ["verdict", "confidence", "category", "redFlags", "advice", "names", "language"],
 } as const;
 
+/**
+ * Phase 8: for `warmupPrompt` only. The warm-up just loads Gemini Nano; with verdictSchema it had to write a whole
+ * verdict (5.7 s of model time, measured warm) that a check typed right away would wait behind. This answer is 1.3 s.
+ */
+export const warmupSchema = {
+  type: "object",
+  properties: { ok: { type: "boolean" } },
+  required: ["ok"],
+} as const;
+
 /** Stage 2 cloud second opinion. */
 export const secondOpinionSchema = {
   type: "object",

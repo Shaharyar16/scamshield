@@ -74,3 +74,18 @@ describe("words the user hides (QA1-P0-01)", () => {
     expect(hideWords("no change", [])).toBe("no change");
   });
 });
+
+describe("trackAdapters: streamed on-device calls (Phase 8)", () => {
+  it("passes runOnDeviceStream through only when the real adapter has one, and records it like runOnDevice (no prompt, 0 bytes)", async () => {
+    const { adapters } = mocks(true);
+    expect(trackAdapters(adapters).runOnDeviceStream).toBeUndefined();
+    const chunks: string[] = [];
+    const streaming: ModelAdapters = { ...adapters, runOnDeviceStream: async (_p, _s, onText) => { onText(verdict.slice(0, 20)); onText(verdict); return { text: verdict }; } };
+    const calls: CallRecord[] = [];
+    const t = trackAdapters(streaming, { onCall: (c) => calls.push(c) });
+    expect(await t.runOnDeviceStream!("raw message", verdictSchema, (s) => chunks.push(s))).toEqual({ text: verdict });
+    expect(chunks).toEqual([verdict.slice(0, 20), verdict]);
+    expect(calls).toEqual([expect.objectContaining({ adapter: "runOnDevice", mode: "ONLY_ON_DEVICE", inferenceSource: "on_device", bytesSent: 0, ok: true })]);
+    expect(calls[0].prompt).toBeUndefined();
+  });
+});

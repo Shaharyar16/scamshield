@@ -171,7 +171,9 @@ export async function checkMessage(message: string, models: ModelAdapters, opts:
   const t0 = now();
   const h = analyzeHeuristics(message, opts.extraKeywords);
 
-  if (!h.needsModel) {
+  // Plain chat, or only reassuring signs ("paid you back", a google.com/maps link) that calibration turns into
+  // "safe" whatever any model says: no model call (Phase 8; same verdict, no wait, nothing sent).
+  if (!h.needsModel || !modelCanChangeVerdict(h)) {
     return {
       names: [],
       result: {
@@ -192,23 +194,66 @@ export async function checkMessage(message: string, models: ModelAdapters, opts:
   const rulesOnly = (reason: RulesReason): CheckOutput =>
     ({ names: detected, result: { ...rulesOnlyVerdict(h, Math.round(now() - t0)), reason } });
 
+  /** Stage-1 output from the model's answer. `partial`: only verdict, confidence and category are known yet. */
+  const finish = (raw: RawVerdict, partial = false): CheckOutput => {
+    const c = calibrateVerdict(normalizeVerdict(raw, message, map), h);
+    const v = c.verdict === "safe" ? c : { ...c, redFlags: reconcileFlags(c.redFlags, h, message) };
+    // On the masked path the model never saw real names (only placeholders), so don't trust its list.
+    const names = map ? detected : mergeNames(namesInMessage(v.names, message), detected);
+    // No model advice yet: the category's own next step (the quick look's copy).
+    const advice = partial && v.verdict !== "safe" ? (nextStepFor(v) ?? v.advice) : v.advice;
+    return {
+      names,
+      result: {
+        verdict: v.verdict, confidence: v.confidence, category: v.category, redFlags: v.redFlags, advice,
+        language: reconcileLanguage(v.language, h), source: ranOnDevice ? "on-device" : "cloud", latencyMs: Math.round(now() - t0),
+        signals: h.signals, stage: 1, sentToCloud: ranOnDevice ? undefined : sentToCloud,
+        ...(v.calibrated ? { calibrated: v.calibrated } : {}),
+        ...(partial ? { partial: true as const } : {}),
+      },
+    };
+  };
+  /** The early verdict as the final answer (the details never came): same verdict, no longer `partial`. */
+  const settle = (e: CheckOutput): CheckOutput => {
+    const { partial: _partial, ...result } = e.result;
+    return { names: e.names, result };
+  };
+
   let timedOut = false;
+  let early: CheckOutput | undefined;
   if (available) {
-    // Raw text only ever goes to the ONLY_ON_DEVICE adapter, which cannot reach the cloud.
-    // One retry after a short pause: a fresh Nano session sometimes fails right after another prompt.
+    // Raw text only ever goes to the ONLY_ON_DEVICE adapters (runOnDevice, runOnDeviceStream), which cannot reach
+    // the cloud. One retry after a short pause: a fresh Nano session sometimes fails right after another prompt.
     // Still ONLY_ON_DEVICE, so the retry can't reach the cloud. Never more than one retry.
     const prompt = verdictPrompt(message, h.signals);
+    // Phase 8: when the app listens, stream the answer. Verdict, confidence and category come first in the JSON, so
+    // the early result (same prompt, same answer) is ready seconds before the red flags and advice.
+    const listener = opts.onEarlyResult;
+    const stream = listener && models.runOnDeviceStream ? models.runOnDeviceStream.bind(models) : undefined;
+    let listening = true; // a stream still running after a timeout must not send a late "early" result
+    const onText = (soFar: string) => {
+      if (early || !listening) return;
+      const f = earlyVerdictFields(soFar);
+      if (!f) return;
+      ranOnDevice = true;
+      early = finish(f, true);
+      try { listener?.(early.result); } catch { /* a UI bug must never break the check */ }
+    };
     // Each attempt races a timeout: a stuck session must not hang the check. A timeout is NOT retried.
-    for (let attempt = 0; attempt < 2 && text === undefined && !timedOut; attempt++) {
+    for (let attempt = 0; attempt < 2 && text === undefined && !timedOut && !early; attempt++) {
       if (attempt > 0) await sleep(opts.onDeviceRetryDelayMs ?? 300);
       try {
-        text = (await withTimeout(models.runOnDevice(prompt, verdictSchema), opts.onDeviceTimeoutMs ?? DEFAULT_ON_DEVICE_TIMEOUT_MS)).text;
+        const call = stream ? stream(prompt, verdictSchema, onText) : models.runOnDevice(prompt, verdictSchema);
+        text = (await withTimeout(call, opts.onDeviceTimeoutMs ?? DEFAULT_ON_DEVICE_TIMEOUT_MS)).text;
         ranOnDevice = true;
       } catch (e) {
         text = undefined; // failed twice: fall through to the masked hybrid path
         timedOut = e instanceof OnDeviceTimeout;
       }
     }
+    listening = false;
+    // The stream broke or stalled after the verdict: that on-device verdict is the answer (no retry, nothing sent).
+    if (text === undefined && early) return settle(early);
     // After a timeout we don't silently go to the cloud: rules-only, unless the app opted in.
     if (timedOut && !opts.cloudAfterTimeout) return rulesOnly("model_timeout");
   }
@@ -235,21 +280,34 @@ export async function checkMessage(message: string, models: ModelAdapters, opts:
   }
 
   let raw: RawVerdict;
-  try { raw = parseJson<RawVerdict>(text); } catch { return rulesOnly("model_error"); }
-  const c = calibrateVerdict(normalizeVerdict(raw, message, map), h);
-  const v = c.verdict === "safe" ? c : { ...c, redFlags: reconcileFlags(c.redFlags, h, message) };
-  // On the masked path the model never saw real names (only placeholders), so don't trust its list.
-  const names = map ? detected : mergeNames(namesInMessage(v.names, message), detected);
+  try { raw = parseJson<RawVerdict>(text); } catch { return early ? settle(early) : rulesOnly("model_error"); }
+  return finish(raw);
+}
 
-  return {
-    names,
-    result: {
-      verdict: v.verdict, confidence: v.confidence, category: v.category, redFlags: v.redFlags, advice: v.advice,
-      language: reconcileLanguage(v.language, h), source: ranOnDevice ? "on-device" : "cloud", latencyMs: Math.round(now() - t0),
-      signals: h.signals, stage: 1, sentToCloud: ranOnDevice ? undefined : sentToCloud,
-      ...(v.calibrated ? { calibrated: v.calibrated } : {}),
-    },
-  };
+/**
+ * Phase 8: verdict, confidence and category from a model answer that is still streaming, once all three values are
+ * complete (a number only once something follows it, so "0.9" isn't taken before "0.95" arrives). Any key order.
+ * Quotes escaped inside string values can't match. Null until then.
+ */
+export function earlyVerdictFields(text: string): { verdict: string; confidence: number; category: string } | null {
+  const verdict = /(?<!\\)"verdict"\s*:\s*"([a-z_]*)"/.exec(text)?.[1];
+  const category = /(?<!\\)"category"\s*:\s*"([a-z_]*)"/.exec(text)?.[1];
+  const num = /(?<!\\)"confidence"\s*:\s*(-?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?)\s*[,}\s]/.exec(text)?.[1];
+  if (verdict === undefined || category === undefined || num === undefined) return null;
+  return { verdict, confidence: Number(num), category };
+}
+
+/**
+ * Phase 8: false when no model answer can change the verdict, so stage 1 is skipped: stage 0 found no warning sign
+ * and no Remote Config keyword, only reassurance ("paid you back", "No payment is due") and/or harmless links
+ * (google.com/maps). calibrateVerdict then turns any model verdict into "safe" (steps 0b and A). Urdu-script text
+ * always goes to the model (its language escalation needs an on-device result). A test proves "whatever the model
+ * says" over every fixture.
+ */
+export function modelCanChangeVerdict(h: Pick<ReturnType<typeof analyzeHeuristics>, "signals" | "language">): boolean {
+  if (h.language === "urdu") return true;
+  if (h.signals.some((s) => s.startsWith("keyword:") || !NOT_WARNING_SIGNALS.includes(s))) return true;
+  return !(h.signals.includes("low_risk_link") || h.signals.includes("reassurance"));
 }
 
 /** Thrown by secondOpinion when the cloud may not be used. */

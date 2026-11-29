@@ -194,8 +194,10 @@ export class GmailController {
     }
     if (!res.ok) {
       e.pending = false;
-      e.timedOut = true;
-      if (e.view?.kind === "verdict") this.show(e, { ...e.view, pending: false, timedOut: true });
+      // An early Gemini Nano verdict (Phase 8) stays the answer as it is; only a quick (rules) card says "busy".
+      const earlyVerdict = !!e.result?.partial;
+      e.timedOut = !earlyVerdict;
+      if (e.view?.kind === "verdict") this.show(e, { ...e.view, pending: false, timedOut: !earlyVerdict });
       return;
     }
     this.apply(e, res, false);

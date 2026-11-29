@@ -145,6 +145,25 @@ export const adapters: ModelAdapters = {
     }
     return { text: res.response.text() };
   },
+  // Phase 8: the same ONLY_ON_DEVICE model and guards, streamed (SDK: ChromeAdapterImpl.generateContentStream →
+  // LanguageModel promptStreaming; every chunk carries inferenceSource). Core reads the verdict from the first
+  // tokens and shows it while Nano is still writing the red flags and advice.
+  runOnDeviceStream: async (prompt, schema, onText) => {
+    if ((await onDeviceStatus()) !== "available") throw new OnDeviceUnavailable();
+    const res = await onDeviceModel(schema).generateContentStream(prompt);
+    let text = "";
+    for await (const chunk of res.stream) {
+      if (chunk.inferenceSource !== InferenceSource.ON_DEVICE) {
+        console.error("Privacy guard: ONLY_ON_DEVICE stream did not come from the device; discarded.");
+        throw new OnDeviceUnavailable();
+      }
+      text += chunk.text();
+      onText(text);
+    }
+    const full = await res.response;
+    if (full.inferenceSource !== InferenceSource.ON_DEVICE) throw new OnDeviceUnavailable();
+    return { text: full.text() || text };
+  },
   // Screenshots: images can't be masked, so they ONLY ever run on this laptop. No hybrid/cloud path exists.
   isOnDeviceImageAvailable: async () => (await onDeviceImageStatus()) === "available",
   runOnDeviceImage: async (prompt, image, schema) => {

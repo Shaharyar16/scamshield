@@ -1,13 +1,15 @@
 // PRIVACY INVARIANT: no unmasked user text may reach a code path that can run in the cloud.
 // runHybrid (PREFER_ON_DEVICE, may fall back to cloud) and runCloud (ONLY_IN_CLOUD) must never see
 // any fixture's PII. Only runOnDevice (ONLY_ON_DEVICE) may see raw text, and only when Nano is available.
-import { checkMessage, secondOpinion } from "../src/router.ts";
+import { checkMessage, secondOpinion, modelCanChangeVerdict } from "../src/router.ts";
 import { analyzeHeuristics } from "../src/heuristics.ts";
 import { verdictPrompt } from "../src/prompts.ts";
 import type { CheckOutput } from "../src/router.ts";
 import { assert, eq, fixtures, leaks, messageBlock, recorder, test, type Fixture, type Recorder } from "./harness.ts";
 
 const piiFixtures = fixtures.filter((f) => f.pii?.length);
+/** Does stage 1 run for this text? (Plain chat and reassurance-only messages are answered by the rules.) */
+const usesModel = (t: string) => { const h = analyzeHeuristics(t); return h.needsModel && modelCanChangeVerdict(h); };
 
 /** The on-device mock returns the fixture's real names (as Nano would), or none (worst case). */
 const reply = (f: Fixture, giveNames: boolean) => () => ({
@@ -41,8 +43,8 @@ test("privacy: on-device UNAVAILABLE — every fixture: hybrid/cloud never see P
     eq(rec.onDevice.length, 0, `${f.id}: runOnDevice called while unavailable`);
     assertNoPii(rec, f, "unavailable");
     const h = analyzeHeuristics(f.text);
-    eq(out.result.source, h.needsModel ? "cloud" : "rules", `${f.id}: source`);
-    if (h.needsModel) {
+    eq(out.result.source, usesModel(f.text) ? "cloud" : "rules", `${f.id}: source`);
+    if (usesModel(f.text)) {
       eq(rec.hybrid.length, 1, `${f.id}: one hybrid call`);
       assert(out.result.sentToCloud !== undefined && !(f.pii ?? []).some((p) => leaks(out.result.sentToCloud!, p)), `${f.id}: sentToCloud masked`);
     } else {
@@ -71,8 +73,8 @@ test("privacy: on-device AVAILABLE — raw text only to runOnDevice; second opin
       eq(rec.hybrid.length, 0, `${f.id}: no hybrid call when on-device works`);
       assertNoPii(rec, f, `available(names=${giveNames})`);
       const h = analyzeHeuristics(f.text);
-      eq(out.result.source, h.needsModel ? "on-device" : "rules", `${f.id}: source`);
-      eq(rec.onDevice.length, h.needsModel ? 1 : 0, `${f.id}: on-device calls`);
+      eq(out.result.source, usesModel(f.text) ? "on-device" : "rules", `${f.id}: source`);
+      eq(rec.onDevice.length, usesModel(f.text) ? 1 : 0, `${f.id}: on-device calls`);
       eq(out.result.sentToCloud, undefined, `${f.id}: stage 1 sent nothing`);
     }
   }
@@ -82,7 +84,7 @@ test("privacy: Nano crashes mid-call — the hybrid fallback only gets masked te
   for (const f of piiFixtures) {
     const rec = recorder({ available: true, onDeviceThrows: true, reply: reply(f, false) });
     const out = await checkMessage(f.text, rec.models, { onDeviceRetryDelayMs: 0 });
-    eq(rec.onDevice.length, analyzeHeuristics(f.text).needsModel ? 2 : 0, `${f.id}: one retry, never more`);
+    eq(rec.onDevice.length, usesModel(f.text) ? 2 : 0, `${f.id}: one retry, never more`);
     assertNoPii(rec, f, "crash-fallback");
     if (out.result.stage === 1) eq(out.result.source, "cloud", `${f.id}: fallback labelled cloud`);
   }

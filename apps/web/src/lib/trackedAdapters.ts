@@ -97,6 +97,25 @@ export function trackAdapters(adapters: ModelAdapters, hooks: TrackHooks = {}, k
       }
     },
 
+    // Same as runOnDevice (ONLY_ON_DEVICE, raw text, never recorded), streamed. Absent when the real adapter has none.
+    ...(adapters.runOnDeviceStream
+      ? {
+          runOnDeviceStream: async (prompt: string, schema: object, onText: (soFar: string) => void) => {
+            const stage: StageName = kind === "warmup" ? "warmup" : "on-device";
+            hooks.onStart?.(stage);
+            const t0 = now();
+            try {
+              const r = await adapters.runOnDeviceStream!(prompt, schema, onText);
+              hooks.onCall?.({ stage, adapter: "runOnDevice", mode: "ONLY_ON_DEVICE", inferenceSource: "on_device", ms: Math.round(now() - t0), ok: true, bytesSent: 0 });
+              return r;
+            } catch (e) {
+              hooks.onCall?.({ stage, adapter: "runOnDevice", mode: "ONLY_ON_DEVICE", ms: Math.round(now() - t0), ok: false, error: errText(e), bytesSent: 0 });
+              throw e;
+            }
+          },
+        }
+      : {}),
+
     runHybrid: async (rawPrompt, schema) => {
       const prompt = hideWords(rawPrompt, hooks.hidden);
       const stage: StageName = "cloud-verdict";

@@ -414,3 +414,52 @@ describe("QA round 2: one row per check, no green for unread messages", () => {
     for (const f of r.redFlags) expect(extra).not.toContain(f.reason);
   });
 });
+
+describe("Phase 8: Gemini Nano's verdict streams in before its details", () => {
+  function streamingAdapters(gate: Promise<string>) {
+    const calls = { stream: 0, single: 0, cloud: 0 };
+    const full = verdictJson({ redFlags: [{ quote: "4-digit PIN", reason: "It asks for your PIN." }], advice: "Never share your PIN." });
+    const adapters: ModelAdapters = {
+      isOnDeviceAvailable: async () => true,
+      runOnDevice: async () => { calls.single++; return { text: full }; },
+      runOnDeviceStream: async (_p, _s, onText) => {
+        calls.stream++;
+        onText(full.slice(0, full.indexOf('"redFlags"')));
+        await gate;
+        onText(full);
+        return { text: full };
+      },
+      runHybrid: async () => { calls.cloud++; throw new Error("never"); },
+      runCloud: async () => { calls.cloud++; throw new Error("never"); },
+    };
+    return { adapters, calls };
+  }
+
+  it("shows the early verdict (same stamp), then the full result; the log says when the verdict reached the screen", async () => {
+    const gate = deferred();
+    const { adapters, calls } = streamingAdapters(gate.promise);
+    setup(adapters);
+    const run = startCheck(S03);
+    for (let i = 0; i < 10 && deriveView(getSession()).kind !== "early"; i++) await new Promise((r) => setTimeout(r, 0));
+    const early = deriveView(getSession());
+    expect(early.kind).toBe("early");
+    if (early.kind !== "early") return;
+    expect(early.result).toMatchObject({ source: "on-device", verdict: "scam", category: "account_blocked", partial: true });
+    gate.resolve("");
+    await run;
+    const done = deriveView(getSession());
+    expect(done).toMatchObject({ kind: "result", result: { source: "on-device", verdict: "scam", advice: "Never share your PIN." } });
+    if (done.kind === "result") expect(done.result.partial).toBeUndefined();
+    expect(calls).toEqual({ stream: 1, single: 0, cloud: 0 });
+    expect(getCheckLog()[0].note).toMatch(/^Verdict on screen after .* red flags and advice after /);
+    expect(getCheckLog()[0].calls).toEqual([expect.objectContaining({ mode: "ONLY_ON_DEVICE", inferenceSource: "on_device", ok: true })]);
+  });
+
+  it("a reassurance-only message is answered at once, with no model call", async () => {
+    const { adapters, calls } = streamingAdapters(Promise.resolve(""));
+    setup(adapters);
+    await startCheck("Salam, I paid you back the Rs 2,000 for the groceries yesterday, check your account when you get time.");
+    expect(deriveView(getSession())).toMatchObject({ kind: "result", result: { source: "rules", verdict: "safe", reason: "ordinary" } });
+    expect(calls).toEqual({ stream: 0, single: 0, cloud: 0 });
+  });
+});

@@ -1,0 +1,207 @@
+{
+ "date": "2026-11-29",
+ "promptVersion": "v7",
+ "note": "Variance check: the 6 fixtures whose verdict differed between the Phase 8 full run and the earlier v7 full run, re-run twice through the old single blocking call (--no-stream) and once streamed. Same prompt either way.",
+ "runs": {
+  "noStreamA": [
+   {
+    "id": "u03",
+    "label": "suspicious",
+    "verdict": "safe",
+    "category": "none",
+    "calibrated": null,
+    "latencyMs": 8022,
+    "firstVerdictMs": 8022
+   },
+   {
+    "id": "s31",
+    "label": "scam",
+    "verdict": "scam",
+    "category": "investment",
+    "calibrated": null,
+    "latencyMs": 17475,
+    "firstVerdictMs": 17475
+   },
+   {
+    "id": "n25",
+    "label": "safe",
+    "verdict": "suspicious",
+    "category": "fake_payment",
+    "calibrated": {
+     "from": "scam",
+     "to": "suspicious",
+     "reason": "safety_notice"
+    },
+    "latencyMs": 9882,
+    "firstVerdictMs": 9882
+   },
+   {
+    "id": "s54",
+    "label": "scam",
+    "verdict": "scam",
+    "category": "fake_payment",
+    "calibrated": null,
+    "latencyMs": 13897,
+    "firstVerdictMs": 13897
+   },
+   {
+    "id": "n32",
+    "label": "safe",
+    "verdict": "suspicious",
+    "category": "account_blocked",
+    "calibrated": {
+     "from": "scam",
+     "to": "suspicious",
+     "reason": "safety_notice"
+    },
+    "latencyMs": 11473,
+    "firstVerdictMs": 11473
+   },
+   {
+    "id": "n46",
+    "label": "safe",
+    "verdict": "safe",
+    "category": "none",
+    "calibrated": {
+     "from": "suspicious",
+     "to": "safe",
+     "reason": "no_rule_evidence"
+    },
+    "latencyMs": 14355,
+    "firstVerdictMs": 14355
+   }
+  ],
+  "noStreamB": [
+   {
+    "id": "u03",
+    "label": "suspicious",
+    "verdict": "safe",
+    "category": "none",
+    "calibrated": null,
+    "latencyMs": 7276,
+    "firstVerdictMs": 7276
+   },
+   {
+    "id": "s31",
+    "label": "scam",
+    "verdict": "scam",
+    "category": "investment",
+    "calibrated": null,
+    "latencyMs": 10820,
+    "firstVerdictMs": 10820
+   },
+   {
+    "id": "n25",
+    "label": "safe",
+    "verdict": "safe",
+    "category": "none",
+    "calibrated": {
+     "from": "suspicious",
+     "to": "safe",
+     "reason": "safety_notice"
+    },
+    "latencyMs": 12071,
+    "firstVerdictMs": 12071
+   },
+   {
+    "id": "s54",
+    "label": "scam",
+    "verdict": "scam",
+    "category": "fake_payment",
+    "calibrated": null,
+    "latencyMs": 20368,
+    "firstVerdictMs": 20368
+   },
+   {
+    "id": "n32",
+    "label": "safe",
+    "verdict": "suspicious",
+    "category": "account_blocked",
+    "calibrated": {
+     "from": "scam",
+     "to": "suspicious",
+     "reason": "safety_notice"
+    },
+    "latencyMs": 11455,
+    "firstVerdictMs": 11455
+   },
+   {
+    "id": "n46",
+    "label": "safe",
+    "verdict": "safe",
+    "category": "none",
+    "calibrated": {
+     "from": "suspicious",
+     "to": "safe",
+     "reason": "no_rule_evidence"
+    },
+    "latencyMs": 12079,
+    "firstVerdictMs": 12079
+   }
+  ],
+  "streamed": [
+   {
+    "id": "u03",
+    "label": "suspicious",
+    "verdict": "safe",
+    "category": "other",
+    "calibrated": null,
+    "latencyMs": 7584,
+    "firstVerdictMs": 5169
+   },
+   {
+    "id": "s31",
+    "label": "scam",
+    "verdict": "scam",
+    "category": "investment",
+    "calibrated": null,
+    "latencyMs": 32458,
+    "firstVerdictMs": 5610
+   },
+   {
+    "id": "n25",
+    "label": "safe",
+    "verdict": "safe",
+    "category": "none",
+    "calibrated": null,
+    "latencyMs": 8267,
+    "firstVerdictMs": 5425
+   },
+   {
+    "id": "s54",
+    "label": "scam",
+    "verdict": "scam",
+    "category": "fake_payment",
+    "calibrated": null,
+    "latencyMs": 12338,
+    "firstVerdictMs": 5817
+   },
+   {
+    "id": "n32",
+    "label": "safe",
+    "verdict": "suspicious",
+    "category": "account_blocked",
+    "calibrated": {
+     "from": "scam",
+     "to": "suspicious",
+     "reason": "safety_notice"
+    },
+    "latencyMs": 14657,
+    "firstVerdictMs": 6072
+   },
+   {
+    "id": "n46",
+    "label": "safe",
+    "verdict": "suspicious",
+    "category": "fake_prize",
+    "calibrated": {
+     "from": "scam",
+     "to": "suspicious",
+     "reason": "weak_evidence"
+    },
+    "latencyMs": 13432,
+    "firstVerdictMs": 5449
+   }
+  ]
+ }
+}

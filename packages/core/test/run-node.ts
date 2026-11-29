@@ -18,6 +18,7 @@ import "./fixes.test.ts";
 import "./qa2.test.ts";
 import "./qa3.test.ts";
 import "./qa4.test.ts";
+import "./speed.test.ts";
 
 const failed = await runQueued();
 if (failed) process.exitCode = 1;

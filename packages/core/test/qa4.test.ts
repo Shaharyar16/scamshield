@@ -118,9 +118,14 @@ test("QA4-P1-03: a google.com/maps link is not a warning sign: no underline, and
   const h = analyzeHeuristics(LUNCH);
   assert(!h.signals.includes("has_link") && h.signals.includes("low_risk_link"), h.signals.join(","));
   eq(h.matches.length, 0, "no underline");
+  const v = calibrateVerdict({ verdict: "suspicious", confidence: 0.9, category: "phishing_link", redFlags: [{ quote: "https://www.google.com/maps", reason: "Dangerous link." }], advice: "x" }, h);
+  eq(v.verdict, "safe", "calibrated");
+  eq(v.calibrated?.reason, "low_risk_link", "reason");
+  eq(v.redFlags.length, 0, "no flags");
+  // Phase 8: so the check doesn't wait for Gemini Nano at all.
   const out = await checkMessage(LUNCH, onDevice(nano({ category: "phishing_link", redFlags: [{ quote: "https://www.google.com/maps", reason: "Dangerous link." }] })));
-  eq(out.result.verdict, "safe", "calibrated");
-  eq(out.result.calibrated?.reason, "low_risk_link", "reason");
+  eq(out.result.verdict, "safe", "verdict");
+  eq(out.result.source, "rules", "no model needed");
   eq(out.result.redFlags.length, 0, "no flags");
 });
 

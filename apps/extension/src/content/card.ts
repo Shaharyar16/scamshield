@@ -170,6 +170,8 @@ const CLOUD = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 
 /** Stage-0 card while the on-device check runs (QA2-P1-01). */
 const PENDING_TAG = `<span class="tag neutral pending" role="status"><span class="dot" aria-hidden="true"></span>Quick check, still checking on this laptop</span>`;
+/** Phase 8: Gemini Nano's verdict is in; its red flags and advice are still being written (result.partial). */
+const EARLY_TAG = `<span class="tag local pending" role="status">${LAPTOP}Checked on this laptop, details still coming</span>`;
 
 export function sourceTag(source: CheckResult["source"]): string {
   if (source === "on-device") return `<span class="tag local">${LAPTOP}Checked on this laptop</span>`;
@@ -313,7 +315,7 @@ export function cardMarkup(view: CardView): string {
     : "";
   // Gemini Nano's own advice: only here, under its own heading, never as the card's main line (QA1-P1-12),
   // and not once a second opinion is shown (one plain set of next steps, QA2-P2-04). Not for rules results.
-  const advice = r.source !== "rules" && view.opinion.status !== "ready" && r.advice && r.advice.trim() !== text.trim()
+  const advice = r.source !== "rules" && !r.partial && view.opinion.status !== "ready" && r.advice && r.advice.trim() !== text.trim()
     ? `<div class="advice"><h4${flags ? "" : ' id="ss-more-h" tabindex="-1"'}>What the check on this laptop said</h4><p class="note">${esc(r.advice)}</p></div>`
     : "";
   const report = view.reportable !== false ? (view.report ?? { status: "closed" }) : ({ status: "closed" } as const);
@@ -342,7 +344,7 @@ export function cardMarkup(view: CardView): string {
       </div>
       ${hint ? `<p class="note hint" id="ss-cloud-hint">${CLOUD_SMALL}${cloudHint(esc(why))}</p>` : ""}
       ${more}${reportPanel(report)}
-      <div class="meta"><span>ScamShield</span><span class="tags">${pending ? PENDING_TAG : sourceTag(r.source)}${secondTag}</span></div>
+      <div class="meta"><span>ScamShield</span><span class="tags">${pending ? (r.partial && r.source === "on-device" ? EARLY_TAG : PENDING_TAG) : sourceTag(r.source)}${secondTag}</span></div>
     </div>
   </div></div>`;
 }

@@ -53,6 +53,13 @@ export interface CheckResult {
   reason?: RulesReason;
   /** Set when core moved the model's verdict down one step because stage 0 found no evidence (Under the hood shows it). */
   calibrated?: Calibration;
+  /**
+   * Phase 8. Only on the early result given to `CheckOptions.onEarlyResult`, never on what checkMessage returns.
+   * verdict, confidence, category and calibration are already the final ones (the model wrote them first and they
+   * never change); redFlags are the quick look's and advice is the category's next step until the model's own
+   * details arrive. Apps say which part is still loading.
+   */
+  partial?: true;
 }
 
 export interface Calibration { from: Verdict; to: Verdict; reason: "no_rule_evidence" | "safety_notice" | "reassurance" | "weak_evidence" | "rule_floor" | "low_risk_link" }
@@ -88,6 +95,12 @@ export interface ModelAdapters {
    * so this is the ONLY adapter that may receive unmasked text.
    */
   runOnDevice(prompt: string, schema: object): Promise<{ text: string }>;
+  /**
+   * OPTIONAL (Phase 8). Same as runOnDevice (InferenceMode.ONLY_ON_DEVICE, the same guards, may receive raw text)
+   * but streamed (`generateContentStream`): `onText` gets the whole answer so far after every chunk. Resolves with
+   * the full text. Used by checkMessage only when the app passes `onEarlyResult`.
+   */
+  runOnDeviceStream?(prompt: string, schema: object, onText: (textSoFar: string) => void): Promise<{ text: string }>;
   /**
    * Hybrid call (InferenceMode.PREFER_ON_DEVICE). Returns the raw JSON text.
    * The SDK can silently run this in the cloud (its own availability/compatibility checks),
@@ -160,13 +173,19 @@ export interface CheckOptions {
   extraNames?: string[];
   /** Pause before the single on-device retry (default 300 ms). Tests pass 0. */
   onDeviceRetryDelayMs?: number;
-  /** Give up on an on-device call after this long (default 60000). A stuck Nano session otherwise waits forever. */
+  /** Give up on an on-device call after this long (default 90000). A stuck Nano session otherwise waits forever. */
   onDeviceTimeoutMs?: number;
   /**
    * After an on-device timeout, go on to the masked hybrid/cloud verdict (still subject to cloudGate). Default false:
    * the check returns the rules-only verdict with reason "model_timeout". Apps decide.
    */
   cloudAfterTimeout?: boolean;
+  /**
+   * Phase 8. Called at most once, as soon as Gemini Nano's streamed answer holds verdict, confidence and category
+   * (seconds before the red flags and advice). The result has `partial: true`. Needs `runOnDeviceStream`; only on
+   * the on-device path. A listener that throws is ignored.
+   */
+  onEarlyResult?: (early: CheckResult) => void;
   /** Clock injection for tests. */
   now?: () => number;
 }

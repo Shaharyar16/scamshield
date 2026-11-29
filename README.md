@@ -240,11 +240,19 @@ Confusion matrix for v7 (rows are the true label): scam 54/0/0, suspicious 7/8/0
 
 The 10 misses: seven "suspicious" fixtures called scam (each has hard evidence such as a short link, a CNIC ask or money to a number) and three genuine "never share your code" notices kept at "check first". The rules and the calibration were tuned on these same fixtures, and Nano's answers vary from run to run, so expect lower numbers on real messages.
 
-**Latency.** On a laptop without a strong GPU, an on-device check takes **about 20 s to a minute**. It is faster with a GPU, and the first check after a browser restart is the slowest. Measured on our CPU-only test laptop with the hosted app:
+**Latency.** Gemini Nano's answer is streamed through Firebase AI Logic (`generateContentStream`, `ONLY_ON_DEVICE`). Verdict, confidence and category are the first fields it writes, so the stamp appears while Nano is still writing the red flags and advice, and it never changes when they arrive (same answer, same calibration). Messages whose verdict no model could change (only "I paid you back"-style reassurance or a harmless link) skip Nano. Real-Nano eval, all 120 fixtures, CPU-only test laptop ([`docs/eval/phase8-speed.md`](docs/eval/phase8-speed.md)):
+
+| On-device check, median / p90 | Before (one blocking call) | Now (streamed) |
+|---|---|---|
+| Verdict on screen | 13.3 s / 25.5 s | **6.1 s / 8.3 s** |
+| Red flags and advice | 13.3 s / 25.5 s | 12.3 s / 27.3 s |
+| Answered without Nano (rules) | 10 of 120 | 19 of 120 |
+
+Same prompt (v7): 119/120 right direction, 106/120 exact, 0 safe messages called a scam (the earlier run: 120/120, 110/120, 0; re-running the changed fixtures through the old call shows the same spread, so it's Nano's run-to-run variance). The quick look is instant either way. The first check after a browser restart is the slowest, and a GPU is faster. Measured on our CPU-only test laptop:
 
 | Path | Time | Notes |
 |---|---|---|
-| On-device text check | 18 to 57 s | The quick look shows instantly. **Stop waiting and keep the quick check** is always there, and after 90 s the check falls back to the quick check by itself |
+| On-device text check | verdict in ~5 to 9 s, details by ~10 to 30 s | The quick look shows instantly. **Stop waiting and keep the quick check** is there until Nano's verdict arrives, and after 90 s the check falls back to the quick check by itself |
 | On-device screenshot check | about 24 s | Images never leave the laptop |
 | Stage 0 | milliseconds | Ordinary chat stops here |
 | Masked cloud verdict (`gemini-3.5-flash-lite`) | about 2 to 3 s | Only after you confirm the masked copy |

@@ -25,6 +25,8 @@ async function devSimulate(adapters: ModelAdapters): Promise<ModelAdapters> {
   };
   return {
     ...adapters,
+    // Simulated runs use the single (non-streamed) on-device call, so the failure or delay applies to it.
+    runOnDeviceStream: undefined,
     runOnDevice: mode === "device-error" ? fail("simulated on-device failure") : mode === "slow" ? slow(adapters.runOnDevice) : adapters.runOnDevice,
     runHybrid: mode === "cloud-error" ? fail("simulated network failure") : mode === "slow" ? slow(adapters.runHybrid) : adapters.runHybrid,
     runCloud: mode === "busy" ? fail("[429] Resource exhausted (simulated)") : mode === "cloud-error" ? fail("simulated network failure") : adapters.runCloud,
