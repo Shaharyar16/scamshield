@@ -10,4 +10,6 @@ object DebugTools {
     fun adapters(context: Context, real: ModelAdapters): ModelAdapters = real
     fun onIntent(context: Context, intent: Intent?) = Unit
     fun fakeCloudNote(context: Context): String? = null
+    /** Release builds can't reset onboarding from an intent. */
+    fun resetOnboarding(intent: Intent?): Boolean = false
 }

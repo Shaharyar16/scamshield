@@ -15,6 +15,7 @@ import com.scamshield.app.ai.FirebaseModels
 import com.scamshield.app.check.DeviceEnvironment
 import com.scamshield.app.check.NanoStatus
 import com.scamshield.app.check.SettingsStore
+import com.scamshield.app.onboarding.OnboardingStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -28,12 +29,13 @@ private val Context.settingsDataStore: DataStore<Preferences> by preferencesData
  * "Check incoming text messages" and "Check message notifications" stay in SharedPreferences (SmsSettings,
  * NotifSettings): the SMS receiver and the notification listener read them synchronously.
  */
-class DataStoreSettings(private val store: DataStore<Preferences>) : SettingsStore {
+class DataStoreSettings(private val store: DataStore<Preferences>) : SettingsStore, OnboardingStore {
     constructor(context: Context) : this(context.applicationContext.settingsDataStore)
 
     private val askKey = booleanPreferencesKey("ask_before_cloud")
     private val largeTextKey = booleanPreferencesKey("large_text")
     private val shareReportsKey = booleanPreferencesKey("share_reports")
+    private val onboardingDoneKey = booleanPreferencesKey("onboarding_done")
 
     override val askBeforeCloud: Flow<Boolean?> = store.data.map { it[askKey] }
 
@@ -42,6 +44,13 @@ class DataStoreSettings(private val store: DataStore<Preferences>) : SettingsSto
 
     /** "Share masked scam reports with the community" (used by the report flow). Default on. */
     val shareReports: Flow<Boolean> = store.data.map { it[shareReportsKey] ?: true }
+
+    /** First-run onboarding finished or skipped (7g). Default false: shown on the first normal launch. */
+    override val onboardingDone: Flow<Boolean> = store.data.map { it[onboardingDoneKey] ?: false }
+
+    override suspend fun setOnboardingDone(value: Boolean) {
+        store.edit { it[onboardingDoneKey] = value }
+    }
 
     override suspend fun setAskBeforeCloud(value: Boolean) {
         store.edit { it[askKey] = value }

@@ -67,6 +67,7 @@ import com.scamshield.app.shot.ScreenshotUiState
 import com.scamshield.app.shot.ShotPhase
 import com.scamshield.app.sms.SmsSettingUi
 import com.scamshield.app.notif.NotifSettingUi
+import com.scamshield.app.onboarding.OnboardingUi
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
@@ -164,6 +165,15 @@ interface CheckActions {
     fun onFamilyLeave() {}
     fun onFamilyLeaveConfirm() {}
     fun onFamilyLeaveCancel() {}
+    // First-run onboarding (7g)
+    fun onOnbNext() {}
+    fun onOnbBack() {}
+    fun onOnbSkip() {}
+    fun onOnbDone() {}
+    fun onOnbSmsAllow() {}
+    fun onOnbNotifAllow() {}
+    fun onOpenOnboarding() {}
+    fun onRefreshNano() {}
 }
 
 /** Fixed "now" for screenshot tests (elapsed seconds); null = the real clock. */
@@ -198,8 +208,15 @@ fun CheckApp(
     report: com.scamshield.app.community.ReportUi = com.scamshield.app.community.ReportUi(),
     family: com.scamshield.app.family.FamilyUi = com.scamshield.app.family.FamilyUi(),
     remote: com.scamshield.app.remote.RemoteSnapshot = com.scamshield.app.remote.RemoteSnapshot(),
+    onboarding: OnboardingUi = OnboardingUi(),
 ) {
     val c = LocalScamShieldColors.current
+    // The stored "onboarding done" flag is read at start (a few ms): plain paper meanwhile, so Check never flashes.
+    if (!onboarding.loaded) { Box(Modifier.fillMaxSize().background(c.paper)); return }
+    if (onboarding.visible) {
+        CompositionLocalProvider(LocalFixedNow provides fixedNow) { OnboardingScreen(onboarding, state, sms, notif, prefs, actions) }
+        return
+    }
     CompositionLocalProvider(LocalFixedNow provides fixedNow) {
         val sheetOpen = state.consent != null || report.open
         val shotOpen = shot.phase != ShotPhase.IDLE
@@ -256,16 +273,7 @@ fun TopBar(nano: NanoStatus) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Box(
-                    Modifier.size(30.dp).border(2.5.dp, c.red, CircleShape).padding(3.dp).border(1.dp, c.red, CircleShape),
-                    contentAlignment = Alignment.Center,
-                ) { SsIcon(SsIcons.Check, tint = c.red, size = 13.dp) }
-                Text(
-                    "ScamShield", color = c.ink, fontFamily = Bitter, fontWeight = FontWeight.ExtraBold, fontSize = 21.sp,
-                    modifier = Modifier.semantics { heading() },
-                )
-            }
+            SealMark()
             when (nano) {
                 NanoStatus.AVAILABLE -> Tag("Gemini Nano ready", TagKind.LOCAL, icon = SsIcons.Phone)
                 // Short labels so the tag fits beside the mark on a phone; the empty state explains in full.
@@ -276,6 +284,22 @@ fun TopBar(nano: NanoStatus) {
             }
         }
         Box(Modifier.fillMaxWidth().height(1.dp).background(c.line))
+    }
+}
+
+/** The seal mark (double red ring with a tick) and the word ScamShield. */
+@Composable
+fun SealMark(modifier: Modifier = Modifier) {
+    val c = LocalScamShieldColors.current
+    Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Box(
+            Modifier.size(30.dp).border(2.5.dp, c.red, CircleShape).padding(3.dp).border(1.dp, c.red, CircleShape),
+            contentAlignment = Alignment.Center,
+        ) { SsIcon(SsIcons.Check, tint = c.red, size = 13.dp) }
+        Text(
+            "ScamShield", color = c.ink, fontFamily = Bitter, fontWeight = FontWeight.ExtraBold, fontSize = 21.sp,
+            modifier = Modifier.semantics { heading() },
+        )
     }
 }
 
@@ -525,7 +549,7 @@ fun NotifSettingRow(n: NotifSettingUi, actions: CheckActions, modifier: Modifier
 
 /** A paragraph that starts with a short bold lead ("What it reads:"). */
 @Composable
-private fun LeadParagraph(lead: String, body: String) {
+internal fun LeadParagraph(lead: String, body: String) {
     val c = LocalScamShieldColors.current
     Text(
         buildAnnotatedString {

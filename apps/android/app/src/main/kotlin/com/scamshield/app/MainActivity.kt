@@ -24,6 +24,7 @@ import com.scamshield.app.shot.ShareInput
 import com.scamshield.app.sms.PendingSmsStore
 import com.scamshield.app.sms.SmsProtection
 import com.scamshield.app.sms.SmsSettings
+import com.scamshield.app.onboarding.isCheckIntent
 import com.scamshield.app.ui.CheckActions
 import com.scamshield.app.ui.CheckApp
 import com.scamshield.app.ui.Tab
@@ -69,6 +70,10 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         DebugTools.onIntent(this, intent)
         vm.refreshDebugNote()
+        // Onboarding: a warning tap or a share goes straight to the check (onboarding waits for the next normal launch).
+        // After process death the ViewModel is new (not loaded yet), so the same intent must bypass it again.
+        if (isCheckIntent(intent) && (savedInstanceState == null || !vm.onboarding.ui.value.loaded)) vm.onboarding.bypass()
+        else if (savedInstanceState == null && DebugTools.resetOnboarding(intent)) vm.onboarding.reset()
         // Remote Config: defaults = remoteconfig.template.json, then fetch and activate (values only come down).
         (application as ScamShieldApp).remoteConfig.start()
         val actions = Actions()
@@ -85,10 +90,11 @@ class MainActivity : ComponentActivity() {
             val report by vm.report.ui.collectAsState()
             val family by vm.family.ui.collectAsState()
             val remote by vm.remote.collectAsState()
+            val onboarding by vm.onboarding.ui.collectAsState()
             ScamShieldTheme(largeText = prefs.largeText) {
                 CheckApp(
                     state, actions, sms = sms, notif = notif, shot = shot, thumbnail = thumb, nav = nav, history = history, prefs = prefs,
-                    board = board, report = report, family = family, remote = remote,
+                    board = board, report = report, family = family, remote = remote, onboarding = onboarding,
                 )
             }
         }
@@ -101,6 +107,8 @@ class MainActivity : ComponentActivity() {
         setIntent(intent)
         DebugTools.onIntent(this, intent)
         vm.refreshDebugNote()
+        if (isCheckIntent(intent)) vm.onboarding.bypass()
+        else if (DebugTools.resetOnboarding(intent)) vm.onboarding.reset()
         handleIntent(intent)
     }
 
@@ -217,5 +225,20 @@ class MainActivity : ComponentActivity() {
         override fun onFamilyLeave() = vm.family.askLeave()
         override fun onFamilyLeaveConfirm() = vm.family.leave()
         override fun onFamilyLeaveCancel() = vm.family.cancelLeave()
+
+        override fun onOnbNext() = vm.onboarding.next()
+        override fun onOnbBack() { vm.onboarding.back() }
+        override fun onOnbSkip() = vm.finishOnboarding()
+        override fun onOnbDone() = vm.finishOnboarding()
+        /** The 7c path: straight on when already granted, otherwise the system dialog (RECEIVE_SMS + POST_NOTIFICATIONS). */
+        override fun onOnbSmsAllow() {
+            if (!vm.smsToggle(true)) return
+            vm.smsNotNow() // the onboarding card is the explanation; don't leave the Privacy note open as well
+            smsPermissions.launch(SmsSettings.requiredPermissions())
+        }
+        /** The 7e path: the card explained it; POST_NOTIFICATIONS if needed, then the system "Notification access". */
+        override fun onOnbNotifAllow() = onNotifContinue()
+        override fun onOpenOnboarding() = vm.onboarding.openFromMore()
+        override fun onRefreshNano() = c.refreshNano()
     }
 }

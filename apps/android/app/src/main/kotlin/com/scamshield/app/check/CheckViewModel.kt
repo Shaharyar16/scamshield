@@ -33,6 +33,7 @@ import com.scamshield.app.community.CommunityController
 import com.scamshield.app.community.ReportFlow
 import com.scamshield.app.community.ReportSource
 import com.scamshield.app.family.FamilyController
+import com.scamshield.app.onboarding.OnboardingController
 import com.scamshield.app.history.originValue
 import com.scamshield.app.history.verdictValue
 import com.scamshield.app.remote.RemoteSnapshot
@@ -87,6 +88,17 @@ class CheckViewModel(app: Application) : AndroidViewModel(app) {
     )
 
     val family = FamilyController(ss.familyStore, ss.familyBackend, viewModelScope)
+
+    // ---- First-run onboarding (7g) ----
+
+    /** Shown on the first normal launch; a warning tap or a share bypasses it (see MainActivity) without finishing it. */
+    val onboarding = OnboardingController(ss.settings, viewModelScope, hasTelephony = { SmsSettings.hasTelephony(app) })
+
+    /** "Skip for now" and "Check a message": saved as done, then the Check tab. */
+    fun finishOnboarding() {
+        onboarding.finish()
+        goCheck()
+    }
 
     /** "Report a scam" on the board: check the message first, then the preview opens by itself (like the web's ?report=1). */
     private var reportAfterCheck = false
@@ -245,6 +257,7 @@ class CheckViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     init {
+        onboarding.load()
         refreshSms()
         refreshNotif()
         viewModelScope.launch { ss.settings.shareReports.collect { shareReportsNow = it } }

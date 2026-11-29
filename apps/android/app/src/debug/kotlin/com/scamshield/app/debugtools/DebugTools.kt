@@ -25,6 +25,9 @@ import com.scamshield.core.ModelAdapters
  * `adb shell cmd notification allow_listener com.scamshield.app/com.scamshield.app.notif.MessageNotificationListener`):
  *   adb shell am start -n com.scamshield.app/.MainActivity --ez notif_protection true
  * Debug builds also accept notifications from com.android.shell, so `adb shell cmd notification post` can test it.
+ *
+ * First-run onboarding again (forgets "done" and opens step 1):
+ *   adb shell am start -n com.scamshield.app/.MainActivity --ez reset_onboarding true
  */
 object DebugTools {
     private const val TAG = "DebugTools"
@@ -33,6 +36,14 @@ object DebugTools {
     const val EXTRA = "fake_cloud"
     const val SMS_EXTRA = "sms_protection"
     const val NOTIF_EXTRA = "notif_protection"
+    const val RESET_ONBOARDING_EXTRA = "reset_onboarding"
+
+    /** True when the intent asks to show onboarding again (`--ez reset_onboarding true`). */
+    fun resetOnboarding(intent: Intent?): Boolean {
+        val on = intent?.getBooleanExtra(RESET_ONBOARDING_EXTRA, false) == true
+        if (on) Log.i(TAG, "Onboarding reset")
+        return on
+    }
 
     fun mode(context: Context): FakeCloudMode {
         val v = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY, null)

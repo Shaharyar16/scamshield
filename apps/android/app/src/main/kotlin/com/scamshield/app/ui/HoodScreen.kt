@@ -100,6 +100,7 @@ fun MoreScreen(nano: NanoStatus, prefs: PrefsUi, actions: CheckActions, communit
                 },
                 actions::onOpenFamily,
             )
+            LinkRow("How ScamShield works", "The short tour from the first launch: what it checks, Gemini Nano, and the warnings you can turn on.", actions::onOpenOnboarding)
             LinkRow("Under the hood", "See how each check ran: on this phone or in the cloud, and exactly what was sent.", actions::onOpenHood)
             VSpace(4.dp)
             Text("ScamShield ${prefs.appVersion}".trim(), style = SsType.bodyMedium, color = c.ink)

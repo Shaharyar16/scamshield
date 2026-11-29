@@ -175,16 +175,7 @@ fun NanoStatusBlock(nano: NanoStatus, d: NanoDownloadUi, askBeforeCloud: Boolean
         when {
             nano == NanoStatus.AVAILABLE -> Text("Gemini Nano is ready. Messages are checked on this phone.", style = SsType.body, color = c.ink2)
             d.running || nano == NanoStatus.DOWNLOADING -> {
-                val pct = d.percent
-                Text(if (pct != null) "Downloading $pct%" else "Downloading…", style = SsType.bodyMedium, color = c.ink, modifier = live)
-                LinearProgressIndicator(
-                    progress = { (pct ?: 0) / 100f },
-                    modifier = Modifier.fillMaxWidth().height(6.dp).semantics {
-                        contentDescription = "Gemini Nano download"
-                        progressBarRangeInfo = ProgressBarRangeInfo((pct ?: 0).toFloat(), 0f..100f)
-                    },
-                    color = c.green, trackColor = c.sunk,
-                )
+                NanoProgress(d)
                 Text(until, style = SsType.meta, color = c.ink2)
             }
             nano == NanoStatus.DOWNLOADABLE -> {
@@ -199,5 +190,26 @@ fun NanoStatusBlock(nano: NanoStatus, d: NanoDownloadUi, askBeforeCloud: Boolean
             )
             else -> Text("Checking this phone…", style = SsType.body, color = c.ink2)
         }
+    }
+}
+
+/** "Downloading 42%" and the bar (progress semantics for TalkBack). No made-up number while the size is unknown. */
+@Composable
+fun NanoProgress(d: NanoDownloadUi) {
+    val c = LocalScamShieldColors.current
+    val pct = d.percent
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text(
+            if (pct != null) "Downloading $pct%" else "Downloading…", style = SsType.bodyMedium, color = c.ink,
+            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        )
+        LinearProgressIndicator(
+            progress = { (pct ?: 0) / 100f },
+            modifier = Modifier.fillMaxWidth().height(6.dp).semantics {
+                contentDescription = "Gemini Nano download"
+                progressBarRangeInfo = ProgressBarRangeInfo((pct ?: 0).toFloat(), 0f..100f)
+            },
+            color = c.green, trackColor = c.sunk,
+        )
     }
 }
