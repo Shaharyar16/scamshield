@@ -49,3 +49,14 @@ Needs human: verify every selector in `whatsappSelectors.ts` on a real logged-in
 - `scripts/package.mjs` refuses to zip if the manifest mentions localhost, the dev token or the release variable name is in the bundle,
   or the release token is set but missing from the build. It never prints token values.
 - Install for judges: unzip, chrome://extensions → Developer mode → Load unpacked → the unzipped folder.
+
+## QA round 2 (2026-11-29)
+
+- Instant stage 0 in the page (`src/content/quickLook.ts`): core rules run on each new message; a clear scam loses its links and shows a
+  "Quick check, still checking on this laptop" card before Gemini Nano answers. Links in messages still waiting for their check open a
+  confirm first (`PendingLinkGuard`, registered before the link watcher so only one dialog shows).
+- Nano timeout: `ON_DEVICE_TIMEOUT_MS` (45 s) passed to core as `onDeviceTimeoutMs`, plus a 50 s backstop in `src/offscreen/handler.ts`.
+- Practice pages: `apps/web/public/try/chat.html` and `email.html` on the hosted site are in the release content-script matches
+  (WhatsApp and Gmail controllers). `isPracticePage()` turns off Report and family alerts there. Dev builds also match
+  `http://localhost:5173/try/*`.
+- Popup Settings: "Ask me before using the cloud" (Automatic / Always ask / Never ask) writes `settings.askBeforeCloud` (null / true / false).

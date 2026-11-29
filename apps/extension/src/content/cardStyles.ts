@@ -51,7 +51,7 @@ button{font-family:var(--sans)}
 .tag.local{background:var(--green-wash);color:var(--green)}
 .tag.cloud{background:var(--cloud-wash);color:var(--cloud)}
 .tag.neutral{background:var(--sunk);color:var(--ink-2)}
-.mask{font-family:var(--sans);font-weight:600;font-size:.85em;background:var(--cloud-wash);color:var(--cloud);border-radius:calc(4*var(--u));padding:calc(1*var(--u)) calc(6*var(--u))}
+.mask{font-family:var(--sans);font-weight:600;font-size:.85em;background:var(--cloud-wash);color:var(--cloud);border-radius:calc(4*var(--u));padding:calc(1*var(--u)) calc(4*var(--u));white-space:nowrap}
 
 .more{margin-top:calc(14*var(--u));padding-top:calc(12*var(--u));border-top:1px solid var(--line);display:grid;gap:calc(12*var(--u))}
 .more h4{font-family:var(--sans);font-weight:600;font-size:calc(15*var(--u));letter-spacing:0}
@@ -67,7 +67,7 @@ button{font-family:var(--sans)}
 .quote{color:var(--ink-2);font-style:italic}
 .report{display:grid;gap:calc(4*var(--u));font-size:calc(14*var(--u))}
 .report h4{margin-bottom:calc(2*var(--u))}
-.report div{padding:calc(6*var(--u)) calc(10*var(--u));background:var(--paper);border-radius:calc(7*var(--u))}
+.report-list{list-style:disc;padding-left:calc(20*var(--u));display:grid;gap:calc(2*var(--u));color:var(--ink-2)}
 .report .share{padding:0;background:none;margin-top:calc(4*var(--u))}
 
 /* Report flow (report-flow.md): grows the card downward, max 360px, buttons stay visible. */
@@ -76,7 +76,6 @@ button{font-family:var(--sans)}
 .rp-scroll{overflow-y:auto;min-height:0;display:grid;gap:calc(10*var(--u));padding:calc(2*var(--u)) calc(2*var(--u)) calc(4*var(--u))}
 .rp h4{font-size:calc(16*var(--u))}
 .rp h4:focus{outline:none}
-.rp h4:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .rp .cap{display:flex;align-items:center;gap:calc(6*var(--u));font-size:calc(13*var(--u));font-weight:500;color:var(--cloud);margin:0}
 .rp .cap svg{width:calc(15*var(--u));height:calc(15*var(--u))}
 .rp .box.cloud{padding:calc(10*var(--u)) calc(12*var(--u));border:1px dashed #9DB9DD;border-radius:calc(10*var(--u));background:var(--cloud-wash);color:var(--ink);font-size:calc(14*var(--u));line-height:1.7;overflow-wrap:anywhere}
@@ -109,6 +108,10 @@ details .sent{margin-top:calc(6*var(--u));padding:calc(10*var(--u)) calc(12*var(
 .collapsed{display:flex;align-items:center;gap:calc(10*var(--u));flex-wrap:wrap;font-size:calc(13.5*var(--u));color:var(--ink-2);background:var(--surface);
   border:1px solid var(--line);border-radius:calc(4*var(--u)) calc(12*var(--u)) calc(12*var(--u)) calc(12*var(--u));padding:calc(8*var(--u)) calc(12*var(--u));width:fit-content;max-width:100%}
 
+/* Headings and regions that receive focus from code (not interactive): no box on arrival (QA2-P2-01). */
+[tabindex="-1"]:focus{outline:none}
+.tag.pending .dot{width:calc(7*var(--u));height:calc(7*var(--u));border-radius:50%;background:var(--ink-3);animation:pulse 1.2s ease-in-out infinite}
+.guard p.note.busy{font-size:calc(13.5*var(--u));color:var(--ink-2);background:var(--paper);border-radius:calc(7*var(--u));padding:calc(6*var(--u)) calc(10*var(--u));margin-top:calc(8*var(--u))}
 .sr{position:absolute;width:calc(1*var(--u));height:calc(1*var(--u));overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 @container (max-width:420px){.guard{grid-template-columns:1fr}}

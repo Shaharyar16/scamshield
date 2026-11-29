@@ -58,6 +58,16 @@ export function linkCardMarkup(v: LinkView, mode: "hover" | "guard"): string {
   </div>`;
 }
 
+/** Click guard for a link in a message that is still being checked (QA2-P1-01). Esc / default = don't open. */
+export function pendingGuardMarkup(domain: string): string {
+  return `<div class="card check guard">
+    <div class="head"><h2 id="ss-link-title">ScamShield is still checking this message</h2></div>
+    ${domain ? `<p class="domain">${esc(domain)}</p>` : ""}
+    <p class="next">Wait a moment for the check to finish. Only open this link if you were expecting it.</p>
+    <div class="acts"><button class="btn" data-act="stay" autofocus>Don’t open it</button><button class="btn ghost" data-act="open">Open anyway</button></div>
+  </div>`;
+}
+
 export const LINK_CSS = `
 :host{all:initial;font-size:16px;color-scheme:light}
 :host([data-text="large"]){font-size:20px}
@@ -178,8 +188,17 @@ export class LinkGuard {
 
   /** Resolves true for "Open anyway", false for "Don't open it" / Esc. */
   ask(v: LinkView): Promise<boolean> {
+    return this.show(linkCardMarkup(v, "guard"));
+  }
+
+  /** Same dialog for a link in a message ScamShield hasn't finished checking. */
+  askPending(domain: string): Promise<boolean> {
+    return this.show(pendingGuardMarkup(domain));
+  }
+
+  private show(markup: string): Promise<boolean> {
     if (!this.host.isConnected) this.doc.body.appendChild(this.host);
-    this.root.innerHTML = `<style>${LINK_CSS}</style><dialog aria-labelledby="ss-link-title">${linkCardMarkup(v, "guard")}</dialog>`;
+    this.root.innerHTML = `<style>${LINK_CSS}</style><dialog aria-labelledby="ss-link-title">${markup}</dialog>`;
     const dialog = this.root.querySelector("dialog") as HTMLDialogElement;
     return new Promise((resolve) => {
       const done = (open: boolean) => {

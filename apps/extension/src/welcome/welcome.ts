@@ -7,7 +7,7 @@ import { send, type Site } from "../lib/messages.ts";
 import { applyTextSize, setSettings } from "../lib/settings.ts";
 import { onDeviceStatus, startModelDownload } from "../lib/model.ts";
 import { DOWNLOAD_KEY, ONBOARDING_KEY, onboardingFrom, SETTINGS_KEY, settingsFrom, siteToggles, SITES_KEY, type OnboardingStep } from "../lib/stats.ts";
-import { WEB_CHECK_URL, WEB_PRIVACY_URL, WHATSAPP_URL } from "../lib/urls.ts";
+import { PRACTICE_CHAT_URL, WEB_CHECK_URL, WEB_PRIVACY_URL, WHATSAPP_URL } from "../lib/urls.ts";
 import { welcomeHtml, type FamilyFlow, type SitePermission, type WelcomeState } from "./view.ts";
 
 const DEV = import.meta.env.MODE === "development";
@@ -169,6 +169,7 @@ root.addEventListener("click", async (e) => {
   if (act === "download") await download();
   if (act === "open-whatsapp") void chrome.tabs.create({ url: WHATSAPP_URL });
   if (act === "open-web") void chrome.tabs.create({ url: WEB_CHECK_URL });
+  if (act === "open-practice") void chrome.tabs.create({ url: PRACTICE_CHAT_URL });
 });
 
 chrome.storage.onChanged.addListener(async (changes) => {

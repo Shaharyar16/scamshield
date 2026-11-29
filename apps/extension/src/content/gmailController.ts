@@ -8,6 +8,7 @@ import { isReportAction, runReportAction, type ReportDeps } from "./reportFlow.t
 import { accountEmail, findBody, linksInBody, openedEmails, SEL } from "./gmailSelectors.ts";
 import { clearUnderline, underline } from "./highlights.ts";
 import { disableLinks, restoreLinks } from "./links.ts";
+import { PendingLinkGuard, quickScam } from "./quickLook.ts";
 
 export interface GmailDeps extends Partial<ReportDeps> {
   doc: Document;
@@ -17,6 +18,10 @@ export interface GmailDeps extends Partial<ReportDeps> {
   askBeforeCloud(): boolean;
   /** Remote Config community_enabled (report buttons); default true. */
   reportable?(): boolean;
+  /** Remote Config scam_keywords_extra, for the instant stage-0 look in the page. */
+  extraKeywords?(): string[];
+  /** Opens a link the user chose to open from the "still checking" confirm. */
+  openUrl?(href: string): void;
   checkingDelayMs?: number;
   debounceMs?: number;
 }
@@ -33,6 +38,12 @@ interface Entry {
   askFirst?: boolean;
   /** Exactly what that tap would send (masked). */
   cloudPreview?: string;
+  /** Opened and not yet answered by the check: links ask before opening (QA2-P1-01). */
+  pending: boolean;
+  /** Stage 0 already said scam: shown at once while the check runs. */
+  quick?: CheckResult;
+  /** Gemini Nano didn't answer in time (QA2-P1-02). */
+  timedOut?: boolean;
 }
 
 export class GmailController {
@@ -45,7 +56,16 @@ export class GmailController {
 
   private large = false;
 
-  constructor(private deps: GmailDeps) {}
+  private linkGuard: PendingLinkGuard;
+
+  constructor(private deps: GmailDeps) {
+    this.linkGuard = new PendingLinkGuard(deps.doc, (a) => this.isPendingLink(a), deps.openUrl);
+  }
+
+  private isPendingLink(a: HTMLAnchorElement): boolean {
+    for (const e of this.entries.values()) if (e.pending && this.body(e)?.contains(a)) return true;
+    return false;
+  }
 
   start(): void {
     if (this.enabled) return;
@@ -54,6 +74,7 @@ export class GmailController {
     const MO = win?.MutationObserver ?? MutationObserver;
     this.observer = new MO(() => this.schedule());
     this.observer.observe(this.deps.doc.body, { childList: true, subtree: true });
+    this.linkGuard.start();
     this.schedule(0);
   }
 
@@ -63,8 +84,10 @@ export class GmailController {
     this.observer?.disconnect();
     this.observer = null;
     this.queue = [];
+    this.linkGuard.stop();
     if (this.timer) clearTimeout(this.timer);
     for (const e of this.entries.values()) {
+      e.pending = false;
       e.card?.host.remove();
       const body = this.body(e);
       if (body) {
@@ -96,8 +119,9 @@ export class GmailController {
       if (me && m.senderEmail === me) continue; // the user's own messages are never checked
       let e = this.entries.get(m.messageId);
       if (!e) {
-        e = { messageId: m.messageId, text: m.text, linksOff: false, lastAsked: false };
+        e = { messageId: m.messageId, text: m.text, linksOff: false, lastAsked: false, pending: true };
         this.entries.set(m.messageId, e);
+        this.quickLook(e);
         this.queue.push(e);
         continue;
       }
@@ -123,8 +147,20 @@ export class GmailController {
     }
   }
 
+  /** Stage 0 in the page, as soon as the email is opened: a clear scam loses its links before the model answers. */
+  private quickLook(e: Entry) {
+    const q = quickScam(e.text, this.deps.extraKeywords?.() ?? []);
+    const body = this.body(e);
+    if (!q || !body) return;
+    e.quick = q;
+    e.result = q;
+    e.linksOff = disableLinks(body, linksInBody(body), { moveHref: true }) > 0;
+    this.underline(e, body);
+    this.show(e, this.verdictView(e, { expanded: false, opinion: { status: "idle" } }));
+  }
+
   private async process(e: Entry) {
-    const pending = setTimeout(() => this.show(e, { kind: "checking" }), this.deps.checkingDelayMs ?? 800);
+    const pending = e.quick ? undefined : setTimeout(() => this.show(e, { kind: "checking" }), this.deps.checkingDelayMs ?? 800);
     let res: CheckResponse;
     try {
       res = await this.deps.check(`gmail:${e.messageId}`, e.text);
@@ -132,20 +168,42 @@ export class GmailController {
       res = { ok: false, error: String(err) };
     }
     clearTimeout(pending);
-    if (!res.ok || res.result.verdict === "safe") {
-      e.card?.host.remove();
-      e.card = undefined;
-      e.view = undefined;
-      if (res.ok) e.result = res.result;
+    e.pending = false;
+    const body = this.body(e);
+    const prev = e.view?.kind === "verdict" ? e.view : null;
+    if (!res.ok) {
+      if (e.quick && prev) this.show(e, { ...prev, pending: false });
+      else this.removeCard(e);
+      return;
+    }
+    if (res.result.verdict === "safe") {
+      if (body && e.linksOff) restoreLinks(body);
+      if (body) clearUnderline(body);
+      e.linksOff = false;
+      e.result = res.result;
+      this.removeCard(e);
       return;
     }
     e.result = res.result;
     e.askFirst = res.askFirst;
     e.cloudPreview = res.cloudPreview;
-    const body = this.body(e);
-    e.linksOff = !!body && res.result.verdict === "scam" && disableLinks(body, linksInBody(body), { moveHref: true }) > 0;
-    if (body) this.underline(e, body);
-    this.show(e, this.verdictView(e, { expanded: false, opinion: { status: "idle" } }));
+    e.timedOut = !!res.timedOut;
+    if (body) {
+      if (res.result.verdict === "scam" && !e.linksOff) e.linksOff = disableLinks(body, linksInBody(body), { moveHref: true }) > 0;
+      else if (res.result.verdict !== "scam" && e.linksOff) {
+        restoreLinks(body);
+        e.linksOff = false;
+      }
+      clearUnderline(body);
+      this.underline(e, body);
+    }
+    this.show(e, this.verdictView(e, { expanded: prev?.expanded ?? false, opinion: { status: "idle" } }));
+  }
+
+  private removeCard(e: Entry) {
+    e.card?.host.remove();
+    e.card = undefined;
+    e.view = undefined;
   }
 
   private underline(e: Entry, body: HTMLElement) {
@@ -153,7 +211,11 @@ export class GmailController {
   }
 
   private verdictView(e: Entry, v: { expanded: boolean; opinion: OpinionState }): CardView {
-    return { kind: "verdict", variant: "email", result: e.result as CheckResult, linksOff: e.linksOff, askBeforeCloud: !!e.askFirst || this.deps.askBeforeCloud(), cloudPreview: e.cloudPreview, cloudEnabled: true, reportable: this.reportable(), ...v };
+    return {
+      kind: "verdict", variant: "email", result: e.result as CheckResult, linksOff: e.linksOff,
+      askBeforeCloud: !!e.askFirst || this.deps.askBeforeCloud(), cloudPreview: e.cloudPreview, cloudEnabled: true,
+      reportable: this.reportable(), pending: e.pending && !!e.quick, timedOut: e.timedOut, ...v,
+    };
   }
 
   private reportable(): boolean {
@@ -203,20 +265,22 @@ export class GmailController {
       return;
     }
     if (action === "explain") {
-      this.show(e, { ...v, expanded: true, report: { status: "closed" } });
+      // Keep keyboard focus in the card: move it to the new section's heading (QA2-P1-03).
+      this.show(e, { ...v, expanded: true, report: { status: "closed" } }, "more");
+      if (v.pending) return;
       if (v.opinion.status === "idle" && !v.askBeforeCloud) await this.fetchOpinion(e, false);
       return;
     }
-    if (action === "ask") await this.fetchOpinion(e, true);
+    if (action === "ask") await this.fetchOpinion(e, true, "opinion");
     if (action === "retry") await this.fetchOpinion(e, e.lastAsked);
   }
 
-  private async fetchOpinion(e: Entry, userAsked: boolean) {
+  private async fetchOpinion(e: Entry, userAsked: boolean, focus?: CardFocus) {
     e.lastAsked = userAsked;
     const cur = () => (e.view?.kind === "verdict" ? e.view : null);
     const base = cur();
     if (!base) return;
-    this.show(e, { ...base, expanded: true, opinion: { status: "loading" } });
+    this.show(e, { ...base, expanded: true, opinion: { status: "loading" } }, focus);
     let res: ExplainResponse;
     try {
       res = await this.deps.explain(`gmail:${e.messageId}`, userAsked);
@@ -231,6 +295,7 @@ export class GmailController {
   /** Large-text mode: switch every live card now, and new ones as they appear. */
   setLarge(large: boolean): void {
     this.large = large;
+    this.linkGuard.setLarge(large);
     for (const e of this.entries.values()) e.card?.setLarge(large);
   }
 

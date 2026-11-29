@@ -141,10 +141,23 @@ function sitesList(x: Model): string {
   // QA1-P1-13: settings live in one compact, collapsible section so the popup stays within Chrome's 600px.
   return `<div class="sites">${row("whatsapp", "WhatsApp Web", "Watching new messages")}${row("gmail", "Gmail", "Watching your inbox")}</div>
     <details class="settings"${settingsOpen ? " open" : ""}><summary>Settings</summary>
+    ${askRow(x)}
     ${setting("linkCheck", "Check links when I point at them", "A quick read of the address, on this laptop")}
     ${setting("largeText", "Large text", "Bigger words here and in warnings")}
     ${setting("shareReports", "Share masked reports", "Only when you press Report, and only after you see it")}
     ${familyRow(x)}</details>`;
+}
+
+/**
+ * QA2-P1-04: "Ask me before using the cloud". Automatic (default) = ask whenever Gemini Nano isn't ready on this
+ * laptop; Always = also before "Why is this a scam?" and before any background second opinion; Never = don't ask.
+ */
+function askRow(x: Model): string {
+  const v = x.settings.askBeforeCloud === null ? "auto" : x.settings.askBeforeCloud ? "always" : "never";
+  const opt = (value: string, label: string) => `<option value="${value}"${v === value ? " selected" : ""}>${label}</option>`;
+  const sub = v === "auto" ? "Asks when Gemini Nano isn’t ready on this laptop" : v === "always" ? "You see the masked text before anything is sent" : "Masked text is sent without asking";
+  return `<div class="site setting ask-row"><label for="ask-cloud">Ask me before using the cloud<span>${sub}</span></label>
+    <select id="ask-cloud" data-ask-cloud>${opt("auto", "Automatic")}${opt("always", "Always ask")}${opt("never", "Never ask")}</select></div>`;
 }
 
 /** family-circle.md: "Family circle: Not linked / Link", "Sending alerts" (toggle), "Paused", "Leave family circle". */
@@ -205,7 +218,7 @@ function render() {
   let body = "";
   if (state === "offline") {
     banner = nanoReady
-      ? `<div class="banner" role="status"><b>You’re offline. Checking still works.</b>Every message is checked on this laptop. Second opinions will be sent when you’re back online.</div>`
+      ? `<div class="banner" role="status"><b>You’re offline. Checking still works.</b>Every message is checked on this laptop. Second opinions need the internet.</div>`
       : `<div class="banner" role="status"><b>You’re offline.</b>Without Gemini Nano ready, we can only do a quick check on this laptop until you’re back online.</div>`;
   }
   if (state === "error") {
@@ -226,6 +239,13 @@ function render() {
 }
 
 // ---------- events ----------
+
+root.addEventListener("change", (e) => {
+  const sel = (e.target as HTMLElement).closest<HTMLSelectElement>("select[data-ask-cloud]");
+  if (!sel) return;
+  const askBeforeCloud = sel.value === "always" ? true : sel.value === "never" ? false : null;
+  void setSettings({ askBeforeCloud }); // storage.onChanged re-renders
+});
 
 root.addEventListener("toggle", (e) => {
   if ((e.target as HTMLElement).matches?.("details.settings")) settingsOpen = (e.target as HTMLDetailsElement).open;

@@ -112,7 +112,10 @@ export class LinkWatcher {
     if (!fromLink && !fromCard) return;
     if (fromLink && this.showTimer) clearTimeout(this.showTimer);
     if (to && (this.card.contains(to) || (this.current && this.current.a.contains(to)))) return;
-    this.scheduleHide();
+    // Keyboard: focus moved on to something else, so close now instead of covering it (QA2-P2-05).
+    // The short delay is only for the pointer, so it can travel from the link onto the card.
+    if (e.type === "focusout") this.close();
+    else this.scheduleHide();
   };
 
   private onKey = (e: KeyboardEvent) => {

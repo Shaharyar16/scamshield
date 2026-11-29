@@ -41,7 +41,7 @@ describe("Gmail selectors", () => {
     expect(mails).toHaveLength(1); // the collapsed one has no body yet
     const [m] = mails;
     expect(m.messageId).toBe("#msg-f:1789000000000301");
-    expect(m.text.startsWith("Subject: Your wallet account will be blocked\nFrom: Wallet Support <wallet-verify-pk.top>\n\n")).toBe(true);
+    expect(m.text.startsWith("Subject: Your wallet account will be blocked\nFrom: Wallet Support (wallet-verify-pk.top)\n\n")).toBe(true);
     expect(m.text).toContain("BLOCKED in 2 hours");
     expect(m.text).not.toContain("support@"); // never the full address
     expect(m.text).not.toContain("Reminder"); // quoted reply
@@ -168,7 +168,7 @@ describe("Gmail privacy (offscreen, Nano unavailable)", () => {
       runCloud: async (p) => { seen.push(p); return { text: JSON.stringify({ verdict: "scam", title: "x", explanation: "y", steps: [], reportTo: [] }) }; },
     };
     const h = createOffscreenHandler({ adapters, modelStatus: async () => "downloading", cloudStatus: async () => ({ auth: true, appCheck: true }) });
-    const text = "Subject: Need help urgently\nFrom: Sara <mailbox.example>\n\nHi Mama, this is Sara from a friend's phone. Mine is broken. I need Rs 15,000 urgently for my fees, can you transfer to this account PK36SCBL0000001123456702? Will explain later. Reply to sara.k@mailbox.example";
+    const text = "Subject: Need help urgently\nFrom: Sara (mailbox.example)\n\nHi Mama, this is Sara from a friend's phone. Mine is broken. I need Rs 15,000 urgently for my fees, can you transfer to this account PK36SCBL0000001123456702? Will explain later. Reply to sara.k@mailbox.example";
     // The user chose "don't ask" (the default asks first without Nano; see routing.test.ts).
     const res = await h.handle({ target: "offscreen", type: "offscreen:check", id: "gmail:#m", text, site: "gmail", settings: { askBeforeCloud: false } });
     expect(res.ok).toBe(true);

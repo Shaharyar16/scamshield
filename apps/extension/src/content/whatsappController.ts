@@ -7,6 +7,7 @@ import { WarningCard, type CardAction, type CardFocus, type CardView, type Opini
 import { isReportAction, runReportAction, type ReportDeps } from "./reportFlow.ts";
 import { clearUnderline, underline } from "./highlights.ts";
 import { disableLinks, restoreLinks } from "./links.ts";
+import { PendingLinkGuard, quickScam } from "./quickLook.ts";
 import { dataIdOf, findPanel, isIncoming, linksIn, messageElements, messageId, messageText, textElement } from "./whatsappSelectors.ts";
 
 export interface ControllerDeps extends Partial<ReportDeps> {
@@ -17,6 +18,10 @@ export interface ControllerDeps extends Partial<ReportDeps> {
   askBeforeCloud(): boolean;
   /** Remote Config community_enabled (report buttons); default true. */
   reportable?(): boolean;
+  /** Remote Config scam_keywords_extra, for the instant stage-0 look in the page. */
+  extraKeywords?(): string[];
+  /** Opens a link the user chose to open from the "still checking" confirm. */
+  openUrl?(href: string): void;
   /** Show "checking" only if a check takes longer than this. */
   checkingDelayMs?: number;
   /** When a chat opens, check only this many of its latest incoming messages. */
@@ -42,6 +47,13 @@ interface Entry {
   askFirst?: boolean;
   /** Exactly what that tap would send (masked). */
   cloudPreview?: string;
+  /** Detected and not yet answered by the check (queued or running): links ask before opening. */
+  pending: boolean;
+  /** Stage 0 already said scam: shown at once while the check runs (QA2-P1-01). */
+  quick?: CheckResult;
+  /** Gemini Nano didn't answer in time; result is the rules result (QA2-P1-02). */
+  timedOut?: boolean;
+  linkCount?: number;
 }
 
 export class WhatsAppController {
@@ -60,7 +72,17 @@ export class WhatsAppController {
 
   private large = false;
 
-  constructor(private deps: ControllerDeps) {}
+  private linkGuard: PendingLinkGuard;
+
+  constructor(private deps: ControllerDeps) {
+    this.linkGuard = new PendingLinkGuard(deps.doc, (a) => this.isPendingLink(a), deps.openUrl);
+  }
+
+  /** A link inside a message whose check hasn't answered yet. */
+  private isPendingLink(a: HTMLAnchorElement): boolean {
+    for (const e of this.entries.values()) if (e.pending && this.current(e).contains(a)) return true;
+    return false;
+  }
 
   start(): void {
     if (this.enabled) return;
@@ -70,6 +92,7 @@ export class WhatsAppController {
     const MO = win?.MutationObserver ?? MutationObserver;
     this.observer = new MO(() => this.schedule());
     this.observer.observe(this.deps.doc.body, { childList: true, subtree: true });
+    this.linkGuard.start();
     this.schedule(0);
   }
 
@@ -77,8 +100,16 @@ export class WhatsAppController {
     this.enabled = false;
     this.observer?.disconnect();
     this.observer = null;
+    for (const e of this.queue) this.settleUnchecked(e);
     this.queue = [];
+    this.linkGuard.stop();
     if (this.timer) clearTimeout(this.timer);
+  }
+
+  /** A message that will not be checked after all (dropped from the queue, or the site was turned off). */
+  private settleUnchecked(e: Entry) {
+    e.pending = false;
+    if (e.quick && e.view?.kind === "verdict") this.show(e, { ...e.view, pending: false });
   }
 
   /** Debounced: WhatsApp mutates the DOM in bursts. */
@@ -134,8 +165,9 @@ export class WhatsAppController {
       if (!text) continue; // media-only
       const id = await this.idFor(el, text);
       if (this.entries.has(id)) continue;
-      const entry: Entry = { id, el, dataId: dataIdOf(el), text, linksOff: false, lastAsked: false };
+      const entry: Entry = { id, el, dataId: dataIdOf(el), text, linksOff: false, lastAsked: false, pending: true };
       this.entries.set(id, entry);
+      this.quickLook(entry);
       this.enqueue(entry);
     }
 
@@ -171,10 +203,25 @@ export class WhatsAppController {
     return e.el;
   }
 
+  /** Stage 0 in the page, the moment a message arrives: a clear scam loses its links before the model answers. */
+  private quickLook(e: Entry) {
+    const q = quickScam(e.text, this.deps.extraKeywords?.() ?? []);
+    if (!q) return;
+    e.quick = q;
+    e.result = q;
+    const el = this.current(e);
+    const n = disableLinks(el, linksIn(el));
+    e.linksOff = n > 0;
+    e.linkCount = n;
+    this.underline(e);
+    this.show(e, this.verdictView(e, { expanded: false, opinion: { status: "idle" } }));
+    this.announce("ScamShield: this message looks like a scam.");
+  }
+
   private enqueue(e: Entry) {
     this.queue.unshift(e); // newest first
     const cap = this.deps.queueCap ?? 20;
-    if (this.queue.length > cap) this.queue.length = cap;
+    if (this.queue.length > cap) for (const dropped of this.queue.splice(cap)) this.settleUnchecked(dropped);
   }
 
   private async drain() {
@@ -188,7 +235,8 @@ export class WhatsAppController {
   }
 
   private async process(e: Entry) {
-    const pending = setTimeout(() => this.show(e, { kind: "checking" }), this.deps.checkingDelayMs ?? 600);
+    // A quick (stage-0) card is already showing: no "checking" line on top of it.
+    const pending = e.quick ? undefined : setTimeout(() => this.show(e, { kind: "checking" }), this.deps.checkingDelayMs ?? 600);
     let res: CheckResponse;
     try {
       res = await this.deps.check(e.id, e.text);
@@ -196,22 +244,47 @@ export class WhatsAppController {
       res = { ok: false, error: String(err) };
     }
     clearTimeout(pending);
+    e.pending = false;
     const el = this.current(e);
-    if (!res.ok || res.result.verdict === "safe") {
-      // Errors never block the page: no card (the popup shows the error count).
-      e.card?.host.remove();
-      e.card = undefined;
-      e.view = undefined;
-      if (res.ok) e.result = res.result;
+    const prev = e.view?.kind === "verdict" ? e.view : null;
+    if (!res.ok) {
+      // Errors never block the page. A quick card stays as the answer; otherwise no card (the popup counts errors).
+      if (e.quick && prev) this.show(e, { ...prev, pending: false });
+      else this.removeCard(e);
+      return;
+    }
+    if (res.result.verdict === "safe") {
+      if (e.linksOff) restoreLinks(el);
+      e.linksOff = false;
+      const t = textElement(el);
+      if (t) clearUnderline(t);
+      e.result = res.result;
+      this.removeCard(e);
       return;
     }
     e.result = res.result;
     e.askFirst = res.askFirst;
     e.cloudPreview = res.cloudPreview;
-    e.linksOff = res.result.verdict === "scam" && disableLinks(el, linksIn(el)) > 0;
+    e.timedOut = !!res.timedOut;
+    if (res.result.verdict === "scam" && !e.linksOff) {
+      const n = disableLinks(el, linksIn(el));
+      e.linksOff = n > 0;
+      e.linkCount = n;
+    } else if (res.result.verdict !== "scam" && e.linksOff) {
+      restoreLinks(el); // the quick look was stricter than the full check
+      e.linksOff = false;
+    }
+    const t = textElement(el);
+    if (t) clearUnderline(t);
     this.underline(e);
-    this.show(e, this.verdictView(e, { expanded: false, opinion: { status: "idle" } }));
-    if (res.result.verdict === "scam") this.announce("ScamShield: this message looks like a scam.");
+    this.show(e, this.verdictView(e, { expanded: prev?.expanded ?? false, opinion: { status: "idle" } }));
+    if (res.result.verdict === "scam" && !e.quick) this.announce("ScamShield: this message looks like a scam.");
+  }
+
+  private removeCard(e: Entry) {
+    e.card?.host.remove();
+    e.card = undefined;
+    e.view = undefined;
   }
 
   private underline(e: Entry) {
@@ -220,7 +293,11 @@ export class WhatsAppController {
   }
 
   private verdictView(e: Entry, v: { expanded: boolean; opinion: OpinionState }): CardView {
-    return { kind: "verdict", result: e.result as CheckResult, linksOff: e.linksOff, askBeforeCloud: !!e.askFirst || this.deps.askBeforeCloud(), cloudPreview: e.cloudPreview, cloudEnabled: true, reportable: this.reportable(), ...v };
+    return {
+      kind: "verdict", result: e.result as CheckResult, linksOff: e.linksOff, linkCount: e.linkCount,
+      askBeforeCloud: !!e.askFirst || this.deps.askBeforeCloud(), cloudPreview: e.cloudPreview, cloudEnabled: true,
+      reportable: this.reportable(), pending: e.pending && !!e.quick, timedOut: e.timedOut, ...v,
+    };
   }
 
   private reportable(): boolean {
@@ -271,20 +348,22 @@ export class WhatsAppController {
       return;
     }
     if (action === "explain") {
-      this.show(e, { ...v, expanded: true, report: { status: "closed" } });
+      // Keep keyboard focus in the card: move it to the new section's heading (QA2-P1-03).
+      this.show(e, { ...v, expanded: true, report: { status: "closed" } }, "more");
+      if (v.pending) return; // the full check hasn't answered yet: rules red flags only, no cloud
       if (v.opinion.status === "idle" && !v.askBeforeCloud) await this.fetchOpinion(e, false);
       return;
     }
-    if (action === "ask") await this.fetchOpinion(e, true);
+    if (action === "ask") await this.fetchOpinion(e, true, "opinion");
     if (action === "retry") await this.fetchOpinion(e, e.lastAsked);
   }
 
-  private async fetchOpinion(e: Entry, userAsked: boolean) {
+  private async fetchOpinion(e: Entry, userAsked: boolean, focus?: CardFocus) {
     e.lastAsked = userAsked;
     const cur = () => (e.view?.kind === "verdict" ? e.view : null);
     const base = cur();
     if (!base) return;
-    this.show(e, { ...base, expanded: true, opinion: { status: "loading" } });
+    this.show(e, { ...base, expanded: true, opinion: { status: "loading" } }, focus);
     let res: ExplainResponse;
     try {
       res = await this.deps.explain(e.id, userAsked);
@@ -313,6 +392,7 @@ export class WhatsAppController {
   /** Large-text mode: switch every live card now, and new ones as they appear. */
   setLarge(large: boolean): void {
     this.large = large;
+    this.linkGuard.setLarge(large);
     for (const e of this.entries.values()) e.card?.setLarge(large);
   }
 

@@ -9,7 +9,7 @@ import {
   type Request,
   type ResponseFor,
 } from "../lib/messages.ts";
-import { addError, addNotScam, addResult, SETTINGS_KEY, settingsFrom, shiftToCloud, type KV, type SiteToggles, type StatsStore } from "../lib/stats.ts";
+import { addError, addNotScam, addResult, removeNotScam, SETTINGS_KEY, settingsFrom, shiftToCloud, type KV, type SiteToggles, type StatsStore } from "../lib/stats.ts";
 import { ALERT_LOG_KEY, ALERT_QUEUE_KEY, FAMILY_KEY, familyFrom, mayAlert, pruneLog, pruneQueue, type AlertLogEntry, type FamilyState, type QueuedAlert } from "../lib/family.ts";
 
 export interface HandlerDeps {
@@ -95,13 +95,18 @@ async function route(req: Request, deps: HandlerDeps): Promise<ResponseFor[Reque
       } catch (e) {
         res = { ok: false, error: errorMessage(e) };
       }
-      await deps.stats.update((s) => (res.ok ? addResult(s, res.result) : addError(s)));
+      // A Nano timeout still counts the (rules) result, and also as an error so the popup can say so.
+      await deps.stats.update((s) => (res.ok ? (res.timedOut ? addError(addResult(s, res.result)) : addResult(s, res.result)) : addError(s)));
       if (!res.ok) return res;
       // The masked alert never goes back to the content script.
-      if ("alert" in res && res.alert && family?.alertsEnabled) {
+      if ("alert" in res && res.alert && family?.alertsEnabled && !req.practice) {
         void deliverAlert(deps, family, req.id, res.alert).catch((e) => console.warn("Family alert failed", e));
       }
-      return { ok: true, result: res.result, ...("askFirst" in res && res.askFirst ? { askFirst: true, ...(res.cloudPreview ? { cloudPreview: res.cloudPreview } : {}) } : {}) };
+      return {
+        ok: true, result: res.result,
+        ...("askFirst" in res && res.askFirst ? { askFirst: true, ...(res.cloudPreview ? { cloudPreview: res.cloudPreview } : {}) } : {}),
+        ...(res.timedOut ? { timedOut: true } : {}),
+      };
     }
     case "explain":
       return deps.toOffscreen({
@@ -109,6 +114,7 @@ async function route(req: Request, deps: HandlerDeps): Promise<ResponseFor[Reque
         ...(req.userAsked ? { userAsked: true } : {}),
       });
     case "feedback": {
+      if (!req.notScam) await deps.stats.update(removeNotScam); // "Undo" (QA2-P2-15)
       if (req.notScam) {
         await deps.stats.update(addNotScam);
         // The user says it's fine: drop the message text and names from offscreen memory now.

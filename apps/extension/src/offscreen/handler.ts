@@ -2,7 +2,7 @@
 // fakes in tests). This is the only place raw message text and on-device names live, and only in memory.
 
 import {
-  buildFamilyAlert, buildReport, canAskCloudAboutDomain, toReportFields, checkMessage, cloudGate, CloudDisabled, linkPrompt, linkSchema, maskText, parseJson,
+  analyzeHeuristics, buildFamilyAlert, buildReport, canAskCloudAboutDomain, detectNames, rulesOnlyVerdict, toReportFields, checkMessage, cloudGate, CloudDisabled, linkPrompt, linkSchema, maskText, parseJson,
   containsPii, PrivacyViolation, secondOpinion, shouldEscalate,
   type CheckOptions, type CheckResult, type FamilyAlertFields, type LinkRisk, type ModelAdapters, type SecondOpinion, type Source,
 } from "@scamshield/core";
@@ -17,6 +17,14 @@ import { isQuotaError } from "../lib/cloudModels.ts";
 export const CONFIG_DEFAULTS = { escalationThreshold: 0.6, cloudEscalationEnabled: true } satisfies CheckOptions;
 /** link-check.md: the on-device read of a domain gets at most this long. */
 export const LINK_MODEL_TIMEOUT_MS = 3000;
+/**
+ * QA2-P1-02: the on-device verdict gets this long. Core bounds stage 1 itself (`onDeviceTimeoutMs`, reason
+ * "model_timeout", never falls back to the cloud); this handler races a little longer as a backstop and then
+ * answers with the instant rules result, so a stuck Gemini Nano never leaves a message "checking" forever.
+ */
+export const ON_DEVICE_TIMEOUT_MS = 45_000;
+const BACKSTOP_EXTRA_MS = 5_000;
+
 /** report-flow.md: words the user hid for a report are forgotten after this long, or on submit. */
 export const REPORT_SESSION_MS = 10 * 60_000;
 
@@ -53,6 +61,8 @@ export interface OffscreenDeps {
   config?: () => CheckOptions;
   remoteConfig?: { snapshot(): RemoteSnapshot; refresh(): Promise<RemoteSnapshot> };
   family?: FamilyBackend;
+  /** On-device verdict budget (default ON_DEVICE_TIMEOUT_MS). */
+  onDeviceTimeoutMs?: number;
   /** Firestore `reports` writer (offscreen/reports.ts in production). */
   reports?: ReportWriter;
   now?: () => number;
@@ -185,16 +195,36 @@ export function createOffscreenHandler(deps: OffscreenDeps) {
       case "offscreen:check": {
         // Automatic ask-first (default): without Gemini Nano only the local name finder masks names, and it can
         // miss some, so nothing goes to the cloud until the user has seen the masked text and tapped (QA1-P0-01).
-        const askFirst = req.settings?.askBeforeCloud ?? !(await deps.adapters.isOnDeviceAvailable());
+        let askFirst = req.settings?.askBeforeCloud ?? !(await deps.adapters.isOnDeviceAvailable());
         const o = opts(req.settings, askFirst ? { askBeforeCloud: true } : {});
-        const { result, names } = await checkMessage(req.text, deps.adapters, o);
+        const budget = deps.onDeviceTimeoutMs ?? ON_DEVICE_TIMEOUT_MS;
+        // Core bounds stage 1 itself (reason "model_timeout", nothing sent to the cloud); ours is only a backstop.
+        const run = checkMessage(req.text, deps.adapters, { ...o, onDeviceTimeoutMs: budget });
+        let timer: ReturnType<typeof setTimeout> | undefined;
+        const out = await Promise.race([run, new Promise<"timeout">((r) => (timer = setTimeout(() => r("timeout"), budget + BACKSTOP_EXTRA_MS)))]);
+        clearTimeout(timer);
+        let result: CheckResult;
+        let names: string[];
+        let timedOut = false;
+        if (out === "timeout") {
+          run.catch(() => undefined); // the late answer (if any) is dropped
+          const h = analyzeHeuristics(req.text, o.extraKeywords);
+          result = { ...rulesOnlyVerdict(h, budget + BACKSTOP_EXTRA_MS), reason: "model_timeout" };
+          names = detectNames(req.text);
+          timedOut = true;
+        } else {
+          ({ result, names } = out);
+          timedOut = result.reason === "model_timeout";
+        }
+        // After a timeout the masked cloud check is offered, never sent on its own.
+        if (timedOut) askFirst = true;
         const entry: Entry = { text: req.text, names, result, site: req.site, askFirst };
         let alert: FamilyAlertFields | undefined;
         if (result.verdict !== "safe") {
           remember(req.id, entry); // safe messages are never explained
           // Low-confidence or Urdu-script on-device verdicts get a masked cloud second opinion in the
           // background; the card's "Why is this a scam?" picks it up. The check result is not held back.
-          if (shouldEscalate(result, o)) entry.opinion = startOpinion(entry, o);
+          if (!timedOut && shouldEscalate(result, o)) entry.opinion = startOpinion(entry, o);
         }
         if (req.family && result.verdict === "scam") {
           try {
@@ -211,7 +241,10 @@ export function createOffscreenHandler(deps: OffscreenDeps) {
           const r = maskText(req.text, names);
           if (!containsPii(r.masked, r.map)) cloudPreview = r.masked;
         }
-        const extra = askFirst ? { askFirst, ...(cloudPreview !== undefined ? { cloudPreview } : {}) } : {};
+        const extra = {
+          ...(askFirst ? { askFirst, ...(cloudPreview !== undefined ? { cloudPreview } : {}) } : {}),
+          ...(timedOut ? { timedOut } : {}),
+        };
         return alert ? { ok: true, result, ...extra, alert } : { ok: true, result, ...extra };
       }
       case "offscreen:explain": {

@@ -55,3 +55,9 @@ html[data-text="large"] body, html[data-text="large"] .pop { width: 460px; }
 .settings summary:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .settings .site:last-child { border-bottom: 0; }
 .pb { padding-bottom: 1.5rem; }
+
+/* QA2-P1-04: "Ask me before using the cloud" (three choices). */
+.ask-row { gap: 0.75rem; }
+.ask-row label { cursor: default; }
+.ask-row select { font: inherit; font-size: 0.8125rem; color: var(--ink); background: var(--surface); border: 1px solid var(--line-2); border-radius: 0.4375rem; height: 2rem; padding: 0 0.5rem; max-width: 9.5rem; }
+.ask-row select:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }

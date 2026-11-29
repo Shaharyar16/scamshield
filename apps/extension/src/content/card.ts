@@ -50,6 +50,12 @@ export type CardView = (
       /** Remote Config community_enabled: false hides every report button (default true). */
       reportable?: boolean;
       report?: ReportState;
+      /** Stage-0 result shown at once while Gemini Nano is still checking (QA2-P1-01). */
+      pending?: boolean;
+      /** Gemini Nano didn't answer in time: this is the rules result (QA2-P1-02). */
+      timedOut?: boolean;
+      /** How many links were turned off (copy says "the link" / "the links"). */
+      linkCount?: number;
     }
   | { kind: "not-scam"; linksRestored: boolean; result: CheckResult }
 ) & { variant?: CardVariant };
@@ -58,7 +64,7 @@ export type CardAction =
   | "explain" | "report" | "not-scam" | "undo" | "less" | "ask" | "retry"
   | "report-send" | "report-cancel" | "report-hide" | "report-retry";
 /** Where to put focus after a render. */
-export type CardFocus = CardAction | "report-section" | "report-title" | "report-input";
+export type CardFocus = CardAction | "report-section" | "report-title" | "report-input" | "more" | "opinion";
 
 /** Gmail titles (gmail.md section 2). */
 const EMAIL_TITLE: Record<CheckResult["category"], string> = {
@@ -93,7 +99,9 @@ export function cardLine(r: Pick<CheckResult, "verdict" | "category">): string {
 interface Copy {
   checking: string;
   title(r: CheckResult): string;
-  body(r: CheckResult, linksOff: boolean): string;
+  body(r: CheckResult, linksOff: boolean, linkCount?: number): string;
+  /** "Report it" rows when no second opinion gave any. */
+  reportRows: string[];
   notScam(linksRestored: boolean): string;
   loading: string;
   /** Ask-before-cloud prompt: line + confirm button (+ optional decline button). */
@@ -107,7 +115,8 @@ const COPY: Record<CardVariant, Copy> = {
   chat: {
     checking: "ScamShield is checking this message\u2026",
     title: (r) => CATEGORY_LABEL[r.category === "none" ? "other" : r.category],
-    body: (r, off) => `${cardLine(r)}${r.verdict === "scam" && off ? " We\u2019ve turned off the link." : ""}`,
+    body: (r, off, n = 1) => `${cardLine(r)}${r.verdict === "scam" && off ? (n > 1 ? " We\u2019ve turned off the links." : " We\u2019ve turned off the link.") : ""}`,
+    reportRows: ["Report the number to PTA."],
     notScam: (restored) => `You marked this as safe.${restored ? " Links are back on." : ""}`,
     loading: "Asking Gemini in the cloud for more detail. Names and numbers are masked first.",
     ask: { line: "Names and numbers are masked first.", yes: "Ask Gemini for more detail" },
@@ -121,6 +130,8 @@ const COPY: Record<CardVariant, Copy> = {
       const text = cardLine(r);
       return `${text}${r.verdict === "scam" && off ? " We\u2019ve disabled the links in this email." : ""}`;
     },
+    // An email has no number to report (QA2-P2-03).
+    reportRows: ["Report it as phishing in Gmail: open the three-dot menu next to Reply, then choose Report phishing."],
     notScam: () => "Thanks. We won\u2019t warn you about this email again.",
     loading: "Asking Gemini for a second opinion, with names and numbers masked\u2026",
     ask: { line: "Get a second opinion from Gemini with names and numbers masked?", yes: "Get a second opinion", no: "No thanks" },
@@ -149,6 +160,9 @@ const LAPTOP = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
 const CLOUD_SMALL = `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6.1 9.5 4.25 4.25 0 0 0 7 18z"/></svg>`;
 const CLOUD = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6.1 9.5 4.25 4.25 0 0 0 7 18z"/></svg>`;
 
+/** Stage-0 card while the on-device check runs (QA2-P1-01). */
+const PENDING_TAG = `<span class="tag neutral pending" role="status"><span class="dot" aria-hidden="true"></span>Quick check, still checking on this laptop</span>`;
+
 export function sourceTag(source: CheckResult["source"]): string {
   if (source === "on-device") return `<span class="tag local">${LAPTOP}Checked on this laptop</span>`;
   if (source === "cloud") return `<span class="tag cloud">${CLOUD}Cloud, masked</span>`;
@@ -171,7 +185,7 @@ function opinionBlock(v: Extract<CardView, { kind: "verdict" }>, c: Copy): strin
   if (o.status === "loading") return `<div class="loading" role="status"><span class="dot"></span>${c.loading}</div>`;
   if (o.status === "error") {
     if (o.code === "cloud_disabled") return paused;
-    if (o.code === "offline") return `<p class="note" role="status">You’re offline. We’ll get more detail when you’re back online.</p>`;
+    if (o.code === "offline") return `<p class="note" role="status">You’re offline. More detail needs the internet. The check on this laptop still stands.</p>`;
     if (o.code === "privacy") return `<p class="note" role="status">We didn’t send this message for more detail because we couldn’t hide every name and number.</p>`;
     if (o.code === "ask_first") return askBlock(c, v.cloudPreview);
     // Out of quota even after the fast-model retry: say so plainly, no "Try again" (it would fail the same way).
@@ -192,10 +206,11 @@ function opinionBlock(v: Extract<CardView, { kind: "verdict" }>, c: Copy): strin
   </div>`;
 }
 
-function reportBlock(v: Extract<CardView, { kind: "verdict" }>): string {
-  const rows = v.opinion.status === "ready" && v.opinion.opinion.reportTo.length ? v.opinion.opinion.reportTo : ["Report the number to PTA."];
+function reportBlock(v: Extract<CardView, { kind: "verdict" }>, c: Copy): string {
+  const rows = v.opinion.status === "ready" && v.opinion.opinion.reportTo.length ? v.opinion.opinion.reportTo : c.reportRows;
   const share = v.reportable !== false ? `<div class="share"><button class="btn ghost" data-action="report">Share a masked copy with ScamShield</button></div>` : "";
-  return `<div class="report" id="ss-report"><h4>Report it</h4>${rows.map((r) => `<div>${esc(r)}</div>`).join("")}${share}</div>`;
+  // A plain list: these are things to do yourself, not buttons (QA2-P2-03).
+  return `<div class="report" id="ss-report"><h4>Report it</h4><ul class="report-list">${rows.map((r) => `<li>${esc(r)}</li>`).join("")}</ul>${share}</div>`;
 }
 
 /** Masked text with .mask chips for every placeholder (core splitMasked; labels "Person 1", "Link: x.top"). */
@@ -280,23 +295,27 @@ export function cardMarkup(view: CardView): string {
   const scam = r.verdict === "scam";
   const label = scam ? "Scam" : "Check first";
   const title = c.title(r);
-  const text = c.body(r, view.linksOff);
+  const text = c.body(r, view.linksOff, view.linkCount);
+  const pending = !!view.pending;
   const why = scam ? "Why is this a scam?" : "Why should I be careful?";
   const notScam = scam ? "It’s not a scam" : "It’s safe";
   const secondTag = view.opinion.status === "ready" ? `<span class="tag cloud">${CLOUD}Second opinion, masked</span>` : "";
   const flags = r.redFlags.length
-    ? `<h4>What gave it away</h4><ol class="flags">${r.redFlags.map((f) => `<li><span>${esc(f.reason)} <span class="quote">“${esc(f.quote)}”</span></span></li>`).join("")}</ol>`
+    ? `<h4 id="ss-more-h" tabindex="-1">What gave it away</h4><ol class="flags">${r.redFlags.map((f) => `<li><span>${esc(f.reason)} <span class="quote">“${esc(f.quote)}”</span></span></li>`).join("")}</ol>`
     : "";
-  // Gemini Nano's own advice: only here, under its own heading, never as the card's main line (QA1-P1-12).
-  const advice = r.advice && r.advice.trim() !== text.trim()
-    ? `<div class="advice"><h4>What the check on this laptop said</h4><p class="note">${esc(r.advice)}</p></div>`
+  // Gemini Nano's own advice: only here, under its own heading, never as the card's main line (QA1-P1-12),
+  // and not once a second opinion is shown (one plain set of next steps, QA2-P2-04). Not for rules results.
+  const advice = r.source !== "rules" && view.opinion.status !== "ready" && r.advice && r.advice.trim() !== text.trim()
+    ? `<div class="advice"><h4${flags ? "" : ' id="ss-more-h" tabindex="-1"'}>What the check on this laptop said</h4><p class="note">${esc(r.advice)}</p></div>`
     : "";
   const report = view.reportable !== false ? (view.report ?? { status: "closed" }) : ({ status: "closed" } as const);
   const reporting = report.status !== "closed";
+  // While Gemini Nano is still checking: only the rules' red flags, no cloud, no report yet.
+  const opinion = pending ? "" : `<div id="ss-opinion" tabindex="-1" aria-live="polite">${opinionBlock(view, c)}</div>`;
   const more = view.expanded && !reporting
-    ? `<div class="more" id="ss-more">${flags}${advice}${opinionBlock(view, c)}${reportBlock(view)}<div><button class="btn ghost" data-action="less">Show less</button></div></div>`
+    ? `<div class="more" id="ss-more">${flags || advice || pending ? "" : '<span id="ss-more-h" tabindex="-1" class="sr">More about this warning</span>'}${flags}${advice}${opinion}${pending ? "" : reportBlock(view, c)}<div><button class="btn ghost" data-action="less">Show less</button></div></div>`
     : "";
-  const reportBtn = view.reportable !== false
+  const reportBtn = !pending && view.reportable !== false
     ? `<button class="btn ghost" data-action="report" aria-expanded="${reporting}" aria-controls="ss-report-panel">Report</button>`
     : "";
 
@@ -305,13 +324,14 @@ export function cardMarkup(view: CardView): string {
     <div>
       <h3>${esc(title)}</h3>
       <p>${esc(text)}</p>
+      ${view.timedOut ? `<p class="note busy">Gemini Nano is busy on this laptop, so this is a quick check only.</p>` : ""}
       <div class="acts">
         <button class="btn" data-action="explain" aria-expanded="${view.expanded && !reporting}" aria-controls="ss-more">${why}</button>
         ${reportBtn}
-        <button class="btn ghost" data-action="not-scam">${notScam}</button>
+        ${pending ? "" : `<button class="btn ghost" data-action="not-scam">${notScam}</button>`}
       </div>
       ${more}${reportPanel(report)}
-      <div class="meta"><span>ScamShield</span><span class="tags">${sourceTag(r.source)}${secondTag}</span></div>
+      <div class="meta"><span>ScamShield</span><span class="tags">${pending ? PENDING_TAG : sourceTag(r.source)}${secondTag}</span></div>
     </div>
   </div></div>`;
 }
@@ -367,7 +387,22 @@ export class WarningCard {
 
   render(view: CardView, focus?: CardFocus) {
     this.view = view;
+    // Re-rendering replaces the shadow content; keep keyboard focus where it was (QA2-P1-03).
+    const active = this.root.activeElement as HTMLElement | null;
+    const keep = active ? (active.id ? `#${active.id}` : active.dataset.action ? `[data-action="${active.dataset.action}"]` : null) : null;
     this.root.innerHTML = `<style>${CARD_CSS}</style>${cardMarkup(view)}`;
+    if (!focus && keep) {
+      (this.root.querySelector<HTMLElement>(keep) ?? this.root.querySelector<HTMLElement>('[data-action="explain"]'))?.focus();
+      return;
+    }
+    if (focus === "more") {
+      (this.root.getElementById("ss-more-h") ?? this.root.getElementById("ss-more"))?.focus();
+      return;
+    }
+    if (focus === "opinion") {
+      this.root.getElementById("ss-opinion")?.focus();
+      return;
+    }
     if (focus === "report-section") this.root.getElementById("ss-report")?.scrollIntoView?.({ block: "nearest" });
     else if (focus === "report-title") {
       const t = this.root.getElementById("ss-rp-title");

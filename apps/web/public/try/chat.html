@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Practice chat · ScamShield</title>
+<meta name="description" content="A practice chat with invented messages, for trying the ScamShield Chrome extension without WhatsApp.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/try/try.css">
+<!--
+  Practice page for the ScamShield extension (QA2-P1-06). It copies the DOM ATTRIBUTES the extension reads on
+  WhatsApp Web (#main panel, role="application" list, role="row" rows, [data-id="false_…"] incoming messages,
+  [data-pre-plain-text] text containers with a [dir] span, a[href] links). Not WhatsApp, and not its look.
+  Every message, name and number is invented. Scripts and styles are files (the site CSP allows 'self' only).
+-->
+</head>
+<body class="try chat-page" data-page="chat">
+<div class="try-banner" role="note">
+  <p><b>Practice chat — invented messages for trying the ScamShield extension. Not WhatsApp.</b>
+  Nothing you do here is sent anywhere by this page.</p>
+  <p class="try-help">With the ScamShield extension installed, make a message arrive. A warning appears under scam messages. <a href="/#install">Get the extension</a> · <a href="/try/email.html">Practice inbox</a></p>
+  <div class="try-buttons" role="group" aria-label="Make a message arrive">
+    <button type="button" data-add="prize">A fake prize message</button>
+    <button type="button" data-add="family">A “family emergency” request</button>
+    <button type="button" data-add="wallet">A wallet “account blocked” threat</button>
+    <button type="button" data-add="links">A message with links</button>
+    <button type="button" data-add="share">A friend shares a link</button>
+    <button type="button" data-add="ordinary">An ordinary message</button>
+  </div>
+</div>
+<div class="app">
+  <div id="side">
+    <div class="search">Practice chats</div>
+    <div role="list" aria-label="Chat list">
+      <div role="listitem" aria-selected="true"><div class="av">+92</div><div><div>+92 311 0000482</div><div class="sub">Not in your contacts</div></div><small>10:42</small></div>
+      <div role="listitem"><div class="av">A</div><div><div>Ammi</div><div class="sub">Khana kha liya?</div></div><small>10:15</small></div>
+      <div role="listitem"><div class="av">H</div><div><div>Hostel 4B</div><div class="sub">Zain: lights off at 12 tonight</div></div><small>9:58</small></div>
+    </div>
+  </div>
+  <div id="main">
+    <header><div class="av">+92</div><div><b>+92 311 0000482</b><span>Not in your contacts · practice chat</span></div></header>
+    <div class="scroll" id="scroller">
+      <div role="application" aria-label="Message list">
+        <span class="day">Today</span>
+        <div role="row">
+          <div tabindex="-1" data-id="false_923110000482@c.us_3EB0PRAC0001">
+            <div class="bubble"><div class="copyable-text" data-pre-plain-text="[10:41, 29/11/2026] +92 311 0000482: "><div><span dir="ltr" class="selectable-text copyable-text"><span>Assalam o alaikum</span></span></div></div><span class="meta" dir="auto">10:41</span></div>
+          </div>
+        </div>
+        <div role="row">
+          <div tabindex="-1" data-id="true_923110000482@c.us_3EB0PRAC0002">
+            <div class="bubble"><div class="copyable-text" data-pre-plain-text="[10:41, 29/11/2026] You: "><div><span dir="ltr" class="selectable-text copyable-text"><span>Walaikum assalam, kaun?</span></span></div></div><span class="meta" dir="auto">10:41</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <footer><div>Practice chat: you can’t type here</div></footer>
+  </div>
+</div>
+<script src="/try/try.js"></script>
+</body>
+</html>

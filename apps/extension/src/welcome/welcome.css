@@ -14,7 +14,8 @@ html, body { background: var(--paper); }
 .card h1 { font-size: 2rem; font-weight: 800; letter-spacing: -.02em; }
 .card h2 { font-size: 1.625rem; font-weight: 800; letter-spacing: -.015em; }
 .card h1:focus, .card h2:focus { outline: none; }
-.card h1:focus-visible, .card h2:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+/* Headings get focus from code on each step (screen readers start there); they aren't interactive, so no box (QA2-P2-01). */
+.card h1:focus-visible, .card h2:focus-visible, [tabindex="-1"]:focus-visible { outline: none; }
 .card > p { font-size: 1rem; color: var(--ink-2); }
 
 .rows { list-style: none; display: grid; gap: 0.625rem; }

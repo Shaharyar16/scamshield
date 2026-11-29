@@ -76,7 +76,7 @@ export function openedEmails(doc: Document): OpenedEmail[] {
     const senderEmail = (sender?.getAttribute("email") ?? "").toLowerCase();
     const name = (sender?.getAttribute("name") ?? sender?.textContent ?? "").replace(/\s+/g, " ").trim();
     const domain = senderEmail.split("@")[1] ?? "";
-    const from = domain ? `${name} <${domain}>` : name;
+    const from = domain ? `${name} (${domain})` : name; // parentheses: a masked link chip reads cleanly (QA2-P2-14)
     out.push({ el, messageId: el.getAttribute("data-message-id") as string, body, senderEmail, text: `Subject: ${subject}\nFrom: ${from}\n\n${bodyText}` });
   }
   return out;

@@ -69,7 +69,7 @@ function step1(): string {
     <ul class="rows">
       <li class="stay">${LAPTOP}<div><b>Stays on your laptop</b><span>Every message is checked by Gemini Nano on this device.</span></div></li>
       <li class="ask">${CLOUD}<div><b>Sent only when needed</b><span>If it’s unsure, a masked copy can get a second opinion from Gemini.</span></div></li>
-      <li class="masked">${MASKED}<div><b>Masked before anything leaves</b><span>Phone numbers, CNICs, account numbers and the names we find. You see the masked copy first.</span></div></li>
+      <li class="masked">${MASKED}<div><b>Masked before anything leaves</b><span>Phone numbers, CNICs, account numbers and the names we find. You can always see exactly what was sent.</span></div></li>
     </ul>
     <figure class="example" aria-label="Example">
       <p class="bub">${SAMPLE}</p>
@@ -132,7 +132,7 @@ export function step3(s: WelcomeState): string {
 function done(): string {
   return `<h2 tabindex="-1" id="step-heading">You’re all set.</h2>
     <p>ScamShield will put a warning under any scam message it finds.</p>
-    <div class="acts"><button class="btn" data-act="open-whatsapp">Open WhatsApp Web</button><button class="btn ghost" data-act="open-web">Try it on the website first</button></div>
+    <div class="acts"><button class="btn" data-act="open-whatsapp">Open WhatsApp Web</button><button class="btn ghost" data-act="open-practice">Try it on a practice chat</button></div>
     <p class="tip">Pin ScamShield: click the puzzle piece in Chrome’s toolbar, then the pin next to ScamShield.</p>`;
 }
 

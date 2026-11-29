@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Practice inbox · ScamShield</title>
+<meta name="description" content="A practice inbox with invented emails, for trying the ScamShield Chrome extension without Gmail.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/try/try.css">
+<!--
+  Practice page for the ScamShield extension (QA2-P1-06). It copies the DOM ATTRIBUTES the extension reads on
+  Gmail ([role="main"], h2[data-thread-perm-id] subject, [data-message-id] messages, span[email][name] sender,
+  a div[dir="ltr"] body with links). Not Gmail, and not its look. Every sender, domain and email is invented.
+-->
+</head>
+<body class="try email-page" data-page="email">
+<div class="try-banner" role="note">
+  <p><b>Practice inbox — invented emails for trying the ScamShield extension. Not Gmail.</b>
+  Nothing you do here is sent anywhere by this page.</p>
+  <p class="try-help">With the ScamShield extension installed, open an email. A warning appears above scam emails. <a href="/#install">Get the extension</a> · <a href="/try/chat.html">Practice chat</a></p>
+  <div class="try-buttons" role="group" aria-label="Open an email">
+    <button type="button" data-open="wallet">“Your wallet account will be blocked”</button>
+    <button type="button" data-open="parcel">“Parcel held at customs”</button>
+    <button type="button" data-open="ordinary">“Quiz moved to Thursday”</button>
+  </div>
+</div>
+<div class="mail">
+  <nav aria-label="Labels">
+    <div class="compose">Practice inbox</div>
+    <a href="#inbox" aria-current="page">Inbox <span>3</span></a>
+  </nav>
+  <div role="main">
+    <div class="toolbar" role="toolbar" aria-label="Inbox actions"><span>Practice inbox</span></div>
+    <p class="empty">Pick an email above to open it.</p>
+  </div>
+</div>
+<script src="/try/try.js"></script>
+</body>
+</html>

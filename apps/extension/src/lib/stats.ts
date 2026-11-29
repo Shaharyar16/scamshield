@@ -111,6 +111,11 @@ export function addNotScam(s: DailyStats): DailyStats {
   return { ...s, markedNotScam: s.markedNotScam + 1 };
 }
 
+/** "Undo" after "It's not a scam". */
+export function removeNotScam(s: DailyStats): DailyStats {
+  return { ...s, markedNotScam: Math.max(0, s.markedNotScam - 1) };
+}
+
 export function siteToggles(stored: unknown): SiteToggles {
   const t = typeof stored === "object" && stored !== null ? (stored as Partial<SiteToggles>) : {};
   return {

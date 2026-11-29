@@ -5,11 +5,13 @@
 import { send } from "../lib/messages.ts";
 import { injectPageStyles } from "./fonts.ts";
 import { LinkWatcher } from "./linkWatcher.ts";
-import { watchSiteState } from "./siteSettings.ts";
+import { isPracticePage, watchSiteState } from "./siteSettings.ts";
 import { WhatsAppController } from "./whatsappController.ts";
 import { findPanel } from "./whatsappSelectors.ts";
 
 const SITE = "whatsapp" as const;
+/** The ScamShield practice chat (hosted /try/chat.html): same controller, but no reports and no family alerts. */
+const PRACTICE = isPracticePage();
 
 const state = watchSiteState(SITE, (s) => {
   const on = s.enabled;
@@ -24,12 +26,14 @@ const state = watchSiteState(SITE, (s) => {
 
 const controller = new WhatsAppController({
   doc: document,
-  check: (id, text) => send({ type: "check", id: `${SITE}:${id}`, text, site: SITE }),
+  check: (id, text) => send({ type: "check", id: `${SITE}:${id}`, text, site: SITE, ...(PRACTICE ? { practice: true } : {}) }),
   explain: (id, userAsked) => send({ type: "explain", id: `${SITE}:${id}`, ...(userAsked ? { userAsked: true } : {}) }),
   feedback: (id, notScam) => send({ type: "feedback", id: `${SITE}:${id}`, notScam }),
   askBeforeCloud: () => state().settings.askBeforeCloud === true,
   // report-flow.md: masked preview / hide a word / share, all built in the offscreen document.
-  reportable: () => state().communityEnabled,
+  reportable: () => state().communityEnabled && !PRACTICE,
+  extraKeywords: () => state().extraKeywords,
+  openUrl: (href) => void window.open(href, "_blank", "noopener"),
   reportPreview: (id) => send({ type: "report:preview", id: `${SITE}:${id}` }),
   reportHide: (id, word) => send({ type: "report:hide", id: `${SITE}:${id}`, word }),
   reportSubmit: (id) => send({ type: "report:submit", id: `${SITE}:${id}` }),

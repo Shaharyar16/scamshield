@@ -62,7 +62,7 @@ describe("step 3 and done", () => {
     const done = welcomeHtml({ ...base, step: "done" });
     expect(done).toContain("You’re all set.");
     expect(done).toContain("Open WhatsApp Web");
-    expect(done).toContain("Try it on the website first");
+    expect(done).toContain("Try it on a practice chat");
   });
 });
 

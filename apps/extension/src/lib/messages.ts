@@ -26,6 +26,8 @@ export interface CheckRequest {
   id: string;
   text: string;
   site: Site;
+  /** From the ScamShield practice chat / inbox: no family alerts, no reports (QA2-P1-06). */
+  practice?: boolean;
 }
 export interface ExplainRequest {
   type: "explain";
@@ -162,7 +164,8 @@ export type Failure = { ok: false; error: string };
  * `askFirst`: cloud help needs a tap for this message (ask-before-cloud on, or automatic and Nano unavailable).
  * `cloudPreview`: then, exactly the masked text a tap would send (placeholders only; no names, no map).
  */
-export type CheckResponse = { ok: true; result: CheckResult; askFirst?: boolean; cloudPreview?: string } | Failure;
+/** `timedOut`: Gemini Nano didn't answer in time, so `result` is the instant rules result (QA2-P1-02). */
+export type CheckResponse = { ok: true; result: CheckResult; askFirst?: boolean; cloudPreview?: string; timedOut?: boolean } | Failure;
 export type ExplainResponse = { ok: true; opinion: SecondOpinion } | Failure;
 export type FeedbackResponse = { ok: true } | Failure;
 export interface StatusInfo {
@@ -243,7 +246,7 @@ export type OffscreenRequest =
 
 export interface OffscreenResponseFor {
   /** `alert` (masked, built next to the raw text) is for the SW only; it is stripped before content scripts see it. */
-  "offscreen:check": CheckResponse | { ok: true; result: CheckResult; askFirst?: boolean; cloudPreview?: string; alert?: FamilyAlertFields };
+  "offscreen:check": CheckResponse | { ok: true; result: CheckResult; askFirst?: boolean; cloudPreview?: string; timedOut?: boolean; alert?: FamilyAlertFields };
   "offscreen:explain": ExplainResponse;
   "offscreen:forget": FeedbackResponse;
   "offscreen:status": ({ ok: true } & Omit<StatusInfo, "downloadProgress">) | Failure;
@@ -270,7 +273,7 @@ export function parseRequest(m: unknown): Request | null {
   switch (m.type) {
     case "check":
       return isStr(m.id) && typeof m.text === "string" && (SITES as readonly unknown[]).includes(m.site)
-        ? { type: "check", id: m.id, text: m.text, site: m.site as Site }
+        ? { type: "check", id: m.id, text: m.text, site: m.site as Site, ...(m.practice === true ? { practice: true } : {}) }
         : null;
     case "explain":
       return isStr(m.id) ? { type: "explain", id: m.id, ...(m.userAsked === true ? { userAsked: true } : {}) } : null;

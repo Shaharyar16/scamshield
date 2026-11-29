@@ -6,7 +6,10 @@ import { injectPageStyles } from "./fonts.ts";
 import { GmailController } from "./gmailController.ts";
 import { SEL } from "./gmailSelectors.ts";
 import { LinkWatcher } from "./linkWatcher.ts";
-import { watchSiteState } from "./siteSettings.ts";
+import { isPracticePage, watchSiteState } from "./siteSettings.ts";
+
+/** The ScamShield practice inbox (hosted /try/email.html): same controller, but no reports and no family alerts. */
+const PRACTICE = isPracticePage();
 
 const state = watchSiteState("gmail", (s) => {
   if (s.enabled) {
@@ -21,12 +24,14 @@ const state = watchSiteState("gmail", (s) => {
 
 const controller = new GmailController({
   doc: document,
-  check: (id, text) => send({ type: "check", id, text, site: "gmail" }),
+  check: (id, text) => send({ type: "check", id, text, site: "gmail", ...(PRACTICE ? { practice: true } : {}) }),
   explain: (id, userAsked) => send({ type: "explain", id, ...(userAsked ? { userAsked: true } : {}) }),
   feedback: (id, notScam) => send({ type: "feedback", id, notScam }),
   askBeforeCloud: () => state().settings.askBeforeCloud === true,
   // report-flow.md: masked preview / hide a word / share, all built in the offscreen document.
-  reportable: () => state().communityEnabled,
+  reportable: () => state().communityEnabled && !PRACTICE,
+  extraKeywords: () => state().extraKeywords,
+  openUrl: (href) => void window.open(href, "_blank", "noopener"),
   reportPreview: (id) => send({ type: "report:preview", id }),
   reportHide: (id, word) => send({ type: "report:hide", id, word }),
   reportSubmit: (id) => send({ type: "report:submit", id }),
