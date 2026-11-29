@@ -56,7 +56,7 @@ export function rulesVerdict(text: string, extra: string[] = []): Verdict {
 }
 
 const MARKER_CSS = `
-:host{all:initial;display:inline-flex;vertical-align:middle;max-width:100%;min-width:0;flex:0 0.02 auto;pointer-events:none;
+:host{all:initial;display:inline-flex;vertical-align:middle;max-width:100%;min-width:0;flex:0 0 auto;pointer-events:none;
   margin-inline-end:6px;color-scheme:light;user-select:none}
 *{box-sizing:border-box;margin:0;padding:0}
 .m{display:inline-flex;align-items:center;gap:6px;max-width:100%;min-width:0;padding:1px 8px 1px 5px;
@@ -68,12 +68,14 @@ const MARKER_CSS = `
   padding:0 4px;transform:rotate(-4deg);mix-blend-mode:multiply}
 .amber .stamp{color:#A86F00}
 .txt{min-width:0;overflow:hidden;text-overflow:ellipsis}
-.from{color:#4A5A66;font-weight:400}
 :host([lang="ur"]) .m{font-family:'ScamShield Nastaliq','ScamShield Fira Sans','Fira Sans',system-ui,sans-serif;line-height:1.7}
 :host([lang="ur"]) .stamp{font-family:'ScamShield Nastaliq','ScamShield Bitter','Bitter',Georgia,serif;letter-spacing:0;text-transform:none;font-weight:700;line-height:1.5}
 :host([lang="ur"]) .m{border-radius:10px 4px 10px 10px}
 @media (forced-colors:active){.stamp{mix-blend-mode:normal;forced-color-adjust:none;color:CanvasText;background:Canvas}.m{border-color:CanvasText}}
 `;
+
+/** Narrower than this, a preview reads as a stray clipped glyph: the marker covers its room instead. */
+export const MIN_PREVIEW_PX = 56;
 
 /** One row's marker: its own element with a closed shadow root. Never takes clicks (pointer-events:none). */
 export class RowMarker {
@@ -94,30 +96,36 @@ export class RowMarker {
     if (sig === this.shown) return;
     this.shown = sig;
     const L = labelsFor(lang);
+    // Visible: the stamp and a SHORT label (QA9 P1-4). The full sentence is for screen readers.
+    const short = t(lang, verdict === "scam" ? "row.scam.short" : "row.check.short");
     const text = t(lang, verdict === "scam" ? "row.scam" : "row.check");
     const from = t(lang, "row.preview");
     this.host.setAttribute("lang", lang);
     this.host.setAttribute("dir", L.dir);
     this.host.setAttribute("data-verdict", verdict);
     this.host.setAttribute("aria-label", t(lang, "row.aria", { text, from }));
+    this.host.setAttribute("title", t(lang, "row.aria", { text, from }));
     const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c] as string);
     this.root.innerHTML = `<style>${MARKER_CSS}</style><span class="m${verdict === "suspicious" ? " amber" : ""}" aria-hidden="true">`
-      + `<span class="stamp">${esc(L.verdictStamp(verdict))}</span><span class="txt">${esc(text)} <span class="from">${esc(from)}</span></span></span>`;
+      + `<span class="stamp">${esc(L.verdictStamp(verdict))}</span><span class="txt">${esc(short)}</span></span>`;
   }
 
   /**
-   * In a flex line (the usual case), cap the marker to the room the line really has, so it never pushes the
-   * unread badge, icons or anything else in that line out of the row. CSS alone can't: a small flex-shrink only
-   * absorbs part of the overflow once the preview has shrunk to nothing. The preview itself gives up its room.
-   * No layout (hidden tab, tests): leave the CSS max-width:100%.
+   * In a flex line (the usual case), lay the line out as ONE clean line (QA9 P1-4): the marker keeps its whole short
+   * label, and the preview gets the rest. When the rest would be too narrow to read (a stray clipped glyph), the
+   * marker takes the preview's whole room instead, so the preview is hidden behind it rather than cut to one letter.
+   * It never takes room from the unread badge, time, icons or menu (they are measured and left alone), and only
+   * our own host is styled: WhatsApp's nodes are never touched. No layout (hidden tab, tests): CSS max-width:100%.
    */
   fit(anchor: Element | null): void {
     const parent = this.host.parentElement;
     const win = parent?.ownerDocument.defaultView;
+    const st = this.host.style;
     if (!parent || !win) return;
     const cs = win.getComputedStyle(parent);
     if (!/flex/.test(cs.display) || /column/.test(cs.flexDirection)) {
-      this.host.style.removeProperty("max-width");
+      st.removeProperty("max-width");
+      st.removeProperty("min-width");
       return;
     }
     const px = (v: string) => Number.parseFloat(v) || 0;
@@ -130,13 +138,30 @@ export class RowMarker {
       const ccs = win.getComputedStyle(c);
       if (ccs.display === "none" || ccs.position === "absolute" || ccs.position === "fixed") continue;
       items++;
-      if (c === anchor) continue; // the preview shrinks to make room
+      if (c === anchor) continue; // the preview gives up its room
       // Sibling margins are left out on purpose (an auto margin would feed back); SLACK covers ordinary ones.
       used += c.getBoundingClientRect().width;
     }
     const SLACK = 6;
-    const room = `${Math.max(0, Math.floor(width - used - px(cs.columnGap) * items - px(win.getComputedStyle(this.host).marginInlineEnd) - SLACK))}px`;
-    if (this.host.style.maxWidth !== room) this.host.style.maxWidth = room;
+    // Room for marker + preview together.
+    const room = Math.max(0, Math.floor(width - used - px(cs.columnGap) * items - px(win.getComputedStyle(this.host).marginInlineEnd) - SLACK));
+    // The marker's natural width (stamp + short label), measured uncapped.
+    st.removeProperty("min-width");
+    st.maxWidth = "none";
+    const natural = Math.ceil(this.host.getBoundingClientRect().width);
+    if (natural <= 0) {
+      st.maxWidth = `${room}px`;
+      return;
+    }
+    if (room - natural < MIN_PREVIEW_PX) {
+      // Too little left for the preview to read: the marker fills the line and the preview gets nothing.
+      st.minWidth = `${room}px`;
+      st.maxWidth = `${room}px`;
+      // Whatever the line still hands the preview (the slack kept for margins) also goes to the marker, so not one
+      // glyph is left. Same total width, so nothing else in the line moves.
+      const left = anchor ? Math.floor(anchor.getBoundingClientRect().width) : 0;
+      if (left > 0) st.minWidth = st.maxWidth = `${room + left}px`;
+    } else st.maxWidth = `${room}px`;
   }
 
   /** For tests (the shadow root is closed). */

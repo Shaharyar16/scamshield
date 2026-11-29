@@ -182,9 +182,16 @@ describe("ChatListWatcher", () => {
     await settle(w);
     const marker = new RowMarker(document);
     marker.render("scam", "en");
-    expect(marker._text()).toContain("Looks like a scam — open to see why");
-    expect(marker._text()).toContain("Checked from the preview.");
+    // QA9 P1-4: a short visible label; the full sentence stays in aria-label / title.
+    expect(marker._text()).toContain("Looks like a scam");
+    expect(marker._text()).not.toContain("open to see why");
+    expect(marker._text()).not.toContain("Checked from the preview.");
     expect(marker._text()).toContain("Scam");
+    expect(marker.host.getAttribute("title")).toBe("ScamShield: Looks like a scam — open to see why. Checked from the preview.");
+    const amber = new RowMarker(document);
+    amber.render("suspicious", "ur");
+    expect(amber._text()).toContain("پہلے تصدیق کریں");
+    expect(amber._text()).not.toContain("وجہ جاننے");
     const host = markers()[0];
     const row = host.closest('[role="row"]') as HTMLElement;
     const clicked = vi.fn();
@@ -192,6 +199,31 @@ describe("ChatListWatcher", () => {
     host.dispatchEvent(new MouseEvent("click", { bubbles: true }));
     expect(clicked).toHaveBeenCalledTimes(1);
     w.stop();
+  });
+
+  it("fit: the label is never cut; a preview too narrow to read is covered instead of shown as a stray glyph", () => {
+    const line = document.createElement("div");
+    line.style.display = "flex";
+    const preview = document.createElement("span");
+    preview.textContent = "Mubarak ho! Aap ka number BISP qurandazi mein";
+    line.append(preview);
+    document.body.replaceChildren(line);
+    const m = new RowMarker(document);
+    m.render("scam", "en");
+    line.insertBefore(m.host, preview);
+    const rect = (w: number) => ({ width: w, height: 18, x: 0, y: 0, top: 0, left: 0, right: w, bottom: 18, toJSON: () => ({}) }) as DOMRect;
+    m.host.getBoundingClientRect = () => rect(150);
+    line.getBoundingClientRect = () => rect(400);
+    m.fit(preview);
+    expect(m.host.style.maxWidth).toBe("394px"); // room for both; the preview keeps the rest
+    expect(m.host.style.minWidth).toBe("");
+    line.getBoundingClientRect = () => rect(200);
+    m.fit(preview);
+    expect(m.host.style.minWidth).toBe("194px"); // 44px left would show one letter: the marker takes it all
+    expect(m.host.style.maxWidth).toBe("194px");
+    line.getBoundingClientRect = () => rect(400);
+    m.fit(preview);
+    expect(m.host.style.minWidth).toBe("");
   });
 
   it("marker CSS: pointer-events:none, logical (RTL-safe) spacing, no absolute overlay", async () => {

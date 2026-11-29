@@ -228,6 +228,8 @@ const en = {
   "popup.diag.marked": "{n} marked",
   // ---- chat-list row marker (whatsapp-warning.md 2a)
   "row.scam": "Looks like a scam — open to see why",
+  "row.scam.short": "Looks like a scam",
+  "row.check.short": "Check first",
   "row.check": "Check before you reply — open to see why",
   "row.preview": "Checked from the preview.",
   "row.aria": "ScamShield: {text}. {from}",
@@ -549,6 +551,8 @@ const ur = {
   "popup.diag.rows": "{n} قطاریں",
   "popup.diag.marked": "{n} پر نشان",
   "row.scam": "فراڈ لگتا ہے — وجہ جاننے کے لیے چیٹ کھولیں",
+  "row.scam.short": "فراڈ لگتا ہے",
+  "row.check.short": "پہلے تصدیق کریں",
   "row.check": "جواب دینے سے پہلے جانچ لیں — وجہ جاننے کے لیے چیٹ کھولیں",
   "row.preview": "پیغام کی جھلک سے جانچا گیا۔",
   "row.aria": "ScamShield کی وارننگ: {text}۔ {from}",
@@ -679,6 +683,8 @@ export const UR_NOTES: Partial<Record<StringKey, string>> = {
   "link.inMs": "Latency of the on-device link check, Western digits.",
   "row.scam": "Small marker inside an UNREAD chat in WhatsApp's chat list, next to a red “Scam” stamp. Must stay short.",
   "row.check": "Same marker with the amber “Check first” stamp.",
+  "row.scam.short": "The visible label of the chat-list marker (the full sentence is read by screen readers). Very short: it shares one line with the stamp.",
+  "row.check.short": "Visible label of the amber marker. Very short.",
   "row.preview": "Only the one-line preview in the chat list was checked, not the whole chat.",
   "popup.diag.listNone": "Diagnostic line: ScamShield could not find WhatsApp's list of chats.",
 };
