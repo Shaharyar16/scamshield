@@ -64,3 +64,52 @@ test("findLinks: ignores emails and amounts", () => {
   eq(findLinks("mail claims.office0000@example.com now").length, 0, "email is not a link");
   eq(findLinks("pay Rs.500 at pk-post.shop").join(","), "pk-post.shop", "amount skipped");
 });
+
+// ---- stage-0 matches: rules-only results can underline their warning signs ----
+import { rulesOnlyVerdict } from "../src/router.ts";
+import { SIGNAL_LABEL } from "../src/labels.ts";
+
+test("matches: every quote is an exact substring of the message, ordered, non-overlapping, max 4 (all fixtures)", () => {
+  let withMatches = 0;
+  for (const f of fixtures) {
+    const h = analyzeHeuristics(f.text, ["lucky"]);
+    assert(h.matches.length <= 4, `${f.id}: ${h.matches.length} matches`);
+    let last = -1;
+    for (const m of h.matches) {
+      assert(m.quote.length > 0 && f.text.includes(m.quote), `${f.id}: "${m.quote}" not in the message`);
+      const at = f.text.indexOf(m.quote, Math.max(0, last));
+      assert(at >= last, `${f.id}: matches out of order at "${m.quote}"`);
+      last = at + m.quote.length;
+      assert(h.signals.includes(m.signal), `${f.id}: match for a signal that didn't fire (${m.signal})`);
+      assert(m.signal !== "safety_notice" && m.signal !== "reassurance", `${f.id}: ${m.signal} is not a warning sign`);
+    }
+    if (h.matches.length) withMatches++;
+  }
+  assert(withMatches >= 60, `only ${withMatches} fixtures have matches`);
+});
+
+test("matches: quotes point at the actual warning words", () => {
+  const h = analyzeHeuristics(fixture("s04").text);
+  const q = Object.fromEntries(h.matches.map((m) => [m.signal, m.quote]));
+  eq(q.new_number, "phone fell", "first new-number phrase ('My phone fell in water')");
+  assert(/urgently/.test(q.urgency ?? ""), `urgency quote: ${q.urgency}`);
+  const link = analyzeHeuristics("Update now: wallet-verify-pk.top/update and enter your PIN");
+  assert(link.matches.some((m) => m.signal === "has_link" && m.quote === "wallet-verify-pk.top/update"), JSON.stringify(link.matches));
+  const kw = analyzeHeuristics("You are a LUCKY winner", ["lucky"]);
+  assert(kw.matches.some((m) => m.signal === "keyword:lucky" && m.quote === "LUCKY"), "keyword quote keeps the original casing");
+  const urdu = analyzeHeuristics(fixture("s18").text);
+  for (const m of urdu.matches) assert(fixture("s18").text.includes(m.quote), `Urdu quote ${m.quote}`);
+  assert(urdu.matches.length >= 2, "Urdu matches found");
+});
+
+test("rulesOnlyVerdict fills redFlags from matches with plain reasons; safe stays empty; scoring unchanged", () => {
+  const h = analyzeHeuristics(fixture("s01").text);
+  const r = rulesOnlyVerdict(h, 1);
+  assert(r.redFlags.length >= 2 && r.redFlags.length <= 4, `${r.redFlags.length} flags`);
+  for (const f of r.redFlags) {
+    assert(fixture("s01").text.includes(f.quote), `quote ${f.quote}`);
+    assert(Object.values(SIGNAL_LABEL).includes(f.reason), `reason is a SIGNAL_LABEL: ${f.reason}`);
+  }
+  eq(rulesOnlyVerdict(analyzeHeuristics(fixture("n13").text), 1).redFlags.length, 0, "safe verdict has no flags");
+  eq(h.score, 1, "s01 score unchanged (capped at 1)");
+});

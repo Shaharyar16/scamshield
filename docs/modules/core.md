@@ -23,7 +23,7 @@ The detection engine. Pure TypeScript: it decides what runs where. The apps supp
 | `src/router.ts` | `checkMessage`, `secondOpinion`, `shouldEscalate`, `cloudGate`, `rulesOnlyVerdict`, `normalizeVerdict`, `calibrateVerdict`, `reconcileLanguage`, `STRONG_SIGNALS`, `HARD_EVIDENCE`, `parseJson`, `PrivacyViolation`, `CloudDisabled`, `CheckOutput` |
 | `test/harness.ts` | Dual-mode `test()` (Vitest global `it` or a Node queue), `assert`/`eq`, `fixtures`, `leaks()`, `messageBlock()`, mock `recorder()` adapters |
 | `test/eval.ts` | `evaluateStage0` (confusion matrix, precision/recall), `evaluateMasking` (PII recall without the model) |
-| `test/*.test.ts` | 14 files (one per module + `privacy`, `accuracy`, `fixes`): 116 tests |
+| `test/*.test.ts` | 14 files (one per module + `privacy`, `accuracy`, `fixes`): 120 tests |
 | `test/run-node.ts` | Imports every test file and runs the queue under plain Node |
 | `test/fixtures/messages.json` | 120 invented, labelled messages |
 | `scripts/accuracy.ts` | Prints the confusion matrix, precision/recall and PII masking recall. Exits 1 below 90% or on any leak |
@@ -119,6 +119,7 @@ Each rule fires once (English/Roman Urdu regex **or** its Urdu-script twin) and 
 - Wallet transfers count as a pay verb ("JazzCash karein 0312…"); Urdu-script twins exist for investment (منافع، سرمایہ کاری), fake payment (اسکرین شاٹ) and "آج ہی" urgency.
 - `language`: `urdu` if Urdu script dominates, `roman_urdu` if ≥2 Roman Urdu function words, else `en`. `script`: `latin`/`arabic`/`mixed`.
 - `needsModel`: longer non-Latin text always goes to a model. Otherwise false when there are no risk signals and the text is under 40 characters or starts with an ordinary phrase.
+- `matches`: first match per signal as an exact substring of the message (ordered by position, overlaps dropped, max 4; never `safety_notice`/`reassurance`). `rulesOnlyVerdict` turns them into `redFlags` with `signalLabel` reasons (none for a safe verdict), so rules-only results underline and number warning signs like model verdicts.
 - `rulesVerdict`: score ≥0.6 scam, ≥0.2 suspicious, else safe; confidence `min(0.85, 0.4+score/2)`; category from `guessCategory(signals)`.
 
 ## Redaction (`redact.ts`, `names.ts`)

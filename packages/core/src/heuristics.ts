@@ -13,6 +13,12 @@ export interface HeuristicResult {
   script: "latin" | "arabic" | "mixed";
   /** Cheap language guess: Urdu script, Roman Urdu (common function words) or English. */
   language: Language;
+  /**
+   * Where each warning sign is: the first match per signal, as an exact substring of the message, ordered by
+   * position, overlaps dropped, max 4. Lets a rules-only result underline and number its warning signs.
+   * (safety_notice / reassurance are not warning signs and never appear here.)
+   */
+  matches: { signal: string; quote: string }[];
 }
 
 /** Top-level domains often used by scam sites. Shared with links.ts. */
@@ -105,10 +111,21 @@ export function analyzeHeuristics(text: string, extraKeywords: string[] = []): H
   const signals: string[] = [];
   let score = 0;
 
+  const found: { signal: string; quote: string; index: number }[] = [];
+  const note = (signal: string, m: RegExpExecArray | null) => {
+    if (!m) return;
+    const raw = m[0];
+    const lead = raw.length - raw.trimStart().length;
+    const quote = raw.trim();
+    if (quote) found.push({ signal, quote, index: m.index + lead });
+  };
+
   for (const r of RULES) {
-    if (r.re.test(text) || (r.ur && r.ur.test(text))) {
+    const m = r.re.exec(text) ?? (r.ur ? r.ur.exec(text) : null);
+    if (m) {
       signals.push(r.id);
       score += r.weight;
+      note(r.id, m);
     }
   }
 
@@ -116,6 +133,8 @@ export function analyzeHeuristics(text: string, extraKeywords: string[] = []): H
   if (links.length) {
     signals.push("has_link");
     score += 0.1;
+    const at = text.indexOf(links[0]);
+    if (at >= 0) found.push({ signal: "has_link", quote: links[0], index: at });
     for (const l of links) {
       const d = domainOf(l);
       if (SHORTENERS.includes(d)) { signals.push("short_link"); score += 0.2; }
@@ -126,7 +145,8 @@ export function analyzeHeuristics(text: string, extraKeywords: string[] = []): H
 
   const lower = text.toLowerCase();
   for (const k of extraKeywords) {
-    if (k && lower.includes(k.toLowerCase())) { signals.push(`keyword:${k}`); score += 0.15; }
+    const at = k ? lower.indexOf(k.toLowerCase()) : -1;
+    if (at >= 0) { signals.push(`keyword:${k}`); score += 0.15; found.push({ signal: `keyword:${k}`, quote: text.slice(at, at + k.length), index: at }); }
   }
 
   // "Never share this code" with no link and no money ask reads like a genuine notice.
@@ -157,7 +177,17 @@ export function analyzeHeuristics(text: string, extraKeywords: string[] = []): H
   // Longer Urdu-script text is always sent to a model: our Urdu rules are thinner than the English ones.
   const needsModel = script !== "latin" && !short ? true : !ordinary && (risky.length > 0 || text.trim().length >= 40);
 
-  return { score, signals: [...new Set(signals)], needsModel, script, language };
+  // first match per signal, by position, no overlaps, max 4
+  const matches: HeuristicResult["matches"] = [];
+  let end = -1;
+  for (const f of found.sort((a, b) => a.index - b.index)) {
+    if (f.index < end || matches.some((x) => x.signal === f.signal)) continue;
+    matches.push({ signal: f.signal, quote: f.quote });
+    end = f.index + f.quote.length;
+    if (matches.length === 4) break;
+  }
+
+  return { score, signals: [...new Set(signals)], needsModel, script, language, matches };
 }
 
 /** Score thresholds for the rules-only verdict (used when no model may run, and for stage-0 accuracy). */

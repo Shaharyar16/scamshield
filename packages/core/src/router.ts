@@ -4,6 +4,7 @@ import type { Calibration, CheckOptions, CheckResult, ModelAdapters, RedFlag, Ru
 import { analyzeHeuristics, rulesVerdict, RULE_THRESHOLDS } from "./heuristics.ts";
 import { maskText, unmask, containsPii } from "./redact.ts";
 import { detectNames, mergeNames } from "./names.ts";
+import { signalLabel } from "./labels.ts";
 import { stripUnverifiedContacts, stripUnverifiedList, GENERIC_REPORT_TO } from "./sanitize.ts";
 import { verdictPrompt, secondOpinionPrompt } from "./prompts.ts";
 import { verdictSchema, secondOpinionSchema, CATEGORIES } from "./schema.ts";
@@ -306,9 +307,11 @@ export function reconcileLanguage(model: Language, h: Pick<ReturnType<typeof ana
 /** Rules-only result, used when no model may run privately and the cloud is not allowed. */
 export function rulesOnlyVerdict(h: ReturnType<typeof analyzeHeuristics>, latencyMs: number): CheckResult {
   const { verdict, confidence, category } = rulesVerdict(h);
+  // Underline the rules' own warning signs (exact substrings of the message) with plain reasons.
+  const redFlags: RedFlag[] = verdict === "safe" ? [] : h.matches.map((m) => ({ quote: m.quote, reason: signalLabel(m.signal) }));
   return {
     verdict, confidence, category,
-    redFlags: [], advice: verdict === "safe" ? "No obvious warning signs." : "Be careful: don't share codes or send money until you've checked another way.",
+    redFlags, advice: verdict === "safe" ? "No obvious warning signs." : "Be careful: don't share codes or send money until you've checked another way.",
     language: h.language, source: "rules", latencyMs, signals: h.signals, stage: 0,
   };
 }
