@@ -8,3 +8,5 @@ export const WEB_PRIVACY_URL = `${WEB_BASE}/privacy`;
 export const PRACTICE_CHAT_URL = `${WEB_BASE}/try/chat.html`;
 export const WHATSAPP_URL = "https://web.whatsapp.com/";
 export const WELCOME_PATH = "src/welcome/index.html";
+/** "Scams this week" board (scam-wave.md: the popup banner's link). */
+export const WEB_COMMUNITY_URL = `${WEB_BASE}/community`;

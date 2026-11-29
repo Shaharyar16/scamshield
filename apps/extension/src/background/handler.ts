@@ -11,6 +11,7 @@ import {
 } from "../lib/messages.ts";
 import { addBusy, addError, addNotScam, lateUpgrade, addResult, removeNotScam, SETTINGS_KEY, settingsFrom, shiftToCloud, type KV, type SiteToggles, type StatsStore } from "../lib/stats.ts";
 import { ALERT_LOG_KEY, ALERT_QUEUE_KEY, FAMILY_KEY, familyFrom, mayAlert, pruneLog, pruneQueue, type AlertLogEntry, type FamilyState, type QueuedAlert } from "../lib/family.ts";
+import { loadScamWave } from "../lib/scamWave.ts";
 import { DIAG_KEY, diagFrom, handleBgAlert, LIST_DIAG_KEY, listDiagFrom, type AlertText, type TabInfo } from "./alerts.ts";
 
 export interface HandlerDeps {
@@ -39,7 +40,7 @@ export interface RequestContext {
 /** Where a request came from. Web pages (content scripts) may only check, explain, give feedback and check links. */
 export type SenderKind = "content" | "extension-page" | "offscreen";
 const CONTENT_ALLOWED: ReadonlySet<Request["type"]> = new Set([
-  "bg-alert", "site-diag", "preview-check", "list-diag", "check", "check-late", "explain", "feedback", "link-model-check", "link-cloud-check", "report:preview", "report:hide", "report:submit",
+  "bg-alert", "site-diag", "preview-check", "list-diag", "check", "check-late", "explain", "feedback", "link-model-check", "link-cloud-check", "report:preview", "report:hide", "report:submit", "ask-family",
 ]);
 const OFFSCREEN_ONLY: ReadonlySet<Request["type"]> = new Set(["cloud-used", "rc:snapshot"]);
 
@@ -219,6 +220,22 @@ async function route(req: Request, deps: HandlerDeps, ctx: RequestContext): Prom
       if (!res.ok) return res;
       if (!res.already) await deps.local.set({ [REPORTED_KEY]: [...reported.filter((h) => h !== res.hash), res.hash].slice(-REPORTED_MAX) });
       return { ok: true, already: res.already };
+    }
+    case "ask-family":
+      // Built in the offscreen document (raw text + on-device names never leave it); only masked text comes back.
+      return deps.toOffscreen({ target: "offscreen", type: "offscreen:ask-family", id: req.id, lang: req.lang });
+    case "scam-wave": {
+      // scam-wave.md: Remote Config decides; community_enabled false = no read. Category counts cached 6 h.
+      const rc = (await deps.local.get(RC_KEY))[RC_KEY] as RemoteSnapshot | undefined;
+      const wave = await loadScamWave({
+        local: deps.local, now: (deps.now ?? Date.now)(), values: rc?.values ?? null,
+        fetchRows: async () => {
+          const res = await deps.toOffscreen({ target: "offscreen", type: "offscreen:wave-rows" });
+          if (!res.ok) throw new Error(res.error);
+          return res.rows;
+        },
+      });
+      return { ok: true, wave };
     }
     case "family-leave": {
       const family = await getFamily(deps);

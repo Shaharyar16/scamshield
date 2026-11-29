@@ -8,17 +8,21 @@ import { startModelDownload } from "../lib/model.ts";
 import { formatCount } from "../lib/labels.ts";
 import { plural, tr } from "../i18n/strings.ts";
 import { applyPageLang, langSwitchHtml } from "../i18n/langSwitch.ts";
-import { isUiLang, type UiLang } from "@scamshield/core";
+import { isUiLang, type ReportCategory, type ScamWave, type UiLang } from "@scamshield/core";
 import { currentStats, dayKey, ONBOARDING_KEY, onboardingFrom, siteToggles, SETTINGS_KEY, settingsFrom, SITES_KEY, STATS_KEY, type DailyStats, type Settings, type SiteToggles } from "../lib/stats.ts";
 import { FAMILY_KEY, familyFrom, type FamilyState } from "../lib/family.ts";
 import { applyTextSize, setSettings } from "../lib/settings.ts";
 import { CLOUD_BUILD } from "../lib/build.ts";
-import { PRACTICE_CHAT_URL, WEB_CHECK_URL, WELCOME_PATH } from "../lib/urls.ts";
+import { PRACTICE_CHAT_URL, WEB_CHECK_URL, WEB_COMMUNITY_URL, WELCOME_PATH } from "../lib/urls.ts";
+import { WAVE_HIDDEN_KEY } from "../lib/scamWave.ts";
+import { waveBannerHtml } from "./waveBanner.ts";
 import { emptyLines, modelFooter, popupState, splitWidths, type PopupState } from "./state.ts";
 import { DIAG_KEY, diagLine, LIST_DIAG_KEY, listDiagLine, listDiagStored, siteDiagFrom, type ListDiag, type SiteDiag } from "../background/alerts.ts";
 
 const DEV = import.meta.env.MODE === "development";
 const DISMISS_KEY = "popupSetupDismissed";
+/** = background/handler.ts RC_KEY (not imported, to keep the handler out of the popup bundle). */
+const RC_KEY = "remoteConfig";
 
 const SEAL = `<span class="seal"><svg viewBox="0 0 24 24" fill="none" stroke="#C4162A" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>`;
 const TICK = `<svg viewBox="0 0 24 24" fill="none" stroke="#1E7A4C" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`;
@@ -42,19 +46,23 @@ interface Model {
   diag: SiteDiag | null;
   /** Chat-list health (2a): found / not recognised, row and marker counts. */
   listDiag: ListDiag | null;
+  /** "Hide this for a week" key the user stored (scam-wave.md). */
+  waveHidden: string | null;
 }
 
 const root = document.getElementById("root") as HTMLElement;
 let m: Model | null = null;
 /** The "Settings" section stays open across re-renders once the user opens it. */
 let settingsOpen = false;
+/** 9.4 "Going around this week": from the service worker (masked community reports, cached 6 h). */
+let wave: ScamWave | null = null;
 
 // ---------- data ----------
 
 async function load(): Promise<Model> {
   const [status, local, sync, onSupportedSite, session] = await Promise.all([
     send({ type: "status" }).catch((e: unknown): StatusResponse => ({ ok: false, error: String(e) })),
-    chrome.storage.local.get([STATS_KEY, DISMISS_KEY, SETTINGS_KEY, FAMILY_KEY]),
+    chrome.storage.local.get([STATS_KEY, DISMISS_KEY, SETTINGS_KEY, FAMILY_KEY, WAVE_HIDDEN_KEY]),
     chrome.storage.sync.get(SITES_KEY),
     activeTabSupported(),
     chrome.storage.session.get([DIAG_KEY, LIST_DIAG_KEY]).catch(() => ({} as Record<string, unknown>)),
@@ -64,8 +72,26 @@ async function load(): Promise<Model> {
     setupDismissed: local[DISMISS_KEY] === true, askBeforeCloud: settingsFrom(local[SETTINGS_KEY]).askBeforeCloud !== false,
     settings: settingsFrom(local[SETTINGS_KEY]), family: familyFrom(local[FAMILY_KEY]),
     onSupportedSite, downloading: false, diag: siteDiagFrom(session[DIAG_KEY]), listDiag: listDiagStored(session[LIST_DIAG_KEY]),
+    waveHidden: typeof local[WAVE_HIDDEN_KEY] === "string" ? (local[WAVE_HIDDEN_KEY] as string) : null,
   };
 }
+
+/** The wave, asked once per popup open and again when Remote Config changes. Never blocks the first render. */
+async function loadWave() {
+  // Dev builds only: ?wave=courier_fee[&n=4] shows a wave the way scam_wave_category does in Remote Config.
+  const q = DEV ? new URLSearchParams(location.search) : null;
+  const forced = q?.get("wave");
+  if (forced) {
+    const n = Number(q?.get("n") ?? 0) || 0;
+    wave = { category: forced as ReportCategory, thisWeek: n, lastWeek: 0, reason: n ? "computed" : "config" };
+  } else {
+    const res = await send({ type: "scam-wave" }).catch(() => null);
+    wave = res?.ok ? res.wave : null;
+  }
+  render();
+}
+
+const tzOffset = () => -new Date().getTimezoneOffset();
 
 /** tab.url is only visible for our host permissions, so "no url" means "not WhatsApp/Gmail". */
 async function activeTabSupported(): Promise<boolean> {
@@ -280,7 +306,8 @@ function render() {
   const left = status
     ? status.model === "downloadable" ? `<button class="link" data-act="download">${t("popup.getModel")}</button>` : modelFooter(status.model, status.downloadProgress, lang)
     : t("popup.notRunning");
-  root.innerHTML = `${header(state, lang)}${banner}<div class="pb">${body}${sitesList(x)}</div>${footer(x, left, checkLink(lang))}`;
+  const waveHtml = state === "error" ? "" : waveBannerHtml(wave, lang, { hidden: x.waveHidden, now: Date.now(), tzOffsetMinutes: tzOffset(), boardUrl: WEB_COMMUNITY_URL });
+  root.innerHTML = `${header(state, lang)}${banner}${waveHtml}<div class="pb">${body}${sitesList(x)}</div>${footer(x, left, checkLink(lang))}`;
 }
 
 // ---------- events ----------
@@ -298,6 +325,13 @@ root.addEventListener("toggle", (e) => {
 
 root.addEventListener("click", async (e) => {
   const t = e.target as HTMLElement;
+  // "See scams this week": open the hosted board in a tab (decided before any await, so the default is stopped).
+  const board = t.closest<HTMLAnchorElement>('a[data-act="wave-board"]');
+  if (board) {
+    e.preventDefault();
+    void chrome.tabs.create({ url: board.href });
+    return;
+  }
   // "English | اردو": stored with the other settings; storage.onChanged re-renders here and in every open card.
   const langBtn = t.closest<HTMLElement>("[data-lang]");
   if (langBtn && m) {
@@ -321,6 +355,15 @@ root.addEventListener("click", async (e) => {
   const act = t.closest<HTMLElement>("[data-act]")?.dataset.act;
   if (!act || !m) return;
   if (act === "open-web") void chrome.tabs.create({ url: webUrl(m) });
+  if (act === "wave-hide") {
+    const key = t.closest<HTMLElement>("[data-key]")?.dataset.key;
+    if (key) {
+      m = { ...m, waveHidden: key };
+      render();
+      (root.querySelector<HTMLElement>(".pb button, .pb [href], .pb select") ?? root).focus?.();
+      await chrome.storage.local.set({ [WAVE_HIDDEN_KEY]: key }).catch(() => undefined);
+    }
+  }
   if (act === "family-link") void chrome.tabs.create({ url: chrome.runtime.getURL(`${WELCOME_PATH}#family`) });
   if (act === "family-toggle" && m.family) await chrome.storage.local.set({ [FAMILY_KEY]: { ...m.family, alertsEnabled: !m.family.alertsEnabled } });
   if (act === "family-leave" || act === "family-leave-no") {
@@ -364,9 +407,11 @@ async function refresh() {
 }
 
 chrome.storage.onChanged.addListener((changes) => {
-  if (DIAG_KEY in changes || STATS_KEY in changes || SITES_KEY in changes || DISMISS_KEY in changes || SETTINGS_KEY in changes || FAMILY_KEY in changes) void refresh();
+  if (RC_KEY in changes) void loadWave();
+  if (WAVE_HIDDEN_KEY in changes || DIAG_KEY in changes || STATS_KEY in changes || SITES_KEY in changes || DISMISS_KEY in changes || SETTINGS_KEY in changes || FAMILY_KEY in changes) void refresh();
 });
 addEventListener("online", () => void refresh());
 addEventListener("offline", () => void refresh());
 
 void refresh();
+void loadWave();

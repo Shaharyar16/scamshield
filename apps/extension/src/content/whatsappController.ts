@@ -6,6 +6,7 @@ import { t as tl } from "../i18n/strings.ts";
 import { errorCode, type CheckLateResponse, type CheckResponse, type ExplainResponse, type FeedbackResponse } from "../lib/messages.ts";
 import { WarningCard, type CardAction, type CardFocus, type CardView, type OpinionState } from "./card.ts";
 import { isReportAction, runReportAction, type ReportDeps } from "./reportFlow.ts";
+import { askFamilyText, copyText, type AskFamilyDeps } from "./askFamily.ts";
 import { clearUnderline, underline } from "./highlights.ts";
 import { disableLinks, restoreLinks, setDisabledLinkLang } from "./links.ts";
 import { PendingLinkGuard, quickScam } from "./quickLook.ts";
@@ -22,7 +23,7 @@ export interface WaDiag {
   lastCheck: number | null;
 }
 
-export interface ControllerDeps extends Partial<ReportDeps> {
+export interface ControllerDeps extends Partial<ReportDeps>, AskFamilyDeps {
   doc: Document;
   check(id: string, text: string): Promise<CheckResponse>;
   /** Waits for Gemini Nano's answer after a timeout (QA3-P0-01). */
@@ -446,7 +447,8 @@ export class WhatsAppController {
     return {
       kind: "verdict", result: e.result as CheckResult, linksOff: e.linksOff, linkCount: e.linkCount,
       askBeforeCloud: !!e.askFirst || this.deps.askBeforeCloud(), cloudPreview: e.cloudPreview, cloudEnabled: true,
-      reportable: this.reportable(), pending: e.pending && (!!e.quick || !!e.late), timedOut: e.timedOut, ...v,
+      reportable: this.reportable(), pending: e.pending && (!!e.quick || !!e.late), timedOut: e.timedOut,
+      askFamily: { copied: false }, ...v,
     };
   }
 
@@ -493,6 +495,15 @@ export class WhatsAppController {
       return;
     }
     if (v.kind !== "verdict") return;
+    if (action === "ask-family") {
+      // ask-family.md: masked text only (built offscreen, or here as a fallback), copied from this click.
+      if (v.pending) return;
+      const text = await askFamilyText({ id: e.id, text: e.text, result: e.result, lang: this.lang }, this.deps);
+      if (!text || !(await copyText(text, this.deps.doc))) return;
+      const now = e.view;
+      if (now?.kind === "verdict") this.show(e, { ...now, askFamily: { copied: true } }, "ask-family");
+      return;
+    }
     const reportOpen = !!v.report && v.report.status !== "closed";
     if (action === "less" || (action === "explain" && v.expanded && !reportOpen)) {
       this.show(e, { ...v, expanded: false }, "explain");

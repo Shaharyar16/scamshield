@@ -14,7 +14,7 @@ Every Urdu text ScamShield shows is below, next to the English it translates, gr
 - Right-to-left layout and the Urdu font are handled separately in each app; this file is only about the words. Tables here may show the Urdu column left-aligned; that is normal.
 - Model prompts and the AI's own answers are not translated, so they are not listed.
 
-**2236 Urdu strings** across 8 files.
+**2239 Urdu strings** across 8 files.
 
 ## PRIORITY — review these first
 
@@ -3209,6 +3209,9 @@ Source: `apps/android/app/src/main/kotlin/com/scamshield/app/i18n/Strings.kt`
 | `hood.verdictRoute` | {verdict}: {route} | {verdict}: {route} |  |
 | `hood.noCall` | No model call | کوئی ماڈل کال نہیں |  |
 | `hood.signs` | Quick-check signs: {list} | فوری جانچ کی نشانیاں: {list} |  |
+| `hood.learned` | Learned check (on this device): score {score}, {state} | سیکھا ہوا چیک (اسی فون پر): اسکور {score}، {state} | Under the hood (for judges): the score of a small model trained on example messages, run on the phone. Same wording as the web (“ڈیوائس” -> “فون”). {score} is like 0.87. |
+| `hood.learnedInfo` | not used for the verdict | فیصلے میں استعمال نہیں ہوا |  |
+| `hood.learnedUsed` | changed the verdict to Check first | فیصلہ بدل کر «پہلے تصدیق کریں» کر دیا |  |
 | `hood.timeSent` | Time taken {time} · Sent {sent} | وقت لگا {time} · بھیجا گیا {sent} |  |
 | `hood.instant` | instant | فوراً |  |
 | `hood.sentMasked` | {bytes}, masked | {bytes}، چھپا کر |  |

@@ -40,6 +40,8 @@ const controller = new GmailController({
   reportPreview: (id) => send({ type: "report:preview", id }),
   reportHide: (id, word) => send({ type: "report:hide", id, word }),
   reportSubmit: (id) => send({ type: "report:submit", id }),
+  // ask-family.md: the masked "ask family" text, built in the offscreen document (also on the practice inbox).
+  askFamily: (id, lang) => send({ type: "ask-family", id, lang }),
 });
 
 const links = new LinkWatcher({

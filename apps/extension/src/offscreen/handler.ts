@@ -2,7 +2,7 @@
 // fakes in tests). This is the only place raw message text and on-device names live, and only in memory.
 
 import {
-  analyzeHeuristics, modelCanChangeVerdict, buildFamilyAlert, buildReport, canAskCloudAboutDomain, detectNames, rulesOnlyVerdict, toReportFields, checkMessage, cloudGate, CloudDisabled, linkPrompt, linkSchema, maskText, parseJson,
+  analyzeHeuristics, modelCanChangeVerdict, buildAskFamilyMessage, buildFamilyAlert, buildReport, canAskCloudAboutDomain, detectNames, rulesOnlyVerdict, toReportFields, checkMessage, cloudGate, CloudDisabled, linkPrompt, linkSchema, maskText, parseJson,
   containsPii, PrivacyViolation, secondOpinion, shouldEscalate,
   type CheckOptions, type CheckResult, type FamilyAlertFields, type LinkRisk, type ModelAdapters, type SecondOpinion, type Source,
 } from "@scamshield/core";
@@ -11,6 +11,7 @@ import {
   type ModelStatus, type OffscreenRequest, type OffscreenResponseFor, type RemoteSnapshot, type ReportPreviewResponse, type Site,
 } from "../lib/messages.ts";
 import type { ReportWriter } from "./reports.ts";
+import type { WaveReader } from "./community.ts";
 import { isQuotaError } from "../lib/cloudModels.ts";
 
 /** Built-in defaults (= remoteconfig.template.json); Remote Config values replace them when available. */
@@ -83,6 +84,8 @@ export interface OffscreenDeps {
   onDeviceTimeoutMs?: number;
   /** Firestore `reports` writer (offscreen/reports.ts in production). */
   reports?: ReportWriter;
+  /** Scam-wave read of the masked community reports (offscreen/community.ts in production). */
+  wave?: WaveReader;
   now?: () => number;
   /** Told when masked text leaves the laptop for a message whose first check stayed local (for the popup split). */
   onCloudUsed?: (from: Source) => void;
@@ -467,6 +470,28 @@ export function createOffscreenHandler(deps: OffscreenDeps) {
         return { ok: true };
       case "offscreen:report-preview":
         return preview(req.id, req.word);
+      case "offscreen:ask-family": {
+        // ask-family.md: masked here, next to the raw text, Gemini Nano's names and the words the user hid in the
+        // report preview. Links become [link]; core throws PrivacyViolation if any detail would remain.
+        const entry = memory.get(req.id);
+        if (!entry) return { ok: false, error: "unknown_message" };
+        try {
+          const m = buildAskFamilyMessage(entry.text, entry.result, entry.names, req.lang, wordsFor(req.id));
+          return m ? { ok: true, text: m.text } : { ok: false, error: "not_offered" };
+        } catch (e) {
+          if (e instanceof PrivacyViolation) return { ok: false, error: "privacy" };
+          return { ok: false, error: "error" };
+        }
+      }
+      case "offscreen:wave-rows": {
+        if (!deps.wave) return { ok: false, error: "unavailable" };
+        if (!online()) return { ok: false, error: "offline" };
+        try {
+          return { ok: true, rows: await deps.wave.rows() };
+        } catch (e) {
+          return { ok: false, error: toErrorCode(e, online()) === "offline" ? "offline" : "error" };
+        }
+      }
       case "offscreen:report-submit": {
         const d = draftFor(req.id);
         if (!d.ok) return d;

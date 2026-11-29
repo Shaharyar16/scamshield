@@ -1,7 +1,7 @@
 // The warning card (design: .guard in docs/design/04-chat.html; copy: docs/features/whatsapp-warning.md §2).
 // `cardMarkup(view)` is pure (unit-tested); `WarningCard` owns a closed shadow root and wires the buttons.
 
-import { labelsFor, spokenSummary, UI_LANG_META, type CheckResult, type SecondOpinion, type SpokenInput, type UiLang } from "@scamshield/core";
+import { ASK_FAMILY_STRINGS, canAskFamily, labelsFor, spokenSummary, UI_LANG_META, type CheckResult, type SecondOpinion, type SpokenInput, type UiLang } from "@scamshield/core";
 import type { ErrorCode, ReportPreview } from "../lib/messages.ts";
 import { CLOUD_BUILD } from "../lib/build.ts";
 import { categoryLabelFor, flagReasonFor, verdictTitleFor } from "../lib/labels.ts";
@@ -60,6 +60,8 @@ export type CardView = (
       linkCount?: number;
       /** "Read this to me" (Phase 9.2). Set by WarningCard when the page can speak; absent = no button. */
       read?: ReadView;
+      /** "Ask family before you pay" (Phase 9.3), scam / check first only; absent = no button. `copied` shows COPIED. */
+      askFamily?: { copied: boolean };
     }
   | { kind: "not-scam"; linksRestored: boolean; result: CheckResult }
 ) & { variant?: CardVariant };
@@ -67,6 +69,8 @@ export type CardView = (
 export type CardAction =
   | "explain" | "report" | "not-scam" | "undo" | "less" | "ask" | "retry"
   | "report-send" | "report-cancel" | "report-hide" | "report-retry"
+  /** Copies the masked "ask family" text (ask-family.md). */
+  | "ask-family"
   /** Handled inside WarningCard (never reach the controller): read aloud / stop, read in English instead. */
   | "read" | "read-en";
 
@@ -381,6 +385,11 @@ export function cardMarkup(view: CardView, lang: UiLang = "en"): string {
   const more = view.expanded && !reporting
     ? `<div class="more" id="ss-more">${flags || advice || pending ? "" : `<span id="ss-more-h" tabindex="-1" class="sr">${s("card.moreHeading")}</span>`}${flags}${advice}${read.button ? `<div class="read-row">${read.button}${read.notes}</div>` : ""}${opinion}${pending ? "" : reportBlock(view, c, lang)}<div><button class="btn ghost" data-action="less">${s("card.less")}</button></div></div>`
     : "";
+  // 9.3: a quiet secondary button once the full check is in; the copied note is a live status line.
+  const AF = ASK_FAMILY_STRINGS[lang];
+  const askFam = !pending && view.askFamily && canAskFamily(r)
+    ? `<div class="askfam"><button class="btn ghost" data-action="ask-family">${esc(AF.BUTTON)}</button>${view.askFamily.copied ? `<p class="note askfam-done" role="status">${esc(AF.COPIED)}</p>` : ""}</div>`
+    : "";
   const reportBtn = !pending && view.reportable !== false
     ? `<button class="btn ghost" data-action="report" aria-expanded="${reporting}" aria-controls="ss-report-panel">${s("card.report")}</button>`
     : "";
@@ -397,6 +406,7 @@ export function cardMarkup(view: CardView, lang: UiLang = "en"): string {
         ${pending ? "" : `<button class="btn ghost" data-action="not-scam">${notScam}</button>`}
       </div>
       ${hint ? `<p class="note hint" id="ss-cloud-hint">${CLOUD_SMALL}${cloudHint(esc(why), lang)}</p>` : ""}
+      ${askFam}
       ${more}${reportPanel(report, lang)}
       <div class="meta"><span>ScamShield</span><span class="tags">${pending ? (r.partial && r.source === "on-device" ? earlyTag(lang) : pendingTag(lang)) : sourceTag(r.source, lang)}${secondTag}</span></div>
     </div>

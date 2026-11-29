@@ -52,6 +52,8 @@ const controller = new WhatsAppController({
   reportPreview: (id) => send({ type: "report:preview", id: `${SITE}:${id}` }),
   reportHide: (id, word) => send({ type: "report:hide", id: `${SITE}:${id}`, word }),
   reportSubmit: (id) => send({ type: "report:submit", id: `${SITE}:${id}` }),
+  // ask-family.md: the masked "ask family" text, built in the offscreen document (also on the practice chat).
+  askFamily: (id, lang) => send({ type: "ask-family", id: `${SITE}:${id}`, lang }),
   // whatsapp-warning.md 2c: the verdict and whether this page is hidden; the service worker decides and shows
   // a fixed-text notification only when this tab is in the background.
   onAlert: (verdict) => void send({ type: "bg-alert", site: SITE, verdict, hidden: document.hidden }).catch(() => undefined),

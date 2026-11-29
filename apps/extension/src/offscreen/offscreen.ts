@@ -13,6 +13,7 @@ import { createFamilyBackend } from "./family.ts";
 import { CONFIG_DEFAULTS, createOffscreenHandler } from "./handler.ts";
 import { initRemoteConfig } from "./remoteConfig.ts";
 import { createReportWriter } from "./reports.ts";
+import { createWaveReader } from "./community.ts";
 import { onDeviceStreamFor } from "./streaming.ts";
 
 /** A release built without an App Check token has no cloud: second opinions read as switched off everywhere. */
@@ -36,6 +37,7 @@ const handler = createOffscreenHandler({
   remoteConfig: rc,
   family: createFamilyBackend(app, auth, ready),
   reports: createReportWriter(app, auth, ready),
+  wave: createWaveReader(app, ready),
   // Tell the service worker so the popup's split counts this message as "sent to the cloud, masked".
   onCloudUsed: (from) => void chrome.runtime.sendMessage({ type: "cloud-used", from }).catch(() => undefined),
 });

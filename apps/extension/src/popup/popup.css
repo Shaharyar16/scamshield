@@ -89,3 +89,12 @@ html[lang="ur"] .pf { padding-block: 0.625rem; }
 html[lang="ur"] .big { line-height: 1.1; }
 html[lang="ur"] .ask-row select { height: auto; min-height: 2.25rem; max-width: 10.5rem; }
 html[lang="ur"] .banner b { margin-bottom: 0; }
+
+/* 9.4 "Going around this week" (scam-wave.md): quiet strip under the header, amber edge on the reading side. */
+.wave { border-bottom: 1px solid var(--line); border-inline-start: 3px solid var(--amber-ink); padding: 0.75rem 1.25rem; padding-inline: calc(1.25rem - 3px) 1.25rem; font-size: 0.8438rem; color: var(--ink-2); background: var(--surface); }
+.wave b { display: block; font-weight: 600; font-size: 0.9062rem; color: var(--ink); }
+.wave p { margin: 0.25rem 0 0; }
+.wave-acts { display: flex; flex-wrap: wrap; gap: 0.25rem 1.125rem; margin-top: 0.5rem; font-size: 0.8125rem; }
+.wave-acts .link:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 2px; }
+html[lang="ur"] .wave { padding-block: 0.5rem; }
+html[lang="ur"] .wave b, html[lang="ur"] .wave p, html[lang="ur"] .wave-acts { line-height: 1.8; }

@@ -10,7 +10,7 @@
 // which is the only context that runs the pipeline. Names detected on-device stay in offscreen memory keyed by
 // message id; they never appear in any response, in chrome.storage, or in a content script.
 
-import type { CheckResult, FamilyAlertFields, Language, LinkReason, LinkRisk, ReportCategory, SecondOpinion, Source, Verdict } from "@scamshield/core";
+import type { CheckResult, FamilyAlertFields, Language, LinkReason, LinkRisk, ReportCategory, ScamWave, SecondOpinion, Source, UiLang, Verdict } from "@scamshield/core";
 
 export type Site = "whatsapp" | "gmail";
 export const SITES: readonly Site[] = ["whatsapp", "gmail"];
@@ -149,7 +149,21 @@ export interface ListDiagRequest {
   rows: number;
   marked: number;
 }
+/**
+ * Content script -> SW (ask-family.md, 9.3): the masked "Ask family before you pay" text for a checked message.
+ * Built in the offscreen document next to the raw text and on-device names; only the masked text comes back.
+ */
+export interface AskFamilyRequest {
+  type: "ask-family";
+  id: string;
+  lang: UiLang;
+}
+/** Popup -> SW (scam-wave.md, 9.4): the "Going around this week" wave, from masked community reports (cached 6 h). */
+export interface ScamWaveRequest {
+  type: "scam-wave";
+}
 export type Request =
+  | AskFamilyRequest | ScamWaveRequest
   | BgAlertRequest | SiteDiagRequest | PreviewCheckRequest | ListDiagRequest
   | CheckRequest | CheckLateRequest | ExplainRequest | FeedbackRequest | StatusRequest | RestartRequest | CloudUsedEvent
   | LinkModelCheckRequest | LinkCloudCheckRequest | RcGetRequest | RcRefreshRequest | RcSnapshotEvent
@@ -249,7 +263,20 @@ export type ReportPreviewResponse = ({ ok: true } & ReportPreview) | Failure;
 /** Submit errors: offline | permission-denied | unauthenticated | error | has_long_number | sharing_off | community_off | unknown_message. */
 export type ReportSubmitResponse = { ok: true; already: boolean } | Failure;
 
+/** The masked share text (core buildAskFamilyMessage). Errors: unknown_message | privacy | not_offered. */
+export type AskFamilyResponse = { ok: true; text: string } | Failure;
+/** `wave` null = no banner. */
+export type ScamWaveResponse = { ok: true; wave: ScamWave | null } | Failure;
+/** Category counts only (core aggregateReports rows, trimmed): no masked text crosses to the service worker. */
+export interface WaveRow {
+  category: ReportCategory;
+  thisWeek: number;
+  lastWeek: number;
+}
+
 export interface ResponseFor {
+  "ask-family": AskFamilyResponse;
+  "scam-wave": ScamWaveResponse;
   "bg-alert": { ok: true; shown: boolean } | Failure;
   "site-diag": FeedbackResponse;
   "preview-check": PreviewCheckResponse;
@@ -297,6 +324,9 @@ export type OffscreenRequest =
   | { target: "offscreen"; type: "offscreen:family-leave"; familyId: string }
   | { target: "offscreen"; type: "offscreen:family-send"; familyId: string; alert: FamilyAlertFields; caughtAt: number }
   | { target: "offscreen"; type: "offscreen:report-preview"; id: string; word?: string }
+  | { target: "offscreen"; type: "offscreen:ask-family"; id: string; lang: UiLang }
+  /** One read of the 14-day window of masked community reports, aggregated to category counts. */
+  | { target: "offscreen"; type: "offscreen:wave-rows" }
   /** `reported` = SHA-256 hashes of masked texts already shared from this laptop (chrome.storage.local, SW-owned). */
   | { target: "offscreen"; type: "offscreen:report-submit"; id: string; reported: string[] };
 
@@ -317,6 +347,8 @@ export interface OffscreenResponseFor {
   "offscreen:family-leave": FeedbackResponse;
   "offscreen:family-send": FeedbackResponse;
   "offscreen:report-preview": ReportPreviewResponse;
+  "offscreen:ask-family": AskFamilyResponse;
+  "offscreen:wave-rows": { ok: true; rows: WaveRow[] } | Failure;
   /** `hash` (of the masked text) lets the SW remember it for the duplicate guard. */
   "offscreen:report-submit": { ok: true; already: boolean; hash: string } | Failure;
 }
@@ -383,6 +415,10 @@ export function parseRequest(m: unknown): Request | null {
         : null;
     case "family-leave":
       return { type: "family-leave" };
+    case "ask-family":
+      return isStr(m.id) && m.id.length <= 200 ? { type: "ask-family", id: m.id, lang: m.lang === "ur" ? "ur" : "en" } : null;
+    case "scam-wave":
+      return { type: "scam-wave" };
     case "report:preview":
     case "report:submit":
       return isStr(m.id) && m.id.length <= 200 ? { type: m.type, id: m.id } : null;
