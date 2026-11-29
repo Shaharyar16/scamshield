@@ -8,12 +8,12 @@ _Rewrite this whole file at the end of every session. Written for a FRESH sessio
 Goal: Grand Prize ("strong consideration" for multi-platform). Track A = Android app (Phase 7), Track B = speed pass (Phase 8). Usage policy: Opus agents for building and privacy-sensitive work, Sonnet `helper` for chores, **max 2 subagents in parallel, 1 while the emulator runs**, no Fable. Free tier only, never enable anything paid; stub the cloud in tests; real cloud calls only to verify a feature (running count in PROGRESS.md "Cloud quota policy"); on a 429 switch to stubs.
 
 ## Where things stand
-- **Phase 8 speed pass: DONE and shipped.** Streamed ONLY_ON_DEVICE verdict: real-Nano 120 fixtures, verdict on screen p50 6.1 s / p90 8.3 s (was 13.3 / 25.5), 0 safe→scam (docs/eval/phase8-speed.md). Hosted (deploy-clean from f9829c5+), **extension v1.0.6** is the latest GitHub Release (zip SHA-256 4f190f25…, 799,007 bytes; tag at f9829c5, version bump in dbc0db4). Prompt still v7.
-- **Phase 7 Android (apps/android):** 7.0 toolchain, 7a core port (parity 120/120 + screenshot parity, PII tripwire), 7b Check screen + masked Explain + fake cloud, 7c SMS warnings, 7d share text/image + screenshot check (Nano: single Bitmap; no Nano: ML Kit on-device OCR → masked text) are committed. **Emulator-verified:** SMS → private warning notification → tap → full check with consent sheet → masked cloud (fake and 1 real call, App Check debug token works).
-- **Android since the pause:** 7e notification listener (9aaaf19), 7f-1 navigation/History (masked only)/Privacy/Under the hood (091de26), 7f-2 community board, masked report flow, family alerts, Remote Config (8fb111c; live test docs deleted). Core link-domain masking fix (b2d60ac, hosted). Family dashboard label for phone alerts (b0aa3ce).
-- **In progress:** 7g onboarding (android-builder, emulator running).
-- **IMPORTANT — don't deploy the web app until the APK is published:** 6ef0369 adds "Get the Android app (APK)" on the landing page and /judges, pointing at `releases/latest/download/scamshield-android.apk`, which 404s until the GitHub release has that asset.
-- **Next:** finish 7h (QA7 fixes) → 7i release → Phase 9 (PLAN.md; freeze Mon 16:00 PKT). Earlier plan: 7g2 sample scam (human request) → 7h qa-reviewer on Android (Sonnet), fix P0/P1 → 7i: a sideload "judge" release build (fake cloud off, App Check debug provider seeded with the registered android token — release builds currently get an EMPTY token, so this needs a build type/flavor), signed (debug keystore OK, documented), `scamshield-android.apk` + extension v1.0.7 (masking fix) in ONE GitHub release v1.0.7 so both latest/download links work; then run e2e and deploy the web; README/SUBMISSION/architecture SVG with three surfaces.
+- **Phase 8 speed pass:** done and shipped (verdict on screen p50 6.1 s / p90 8.3 s on real Nano, 0 safe→scam).
+- **Phase 7 Android:** DONE. **GitHub release v1.0.7 (latest)** has `scamshield-android.apk` (judge build: not debuggable, minified, sideload App Check token, debug-signed; 47,795,191 B, SHA-256 dbdbc56b…) and `scamshield-extension.zip` (1.0.7, 799,078 B, SHA-256 dbdbdbec…). Both `releases/latest/download/…` links verified. Web deployed with "Get the Android app (APK)" (landing + /judges step 5). QA7 (Android): all P1 fixed; open P2s 01/02/04/07/09/10.
+- **Docs:** README has the Android sections; SUBMISSION has the 2:50 three-surface video script (captions, cross-device family alert, recording tips) and Android judge steps; architecture SVG shows three surfaces.
+- **Cloud calls today:** 2 real (PROGRESS "Cloud quota policy"). From Mon 12:00 PKT: none unless the human asks.
+- **Now: Phase 9** (PLAN.md), **feature freeze Mon 16:00 PKT**. 9.1 Urdu: core-engineer is adding `packages/core/src/i18n.ts` (`labelsFor("ur")`, shared Urdu fixed texts) + `scripts/urdu-review.mjs` → docs/URDU_REVIEW.md. Next: web-builder + extension-builder in parallel on Urdu UI (switch, RTL, bundled Urdu font, one strings file per surface), then android-builder (emulator), then Sonnet QA; then 9.2 read aloud, 9.3 ask family, 9.4 scam waves, 9.5 PWA.
+- **Emulator and Gradle are stopped.** Dev Chrome is not running (relaunch with `.\scripts\dev-chrome.ps1` when Nano/web checks need it).
 
 ## Android quick reference (details: docs/modules/android.md)
 - SDK `D:\devndroid-sdk` (cmdline-tools 19.0), JDK 21 `D:\dev\jdk21` via `org.gradle.java.home`, `GRADLE_USER_HOME=D:\dev\gradle`. Build: `apps/android/gradlew.bat testDebugUnitTest assembleDebug`; `gradlew --stop` after.
@@ -117,5 +117,5 @@ Goal: Grand Prize ("strong consideration" for multi-platform). Track A = Android
 (Billing: decided — stay on the free tier; SUBMISSION.md tells judges the cloud second opinion may be briefly unavailable at peak times.)
 
 ## What's running now
-- **Nothing** (paused): emulator killed, Gradle daemons stopped, no dev servers, no subagents, dev Chrome closed. Relaunch with `.\scripts\dev-chrome.ps1` (profile `D:\dev\chrome-mcp-profile`, port 9222, Nano already downloaded).
-- **Deploy worktree:** `D:\dev\scamshield-deploy` is kept, because `deploy-clean.ps1` reuses it.
+- core-engineer (9.1 shared Urdu labels). Emulator, Gradle, dev Chrome, dev servers: stopped.
+- Deploy worktree `D:\dev\scamshield-deploy` kept for `deploy-clean.ps1`.
