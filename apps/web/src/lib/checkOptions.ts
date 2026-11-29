@@ -67,7 +67,7 @@ export const FALLBACK_COPY: Record<Exclude<FallbackReason, "ordinary" | "model_e
   offline: "You’re offline, so we could only do a quick check.",
   downloading: "Gemini Nano is still downloading on this laptop.",
   ask: "We check with you before using the cloud. Gemini hasn’t read this yet.",
-  timeout: "Gemini Nano took too long on this laptop, so this is the quick look.",
+  timeout: "Gemini Nano took too long on this laptop, so this is the quick check.",
   cloud_disabled: "Cloud checks are switched off right now.",
 };
 
