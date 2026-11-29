@@ -50,11 +50,13 @@ class RemoteConfigDefaultsTest {
         val bad = mapOf(
             "escalation_threshold" to "1.7", "cloud_escalation_enabled" to "maybe", "scam_keywords_extra" to "{not json",
             "prompt_version" to "seven", "community_enabled" to "", "cloud_model_fast" to "gpt-4", "cloud_model_deep" to "gemini-<script>",
+            "scam_wave_enabled" to "", "scam_wave_min_reports" to "zero", "scam_wave_category" to "none",
         )
         assertEquals(RemoteValues(), parseRemoteValues { bad.getValue(it) })
         val good = mapOf(
             "escalation_threshold" to " 0.8 ", "cloud_escalation_enabled" to "FALSE", "scam_keywords_extra" to """[" Lucky  Draw ", "x", "lucky draw", 5, "khidmat"]""",
             "prompt_version" to "v9", "community_enabled" to "false", "cloud_model_fast" to "gemini-3.5-flash", "cloud_model_deep" to "gemini-3.5-pro",
+            "scam_wave_enabled" to "false", "scam_wave_min_reports" to "5", "scam_wave_category" to " courier_fee ",
         )
         val v = parseRemoteValues { good.getValue(it) }
         assertEquals(0.8, v.escalationThreshold, 0.0)
@@ -64,6 +66,7 @@ class RemoteConfigDefaultsTest {
         assertFalse(v.communityEnabled)
         assertEquals("gemini-3.5-flash", v.cloudModelFast)
         assertEquals("gemini-3.5-pro", v.cloudModelDeep)
+        assertEquals(com.scamshield.core.ScamWaveConfig(enabled = false, minReports = 5, category = "courier_fee"), v.scamWave)
         // The app's own prompt version stays authoritative.
         assertEquals(PROMPT_VERSION, snapshotOf(good, emptyMap(), RcStatus.SUCCESS, 1L, false).activePromptVersion)
     }

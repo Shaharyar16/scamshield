@@ -649,6 +649,9 @@ object Strings {
         "hood.verdictRoute" to "{verdict}: {route}",
         "hood.noCall" to "No model call",
         "hood.signs" to "Quick-check signs: {list}",
+        "hood.learned" to "Learned check (on this device): score {score}, {state}",
+        "hood.learnedInfo" to "not used for the verdict",
+        "hood.learnedUsed" to "changed the verdict to Check first",
         "hood.timeSent" to "Time taken {time} · Sent {sent}",
         "hood.instant" to "instant",
         "hood.sentMasked" to "{bytes}, masked",
@@ -1363,6 +1366,9 @@ object Strings {
         "hood.verdictRoute" to "{verdict}: {route}",
         "hood.noCall" to "کوئی ماڈل کال نہیں",
         "hood.signs" to "فوری جانچ کی نشانیاں: {list}",
+        "hood.learned" to "سیکھا ہوا چیک (اسی فون پر): اسکور {score}، {state}",
+        "hood.learnedInfo" to "فیصلے میں استعمال نہیں ہوا",
+        "hood.learnedUsed" to "فیصلہ بدل کر «پہلے تصدیق کریں» کر دیا",
         "hood.timeSent" to "وقت لگا {time} · بھیجا گیا {sent}",
         "hood.instant" to "فوراً",
         "hood.sentMasked" to "{bytes}، چھپا کر",
@@ -1448,6 +1454,7 @@ object Strings {
 
     /** Translator notes for docs/URDU_REVIEW.md, keyed like EN / UR. */
     val UR_NOTES: Map<String, String> = linkedMapOf(
+        "hood.learned" to "Under the hood (for judges): the score of a small model trained on example messages, run on the phone. Same wording as the web (“ڈیوائس” -> “فون”). {score} is like 0.87.",
         "privacy.liteIncoming" to "Lite version only (no SMS or notification access). “From a computer” because the phone blocks the full version when it is installed from a browser or a chat.",
         "check.notifExplainNext" to "“Notification access” is the phone’s own settings screen; it stays in English because the phone’s menus may be in English. Change it if the phone shows an Urdu name.",
         "check.ptr.textMessages" to "Text messages are called SMS throughout (as Pakistanis say it); “میسج” is the alternative.",

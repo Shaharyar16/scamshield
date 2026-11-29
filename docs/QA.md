@@ -1609,3 +1609,39 @@ None.
 - **The on-device 90 s timeout state.** I couldn't reproduce it; I used the offline cloud error instead.
 - **A real screen reader** (NVDA or Narrator). Live-region behaviour is inferred from DOM changes and the Chrome AX tree, including whether Chrome suppresses updates inside `aria-busy`.
 - **430 and 768** were checked only by the automated audit, not by eye.
+
+## Round 9: ask family, scam wave, chat-list markers, learned check (2026-11-30)
+
+Scope: web `/check` and `/under-the-hood` run in dev (rules quick check, `fetch` to non-local hosts stubbed to fail; none attempted), extension by code plus existing screenshots (no unpacked extension run). Browser, tab and dev server closed.
+
+**Verdict: no P0, no privacy leak found.** The ask-family text, the on-device preview path and the learned line are all clean.
+
+### P0
+None.
+
+### P1
+- **QA9-P1-01 `/check` wave banner: "Hide this for a week" is a 13 px, 20 px-high text link.** Below the 16 px text rule and a poor tap target for the older users this serves. It is also far from the message it hides, top right on desktop. `apps/web/src/components/ScamWaveBanner.tsx` (`.wave-hide link-btn`). Shot: `docs/screenshots/qa9-wave-en-1280.png`. Fix: 16 px, min-height 44 px (or a secondary button), keep the focus ring (verified 2 px ink).
+- **QA9-P1-02 Banner text runs into its link.** "…app or website.See scams this week" has no space or break before the link in English (inline span then inline anchor). Shot `qa9-wave-en-1280.png`. Fix: put the link on its own line (`display:block`, margin-top 4 px) or add a space.
+- **QA9-P1-03 Urdu banner is cramped.** At 390 the Nastaliq title, body and both links are packed with a tight line-height (about 1.5, marks of one line touch the next) and the 13 px hide link is the smallest text on the page. Not clipped, but it looks dense next to the roomy check form. Shot `qa9-wave-ur-390.png`. Fix: line-height at least 1.9 and 16 px+ for `lang=ur` in `.wave-text`, 8 px gap between lines. Note: the DevTools window could not go below 501 px wide, so 390 was checked by eye at about 500; overflow was not reproduced at that width.
+- **QA9-P1-04 Chat-list marker eats the preview (extension).** On the practice chat the marker ("SCAM  Looks like a scam…") truncates its own label and leaves a clipped "A" of the real preview beside the badge. It never covers the unread badge, time or chevron, which was the real risk. Shot `docs/screenshots/ext-chatlist-marker.png`, code `apps/extension/src/content/chatList.ts:59-139`. Fix: when there is little room, show only the mini stamp (no label; the aria-label already carries the words), or hide the preview fragment completely. Real WhatsApp rows are still unverified (Needs human item in whatsapp-warning.md 2a).
+
+### P2
+- **QA9-P2-01 Wave banner arrives late and shifts the page.** It is rendered only after the Firestore read resolves. On a cold load it took many seconds, then pushed the check box down by about 110 px (the box is never covered, but it jumps while the user starts typing). `ScamWaveBanner.tsx` `loadReports()` has no timeout and no reserved space. Fix: a 3 s timeout, and insert the banner without moving the input (below the form, or reserve its height).
+- **QA9-P2-02 Wave count wording.** "3 masked reports in the last 7 days" is shown for a forced category with real counts of 3 only by coincidence in dev; check that `BODY_CONFIG` ("config" reason, 0 reports) never prints a made-up number. Code path is correct (`scamWaveText`), only noting for the hosted run.
+- **QA9-P2-03 `/under-the-hood` learned line.** Honest ("Learned check (on this device): score 0.89 · shown for information, not used for the verdict") and never says "trained on real scams". But the bare "score 0.89" has no scale or meaning for a judge. Add "0 to 1, higher looks more like a scam" and a link or line saying "trained on a public spam set plus invented examples". Shot `qa9-uth-learned-1280.png`. The three `scam_wave_*` rows show with defaults (true, 3, auto).
+- **QA9-P2-04 Ask-family copy status.** The "Copied. Paste it…" status sits in a `<span role=status>` beside the button with no spacing rule on the desktop row, and after the click `window.open` pushes the user to wa.me before they can read it. Fine on phones (share sheet). Fix: show the status for 6 s and keep it visible when the tab regains focus.
+- **QA9-P2-05 Ask-family stops at 160 characters mid-sentence** ("…Don't…"). Acceptable, but cut at the sentence end where possible.
+- **QA9-P2-06 Extension popup wave banner (Urdu).** The two links ("see scams this week", "hide for a week") sit on one line with only a space between them. Give them a gap or stack them. Shot `ext-popup-wave-ur.png`.
+
+### Checked and fine
+| Area | Result |
+|---|---|
+| Ask family on `/check` | Shows on Scam and Check first only (the "Ordinary message" example: no button). Copied text for the "Family emergency" example: `…it's me [Person 1]… new number [Phone 1]… to [Account 1]…`. A rules-only run (no names list) also masked "Dear Ahmed Khan", "Sana Malik", email, CNIC, IBAN, `+92` phone and every link to `[link]` in 4 extra cases (en + Urdu text); `buildAskFamilyMessage` throws `PrivacyViolation` otherwise. No cloud call. |
+| Wave on `/check` | `?wave=courier_fee` shows "Going around this week: Courier fee", correct step text, working link; focus ring 2 px on the link and on Hide; Hide removes it and survives a reload (`scamshield.scamWave.hidden=courier_fee:<week>`); never overlaps the check box (banner bottom 177 px, textarea top 225 px). Sentence case, no all-caps. |
+| Privacy, web | The wave reads only masked community reports; nothing from the user's own text. Ask family builds the text on the device. No unmasked text in any request. |
+| Privacy, extension | `preview-check`: offscreen runs rules, then Nano `ONLY_ON_DEVICE` only when idle; `runHybrid` and `runCloud` throw, `cloudEscalationEnabled:false`, a cloud result is mapped to rules, and the service worker returns only `{verdict, source}` (rejects anything not rules or on-device). Not counted or stored. `ask-family`: text built in the offscreen document, only masked text returned. |
+| Chat-list vs open chat | Watcher is constructed in its own try/catch in `whatsapp.ts:75-85`; ignores `#main`; separate observer; a miss is a no-op plus one `console.warn`. Open-chat cards still appear (`ext-chatlist-opened.png`, `ext-card-askfamily-copied.png`). |
+| Design system | No emoji, no gradients; stamp text is the only uppercase. Urdu lines in the popup and banner are not clipped. |
+
+### Not covered
+Real WhatsApp Web (chat-list selectors unverified), real Nano previews, the unpacked extension in this round, and `?lang=ur` at a true 390 px viewport.

@@ -1,0 +1,6000 @@
+{
+ "strings": {
+  "en": {
+   "TITLE": "Going around this week: {title}",
+   "BODY_COUNT": "{n} masked reports in the last 7 days.",
+   "BODY_COUNT_ONE": "1 masked report in the last 7 days.",
+   "BODY_CONFIG": "Many people are getting this kind of message right now.",
+   "SEE_BOARD": "See scams this week",
+   "DISMISS": "Hide this for a week"
+  },
+  "ur": {
+   "TITLE": "اس ہفتے یہ فراڈ عام ہے: {title}",
+   "BODY_COUNT": "پچھلے 7 دنوں میں {n} رپورٹس (نام اور نمبر چھپا کر)۔",
+   "BODY_COUNT_ONE": "پچھلے 7 دنوں میں 1 رپورٹ (نام اور نمبر چھپا کر)۔",
+   "BODY_CONFIG": "آج کل بہت سے لوگوں کو اس طرح کے میسج آ رہے ہیں۔",
+   "SEE_BOARD": "اس ہفتے کے فراڈ دیکھیں",
+   "DISMISS": "اسے ایک ہفتے کے لیے چھپائیں"
+  }
+ },
+ "notes": {
+  "TITLE": "A small banner at the top of the Check screen, the extension popup and the Android home screen. {title} is the board's category title, e.g. “کوریئر فیس”.",
+  "BODY_COUNT": "{n} is a number of reports people shared (names and numbers hidden)."
+ },
+ "defaults": {
+  "enabled": true,
+  "minReports": 3,
+  "category": ""
+ },
+ "now": 1795953600000,
+ "reportSets": {
+  "empty": [],
+  "rising": [
+   {
+    "category": "courier_fee",
+    "maskedText": "Example courier_fee 0 [PHONE_1]",
+    "site": "whatsapp",
+    "language": "en",
+    "createdAtMs": 1795946400000
+   },
+   {
+    "category": "courier_fee",
+    "maskedText": "Example courier_fee 1 [PHONE_1]",
+    "site": "gmail",
+    "language": "en",
+    "createdAtMs": 1795860000000
+   },
+   {
+    "category": "courier_fee",
+    "maskedText": "Example courier_fee 2 [PHONE_1]",
+    "site": "sms",
+    "language": "en",
+    "createdAtMs": 1795773600000
+   },
+   {
+    "category": "courier_fee",
+    "maskedText": "Example courier_fee 3 [PHONE_1]",
+    "site": "web",
+    "language": "en",
+    "createdAtMs": 1795687200000
+   },
+   {
+    "category": "courier_fee",
+    "maskedText": "Example courier_fee 0 [PHONE_1]",
+    "site": "whatsapp",
+    "language": "en",
+    "createdAtMs": 1795255200000
+   },
+   {
+    "category": "fake_prize",
+    "maskedText": "Example fake_prize 0 [PHONE_1]",
+    "site": "whatsapp",
+    "language": "en",
+    "createdAtMs": 1795946400000
+   },
+   {
+    "category": "fake_prize",
+    "maskedText": "Example fake_prize 1 [PHONE_1]",
+    "site": "gmail",
+    "language": "en",
+    "createdAtMs": 1795168800000
+   },
+   {
+    "category": "fake_prize",
+    "maskedText": "Example fake_prize 2 [PHONE_1]",
+    "site": "sms",
+    "language": "en",
+    "createdAtMs": 1795082400000
+   }
+  ],
+  "falling": [
+   {
+    "category": "courier_fee",
+    "maskedText": "Example courier_fee 0 [PHONE_1]",
+    "site": "whatsapp",
+    "language": "en",
+    "createdAtMs": 1795946400000
+   },
+   {
+    "category": "courier_fee",
+    "maskedText": "Example courier_fee 1 [PHONE_1]",
+    "site": "gmail",
+    "language": "en",
+    "createdAtMs": 1795860000000
+   },
+   {
+    "category": "courier_fee",
+    "maskedText": "Example courier_fee 2 [PHONE_1]",
+    "site": "sms",
+    "language": "en",
+    "createdAtMs": 1795773600000
+   },
+   {
+    "category": "courier_fee",
+    "maskedText": "Example courier_fee 0 [PHONE_1]",
+    "site": "whatsapp",
+    "language": "en",
+    "createdAtMs": 1795255200000
+   },
+   {
+    "category": "courier_fee",
+    "maskedText": "Example courier_fee 1 [PHONE_1]",
+    "site": "gmail",
+    "language": "en",
+    "createdAtMs": 1795168800000
+   },
+   {
+    "category": "courier_fee",
+    "maskedText": "Example courier_fee 2 [PHONE_1]",
+    "site": "sms",
+    "language": "en",
+    "createdAtMs": 1795082400000
+   },
+   {
+    "category": "courier_fee",
+    "maskedText": "Example courier_fee 3 [PHONE_1]",
+    "site": "web",
+    "language": "en",
+    "createdAtMs": 1794996000000
+   }
+  ],
+  "equal": [
+   {
+    "category": "fake_job",
+    "maskedText": "Example fake_job 0 [PHONE_1]",
+    "site": "whatsapp",
+    "language": "en",
+    "createdAtMs": 1795946400000
+   },
+   {
+    "category": "fake_job",
+    "maskedText": "Example fake_job 1 [PHONE_1]",
+    "site": "gmail",
+    "language": "en",
+    "createdAtMs": 1795860000000
+   },
+   {
+    "category": "fake_job",
+    "maskedText": "Example fake_job 2 [PHONE_1]",
+    "site": "sms",
+    "language": "en",
+    "createdAtMs": 1795773600000
+   },
+   {
+    "category": "fake_job",
+    "maskedText": "Example fake_job 0 [PHONE_1]",
+    "site": "whatsapp",
+    "language": "en",
+    "createdAtMs": 1795255200000
+   },
+   {
+    "category": "fake_job",
+    "maskedText": "Example fake_job 1 [PHONE_1]",
+    "site": "gmail",
+    "language": "en",
+    "createdAtMs": 1795168800000
+   },
+   {
+    "category": "fake_job",
+    "maskedText": "Example fake_job 2 [PHONE_1]",
+    "site": "sms",
+    "language": "en",
+    "createdAtMs": 1795082400000
+   }
+  ],
+  "otherOnly": [
+   {
+    "category": "other",
+    "maskedText": "Example other 0 [PHONE_1]",
+    "site": "whatsapp",
+    "language": "en",
+    "createdAtMs": 1795946400000
+   },
+   {
+    "category": "other",
+    "maskedText": "Example other 1 [PHONE_1]",
+    "site": "gmail",
+    "language": "en",
+    "createdAtMs": 1795946400000
+   },
+   {
+    "category": "other",
+    "maskedText": "Example other 2 [PHONE_1]",
+    "site": "sms",
+    "language": "en",
+    "createdAtMs": 1795860000000
+   },
+   {
+    "category": "other",
+    "maskedText": "Example other 3 [PHONE_1]",
+    "site": "web",
+    "language": "en",
+    "createdAtMs": 1795773600000
+   },
+   {
+    "category": "other",
+    "maskedText": "Example other 4 [PHONE_1]",
+    "site": "other",
+    "language": "en",
+    "createdAtMs": 1795687200000
+   },
+   {
+    "category": "other",
+    "maskedText": "Example other 5 [PHONE_1]",
+    "site": "whatsapp",
+    "language": "en",
+    "createdAtMs": 1795600800000
+   }
+  ],
+  "otherTop": [
+   {
+    "category": "other",
+    "maskedText": "Example other 0 [PHONE_1]",
+    "site": "whatsapp",
+    "language": "en",
+    "createdAtMs": 1795946400000
+   },
+   {
+    "category": "other",
+    "maskedText": "Example other 1 [PHONE_1]",
+    "site": "gmail",
+    "language": "en",
+    "createdAtMs": 1795946400000
+   },
+   {
+    "category": "other",
+    "maskedText": "Example other 2 [PHONE_1]",
+    "site": "sms",
+    "language": "en",
+    "createdAtMs": 1795860000000
+   },
+   {
+    "category": "other",
+    "maskedText": "Example other 3 [PHONE_1]",
+    "site": "web",
+    "language": "en",
+    "createdAtMs": 1795773600000
+   },
+   {
+    "category": "other",
+    "maskedText": "Example other 4 [PHONE_1]",
+    "site": "other",
+    "language": "en",
+    "createdAtMs": 1795687200000
+   },
+   {
+    "category": "other",
+    "maskedText": "Example other 5 [PHONE_1]",
+    "site": "whatsapp",
+    "language": "en",
+    "createdAtMs": 1795600800000
+   },
+   {
+    "category": "investment",
+    "maskedText": "Example investment 0 [PHONE_1]",
+    "site": "whatsapp",
+    "language": "en",
+    "createdAtMs": 1795946400000
+   },
+   {
+    "category": "investment",
+    "maskedText": "Example investment 1 [PHONE_1]",
+    "site": "gmail",
+    "language": "en",
+    "createdAtMs": 1795860000000
+   },
+   {
+    "category": "investment",
+    "maskedText": "Example investment 2 [PHONE_1]",
+    "site": "sms",
+    "language": "en",
+    "createdAtMs": 1795773600000
+   }
+  ],
+  "newCategory": [
+   {
+    "category": "phishing_link",
+    "maskedText": "Example phishing_link 0 [PHONE_1]",
+    "site": "whatsapp",
+    "language": "en",
+    "createdAtMs": 1795946400000
+   },
+   {
+    "category": "phishing_link",
+    "maskedText": "Example phishing_link 1 [PHONE_1]",
+    "site": "gmail",
+    "language": "en",
+    "createdAtMs": 1795860000000
+   },
+   {
+    "category": "phishing_link",
+    "maskedText": "Example phishing_link 2 [PHONE_1]",
+    "site": "sms",
+    "language": "en",
+    "createdAtMs": 1795428000000
+   }
+  ],
+  "tie": [
+   {
+    "category": "account_blocked",
+    "maskedText": "Example account_blocked 0 [PHONE_1]",
+    "site": "whatsapp",
+    "language": "en",
+    "createdAtMs": 1795946400000
+   },
+   {
+    "category": "account_blocked",
+    "maskedText": "Example account_blocked 1 [PHONE_1]",
+    "site": "gmail",
+    "language": "en",
+    "createdAtMs": 1795860000000
+   },
+   {
+    "category": "account_blocked",
+    "maskedText": "Example account_blocked 2 [PHONE_1]",
+    "site": "sms",
+    "language": "en",
+    "createdAtMs": 1795773600000
+   },
+   {
+    "category": "fake_prize",
+    "maskedText": "Example fake_prize 0 [PHONE_1]",
+    "site": "whatsapp",
+    "language": "en",
+    "createdAtMs": 1795946400000
+   },
+   {
+    "category": "fake_prize",
+    "maskedText": "Example fake_prize 1 [PHONE_1]",
+    "site": "gmail",
+    "language": "en",
+    "createdAtMs": 1795860000000
+   },
+   {
+    "category": "fake_prize",
+    "maskedText": "Example fake_prize 2 [PHONE_1]",
+    "site": "sms",
+    "language": "en",
+    "createdAtMs": 1795773600000
+   },
+   {
+    "category": "fake_prize",
+    "maskedText": "Example fake_prize 0 [PHONE_1]",
+    "site": "whatsapp",
+    "language": "en",
+    "createdAtMs": 1795168800000
+   }
+  ],
+  "edge": [
+   {
+    "category": "family_emergency",
+    "maskedText": "Example family_emergency 0 [PHONE_1]",
+    "site": "whatsapp",
+    "language": "en",
+    "createdAtMs": 1795428000000
+   },
+   {
+    "category": "family_emergency",
+    "maskedText": "Example family_emergency 1 [PHONE_1]",
+    "site": "gmail",
+    "language": "en",
+    "createdAtMs": 1795428000000
+   },
+   {
+    "category": "family_emergency",
+    "maskedText": "Example family_emergency 2 [PHONE_1]",
+    "site": "sms",
+    "language": "en",
+    "createdAtMs": 1795428000000
+   },
+   {
+    "category": "family_emergency",
+    "maskedText": "Example family_emergency 0 [PHONE_1]",
+    "site": "whatsapp",
+    "language": "en",
+    "createdAtMs": 1795341600000
+   },
+   {
+    "category": "family_emergency",
+    "maskedText": "Example family_emergency 1 [PHONE_1]",
+    "site": "gmail",
+    "language": "en",
+    "createdAtMs": 1794823200000
+   },
+   {
+    "category": "family_emergency",
+    "maskedText": "Example family_emergency 2 [PHONE_1]",
+    "site": "sms",
+    "language": "en",
+    "createdAtMs": 1794736800000
+   }
+  ],
+  "random": [
+   {
+    "category": "investment",
+    "maskedText": "Random 0",
+    "site": "gmail",
+    "language": "en",
+    "createdAtMs": 1795435200000
+   },
+   {
+    "category": "fake_payment",
+    "maskedText": "Random 1",
+    "site": "sms",
+    "language": "en",
+    "createdAtMs": 1795838401000
+   },
+   {
+    "category": "investment",
+    "maskedText": "Random 2",
+    "site": "whatsapp",
+    "language": "en",
+    "createdAtMs": 1795032001000
+   },
+   {
+    "category": "account_blocked",
+    "maskedText": "Random 3",
+    "site": "web",
+    "language": "en",
+    "createdAtMs": 1794772801000
+   },
+   {
+    "category": "account_blocked",
+    "maskedText": "Random 4",
+    "site": "sms",
+    "language": "en",
+    "createdAtMs": 1794859202000
+   },
+   {
+    "category": "courier_fee",
+    "maskedText": "Random 5",
+    "site": "whatsapp",
+    "language": "en",
+    "createdAtMs": 1795723202000
+   },
+   {
+    "category": "phishing_link",
+    "maskedText": "Random 6",
+    "site": "sms",
+    "language": "en",
+    "createdAtMs": 1795579202000
+   },
+   {
+    "category": "account_blocked",
+    "maskedText": "Random 7",
+    "site": "other",
+    "language": "en",
+    "createdAtMs": 1795435200000
+   },
+   {
+    "category": "account_blocked",
+    "maskedText": "Random 8",
+    "site": "other",
+    "language": "en",
+    "createdAtMs": 1794744002000
+   },
+   {
+    "category": "investment",
+    "maskedText": "Random 9",
+    "site": "gmail",
+    "language": "en",
+    "createdAtMs": 1794801600000
+   },
+   {
+    "category": "phishing_link",
+    "maskedText": "Random 10",
+    "site": "sms",
+    "language": "en",
+    "createdAtMs": 1794801600000
+   },
+   {
+    "category": "family_emergency",
+    "maskedText": "Random 11",
+    "site": "gmail",
+    "language": "en",
+    "createdAtMs": 1794744001000
+   },
+   {
+    "category": "account_blocked",
+    "maskedText": "Random 12",
+    "site": "whatsapp",
+    "language": "en",
+    "createdAtMs": 1795838401000
+   },
+   {
+    "category": "courier_fee",
+    "maskedText": "Random 13",
+    "site": "sms",
+    "language": "en",
+    "createdAtMs": 1794744002000
+   },
+   {
+    "category": "other",
+    "maskedText": "Random 14",
+    "site": "gmail",
+    "language": "en",
+    "createdAtMs": 1795780801000
+   },
+   {
+    "category": "account_blocked",
+    "maskedText": "Random 15",
+    "site": "whatsapp",
+    "language": "en",
+    "createdAtMs": 1795662002000
+   },
+   {
+    "category": "fake_payment",
+    "maskedText": "Random 16",
+    "site": "other",
+    "language": "en",
+    "createdAtMs": 1795521601000
+   },
+   {
+    "category": "courier_fee",
+    "maskedText": "Random 17",
+    "site": "whatsapp",
+    "language": "en",
+    "createdAtMs": 1795665602000
+   },
+   {
+    "category": "phishing_link",
+    "maskedText": "Random 18",
+    "site": "gmail",
+    "language": "en",
+    "createdAtMs": 1795435201000
+   },
+   {
+    "category": "account_blocked",
+    "maskedText": "Random 19",
+    "site": "sms",
+    "language": "en",
+    "createdAtMs": 1795608000000
+   },
+   {
+    "category": "account_blocked",
+    "maskedText": "Random 20",
+    "site": "gmail",
+    "language": "en",
+    "createdAtMs": 1795320000000
+   },
+   {
+    "category": "fake_prize",
+    "maskedText": "Random 21",
+    "site": "sms",
+    "language": "en",
+    "createdAtMs": 1795780802000
+   },
+   {
+    "category": "account_blocked",
+    "maskedText": "Random 22",
+    "site": "web",
+    "language": "en",
+    "createdAtMs": 1795176000000
+   },
+   {
+    "category": "fake_payment",
+    "maskedText": "Random 23",
+    "site": "whatsapp",
+    "language": "en",
+    "createdAtMs": 1795176002000
+   },
+   {
+    "category": "courier_fee",
+    "maskedText": "Random 24",
+    "site": "whatsapp",
+    "language": "en",
+    "createdAtMs": 1794772802000
+   },
+   {
+    "category": "family_emergency",
+    "maskedText": "Random 25",
+    "site": "gmail",
+    "language": "en",
+    "createdAtMs": 1795089600000
+   },
+   {
+    "category": "investment",
+    "maskedText": "Random 26",
+    "site": "sms",
+    "language": "en",
+    "createdAtMs": 1795176002000
+   },
+   {
+    "category": "fake_payment",
+    "maskedText": "Random 27",
+    "site": "other",
+    "language": "en",
+    "createdAtMs": 1794945601000
+   },
+   {
+    "category": "phishing_link",
+    "maskedText": "Random 28",
+    "site": "gmail",
+    "language": "en",
+    "createdAtMs": 1795867202000
+   },
+   {
+    "category": "other",
+    "maskedText": "Random 29",
+    "site": "web",
+    "language": "en",
+    "createdAtMs": 1794974401000
+   },
+   {
+    "category": "fake_job",
+    "maskedText": "Random 30",
+    "site": "other",
+    "language": "en",
+    "createdAtMs": 1795867201000
+   },
+   {
+    "category": "investment",
+    "maskedText": "Random 31",
+    "site": "web",
+    "language": "en",
+    "createdAtMs": 1795780801000
+   },
+   {
+    "category": "family_emergency",
+    "maskedText": "Random 32",
+    "site": "web",
+    "language": "en",
+    "createdAtMs": 1795464001000
+   },
+   {
+    "category": "investment",
+    "maskedText": "Random 33",
+    "site": "whatsapp",
+    "language": "en",
+    "createdAtMs": 1795204801000
+   },
+   {
+    "category": "fake_payment",
+    "maskedText": "Random 34",
+    "site": "whatsapp",
+    "language": "en",
+    "createdAtMs": 1795435200000
+   },
+   {
+    "category": "account_blocked",
+    "maskedText": "Random 35",
+    "site": "other",
+    "language": "en",
+    "createdAtMs": 1795579202000
+   },
+   {
+    "category": "courier_fee",
+    "maskedText": "Random 36",
+    "site": "whatsapp",
+    "language": "en",
+    "createdAtMs": 1794801602000
+   },
+   {
+    "category": "other",
+    "maskedText": "Random 37",
+    "site": "other",
+    "language": "en",
+    "createdAtMs": 1795896002000
+   },
+   {
+    "category": "fake_job",
+    "maskedText": "Random 38",
+    "site": "other",
+    "language": "en",
+    "createdAtMs": 1795233602000
+   },
+   {
+    "category": "family_emergency",
+    "maskedText": "Random 39",
+    "site": "sms",
+    "language": "en",
+    "createdAtMs": 1795089602000
+   },
+   {
+    "category": "fake_prize",
+    "maskedText": "Random 40",
+    "site": "other",
+    "language": "en",
+    "createdAtMs": 1794715202000
+   },
+   {
+    "category": "other",
+    "maskedText": "Random 41",
+    "site": "gmail",
+    "language": "en",
+    "createdAtMs": 1794744000000
+   },
+   {
+    "category": "courier_fee",
+    "maskedText": "Random 42",
+    "site": "sms",
+    "language": "en",
+    "createdAtMs": 1795003202000
+   },
+   {
+    "category": "investment",
+    "maskedText": "Random 43",
+    "site": "other",
+    "language": "en",
+    "createdAtMs": 1795406402000
+   },
+   {
+    "category": "fake_payment",
+    "maskedText": "Random 44",
+    "site": "gmail",
+    "language": "en",
+    "createdAtMs": 1794801602000
+   },
+   {
+    "category": "family_emergency",
+    "maskedText": "Random 45",
+    "site": "web",
+    "language": "en",
+    "createdAtMs": 1795608000000
+   },
+   {
+    "category": "family_emergency",
+    "maskedText": "Random 46",
+    "site": "whatsapp",
+    "language": "en",
+    "createdAtMs": 1795809602000
+   },
+   {
+    "category": "fake_job",
+    "maskedText": "Random 47",
+    "site": "web",
+    "language": "en",
+    "createdAtMs": 1795694402000
+   },
+   {
+    "category": "phishing_link",
+    "maskedText": "Random 48",
+    "site": "sms",
+    "language": "en",
+    "createdAtMs": 1795838402000
+   },
+   {
+    "category": "fake_prize",
+    "maskedText": "Random 49",
+    "site": "sms",
+    "language": "en",
+    "createdAtMs": 1795636801000
+   },
+   {
+    "category": "account_blocked",
+    "maskedText": "Random 50",
+    "site": "web",
+    "language": "en",
+    "createdAtMs": 1794888001000
+   },
+   {
+    "category": "fake_job",
+    "maskedText": "Random 51",
+    "site": "gmail",
+    "language": "en",
+    "createdAtMs": 1795924800000
+   },
+   {
+    "category": "phishing_link",
+    "maskedText": "Random 52",
+    "site": "web",
+    "language": "en",
+    "createdAtMs": 1795521601000
+   },
+   {
+    "category": "other",
+    "maskedText": "Random 53",
+    "site": "gmail",
+    "language": "en",
+    "createdAtMs": 1794916801000
+   },
+   {
+    "category": "fake_payment",
+    "maskedText": "Random 54",
+    "site": "sms",
+    "language": "en",
+    "createdAtMs": 1795060801000
+   },
+   {
+    "category": "courier_fee",
+    "maskedText": "Random 55",
+    "site": "other",
+    "language": "en",
+    "createdAtMs": 1795579200000
+   },
+   {
+    "category": "courier_fee",
+    "maskedText": "Random 56",
+    "site": "web",
+    "language": "en",
+    "createdAtMs": 1795320002000
+   },
+   {
+    "category": "investment",
+    "maskedText": "Random 57",
+    "site": "whatsapp",
+    "language": "en",
+    "createdAtMs": 1795579200000
+   },
+   {
+    "category": "fake_prize",
+    "maskedText": "Random 58",
+    "site": "other",
+    "language": "en",
+    "createdAtMs": 1795060800000
+   },
+   {
+    "category": "account_blocked",
+    "maskedText": "Random 59",
+    "site": "whatsapp",
+    "language": "en",
+    "createdAtMs": 1795060800000
+   },
+   {
+    "category": "fake_payment",
+    "maskedText": "Random 60",
+    "site": "gmail",
+    "language": "en",
+    "createdAtMs": 1795579200000
+   },
+   {
+    "category": "fake_payment",
+    "maskedText": "Random 61",
+    "site": "other",
+    "language": "en",
+    "createdAtMs": 1795579200000
+   },
+   {
+    "category": "other",
+    "maskedText": "Random 62",
+    "site": "gmail",
+    "language": "en",
+    "createdAtMs": 1795550401000
+   },
+   {
+    "category": "fake_prize",
+    "maskedText": "Random 63",
+    "site": "gmail",
+    "language": "en",
+    "createdAtMs": 1794772802000
+   },
+   {
+    "category": "phishing_link",
+    "maskedText": "Random 64",
+    "site": "gmail",
+    "language": "en",
+    "createdAtMs": 1795320002000
+   },
+   {
+    "category": "family_emergency",
+    "maskedText": "Random 65",
+    "site": "sms",
+    "language": "en",
+    "createdAtMs": 1794744000000
+   },
+   {
+    "category": "account_blocked",
+    "maskedText": "Random 66",
+    "site": "sms",
+    "language": "en",
+    "createdAtMs": 1795406402000
+   },
+   {
+    "category": "investment",
+    "maskedText": "Random 67",
+    "site": "web",
+    "language": "en",
+    "createdAtMs": 1794974400000
+   },
+   {
+    "category": "phishing_link",
+    "maskedText": "Random 68",
+    "site": "sms",
+    "language": "en",
+    "createdAtMs": 1794974400000
+   },
+   {
+    "category": "other",
+    "maskedText": "Random 69",
+    "site": "web",
+    "language": "en",
+    "createdAtMs": 1795550400000
+   },
+   {
+    "category": "phishing_link",
+    "maskedText": "Random 70",
+    "site": "gmail",
+    "language": "en",
+    "createdAtMs": 1795608001000
+   },
+   {
+    "category": "fake_payment",
+    "maskedText": "Random 71",
+    "site": "sms",
+    "language": "en",
+    "createdAtMs": 1795752000000
+   },
+   {
+    "category": "other",
+    "maskedText": "Random 72",
+    "site": "whatsapp",
+    "language": "en",
+    "createdAtMs": 1795060801000
+   },
+   {
+    "category": "family_emergency",
+    "maskedText": "Random 73",
+    "site": "gmail",
+    "language": "en",
+    "createdAtMs": 1794859201000
+   },
+   {
+    "category": "courier_fee",
+    "maskedText": "Random 74",
+    "site": "web",
+    "language": "en",
+    "createdAtMs": 1795118400000
+   },
+   {
+    "category": "fake_job",
+    "maskedText": "Random 75",
+    "site": "sms",
+    "language": "en",
+    "createdAtMs": 1795118402000
+   },
+   {
+    "category": "fake_job",
+    "maskedText": "Random 76",
+    "site": "web",
+    "language": "en",
+    "createdAtMs": 1795953602000
+   },
+   {
+    "category": "fake_payment",
+    "maskedText": "Random 77",
+    "site": "sms",
+    "language": "en",
+    "createdAtMs": 1794974401000
+   },
+   {
+    "category": "investment",
+    "maskedText": "Random 78",
+    "site": "sms",
+    "language": "en",
+    "createdAtMs": 1795694400000
+   },
+   {
+    "category": "fake_prize",
+    "maskedText": "Random 79",
+    "site": "sms",
+    "language": "en",
+    "createdAtMs": 1795464002000
+   },
+   {
+    "category": "fake_prize",
+    "maskedText": "Random 80",
+    "site": "sms",
+    "language": "en",
+    "createdAtMs": 1795032002000
+   },
+   {
+    "category": "account_blocked",
+    "maskedText": "Random 81",
+    "site": "web",
+    "language": "en",
+    "createdAtMs": 1795118401000
+   },
+   {
+    "category": "fake_job",
+    "maskedText": "Random 82",
+    "site": "gmail",
+    "language": "en",
+    "createdAtMs": 1794744000000
+   },
+   {
+    "category": "courier_fee",
+    "maskedText": "Random 83",
+    "site": "gmail",
+    "language": "en",
+    "createdAtMs": 1795608000000
+   },
+   {
+    "category": "investment",
+    "maskedText": "Random 84",
+    "site": "other",
+    "language": "en",
+    "createdAtMs": 1795752001000
+   },
+   {
+    "category": "fake_prize",
+    "maskedText": "Random 85",
+    "site": "web",
+    "language": "en",
+    "createdAtMs": 1795924802000
+   },
+   {
+    "category": "phishing_link",
+    "maskedText": "Random 86",
+    "site": "whatsapp",
+    "language": "en",
+    "createdAtMs": 1794744002000
+   },
+   {
+    "category": "phishing_link",
+    "maskedText": "Random 87",
+    "site": "gmail",
+    "language": "en",
+    "createdAtMs": 1795406401000
+   },
+   {
+    "category": "fake_payment",
+    "maskedText": "Random 88",
+    "site": "sms",
+    "language": "en",
+    "createdAtMs": 1795838400000
+   },
+   {
+    "category": "courier_fee",
+    "maskedText": "Random 89",
+    "site": "sms",
+    "language": "en",
+    "createdAtMs": 1795896000000
+   },
+   {
+    "category": "fake_job",
+    "maskedText": "Random 90",
+    "site": "web",
+    "language": "en",
+    "createdAtMs": 1795348800000
+   },
+   {
+    "category": "investment",
+    "maskedText": "Random 91",
+    "site": "web",
+    "language": "en",
+    "createdAtMs": 1795636800000
+   },
+   {
+    "category": "other",
+    "maskedText": "Random 92",
+    "site": "whatsapp",
+    "language": "en",
+    "createdAtMs": 1795492801000
+   },
+   {
+    "category": "fake_payment",
+    "maskedText": "Random 93",
+    "site": "web",
+    "language": "en",
+    "createdAtMs": 1795492800000
+   },
+   {
+    "category": "fake_job",
+    "maskedText": "Random 94",
+    "site": "whatsapp",
+    "language": "en",
+    "createdAtMs": 1795838402000
+   },
+   {
+    "category": "phishing_link",
+    "maskedText": "Random 95",
+    "site": "web",
+    "language": "en",
+    "createdAtMs": 1795262402000
+   },
+   {
+    "category": "phishing_link",
+    "maskedText": "Random 96",
+    "site": "other",
+    "language": "en",
+    "createdAtMs": 1795089601000
+   },
+   {
+    "category": "fake_payment",
+    "maskedText": "Random 97",
+    "site": "web",
+    "language": "en",
+    "createdAtMs": 1794801601000
+   },
+   {
+    "category": "fake_job",
+    "maskedText": "Random 98",
+    "site": "other",
+    "language": "en",
+    "createdAtMs": 1795147202000
+   },
+   {
+    "category": "fake_job",
+    "maskedText": "Random 99",
+    "site": "sms",
+    "language": "en",
+    "createdAtMs": 1795780801000
+   },
+   {
+    "category": "investment",
+    "maskedText": "Random 100",
+    "site": "sms",
+    "language": "en",
+    "createdAtMs": 1795780800000
+   },
+   {
+    "category": "fake_job",
+    "maskedText": "Random 101",
+    "site": "gmail",
+    "language": "en",
+    "createdAtMs": 1794772802000
+   },
+   {
+    "category": "fake_job",
+    "maskedText": "Random 102",
+    "site": "other",
+    "language": "en",
+    "createdAtMs": 1795694401000
+   },
+   {
+    "category": "phishing_link",
+    "maskedText": "Random 103",
+    "site": "whatsapp",
+    "language": "en",
+    "createdAtMs": 1795032001000
+   },
+   {
+    "category": "fake_payment",
+    "maskedText": "Random 104",
+    "site": "whatsapp",
+    "language": "en",
+    "createdAtMs": 1795579201000
+   },
+   {
+    "category": "fake_prize",
+    "maskedText": "Random 105",
+    "site": "other",
+    "language": "en",
+    "createdAtMs": 1794801600000
+   },
+   {
+    "category": "phishing_link",
+    "maskedText": "Random 106",
+    "site": "other",
+    "language": "en",
+    "createdAtMs": 1795723202000
+   },
+   {
+    "category": "other",
+    "maskedText": "Random 107",
+    "site": "other",
+    "language": "en",
+    "createdAtMs": 1795089600000
+   },
+   {
+    "category": "family_emergency",
+    "maskedText": "Random 108",
+    "site": "whatsapp",
+    "language": "en",
+    "createdAtMs": 1795867201000
+   },
+   {
+    "category": "courier_fee",
+    "maskedText": "Random 109",
+    "site": "web",
+    "language": "en",
+    "createdAtMs": 1794888000000
+   },
+   {
+    "category": "account_blocked",
+    "maskedText": "Random 110",
+    "site": "web",
+    "language": "en",
+    "createdAtMs": 1795896000000
+   },
+   {
+    "category": "fake_job",
+    "maskedText": "Random 111",
+    "site": "gmail",
+    "language": "en",
+    "createdAtMs": 1795291201000
+   },
+   {
+    "category": "fake_payment",
+    "maskedText": "Random 112",
+    "site": "whatsapp",
+    "language": "en",
+    "createdAtMs": 1795665602000
+   },
+   {
+    "category": "courier_fee",
+    "maskedText": "Random 113",
+    "site": "whatsapp",
+    "language": "en",
+    "createdAtMs": 1795867201000
+   },
+   {
+    "category": "fake_job",
+    "maskedText": "Random 114",
+    "site": "other",
+    "language": "en",
+    "createdAtMs": 1795003202000
+   },
+   {
+    "category": "family_emergency",
+    "maskedText": "Random 115",
+    "site": "sms",
+    "language": "en",
+    "createdAtMs": 1795665600000
+   },
+   {
+    "category": "investment",
+    "maskedText": "Random 116",
+    "site": "sms",
+    "language": "en",
+    "createdAtMs": 1795291202000
+   },
+   {
+    "category": "other",
+    "maskedText": "Random 117",
+    "site": "gmail",
+    "language": "en",
+    "createdAtMs": 1795147201000
+   },
+   {
+    "category": "investment",
+    "maskedText": "Random 118",
+    "site": "web",
+    "language": "en",
+    "createdAtMs": 1795291202000
+   },
+   {
+    "category": "account_blocked",
+    "maskedText": "Random 119",
+    "site": "gmail",
+    "language": "en",
+    "createdAtMs": 1795233601000
+   }
+  ]
+ },
+ "configCases": [
+  {
+   "raw": {
+    "enabled": null,
+    "minReports": null,
+    "category": null
+   },
+   "out": {
+    "enabled": true,
+    "minReports": 3,
+    "category": ""
+   }
+  },
+  {
+   "raw": {
+    "enabled": true,
+    "minReports": 3,
+    "category": "auto"
+   },
+   "out": {
+    "enabled": true,
+    "minReports": 3,
+    "category": ""
+   }
+  },
+  {
+   "raw": {
+    "enabled": false,
+    "minReports": "3",
+    "category": "auto"
+   },
+   "out": {
+    "enabled": false,
+    "minReports": 3,
+    "category": ""
+   }
+  },
+  {
+   "raw": {
+    "enabled": "true",
+    "minReports": "5",
+    "category": "courier_fee"
+   },
+   "out": {
+    "enabled": true,
+    "minReports": 5,
+    "category": "courier_fee"
+   }
+  },
+  {
+   "raw": {
+    "enabled": "FALSE",
+    "minReports": "2.7",
+    "category": " fake_job "
+   },
+   "out": {
+    "enabled": false,
+    "minReports": 2,
+    "category": "fake_job"
+   }
+  },
+  {
+   "raw": {
+    "enabled": " On ",
+    "minReports": "0",
+    "category": "none"
+   },
+   "out": {
+    "enabled": true,
+    "minReports": 3,
+    "category": ""
+   }
+  },
+  {
+   "raw": {
+    "enabled": "yes",
+    "minReports": "-1",
+    "category": "bogus"
+   },
+   "out": {
+    "enabled": true,
+    "minReports": 3,
+    "category": ""
+   }
+  },
+  {
+   "raw": {
+    "enabled": "1",
+    "minReports": "abc",
+    "category": ""
+   },
+   "out": {
+    "enabled": true,
+    "minReports": 3,
+    "category": ""
+   }
+  },
+  {
+   "raw": {
+    "enabled": "0",
+    "minReports": "",
+    "category": "OTHER"
+   },
+   "out": {
+    "enabled": false,
+    "minReports": 3,
+    "category": ""
+   }
+  },
+  {
+   "raw": {
+    "enabled": "",
+    "minReports": " 4x",
+    "category": "other"
+   },
+   "out": {
+    "enabled": true,
+    "minReports": 4,
+    "category": "other"
+   }
+  },
+  {
+   "raw": {
+    "enabled": "   ",
+    "minReports": "Infinity",
+    "category": "phishing_link"
+   },
+   "out": {
+    "enabled": true,
+    "minReports": 3,
+    "category": "phishing_link"
+   }
+  },
+  {
+   "raw": {
+    "enabled": "nope",
+    "minReports": 1,
+    "category": "family_emergency\n"
+   },
+   "out": {
+    "enabled": false,
+    "minReports": 1,
+    "category": "family_emergency"
+   }
+  },
+  {
+   "raw": {
+    "enabled": "TRUE",
+    "minReports": 0.5,
+    "category": "auto "
+   },
+   "out": {
+    "enabled": true,
+    "minReports": 3,
+    "category": ""
+   }
+  },
+  {
+   "raw": {
+    "enabled": null,
+    "minReports": "1e1",
+    "category": null
+   },
+   "out": {
+    "enabled": true,
+    "minReports": 10,
+    "category": ""
+   }
+  },
+  {
+   "raw": {
+    "enabled": null,
+    "minReports": ".9e1",
+    "category": null
+   },
+   "out": {
+    "enabled": true,
+    "minReports": 9,
+    "category": ""
+   }
+  },
+  {
+   "raw": {
+    "enabled": null,
+    "minReports": "+7.99",
+    "category": null
+   },
+   "out": {
+    "enabled": true,
+    "minReports": 7,
+    "category": ""
+   }
+  },
+  {
+   "raw": {
+    "enabled": null,
+    "minReports": "12abc34",
+    "category": null
+   },
+   "out": {
+    "enabled": true,
+    "minReports": 12,
+    "category": ""
+   }
+  },
+  {
+   "raw": {
+    "enabled": null,
+    "minReports": null,
+    "category": "fake_prize"
+   },
+   "out": {
+    "enabled": true,
+    "minReports": 3,
+    "category": "fake_prize"
+   }
+  }
+ ],
+ "pickCases": [
+  {
+   "set": "empty",
+   "tz": 0,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "empty",
+   "tz": 0,
+   "cfg": {
+    "enabled": false,
+    "minReports": 3,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "empty",
+   "tz": 0,
+   "cfg": {
+    "enabled": true,
+    "minReports": 1,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "empty",
+   "tz": 0,
+   "cfg": {
+    "enabled": true,
+    "minReports": 4,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "empty",
+   "tz": 0,
+   "cfg": {
+    "enabled": true,
+    "minReports": 10,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "empty",
+   "tz": 0,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": "courier_fee"
+   },
+   "out": {
+    "category": "courier_fee",
+    "thisWeek": 0,
+    "lastWeek": 0,
+    "reason": "config"
+   }
+  },
+  {
+   "set": "empty",
+   "tz": 0,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": "investment"
+   },
+   "out": {
+    "category": "investment",
+    "thisWeek": 0,
+    "lastWeek": 0,
+    "reason": "config"
+   }
+  },
+  {
+   "set": "empty",
+   "tz": 0,
+   "cfg": {
+    "enabled": false,
+    "minReports": 3,
+    "category": "courier_fee"
+   },
+   "out": null
+  },
+  {
+   "set": "empty",
+   "tz": 0,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": "none"
+   },
+   "out": null
+  },
+  {
+   "set": "empty",
+   "tz": 300,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "empty",
+   "tz": 300,
+   "cfg": {
+    "enabled": false,
+    "minReports": 3,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "empty",
+   "tz": 300,
+   "cfg": {
+    "enabled": true,
+    "minReports": 1,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "empty",
+   "tz": 300,
+   "cfg": {
+    "enabled": true,
+    "minReports": 4,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "empty",
+   "tz": 300,
+   "cfg": {
+    "enabled": true,
+    "minReports": 10,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "empty",
+   "tz": 300,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": "courier_fee"
+   },
+   "out": {
+    "category": "courier_fee",
+    "thisWeek": 0,
+    "lastWeek": 0,
+    "reason": "config"
+   }
+  },
+  {
+   "set": "empty",
+   "tz": 300,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": "investment"
+   },
+   "out": {
+    "category": "investment",
+    "thisWeek": 0,
+    "lastWeek": 0,
+    "reason": "config"
+   }
+  },
+  {
+   "set": "empty",
+   "tz": 300,
+   "cfg": {
+    "enabled": false,
+    "minReports": 3,
+    "category": "courier_fee"
+   },
+   "out": null
+  },
+  {
+   "set": "empty",
+   "tz": 300,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": "none"
+   },
+   "out": null
+  },
+  {
+   "set": "empty",
+   "tz": -480,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "empty",
+   "tz": -480,
+   "cfg": {
+    "enabled": false,
+    "minReports": 3,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "empty",
+   "tz": -480,
+   "cfg": {
+    "enabled": true,
+    "minReports": 1,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "empty",
+   "tz": -480,
+   "cfg": {
+    "enabled": true,
+    "minReports": 4,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "empty",
+   "tz": -480,
+   "cfg": {
+    "enabled": true,
+    "minReports": 10,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "empty",
+   "tz": -480,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": "courier_fee"
+   },
+   "out": {
+    "category": "courier_fee",
+    "thisWeek": 0,
+    "lastWeek": 0,
+    "reason": "config"
+   }
+  },
+  {
+   "set": "empty",
+   "tz": -480,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": "investment"
+   },
+   "out": {
+    "category": "investment",
+    "thisWeek": 0,
+    "lastWeek": 0,
+    "reason": "config"
+   }
+  },
+  {
+   "set": "empty",
+   "tz": -480,
+   "cfg": {
+    "enabled": false,
+    "minReports": 3,
+    "category": "courier_fee"
+   },
+   "out": null
+  },
+  {
+   "set": "empty",
+   "tz": -480,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": "none"
+   },
+   "out": null
+  },
+  {
+   "set": "rising",
+   "tz": 0,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": ""
+   },
+   "out": {
+    "category": "courier_fee",
+    "thisWeek": 4,
+    "lastWeek": 1,
+    "reason": "computed"
+   }
+  },
+  {
+   "set": "rising",
+   "tz": 0,
+   "cfg": {
+    "enabled": false,
+    "minReports": 3,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "rising",
+   "tz": 0,
+   "cfg": {
+    "enabled": true,
+    "minReports": 1,
+    "category": ""
+   },
+   "out": {
+    "category": "courier_fee",
+    "thisWeek": 4,
+    "lastWeek": 1,
+    "reason": "computed"
+   }
+  },
+  {
+   "set": "rising",
+   "tz": 0,
+   "cfg": {
+    "enabled": true,
+    "minReports": 4,
+    "category": ""
+   },
+   "out": {
+    "category": "courier_fee",
+    "thisWeek": 4,
+    "lastWeek": 1,
+    "reason": "computed"
+   }
+  },
+  {
+   "set": "rising",
+   "tz": 0,
+   "cfg": {
+    "enabled": true,
+    "minReports": 10,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "rising",
+   "tz": 0,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": "courier_fee"
+   },
+   "out": {
+    "category": "courier_fee",
+    "thisWeek": 4,
+    "lastWeek": 1,
+    "reason": "config"
+   }
+  },
+  {
+   "set": "rising",
+   "tz": 0,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": "investment"
+   },
+   "out": {
+    "category": "investment",
+    "thisWeek": 0,
+    "lastWeek": 0,
+    "reason": "config"
+   }
+  },
+  {
+   "set": "rising",
+   "tz": 0,
+   "cfg": {
+    "enabled": false,
+    "minReports": 3,
+    "category": "courier_fee"
+   },
+   "out": null
+  },
+  {
+   "set": "rising",
+   "tz": 0,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": "none"
+   },
+   "out": {
+    "category": "courier_fee",
+    "thisWeek": 4,
+    "lastWeek": 1,
+    "reason": "computed"
+   }
+  },
+  {
+   "set": "rising",
+   "tz": 300,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": ""
+   },
+   "out": {
+    "category": "courier_fee",
+    "thisWeek": 4,
+    "lastWeek": 1,
+    "reason": "computed"
+   }
+  },
+  {
+   "set": "rising",
+   "tz": 300,
+   "cfg": {
+    "enabled": false,
+    "minReports": 3,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "rising",
+   "tz": 300,
+   "cfg": {
+    "enabled": true,
+    "minReports": 1,
+    "category": ""
+   },
+   "out": {
+    "category": "courier_fee",
+    "thisWeek": 4,
+    "lastWeek": 1,
+    "reason": "computed"
+   }
+  },
+  {
+   "set": "rising",
+   "tz": 300,
+   "cfg": {
+    "enabled": true,
+    "minReports": 4,
+    "category": ""
+   },
+   "out": {
+    "category": "courier_fee",
+    "thisWeek": 4,
+    "lastWeek": 1,
+    "reason": "computed"
+   }
+  },
+  {
+   "set": "rising",
+   "tz": 300,
+   "cfg": {
+    "enabled": true,
+    "minReports": 10,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "rising",
+   "tz": 300,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": "courier_fee"
+   },
+   "out": {
+    "category": "courier_fee",
+    "thisWeek": 4,
+    "lastWeek": 1,
+    "reason": "config"
+   }
+  },
+  {
+   "set": "rising",
+   "tz": 300,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": "investment"
+   },
+   "out": {
+    "category": "investment",
+    "thisWeek": 0,
+    "lastWeek": 0,
+    "reason": "config"
+   }
+  },
+  {
+   "set": "rising",
+   "tz": 300,
+   "cfg": {
+    "enabled": false,
+    "minReports": 3,
+    "category": "courier_fee"
+   },
+   "out": null
+  },
+  {
+   "set": "rising",
+   "tz": 300,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": "none"
+   },
+   "out": {
+    "category": "courier_fee",
+    "thisWeek": 4,
+    "lastWeek": 1,
+    "reason": "computed"
+   }
+  },
+  {
+   "set": "rising",
+   "tz": -480,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": ""
+   },
+   "out": {
+    "category": "courier_fee",
+    "thisWeek": 4,
+    "lastWeek": 1,
+    "reason": "computed"
+   }
+  },
+  {
+   "set": "rising",
+   "tz": -480,
+   "cfg": {
+    "enabled": false,
+    "minReports": 3,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "rising",
+   "tz": -480,
+   "cfg": {
+    "enabled": true,
+    "minReports": 1,
+    "category": ""
+   },
+   "out": {
+    "category": "courier_fee",
+    "thisWeek": 4,
+    "lastWeek": 1,
+    "reason": "computed"
+   }
+  },
+  {
+   "set": "rising",
+   "tz": -480,
+   "cfg": {
+    "enabled": true,
+    "minReports": 4,
+    "category": ""
+   },
+   "out": {
+    "category": "courier_fee",
+    "thisWeek": 4,
+    "lastWeek": 1,
+    "reason": "computed"
+   }
+  },
+  {
+   "set": "rising",
+   "tz": -480,
+   "cfg": {
+    "enabled": true,
+    "minReports": 10,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "rising",
+   "tz": -480,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": "courier_fee"
+   },
+   "out": {
+    "category": "courier_fee",
+    "thisWeek": 4,
+    "lastWeek": 1,
+    "reason": "config"
+   }
+  },
+  {
+   "set": "rising",
+   "tz": -480,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": "investment"
+   },
+   "out": {
+    "category": "investment",
+    "thisWeek": 0,
+    "lastWeek": 0,
+    "reason": "config"
+   }
+  },
+  {
+   "set": "rising",
+   "tz": -480,
+   "cfg": {
+    "enabled": false,
+    "minReports": 3,
+    "category": "courier_fee"
+   },
+   "out": null
+  },
+  {
+   "set": "rising",
+   "tz": -480,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": "none"
+   },
+   "out": {
+    "category": "courier_fee",
+    "thisWeek": 4,
+    "lastWeek": 1,
+    "reason": "computed"
+   }
+  },
+  {
+   "set": "falling",
+   "tz": 0,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "falling",
+   "tz": 0,
+   "cfg": {
+    "enabled": false,
+    "minReports": 3,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "falling",
+   "tz": 0,
+   "cfg": {
+    "enabled": true,
+    "minReports": 1,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "falling",
+   "tz": 0,
+   "cfg": {
+    "enabled": true,
+    "minReports": 4,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "falling",
+   "tz": 0,
+   "cfg": {
+    "enabled": true,
+    "minReports": 10,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "falling",
+   "tz": 0,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": "courier_fee"
+   },
+   "out": {
+    "category": "courier_fee",
+    "thisWeek": 3,
+    "lastWeek": 4,
+    "reason": "config"
+   }
+  },
+  {
+   "set": "falling",
+   "tz": 0,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": "investment"
+   },
+   "out": {
+    "category": "investment",
+    "thisWeek": 0,
+    "lastWeek": 0,
+    "reason": "config"
+   }
+  },
+  {
+   "set": "falling",
+   "tz": 0,
+   "cfg": {
+    "enabled": false,
+    "minReports": 3,
+    "category": "courier_fee"
+   },
+   "out": null
+  },
+  {
+   "set": "falling",
+   "tz": 0,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": "none"
+   },
+   "out": null
+  },
+  {
+   "set": "falling",
+   "tz": 300,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "falling",
+   "tz": 300,
+   "cfg": {
+    "enabled": false,
+    "minReports": 3,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "falling",
+   "tz": 300,
+   "cfg": {
+    "enabled": true,
+    "minReports": 1,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "falling",
+   "tz": 300,
+   "cfg": {
+    "enabled": true,
+    "minReports": 4,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "falling",
+   "tz": 300,
+   "cfg": {
+    "enabled": true,
+    "minReports": 10,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "falling",
+   "tz": 300,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": "courier_fee"
+   },
+   "out": {
+    "category": "courier_fee",
+    "thisWeek": 3,
+    "lastWeek": 4,
+    "reason": "config"
+   }
+  },
+  {
+   "set": "falling",
+   "tz": 300,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": "investment"
+   },
+   "out": {
+    "category": "investment",
+    "thisWeek": 0,
+    "lastWeek": 0,
+    "reason": "config"
+   }
+  },
+  {
+   "set": "falling",
+   "tz": 300,
+   "cfg": {
+    "enabled": false,
+    "minReports": 3,
+    "category": "courier_fee"
+   },
+   "out": null
+  },
+  {
+   "set": "falling",
+   "tz": 300,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": "none"
+   },
+   "out": null
+  },
+  {
+   "set": "falling",
+   "tz": -480,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "falling",
+   "tz": -480,
+   "cfg": {
+    "enabled": false,
+    "minReports": 3,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "falling",
+   "tz": -480,
+   "cfg": {
+    "enabled": true,
+    "minReports": 1,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "falling",
+   "tz": -480,
+   "cfg": {
+    "enabled": true,
+    "minReports": 4,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "falling",
+   "tz": -480,
+   "cfg": {
+    "enabled": true,
+    "minReports": 10,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "falling",
+   "tz": -480,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": "courier_fee"
+   },
+   "out": {
+    "category": "courier_fee",
+    "thisWeek": 3,
+    "lastWeek": 4,
+    "reason": "config"
+   }
+  },
+  {
+   "set": "falling",
+   "tz": -480,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": "investment"
+   },
+   "out": {
+    "category": "investment",
+    "thisWeek": 0,
+    "lastWeek": 0,
+    "reason": "config"
+   }
+  },
+  {
+   "set": "falling",
+   "tz": -480,
+   "cfg": {
+    "enabled": false,
+    "minReports": 3,
+    "category": "courier_fee"
+   },
+   "out": null
+  },
+  {
+   "set": "falling",
+   "tz": -480,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": "none"
+   },
+   "out": null
+  },
+  {
+   "set": "equal",
+   "tz": 0,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "equal",
+   "tz": 0,
+   "cfg": {
+    "enabled": false,
+    "minReports": 3,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "equal",
+   "tz": 0,
+   "cfg": {
+    "enabled": true,
+    "minReports": 1,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "equal",
+   "tz": 0,
+   "cfg": {
+    "enabled": true,
+    "minReports": 4,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "equal",
+   "tz": 0,
+   "cfg": {
+    "enabled": true,
+    "minReports": 10,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "equal",
+   "tz": 0,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": "courier_fee"
+   },
+   "out": {
+    "category": "courier_fee",
+    "thisWeek": 0,
+    "lastWeek": 0,
+    "reason": "config"
+   }
+  },
+  {
+   "set": "equal",
+   "tz": 0,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": "investment"
+   },
+   "out": {
+    "category": "investment",
+    "thisWeek": 0,
+    "lastWeek": 0,
+    "reason": "config"
+   }
+  },
+  {
+   "set": "equal",
+   "tz": 0,
+   "cfg": {
+    "enabled": false,
+    "minReports": 3,
+    "category": "courier_fee"
+   },
+   "out": null
+  },
+  {
+   "set": "equal",
+   "tz": 0,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": "none"
+   },
+   "out": null
+  },
+  {
+   "set": "equal",
+   "tz": 300,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "equal",
+   "tz": 300,
+   "cfg": {
+    "enabled": false,
+    "minReports": 3,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "equal",
+   "tz": 300,
+   "cfg": {
+    "enabled": true,
+    "minReports": 1,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "equal",
+   "tz": 300,
+   "cfg": {
+    "enabled": true,
+    "minReports": 4,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "equal",
+   "tz": 300,
+   "cfg": {
+    "enabled": true,
+    "minReports": 10,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "equal",
+   "tz": 300,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": "courier_fee"
+   },
+   "out": {
+    "category": "courier_fee",
+    "thisWeek": 0,
+    "lastWeek": 0,
+    "reason": "config"
+   }
+  },
+  {
+   "set": "equal",
+   "tz": 300,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": "investment"
+   },
+   "out": {
+    "category": "investment",
+    "thisWeek": 0,
+    "lastWeek": 0,
+    "reason": "config"
+   }
+  },
+  {
+   "set": "equal",
+   "tz": 300,
+   "cfg": {
+    "enabled": false,
+    "minReports": 3,
+    "category": "courier_fee"
+   },
+   "out": null
+  },
+  {
+   "set": "equal",
+   "tz": 300,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": "none"
+   },
+   "out": null
+  },
+  {
+   "set": "equal",
+   "tz": -480,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "equal",
+   "tz": -480,
+   "cfg": {
+    "enabled": false,
+    "minReports": 3,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "equal",
+   "tz": -480,
+   "cfg": {
+    "enabled": true,
+    "minReports": 1,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "equal",
+   "tz": -480,
+   "cfg": {
+    "enabled": true,
+    "minReports": 4,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "equal",
+   "tz": -480,
+   "cfg": {
+    "enabled": true,
+    "minReports": 10,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "equal",
+   "tz": -480,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": "courier_fee"
+   },
+   "out": {
+    "category": "courier_fee",
+    "thisWeek": 0,
+    "lastWeek": 0,
+    "reason": "config"
+   }
+  },
+  {
+   "set": "equal",
+   "tz": -480,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": "investment"
+   },
+   "out": {
+    "category": "investment",
+    "thisWeek": 0,
+    "lastWeek": 0,
+    "reason": "config"
+   }
+  },
+  {
+   "set": "equal",
+   "tz": -480,
+   "cfg": {
+    "enabled": false,
+    "minReports": 3,
+    "category": "courier_fee"
+   },
+   "out": null
+  },
+  {
+   "set": "equal",
+   "tz": -480,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": "none"
+   },
+   "out": null
+  },
+  {
+   "set": "otherOnly",
+   "tz": 0,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "otherOnly",
+   "tz": 0,
+   "cfg": {
+    "enabled": false,
+    "minReports": 3,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "otherOnly",
+   "tz": 0,
+   "cfg": {
+    "enabled": true,
+    "minReports": 1,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "otherOnly",
+   "tz": 0,
+   "cfg": {
+    "enabled": true,
+    "minReports": 4,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "otherOnly",
+   "tz": 0,
+   "cfg": {
+    "enabled": true,
+    "minReports": 10,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "otherOnly",
+   "tz": 0,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": "courier_fee"
+   },
+   "out": {
+    "category": "courier_fee",
+    "thisWeek": 0,
+    "lastWeek": 0,
+    "reason": "config"
+   }
+  },
+  {
+   "set": "otherOnly",
+   "tz": 0,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": "investment"
+   },
+   "out": {
+    "category": "investment",
+    "thisWeek": 0,
+    "lastWeek": 0,
+    "reason": "config"
+   }
+  },
+  {
+   "set": "otherOnly",
+   "tz": 0,
+   "cfg": {
+    "enabled": false,
+    "minReports": 3,
+    "category": "courier_fee"
+   },
+   "out": null
+  },
+  {
+   "set": "otherOnly",
+   "tz": 0,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": "none"
+   },
+   "out": null
+  },
+  {
+   "set": "otherOnly",
+   "tz": 300,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "otherOnly",
+   "tz": 300,
+   "cfg": {
+    "enabled": false,
+    "minReports": 3,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "otherOnly",
+   "tz": 300,
+   "cfg": {
+    "enabled": true,
+    "minReports": 1,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "otherOnly",
+   "tz": 300,
+   "cfg": {
+    "enabled": true,
+    "minReports": 4,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "otherOnly",
+   "tz": 300,
+   "cfg": {
+    "enabled": true,
+    "minReports": 10,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "otherOnly",
+   "tz": 300,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": "courier_fee"
+   },
+   "out": {
+    "category": "courier_fee",
+    "thisWeek": 0,
+    "lastWeek": 0,
+    "reason": "config"
+   }
+  },
+  {
+   "set": "otherOnly",
+   "tz": 300,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": "investment"
+   },
+   "out": {
+    "category": "investment",
+    "thisWeek": 0,
+    "lastWeek": 0,
+    "reason": "config"
+   }
+  },
+  {
+   "set": "otherOnly",
+   "tz": 300,
+   "cfg": {
+    "enabled": false,
+    "minReports": 3,
+    "category": "courier_fee"
+   },
+   "out": null
+  },
+  {
+   "set": "otherOnly",
+   "tz": 300,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": "none"
+   },
+   "out": null
+  },
+  {
+   "set": "otherOnly",
+   "tz": -480,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "otherOnly",
+   "tz": -480,
+   "cfg": {
+    "enabled": false,
+    "minReports": 3,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "otherOnly",
+   "tz": -480,
+   "cfg": {
+    "enabled": true,
+    "minReports": 1,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "otherOnly",
+   "tz": -480,
+   "cfg": {
+    "enabled": true,
+    "minReports": 4,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "otherOnly",
+   "tz": -480,
+   "cfg": {
+    "enabled": true,
+    "minReports": 10,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "otherOnly",
+   "tz": -480,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": "courier_fee"
+   },
+   "out": {
+    "category": "courier_fee",
+    "thisWeek": 0,
+    "lastWeek": 0,
+    "reason": "config"
+   }
+  },
+  {
+   "set": "otherOnly",
+   "tz": -480,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": "investment"
+   },
+   "out": {
+    "category": "investment",
+    "thisWeek": 0,
+    "lastWeek": 0,
+    "reason": "config"
+   }
+  },
+  {
+   "set": "otherOnly",
+   "tz": -480,
+   "cfg": {
+    "enabled": false,
+    "minReports": 3,
+    "category": "courier_fee"
+   },
+   "out": null
+  },
+  {
+   "set": "otherOnly",
+   "tz": -480,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": "none"
+   },
+   "out": null
+  },
+  {
+   "set": "otherTop",
+   "tz": 0,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": ""
+   },
+   "out": {
+    "category": "investment",
+    "thisWeek": 3,
+    "lastWeek": 0,
+    "reason": "computed"
+   }
+  },
+  {
+   "set": "otherTop",
+   "tz": 0,
+   "cfg": {
+    "enabled": false,
+    "minReports": 3,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "otherTop",
+   "tz": 0,
+   "cfg": {
+    "enabled": true,
+    "minReports": 1,
+    "category": ""
+   },
+   "out": {
+    "category": "investment",
+    "thisWeek": 3,
+    "lastWeek": 0,
+    "reason": "computed"
+   }
+  },
+  {
+   "set": "otherTop",
+   "tz": 0,
+   "cfg": {
+    "enabled": true,
+    "minReports": 4,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "otherTop",
+   "tz": 0,
+   "cfg": {
+    "enabled": true,
+    "minReports": 10,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "otherTop",
+   "tz": 0,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": "courier_fee"
+   },
+   "out": {
+    "category": "courier_fee",
+    "thisWeek": 0,
+    "lastWeek": 0,
+    "reason": "config"
+   }
+  },
+  {
+   "set": "otherTop",
+   "tz": 0,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": "investment"
+   },
+   "out": {
+    "category": "investment",
+    "thisWeek": 3,
+    "lastWeek": 0,
+    "reason": "config"
+   }
+  },
+  {
+   "set": "otherTop",
+   "tz": 0,
+   "cfg": {
+    "enabled": false,
+    "minReports": 3,
+    "category": "courier_fee"
+   },
+   "out": null
+  },
+  {
+   "set": "otherTop",
+   "tz": 0,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": "none"
+   },
+   "out": {
+    "category": "investment",
+    "thisWeek": 3,
+    "lastWeek": 0,
+    "reason": "computed"
+   }
+  },
+  {
+   "set": "otherTop",
+   "tz": 300,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": ""
+   },
+   "out": {
+    "category": "investment",
+    "thisWeek": 3,
+    "lastWeek": 0,
+    "reason": "computed"
+   }
+  },
+  {
+   "set": "otherTop",
+   "tz": 300,
+   "cfg": {
+    "enabled": false,
+    "minReports": 3,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "otherTop",
+   "tz": 300,
+   "cfg": {
+    "enabled": true,
+    "minReports": 1,
+    "category": ""
+   },
+   "out": {
+    "category": "investment",
+    "thisWeek": 3,
+    "lastWeek": 0,
+    "reason": "computed"
+   }
+  },
+  {
+   "set": "otherTop",
+   "tz": 300,
+   "cfg": {
+    "enabled": true,
+    "minReports": 4,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "otherTop",
+   "tz": 300,
+   "cfg": {
+    "enabled": true,
+    "minReports": 10,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "otherTop",
+   "tz": 300,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": "courier_fee"
+   },
+   "out": {
+    "category": "courier_fee",
+    "thisWeek": 0,
+    "lastWeek": 0,
+    "reason": "config"
+   }
+  },
+  {
+   "set": "otherTop",
+   "tz": 300,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": "investment"
+   },
+   "out": {
+    "category": "investment",
+    "thisWeek": 3,
+    "lastWeek": 0,
+    "reason": "config"
+   }
+  },
+  {
+   "set": "otherTop",
+   "tz": 300,
+   "cfg": {
+    "enabled": false,
+    "minReports": 3,
+    "category": "courier_fee"
+   },
+   "out": null
+  },
+  {
+   "set": "otherTop",
+   "tz": 300,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": "none"
+   },
+   "out": {
+    "category": "investment",
+    "thisWeek": 3,
+    "lastWeek": 0,
+    "reason": "computed"
+   }
+  },
+  {
+   "set": "otherTop",
+   "tz": -480,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": ""
+   },
+   "out": {
+    "category": "investment",
+    "thisWeek": 3,
+    "lastWeek": 0,
+    "reason": "computed"
+   }
+  },
+  {
+   "set": "otherTop",
+   "tz": -480,
+   "cfg": {
+    "enabled": false,
+    "minReports": 3,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "otherTop",
+   "tz": -480,
+   "cfg": {
+    "enabled": true,
+    "minReports": 1,
+    "category": ""
+   },
+   "out": {
+    "category": "investment",
+    "thisWeek": 3,
+    "lastWeek": 0,
+    "reason": "computed"
+   }
+  },
+  {
+   "set": "otherTop",
+   "tz": -480,
+   "cfg": {
+    "enabled": true,
+    "minReports": 4,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "otherTop",
+   "tz": -480,
+   "cfg": {
+    "enabled": true,
+    "minReports": 10,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "otherTop",
+   "tz": -480,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": "courier_fee"
+   },
+   "out": {
+    "category": "courier_fee",
+    "thisWeek": 0,
+    "lastWeek": 0,
+    "reason": "config"
+   }
+  },
+  {
+   "set": "otherTop",
+   "tz": -480,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": "investment"
+   },
+   "out": {
+    "category": "investment",
+    "thisWeek": 3,
+    "lastWeek": 0,
+    "reason": "config"
+   }
+  },
+  {
+   "set": "otherTop",
+   "tz": -480,
+   "cfg": {
+    "enabled": false,
+    "minReports": 3,
+    "category": "courier_fee"
+   },
+   "out": null
+  },
+  {
+   "set": "otherTop",
+   "tz": -480,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": "none"
+   },
+   "out": {
+    "category": "investment",
+    "thisWeek": 3,
+    "lastWeek": 0,
+    "reason": "computed"
+   }
+  },
+  {
+   "set": "newCategory",
+   "tz": 0,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": ""
+   },
+   "out": {
+    "category": "phishing_link",
+    "thisWeek": 3,
+    "lastWeek": 0,
+    "reason": "computed"
+   }
+  },
+  {
+   "set": "newCategory",
+   "tz": 0,
+   "cfg": {
+    "enabled": false,
+    "minReports": 3,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "newCategory",
+   "tz": 0,
+   "cfg": {
+    "enabled": true,
+    "minReports": 1,
+    "category": ""
+   },
+   "out": {
+    "category": "phishing_link",
+    "thisWeek": 3,
+    "lastWeek": 0,
+    "reason": "computed"
+   }
+  },
+  {
+   "set": "newCategory",
+   "tz": 0,
+   "cfg": {
+    "enabled": true,
+    "minReports": 4,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "newCategory",
+   "tz": 0,
+   "cfg": {
+    "enabled": true,
+    "minReports": 10,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "newCategory",
+   "tz": 0,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": "courier_fee"
+   },
+   "out": {
+    "category": "courier_fee",
+    "thisWeek": 0,
+    "lastWeek": 0,
+    "reason": "config"
+   }
+  },
+  {
+   "set": "newCategory",
+   "tz": 0,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": "investment"
+   },
+   "out": {
+    "category": "investment",
+    "thisWeek": 0,
+    "lastWeek": 0,
+    "reason": "config"
+   }
+  },
+  {
+   "set": "newCategory",
+   "tz": 0,
+   "cfg": {
+    "enabled": false,
+    "minReports": 3,
+    "category": "courier_fee"
+   },
+   "out": null
+  },
+  {
+   "set": "newCategory",
+   "tz": 0,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": "none"
+   },
+   "out": {
+    "category": "phishing_link",
+    "thisWeek": 3,
+    "lastWeek": 0,
+    "reason": "computed"
+   }
+  },
+  {
+   "set": "newCategory",
+   "tz": 300,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": ""
+   },
+   "out": {
+    "category": "phishing_link",
+    "thisWeek": 3,
+    "lastWeek": 0,
+    "reason": "computed"
+   }
+  },
+  {
+   "set": "newCategory",
+   "tz": 300,
+   "cfg": {
+    "enabled": false,
+    "minReports": 3,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "newCategory",
+   "tz": 300,
+   "cfg": {
+    "enabled": true,
+    "minReports": 1,
+    "category": ""
+   },
+   "out": {
+    "category": "phishing_link",
+    "thisWeek": 3,
+    "lastWeek": 0,
+    "reason": "computed"
+   }
+  },
+  {
+   "set": "newCategory",
+   "tz": 300,
+   "cfg": {
+    "enabled": true,
+    "minReports": 4,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "newCategory",
+   "tz": 300,
+   "cfg": {
+    "enabled": true,
+    "minReports": 10,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "newCategory",
+   "tz": 300,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": "courier_fee"
+   },
+   "out": {
+    "category": "courier_fee",
+    "thisWeek": 0,
+    "lastWeek": 0,
+    "reason": "config"
+   }
+  },
+  {
+   "set": "newCategory",
+   "tz": 300,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": "investment"
+   },
+   "out": {
+    "category": "investment",
+    "thisWeek": 0,
+    "lastWeek": 0,
+    "reason": "config"
+   }
+  },
+  {
+   "set": "newCategory",
+   "tz": 300,
+   "cfg": {
+    "enabled": false,
+    "minReports": 3,
+    "category": "courier_fee"
+   },
+   "out": null
+  },
+  {
+   "set": "newCategory",
+   "tz": 300,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": "none"
+   },
+   "out": {
+    "category": "phishing_link",
+    "thisWeek": 3,
+    "lastWeek": 0,
+    "reason": "computed"
+   }
+  },
+  {
+   "set": "newCategory",
+   "tz": -480,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": ""
+   },
+   "out": {
+    "category": "phishing_link",
+    "thisWeek": 3,
+    "lastWeek": 0,
+    "reason": "computed"
+   }
+  },
+  {
+   "set": "newCategory",
+   "tz": -480,
+   "cfg": {
+    "enabled": false,
+    "minReports": 3,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "newCategory",
+   "tz": -480,
+   "cfg": {
+    "enabled": true,
+    "minReports": 1,
+    "category": ""
+   },
+   "out": {
+    "category": "phishing_link",
+    "thisWeek": 3,
+    "lastWeek": 0,
+    "reason": "computed"
+   }
+  },
+  {
+   "set": "newCategory",
+   "tz": -480,
+   "cfg": {
+    "enabled": true,
+    "minReports": 4,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "newCategory",
+   "tz": -480,
+   "cfg": {
+    "enabled": true,
+    "minReports": 10,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "newCategory",
+   "tz": -480,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": "courier_fee"
+   },
+   "out": {
+    "category": "courier_fee",
+    "thisWeek": 0,
+    "lastWeek": 0,
+    "reason": "config"
+   }
+  },
+  {
+   "set": "newCategory",
+   "tz": -480,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": "investment"
+   },
+   "out": {
+    "category": "investment",
+    "thisWeek": 0,
+    "lastWeek": 0,
+    "reason": "config"
+   }
+  },
+  {
+   "set": "newCategory",
+   "tz": -480,
+   "cfg": {
+    "enabled": false,
+    "minReports": 3,
+    "category": "courier_fee"
+   },
+   "out": null
+  },
+  {
+   "set": "newCategory",
+   "tz": -480,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": "none"
+   },
+   "out": {
+    "category": "phishing_link",
+    "thisWeek": 3,
+    "lastWeek": 0,
+    "reason": "computed"
+   }
+  },
+  {
+   "set": "tie",
+   "tz": 0,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": ""
+   },
+   "out": {
+    "category": "fake_prize",
+    "thisWeek": 3,
+    "lastWeek": 1,
+    "reason": "computed"
+   }
+  },
+  {
+   "set": "tie",
+   "tz": 0,
+   "cfg": {
+    "enabled": false,
+    "minReports": 3,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "tie",
+   "tz": 0,
+   "cfg": {
+    "enabled": true,
+    "minReports": 1,
+    "category": ""
+   },
+   "out": {
+    "category": "fake_prize",
+    "thisWeek": 3,
+    "lastWeek": 1,
+    "reason": "computed"
+   }
+  },
+  {
+   "set": "tie",
+   "tz": 0,
+   "cfg": {
+    "enabled": true,
+    "minReports": 4,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "tie",
+   "tz": 0,
+   "cfg": {
+    "enabled": true,
+    "minReports": 10,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "tie",
+   "tz": 0,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": "courier_fee"
+   },
+   "out": {
+    "category": "courier_fee",
+    "thisWeek": 0,
+    "lastWeek": 0,
+    "reason": "config"
+   }
+  },
+  {
+   "set": "tie",
+   "tz": 0,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": "investment"
+   },
+   "out": {
+    "category": "investment",
+    "thisWeek": 0,
+    "lastWeek": 0,
+    "reason": "config"
+   }
+  },
+  {
+   "set": "tie",
+   "tz": 0,
+   "cfg": {
+    "enabled": false,
+    "minReports": 3,
+    "category": "courier_fee"
+   },
+   "out": null
+  },
+  {
+   "set": "tie",
+   "tz": 0,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": "none"
+   },
+   "out": {
+    "category": "fake_prize",
+    "thisWeek": 3,
+    "lastWeek": 1,
+    "reason": "computed"
+   }
+  },
+  {
+   "set": "tie",
+   "tz": 300,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": ""
+   },
+   "out": {
+    "category": "fake_prize",
+    "thisWeek": 3,
+    "lastWeek": 1,
+    "reason": "computed"
+   }
+  },
+  {
+   "set": "tie",
+   "tz": 300,
+   "cfg": {
+    "enabled": false,
+    "minReports": 3,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "tie",
+   "tz": 300,
+   "cfg": {
+    "enabled": true,
+    "minReports": 1,
+    "category": ""
+   },
+   "out": {
+    "category": "fake_prize",
+    "thisWeek": 3,
+    "lastWeek": 1,
+    "reason": "computed"
+   }
+  },
+  {
+   "set": "tie",
+   "tz": 300,
+   "cfg": {
+    "enabled": true,
+    "minReports": 4,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "tie",
+   "tz": 300,
+   "cfg": {
+    "enabled": true,
+    "minReports": 10,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "tie",
+   "tz": 300,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": "courier_fee"
+   },
+   "out": {
+    "category": "courier_fee",
+    "thisWeek": 0,
+    "lastWeek": 0,
+    "reason": "config"
+   }
+  },
+  {
+   "set": "tie",
+   "tz": 300,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": "investment"
+   },
+   "out": {
+    "category": "investment",
+    "thisWeek": 0,
+    "lastWeek": 0,
+    "reason": "config"
+   }
+  },
+  {
+   "set": "tie",
+   "tz": 300,
+   "cfg": {
+    "enabled": false,
+    "minReports": 3,
+    "category": "courier_fee"
+   },
+   "out": null
+  },
+  {
+   "set": "tie",
+   "tz": 300,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": "none"
+   },
+   "out": {
+    "category": "fake_prize",
+    "thisWeek": 3,
+    "lastWeek": 1,
+    "reason": "computed"
+   }
+  },
+  {
+   "set": "tie",
+   "tz": -480,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": ""
+   },
+   "out": {
+    "category": "fake_prize",
+    "thisWeek": 3,
+    "lastWeek": 1,
+    "reason": "computed"
+   }
+  },
+  {
+   "set": "tie",
+   "tz": -480,
+   "cfg": {
+    "enabled": false,
+    "minReports": 3,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "tie",
+   "tz": -480,
+   "cfg": {
+    "enabled": true,
+    "minReports": 1,
+    "category": ""
+   },
+   "out": {
+    "category": "fake_prize",
+    "thisWeek": 3,
+    "lastWeek": 1,
+    "reason": "computed"
+   }
+  },
+  {
+   "set": "tie",
+   "tz": -480,
+   "cfg": {
+    "enabled": true,
+    "minReports": 4,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "tie",
+   "tz": -480,
+   "cfg": {
+    "enabled": true,
+    "minReports": 10,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "tie",
+   "tz": -480,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": "courier_fee"
+   },
+   "out": {
+    "category": "courier_fee",
+    "thisWeek": 0,
+    "lastWeek": 0,
+    "reason": "config"
+   }
+  },
+  {
+   "set": "tie",
+   "tz": -480,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": "investment"
+   },
+   "out": {
+    "category": "investment",
+    "thisWeek": 0,
+    "lastWeek": 0,
+    "reason": "config"
+   }
+  },
+  {
+   "set": "tie",
+   "tz": -480,
+   "cfg": {
+    "enabled": false,
+    "minReports": 3,
+    "category": "courier_fee"
+   },
+   "out": null
+  },
+  {
+   "set": "tie",
+   "tz": -480,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": "none"
+   },
+   "out": {
+    "category": "fake_prize",
+    "thisWeek": 3,
+    "lastWeek": 1,
+    "reason": "computed"
+   }
+  },
+  {
+   "set": "edge",
+   "tz": 0,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": ""
+   },
+   "out": {
+    "category": "family_emergency",
+    "thisWeek": 3,
+    "lastWeek": 2,
+    "reason": "computed"
+   }
+  },
+  {
+   "set": "edge",
+   "tz": 0,
+   "cfg": {
+    "enabled": false,
+    "minReports": 3,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "edge",
+   "tz": 0,
+   "cfg": {
+    "enabled": true,
+    "minReports": 1,
+    "category": ""
+   },
+   "out": {
+    "category": "family_emergency",
+    "thisWeek": 3,
+    "lastWeek": 2,
+    "reason": "computed"
+   }
+  },
+  {
+   "set": "edge",
+   "tz": 0,
+   "cfg": {
+    "enabled": true,
+    "minReports": 4,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "edge",
+   "tz": 0,
+   "cfg": {
+    "enabled": true,
+    "minReports": 10,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "edge",
+   "tz": 0,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": "courier_fee"
+   },
+   "out": {
+    "category": "courier_fee",
+    "thisWeek": 0,
+    "lastWeek": 0,
+    "reason": "config"
+   }
+  },
+  {
+   "set": "edge",
+   "tz": 0,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": "investment"
+   },
+   "out": {
+    "category": "investment",
+    "thisWeek": 0,
+    "lastWeek": 0,
+    "reason": "config"
+   }
+  },
+  {
+   "set": "edge",
+   "tz": 0,
+   "cfg": {
+    "enabled": false,
+    "minReports": 3,
+    "category": "courier_fee"
+   },
+   "out": null
+  },
+  {
+   "set": "edge",
+   "tz": 0,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": "none"
+   },
+   "out": {
+    "category": "family_emergency",
+    "thisWeek": 3,
+    "lastWeek": 2,
+    "reason": "computed"
+   }
+  },
+  {
+   "set": "edge",
+   "tz": 300,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": ""
+   },
+   "out": {
+    "category": "family_emergency",
+    "thisWeek": 3,
+    "lastWeek": 2,
+    "reason": "computed"
+   }
+  },
+  {
+   "set": "edge",
+   "tz": 300,
+   "cfg": {
+    "enabled": false,
+    "minReports": 3,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "edge",
+   "tz": 300,
+   "cfg": {
+    "enabled": true,
+    "minReports": 1,
+    "category": ""
+   },
+   "out": {
+    "category": "family_emergency",
+    "thisWeek": 3,
+    "lastWeek": 2,
+    "reason": "computed"
+   }
+  },
+  {
+   "set": "edge",
+   "tz": 300,
+   "cfg": {
+    "enabled": true,
+    "minReports": 4,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "edge",
+   "tz": 300,
+   "cfg": {
+    "enabled": true,
+    "minReports": 10,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "edge",
+   "tz": 300,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": "courier_fee"
+   },
+   "out": {
+    "category": "courier_fee",
+    "thisWeek": 0,
+    "lastWeek": 0,
+    "reason": "config"
+   }
+  },
+  {
+   "set": "edge",
+   "tz": 300,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": "investment"
+   },
+   "out": {
+    "category": "investment",
+    "thisWeek": 0,
+    "lastWeek": 0,
+    "reason": "config"
+   }
+  },
+  {
+   "set": "edge",
+   "tz": 300,
+   "cfg": {
+    "enabled": false,
+    "minReports": 3,
+    "category": "courier_fee"
+   },
+   "out": null
+  },
+  {
+   "set": "edge",
+   "tz": 300,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": "none"
+   },
+   "out": {
+    "category": "family_emergency",
+    "thisWeek": 3,
+    "lastWeek": 2,
+    "reason": "computed"
+   }
+  },
+  {
+   "set": "edge",
+   "tz": -480,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": ""
+   },
+   "out": {
+    "category": "family_emergency",
+    "thisWeek": 3,
+    "lastWeek": 2,
+    "reason": "computed"
+   }
+  },
+  {
+   "set": "edge",
+   "tz": -480,
+   "cfg": {
+    "enabled": false,
+    "minReports": 3,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "edge",
+   "tz": -480,
+   "cfg": {
+    "enabled": true,
+    "minReports": 1,
+    "category": ""
+   },
+   "out": {
+    "category": "family_emergency",
+    "thisWeek": 3,
+    "lastWeek": 2,
+    "reason": "computed"
+   }
+  },
+  {
+   "set": "edge",
+   "tz": -480,
+   "cfg": {
+    "enabled": true,
+    "minReports": 4,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "edge",
+   "tz": -480,
+   "cfg": {
+    "enabled": true,
+    "minReports": 10,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "edge",
+   "tz": -480,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": "courier_fee"
+   },
+   "out": {
+    "category": "courier_fee",
+    "thisWeek": 0,
+    "lastWeek": 0,
+    "reason": "config"
+   }
+  },
+  {
+   "set": "edge",
+   "tz": -480,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": "investment"
+   },
+   "out": {
+    "category": "investment",
+    "thisWeek": 0,
+    "lastWeek": 0,
+    "reason": "config"
+   }
+  },
+  {
+   "set": "edge",
+   "tz": -480,
+   "cfg": {
+    "enabled": false,
+    "minReports": 3,
+    "category": "courier_fee"
+   },
+   "out": null
+  },
+  {
+   "set": "edge",
+   "tz": -480,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": "none"
+   },
+   "out": {
+    "category": "family_emergency",
+    "thisWeek": 3,
+    "lastWeek": 2,
+    "reason": "computed"
+   }
+  },
+  {
+   "set": "random",
+   "tz": 0,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": ""
+   },
+   "out": {
+    "category": "fake_payment",
+    "thisWeek": 10,
+    "lastWeek": 6,
+    "reason": "computed"
+   }
+  },
+  {
+   "set": "random",
+   "tz": 0,
+   "cfg": {
+    "enabled": false,
+    "minReports": 3,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "random",
+   "tz": 0,
+   "cfg": {
+    "enabled": true,
+    "minReports": 1,
+    "category": ""
+   },
+   "out": {
+    "category": "fake_payment",
+    "thisWeek": 10,
+    "lastWeek": 6,
+    "reason": "computed"
+   }
+  },
+  {
+   "set": "random",
+   "tz": 0,
+   "cfg": {
+    "enabled": true,
+    "minReports": 4,
+    "category": ""
+   },
+   "out": {
+    "category": "fake_payment",
+    "thisWeek": 10,
+    "lastWeek": 6,
+    "reason": "computed"
+   }
+  },
+  {
+   "set": "random",
+   "tz": 0,
+   "cfg": {
+    "enabled": true,
+    "minReports": 10,
+    "category": ""
+   },
+   "out": {
+    "category": "fake_payment",
+    "thisWeek": 10,
+    "lastWeek": 6,
+    "reason": "computed"
+   }
+  },
+  {
+   "set": "random",
+   "tz": 0,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": "courier_fee"
+   },
+   "out": {
+    "category": "courier_fee",
+    "thisWeek": 6,
+    "lastWeek": 5,
+    "reason": "config"
+   }
+  },
+  {
+   "set": "random",
+   "tz": 0,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": "investment"
+   },
+   "out": {
+    "category": "investment",
+    "thisWeek": 8,
+    "lastWeek": 7,
+    "reason": "config"
+   }
+  },
+  {
+   "set": "random",
+   "tz": 0,
+   "cfg": {
+    "enabled": false,
+    "minReports": 3,
+    "category": "courier_fee"
+   },
+   "out": null
+  },
+  {
+   "set": "random",
+   "tz": 0,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": "none"
+   },
+   "out": {
+    "category": "fake_payment",
+    "thisWeek": 10,
+    "lastWeek": 6,
+    "reason": "computed"
+   }
+  },
+  {
+   "set": "random",
+   "tz": 300,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": ""
+   },
+   "out": {
+    "category": "fake_payment",
+    "thisWeek": 10,
+    "lastWeek": 6,
+    "reason": "computed"
+   }
+  },
+  {
+   "set": "random",
+   "tz": 300,
+   "cfg": {
+    "enabled": false,
+    "minReports": 3,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "random",
+   "tz": 300,
+   "cfg": {
+    "enabled": true,
+    "minReports": 1,
+    "category": ""
+   },
+   "out": {
+    "category": "fake_payment",
+    "thisWeek": 10,
+    "lastWeek": 6,
+    "reason": "computed"
+   }
+  },
+  {
+   "set": "random",
+   "tz": 300,
+   "cfg": {
+    "enabled": true,
+    "minReports": 4,
+    "category": ""
+   },
+   "out": {
+    "category": "fake_payment",
+    "thisWeek": 10,
+    "lastWeek": 6,
+    "reason": "computed"
+   }
+  },
+  {
+   "set": "random",
+   "tz": 300,
+   "cfg": {
+    "enabled": true,
+    "minReports": 10,
+    "category": ""
+   },
+   "out": {
+    "category": "fake_payment",
+    "thisWeek": 10,
+    "lastWeek": 6,
+    "reason": "computed"
+   }
+  },
+  {
+   "set": "random",
+   "tz": 300,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": "courier_fee"
+   },
+   "out": {
+    "category": "courier_fee",
+    "thisWeek": 6,
+    "lastWeek": 6,
+    "reason": "config"
+   }
+  },
+  {
+   "set": "random",
+   "tz": 300,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": "investment"
+   },
+   "out": {
+    "category": "investment",
+    "thisWeek": 8,
+    "lastWeek": 7,
+    "reason": "config"
+   }
+  },
+  {
+   "set": "random",
+   "tz": 300,
+   "cfg": {
+    "enabled": false,
+    "minReports": 3,
+    "category": "courier_fee"
+   },
+   "out": null
+  },
+  {
+   "set": "random",
+   "tz": 300,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": "none"
+   },
+   "out": {
+    "category": "fake_payment",
+    "thisWeek": 10,
+    "lastWeek": 6,
+    "reason": "computed"
+   }
+  },
+  {
+   "set": "random",
+   "tz": -480,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": ""
+   },
+   "out": {
+    "category": "fake_payment",
+    "thisWeek": 10,
+    "lastWeek": 4,
+    "reason": "computed"
+   }
+  },
+  {
+   "set": "random",
+   "tz": -480,
+   "cfg": {
+    "enabled": false,
+    "minReports": 3,
+    "category": ""
+   },
+   "out": null
+  },
+  {
+   "set": "random",
+   "tz": -480,
+   "cfg": {
+    "enabled": true,
+    "minReports": 1,
+    "category": ""
+   },
+   "out": {
+    "category": "fake_payment",
+    "thisWeek": 10,
+    "lastWeek": 4,
+    "reason": "computed"
+   }
+  },
+  {
+   "set": "random",
+   "tz": -480,
+   "cfg": {
+    "enabled": true,
+    "minReports": 4,
+    "category": ""
+   },
+   "out": {
+    "category": "fake_payment",
+    "thisWeek": 10,
+    "lastWeek": 4,
+    "reason": "computed"
+   }
+  },
+  {
+   "set": "random",
+   "tz": -480,
+   "cfg": {
+    "enabled": true,
+    "minReports": 10,
+    "category": ""
+   },
+   "out": {
+    "category": "fake_payment",
+    "thisWeek": 10,
+    "lastWeek": 4,
+    "reason": "computed"
+   }
+  },
+  {
+   "set": "random",
+   "tz": -480,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": "courier_fee"
+   },
+   "out": {
+    "category": "courier_fee",
+    "thisWeek": 6,
+    "lastWeek": 4,
+    "reason": "config"
+   }
+  },
+  {
+   "set": "random",
+   "tz": -480,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": "investment"
+   },
+   "out": {
+    "category": "investment",
+    "thisWeek": 7,
+    "lastWeek": 7,
+    "reason": "config"
+   }
+  },
+  {
+   "set": "random",
+   "tz": -480,
+   "cfg": {
+    "enabled": false,
+    "minReports": 3,
+    "category": "courier_fee"
+   },
+   "out": null
+  },
+  {
+   "set": "random",
+   "tz": -480,
+   "cfg": {
+    "enabled": true,
+    "minReports": 3,
+    "category": "none"
+   },
+   "out": {
+    "category": "fake_payment",
+    "thisWeek": 10,
+    "lastWeek": 4,
+    "reason": "computed"
+   }
+  }
+ ],
+ "textCases": [
+  {
+   "lang": "en",
+   "category": "fake_prize",
+   "thisWeek": 0,
+   "out": {
+    "title": "Going around this week: Fake prize draw",
+    "body": "Many people are getting this kind of message right now.",
+    "nextStep": "Delete it. A real prize or payment never asks you for a fee, a code or your CNIC by message."
+   }
+  },
+  {
+   "lang": "en",
+   "category": "fake_prize",
+   "thisWeek": 1,
+   "out": {
+    "title": "Going around this week: Fake prize draw",
+    "body": "1 masked report in the last 7 days.",
+    "nextStep": "Delete it. A real prize or payment never asks you for a fee, a code or your CNIC by message."
+   }
+  },
+  {
+   "lang": "en",
+   "category": "fake_prize",
+   "thisWeek": 2,
+   "out": {
+    "title": "Going around this week: Fake prize draw",
+    "body": "2 masked reports in the last 7 days.",
+    "nextStep": "Delete it. A real prize or payment never asks you for a fee, a code or your CNIC by message."
+   }
+  },
+  {
+   "lang": "en",
+   "category": "fake_prize",
+   "thisWeek": 17,
+   "out": {
+    "title": "Going around this week: Fake prize draw",
+    "body": "17 masked reports in the last 7 days.",
+    "nextStep": "Delete it. A real prize or payment never asks you for a fee, a code or your CNIC by message."
+   }
+  },
+  {
+   "lang": "en",
+   "category": "account_blocked",
+   "thisWeek": 0,
+   "out": {
+    "title": "Going around this week: Account blocked",
+    "body": "Many people are getting this kind of message right now.",
+    "nextStep": "Delete it. If you’re worried, open your wallet or bank app yourself, or call the helpline printed on your card."
+   }
+  },
+  {
+   "lang": "en",
+   "category": "account_blocked",
+   "thisWeek": 1,
+   "out": {
+    "title": "Going around this week: Account blocked",
+    "body": "1 masked report in the last 7 days.",
+    "nextStep": "Delete it. If you’re worried, open your wallet or bank app yourself, or call the helpline printed on your card."
+   }
+  },
+  {
+   "lang": "en",
+   "category": "account_blocked",
+   "thisWeek": 2,
+   "out": {
+    "title": "Going around this week: Account blocked",
+    "body": "2 masked reports in the last 7 days.",
+    "nextStep": "Delete it. If you’re worried, open your wallet or bank app yourself, or call the helpline printed on your card."
+   }
+  },
+  {
+   "lang": "en",
+   "category": "account_blocked",
+   "thisWeek": 17,
+   "out": {
+    "title": "Going around this week: Account blocked",
+    "body": "17 masked reports in the last 7 days.",
+    "nextStep": "Delete it. If you’re worried, open your wallet or bank app yourself, or call the helpline printed on your card."
+   }
+  },
+  {
+   "lang": "en",
+   "category": "family_emergency",
+   "thisWeek": 0,
+   "out": {
+    "title": "Going around this week: Family emergency",
+    "body": "Many people are getting this kind of message right now.",
+    "nextStep": "Call them on the number you already have. Ask something only they would know."
+   }
+  },
+  {
+   "lang": "en",
+   "category": "family_emergency",
+   "thisWeek": 1,
+   "out": {
+    "title": "Going around this week: Family emergency",
+    "body": "1 masked report in the last 7 days.",
+    "nextStep": "Call them on the number you already have. Ask something only they would know."
+   }
+  },
+  {
+   "lang": "en",
+   "category": "family_emergency",
+   "thisWeek": 2,
+   "out": {
+    "title": "Going around this week: Family emergency",
+    "body": "2 masked reports in the last 7 days.",
+    "nextStep": "Call them on the number you already have. Ask something only they would know."
+   }
+  },
+  {
+   "lang": "en",
+   "category": "family_emergency",
+   "thisWeek": 17,
+   "out": {
+    "title": "Going around this week: Family emergency",
+    "body": "17 masked reports in the last 7 days.",
+    "nextStep": "Call them on the number you already have. Ask something only they would know."
+   }
+  },
+  {
+   "lang": "en",
+   "category": "courier_fee",
+   "thisWeek": 0,
+   "out": {
+    "title": "Going around this week: Courier fee",
+    "body": "Many people are getting this kind of message right now.",
+    "nextStep": "Delete it. Track the parcel yourself on the courier’s own app or website."
+   }
+  },
+  {
+   "lang": "en",
+   "category": "courier_fee",
+   "thisWeek": 1,
+   "out": {
+    "title": "Going around this week: Courier fee",
+    "body": "1 masked report in the last 7 days.",
+    "nextStep": "Delete it. Track the parcel yourself on the courier’s own app or website."
+   }
+  },
+  {
+   "lang": "en",
+   "category": "courier_fee",
+   "thisWeek": 2,
+   "out": {
+    "title": "Going around this week: Courier fee",
+    "body": "2 masked reports in the last 7 days.",
+    "nextStep": "Delete it. Track the parcel yourself on the courier’s own app or website."
+   }
+  },
+  {
+   "lang": "en",
+   "category": "courier_fee",
+   "thisWeek": 17,
+   "out": {
+    "title": "Going around this week: Courier fee",
+    "body": "17 masked reports in the last 7 days.",
+    "nextStep": "Delete it. Track the parcel yourself on the courier’s own app or website."
+   }
+  },
+  {
+   "lang": "en",
+   "category": "fake_job",
+   "thisWeek": 0,
+   "out": {
+    "title": "Going around this week: Fake job offer",
+    "body": "Many people are getting this kind of message right now.",
+    "nextStep": "Don’t pay any fee. Real employers don’t charge you to start work."
+   }
+  },
+  {
+   "lang": "en",
+   "category": "fake_job",
+   "thisWeek": 1,
+   "out": {
+    "title": "Going around this week: Fake job offer",
+    "body": "1 masked report in the last 7 days.",
+    "nextStep": "Don’t pay any fee. Real employers don’t charge you to start work."
+   }
+  },
+  {
+   "lang": "en",
+   "category": "fake_job",
+   "thisWeek": 2,
+   "out": {
+    "title": "Going around this week: Fake job offer",
+    "body": "2 masked reports in the last 7 days.",
+    "nextStep": "Don’t pay any fee. Real employers don’t charge you to start work."
+   }
+  },
+  {
+   "lang": "en",
+   "category": "fake_job",
+   "thisWeek": 17,
+   "out": {
+    "title": "Going around this week: Fake job offer",
+    "body": "17 masked reports in the last 7 days.",
+    "nextStep": "Don’t pay any fee. Real employers don’t charge you to start work."
+   }
+  },
+  {
+   "lang": "en",
+   "category": "fake_payment",
+   "thisWeek": 0,
+   "out": {
+    "title": "Going around this week: Fake payment proof",
+    "body": "Many people are getting this kind of message right now.",
+    "nextStep": "Open your own wallet or bank app and check your balance. A screenshot is never proof of payment."
+   }
+  },
+  {
+   "lang": "en",
+   "category": "fake_payment",
+   "thisWeek": 1,
+   "out": {
+    "title": "Going around this week: Fake payment proof",
+    "body": "1 masked report in the last 7 days.",
+    "nextStep": "Open your own wallet or bank app and check your balance. A screenshot is never proof of payment."
+   }
+  },
+  {
+   "lang": "en",
+   "category": "fake_payment",
+   "thisWeek": 2,
+   "out": {
+    "title": "Going around this week: Fake payment proof",
+    "body": "2 masked reports in the last 7 days.",
+    "nextStep": "Open your own wallet or bank app and check your balance. A screenshot is never proof of payment."
+   }
+  },
+  {
+   "lang": "en",
+   "category": "fake_payment",
+   "thisWeek": 17,
+   "out": {
+    "title": "Going around this week: Fake payment proof",
+    "body": "17 masked reports in the last 7 days.",
+    "nextStep": "Open your own wallet or bank app and check your balance. A screenshot is never proof of payment."
+   }
+  },
+  {
+   "lang": "en",
+   "category": "investment",
+   "thisWeek": 0,
+   "out": {
+    "title": "Going around this week: Too-good investment",
+    "body": "Many people are getting this kind of message right now.",
+    "nextStep": "Don’t send money. A promise of guaranteed profit is a classic scam sign."
+   }
+  },
+  {
+   "lang": "en",
+   "category": "investment",
+   "thisWeek": 1,
+   "out": {
+    "title": "Going around this week: Too-good investment",
+    "body": "1 masked report in the last 7 days.",
+    "nextStep": "Don’t send money. A promise of guaranteed profit is a classic scam sign."
+   }
+  },
+  {
+   "lang": "en",
+   "category": "investment",
+   "thisWeek": 2,
+   "out": {
+    "title": "Going around this week: Too-good investment",
+    "body": "2 masked reports in the last 7 days.",
+    "nextStep": "Don’t send money. A promise of guaranteed profit is a classic scam sign."
+   }
+  },
+  {
+   "lang": "en",
+   "category": "investment",
+   "thisWeek": 17,
+   "out": {
+    "title": "Going around this week: Too-good investment",
+    "body": "17 masked reports in the last 7 days.",
+    "nextStep": "Don’t send money. A promise of guaranteed profit is a classic scam sign."
+   }
+  },
+  {
+   "lang": "en",
+   "category": "phishing_link",
+   "thisWeek": 0,
+   "out": {
+    "title": "Going around this week: Fake login link",
+    "body": "Many people are getting this kind of message right now.",
+    "nextStep": "Don’t open the link. If you need the website, type its address yourself."
+   }
+  },
+  {
+   "lang": "en",
+   "category": "phishing_link",
+   "thisWeek": 1,
+   "out": {
+    "title": "Going around this week: Fake login link",
+    "body": "1 masked report in the last 7 days.",
+    "nextStep": "Don’t open the link. If you need the website, type its address yourself."
+   }
+  },
+  {
+   "lang": "en",
+   "category": "phishing_link",
+   "thisWeek": 2,
+   "out": {
+    "title": "Going around this week: Fake login link",
+    "body": "2 masked reports in the last 7 days.",
+    "nextStep": "Don’t open the link. If you need the website, type its address yourself."
+   }
+  },
+  {
+   "lang": "en",
+   "category": "phishing_link",
+   "thisWeek": 17,
+   "out": {
+    "title": "Going around this week: Fake login link",
+    "body": "17 masked reports in the last 7 days.",
+    "nextStep": "Don’t open the link. If you need the website, type its address yourself."
+   }
+  },
+  {
+   "lang": "en",
+   "category": "other",
+   "thisWeek": 0,
+   "out": {
+    "title": "Going around this week: Other scams",
+    "body": "Many people are getting this kind of message right now.",
+    "nextStep": "Delete it and don’t reply. If you’re worried, contact the company or person yourself on a number you already trust."
+   }
+  },
+  {
+   "lang": "en",
+   "category": "other",
+   "thisWeek": 1,
+   "out": {
+    "title": "Going around this week: Other scams",
+    "body": "1 masked report in the last 7 days.",
+    "nextStep": "Delete it and don’t reply. If you’re worried, contact the company or person yourself on a number you already trust."
+   }
+  },
+  {
+   "lang": "en",
+   "category": "other",
+   "thisWeek": 2,
+   "out": {
+    "title": "Going around this week: Other scams",
+    "body": "2 masked reports in the last 7 days.",
+    "nextStep": "Delete it and don’t reply. If you’re worried, contact the company or person yourself on a number you already trust."
+   }
+  },
+  {
+   "lang": "en",
+   "category": "other",
+   "thisWeek": 17,
+   "out": {
+    "title": "Going around this week: Other scams",
+    "body": "17 masked reports in the last 7 days.",
+    "nextStep": "Delete it and don’t reply. If you’re worried, contact the company or person yourself on a number you already trust."
+   }
+  },
+  {
+   "lang": "ur",
+   "category": "fake_prize",
+   "thisWeek": 0,
+   "out": {
+    "title": "اس ہفتے یہ فراڈ عام ہے: جعلی انعامی قرعہ اندازی",
+    "body": "آج کل بہت سے لوگوں کو اس طرح کے میسج آ رہے ہیں۔",
+    "nextStep": "اسے ڈیلیٹ کر دیں۔ اصلی انعام یا رقم کے لیے کبھی میسج پر فیس، کوڈ یا آپ کا CNIC نہیں مانگا جاتا۔"
+   }
+  },
+  {
+   "lang": "ur",
+   "category": "fake_prize",
+   "thisWeek": 1,
+   "out": {
+    "title": "اس ہفتے یہ فراڈ عام ہے: جعلی انعامی قرعہ اندازی",
+    "body": "پچھلے 7 دنوں میں 1 رپورٹ (نام اور نمبر چھپا کر)۔",
+    "nextStep": "اسے ڈیلیٹ کر دیں۔ اصلی انعام یا رقم کے لیے کبھی میسج پر فیس، کوڈ یا آپ کا CNIC نہیں مانگا جاتا۔"
+   }
+  },
+  {
+   "lang": "ur",
+   "category": "fake_prize",
+   "thisWeek": 2,
+   "out": {
+    "title": "اس ہفتے یہ فراڈ عام ہے: جعلی انعامی قرعہ اندازی",
+    "body": "پچھلے 7 دنوں میں 2 رپورٹس (نام اور نمبر چھپا کر)۔",
+    "nextStep": "اسے ڈیلیٹ کر دیں۔ اصلی انعام یا رقم کے لیے کبھی میسج پر فیس، کوڈ یا آپ کا CNIC نہیں مانگا جاتا۔"
+   }
+  },
+  {
+   "lang": "ur",
+   "category": "fake_prize",
+   "thisWeek": 17,
+   "out": {
+    "title": "اس ہفتے یہ فراڈ عام ہے: جعلی انعامی قرعہ اندازی",
+    "body": "پچھلے 7 دنوں میں 17 رپورٹس (نام اور نمبر چھپا کر)۔",
+    "nextStep": "اسے ڈیلیٹ کر دیں۔ اصلی انعام یا رقم کے لیے کبھی میسج پر فیس، کوڈ یا آپ کا CNIC نہیں مانگا جاتا۔"
+   }
+  },
+  {
+   "lang": "ur",
+   "category": "account_blocked",
+   "thisWeek": 0,
+   "out": {
+    "title": "اس ہفتے یہ فراڈ عام ہے: اکاؤنٹ بند",
+    "body": "آج کل بہت سے لوگوں کو اس طرح کے میسج آ رہے ہیں۔",
+    "nextStep": "اسے ڈیلیٹ کر دیں۔ اگر فکر ہو تو اپنی موبائل والٹ یا بینک ایپ خود کھولیں، یا اپنے کارڈ پر لکھی ہیلپ لائن پر فون کریں۔"
+   }
+  },
+  {
+   "lang": "ur",
+   "category": "account_blocked",
+   "thisWeek": 1,
+   "out": {
+    "title": "اس ہفتے یہ فراڈ عام ہے: اکاؤنٹ بند",
+    "body": "پچھلے 7 دنوں میں 1 رپورٹ (نام اور نمبر چھپا کر)۔",
+    "nextStep": "اسے ڈیلیٹ کر دیں۔ اگر فکر ہو تو اپنی موبائل والٹ یا بینک ایپ خود کھولیں، یا اپنے کارڈ پر لکھی ہیلپ لائن پر فون کریں۔"
+   }
+  },
+  {
+   "lang": "ur",
+   "category": "account_blocked",
+   "thisWeek": 2,
+   "out": {
+    "title": "اس ہفتے یہ فراڈ عام ہے: اکاؤنٹ بند",
+    "body": "پچھلے 7 دنوں میں 2 رپورٹس (نام اور نمبر چھپا کر)۔",
+    "nextStep": "اسے ڈیلیٹ کر دیں۔ اگر فکر ہو تو اپنی موبائل والٹ یا بینک ایپ خود کھولیں، یا اپنے کارڈ پر لکھی ہیلپ لائن پر فون کریں۔"
+   }
+  },
+  {
+   "lang": "ur",
+   "category": "account_blocked",
+   "thisWeek": 17,
+   "out": {
+    "title": "اس ہفتے یہ فراڈ عام ہے: اکاؤنٹ بند",
+    "body": "پچھلے 7 دنوں میں 17 رپورٹس (نام اور نمبر چھپا کر)۔",
+    "nextStep": "اسے ڈیلیٹ کر دیں۔ اگر فکر ہو تو اپنی موبائل والٹ یا بینک ایپ خود کھولیں، یا اپنے کارڈ پر لکھی ہیلپ لائن پر فون کریں۔"
+   }
+  },
+  {
+   "lang": "ur",
+   "category": "family_emergency",
+   "thisWeek": 0,
+   "out": {
+    "title": "اس ہفتے یہ فراڈ عام ہے: گھر کی ایمرجنسی",
+    "body": "آج کل بہت سے لوگوں کو اس طرح کے میسج آ رہے ہیں۔",
+    "nextStep": "انہیں اُس نمبر پر فون کریں جو آپ کے پاس پہلے سے ہے۔ کوئی ایسی بات پوچھیں جو صرف وہی جانتے ہوں۔"
+   }
+  },
+  {
+   "lang": "ur",
+   "category": "family_emergency",
+   "thisWeek": 1,
+   "out": {
+    "title": "اس ہفتے یہ فراڈ عام ہے: گھر کی ایمرجنسی",
+    "body": "پچھلے 7 دنوں میں 1 رپورٹ (نام اور نمبر چھپا کر)۔",
+    "nextStep": "انہیں اُس نمبر پر فون کریں جو آپ کے پاس پہلے سے ہے۔ کوئی ایسی بات پوچھیں جو صرف وہی جانتے ہوں۔"
+   }
+  },
+  {
+   "lang": "ur",
+   "category": "family_emergency",
+   "thisWeek": 2,
+   "out": {
+    "title": "اس ہفتے یہ فراڈ عام ہے: گھر کی ایمرجنسی",
+    "body": "پچھلے 7 دنوں میں 2 رپورٹس (نام اور نمبر چھپا کر)۔",
+    "nextStep": "انہیں اُس نمبر پر فون کریں جو آپ کے پاس پہلے سے ہے۔ کوئی ایسی بات پوچھیں جو صرف وہی جانتے ہوں۔"
+   }
+  },
+  {
+   "lang": "ur",
+   "category": "family_emergency",
+   "thisWeek": 17,
+   "out": {
+    "title": "اس ہفتے یہ فراڈ عام ہے: گھر کی ایمرجنسی",
+    "body": "پچھلے 7 دنوں میں 17 رپورٹس (نام اور نمبر چھپا کر)۔",
+    "nextStep": "انہیں اُس نمبر پر فون کریں جو آپ کے پاس پہلے سے ہے۔ کوئی ایسی بات پوچھیں جو صرف وہی جانتے ہوں۔"
+   }
+  },
+  {
+   "lang": "ur",
+   "category": "courier_fee",
+   "thisWeek": 0,
+   "out": {
+    "title": "اس ہفتے یہ فراڈ عام ہے: کوریئر فیس",
+    "body": "آج کل بہت سے لوگوں کو اس طرح کے میسج آ رہے ہیں۔",
+    "nextStep": "اسے ڈیلیٹ کر دیں۔ پارسل کا پتا خود کوریئر کی اپنی ایپ یا ویب سائٹ پر کریں۔"
+   }
+  },
+  {
+   "lang": "ur",
+   "category": "courier_fee",
+   "thisWeek": 1,
+   "out": {
+    "title": "اس ہفتے یہ فراڈ عام ہے: کوریئر فیس",
+    "body": "پچھلے 7 دنوں میں 1 رپورٹ (نام اور نمبر چھپا کر)۔",
+    "nextStep": "اسے ڈیلیٹ کر دیں۔ پارسل کا پتا خود کوریئر کی اپنی ایپ یا ویب سائٹ پر کریں۔"
+   }
+  },
+  {
+   "lang": "ur",
+   "category": "courier_fee",
+   "thisWeek": 2,
+   "out": {
+    "title": "اس ہفتے یہ فراڈ عام ہے: کوریئر فیس",
+    "body": "پچھلے 7 دنوں میں 2 رپورٹس (نام اور نمبر چھپا کر)۔",
+    "nextStep": "اسے ڈیلیٹ کر دیں۔ پارسل کا پتا خود کوریئر کی اپنی ایپ یا ویب سائٹ پر کریں۔"
+   }
+  },
+  {
+   "lang": "ur",
+   "category": "courier_fee",
+   "thisWeek": 17,
+   "out": {
+    "title": "اس ہفتے یہ فراڈ عام ہے: کوریئر فیس",
+    "body": "پچھلے 7 دنوں میں 17 رپورٹس (نام اور نمبر چھپا کر)۔",
+    "nextStep": "اسے ڈیلیٹ کر دیں۔ پارسل کا پتا خود کوریئر کی اپنی ایپ یا ویب سائٹ پر کریں۔"
+   }
+  },
+  {
+   "lang": "ur",
+   "category": "fake_job",
+   "thisWeek": 0,
+   "out": {
+    "title": "اس ہفتے یہ فراڈ عام ہے: جعلی نوکری",
+    "body": "آج کل بہت سے لوگوں کو اس طرح کے میسج آ رہے ہیں۔",
+    "nextStep": "کوئی فیس نہ دیں۔ اصلی نوکری دینے والے کام شروع کروانے کے پیسے نہیں لیتے۔"
+   }
+  },
+  {
+   "lang": "ur",
+   "category": "fake_job",
+   "thisWeek": 1,
+   "out": {
+    "title": "اس ہفتے یہ فراڈ عام ہے: جعلی نوکری",
+    "body": "پچھلے 7 دنوں میں 1 رپورٹ (نام اور نمبر چھپا کر)۔",
+    "nextStep": "کوئی فیس نہ دیں۔ اصلی نوکری دینے والے کام شروع کروانے کے پیسے نہیں لیتے۔"
+   }
+  },
+  {
+   "lang": "ur",
+   "category": "fake_job",
+   "thisWeek": 2,
+   "out": {
+    "title": "اس ہفتے یہ فراڈ عام ہے: جعلی نوکری",
+    "body": "پچھلے 7 دنوں میں 2 رپورٹس (نام اور نمبر چھپا کر)۔",
+    "nextStep": "کوئی فیس نہ دیں۔ اصلی نوکری دینے والے کام شروع کروانے کے پیسے نہیں لیتے۔"
+   }
+  },
+  {
+   "lang": "ur",
+   "category": "fake_job",
+   "thisWeek": 17,
+   "out": {
+    "title": "اس ہفتے یہ فراڈ عام ہے: جعلی نوکری",
+    "body": "پچھلے 7 دنوں میں 17 رپورٹس (نام اور نمبر چھپا کر)۔",
+    "nextStep": "کوئی فیس نہ دیں۔ اصلی نوکری دینے والے کام شروع کروانے کے پیسے نہیں لیتے۔"
+   }
+  },
+  {
+   "lang": "ur",
+   "category": "fake_payment",
+   "thisWeek": 0,
+   "out": {
+    "title": "اس ہفتے یہ فراڈ عام ہے: ادائیگی کا جعلی ثبوت",
+    "body": "آج کل بہت سے لوگوں کو اس طرح کے میسج آ رہے ہیں۔",
+    "nextStep": "اپنی موبائل والٹ یا بینک ایپ کھول کر اپنا بیلنس دیکھیں۔ اسکرین شاٹ کبھی بھی ادائیگی کا ثبوت نہیں ہوتا۔"
+   }
+  },
+  {
+   "lang": "ur",
+   "category": "fake_payment",
+   "thisWeek": 1,
+   "out": {
+    "title": "اس ہفتے یہ فراڈ عام ہے: ادائیگی کا جعلی ثبوت",
+    "body": "پچھلے 7 دنوں میں 1 رپورٹ (نام اور نمبر چھپا کر)۔",
+    "nextStep": "اپنی موبائل والٹ یا بینک ایپ کھول کر اپنا بیلنس دیکھیں۔ اسکرین شاٹ کبھی بھی ادائیگی کا ثبوت نہیں ہوتا۔"
+   }
+  },
+  {
+   "lang": "ur",
+   "category": "fake_payment",
+   "thisWeek": 2,
+   "out": {
+    "title": "اس ہفتے یہ فراڈ عام ہے: ادائیگی کا جعلی ثبوت",
+    "body": "پچھلے 7 دنوں میں 2 رپورٹس (نام اور نمبر چھپا کر)۔",
+    "nextStep": "اپنی موبائل والٹ یا بینک ایپ کھول کر اپنا بیلنس دیکھیں۔ اسکرین شاٹ کبھی بھی ادائیگی کا ثبوت نہیں ہوتا۔"
+   }
+  },
+  {
+   "lang": "ur",
+   "category": "fake_payment",
+   "thisWeek": 17,
+   "out": {
+    "title": "اس ہفتے یہ فراڈ عام ہے: ادائیگی کا جعلی ثبوت",
+    "body": "پچھلے 7 دنوں میں 17 رپورٹس (نام اور نمبر چھپا کر)۔",
+    "nextStep": "اپنی موبائل والٹ یا بینک ایپ کھول کر اپنا بیلنس دیکھیں۔ اسکرین شاٹ کبھی بھی ادائیگی کا ثبوت نہیں ہوتا۔"
+   }
+  },
+  {
+   "lang": "ur",
+   "category": "investment",
+   "thisWeek": 0,
+   "out": {
+    "title": "اس ہفتے یہ فراڈ عام ہے: ناقابلِ یقین سرمایہ کاری",
+    "body": "آج کل بہت سے لوگوں کو اس طرح کے میسج آ رہے ہیں۔",
+    "nextStep": "پیسے نہ بھیجیں۔ پکے منافع کا وعدہ فراڈ کی پرانی نشانی ہے۔"
+   }
+  },
+  {
+   "lang": "ur",
+   "category": "investment",
+   "thisWeek": 1,
+   "out": {
+    "title": "اس ہفتے یہ فراڈ عام ہے: ناقابلِ یقین سرمایہ کاری",
+    "body": "پچھلے 7 دنوں میں 1 رپورٹ (نام اور نمبر چھپا کر)۔",
+    "nextStep": "پیسے نہ بھیجیں۔ پکے منافع کا وعدہ فراڈ کی پرانی نشانی ہے۔"
+   }
+  },
+  {
+   "lang": "ur",
+   "category": "investment",
+   "thisWeek": 2,
+   "out": {
+    "title": "اس ہفتے یہ فراڈ عام ہے: ناقابلِ یقین سرمایہ کاری",
+    "body": "پچھلے 7 دنوں میں 2 رپورٹس (نام اور نمبر چھپا کر)۔",
+    "nextStep": "پیسے نہ بھیجیں۔ پکے منافع کا وعدہ فراڈ کی پرانی نشانی ہے۔"
+   }
+  },
+  {
+   "lang": "ur",
+   "category": "investment",
+   "thisWeek": 17,
+   "out": {
+    "title": "اس ہفتے یہ فراڈ عام ہے: ناقابلِ یقین سرمایہ کاری",
+    "body": "پچھلے 7 دنوں میں 17 رپورٹس (نام اور نمبر چھپا کر)۔",
+    "nextStep": "پیسے نہ بھیجیں۔ پکے منافع کا وعدہ فراڈ کی پرانی نشانی ہے۔"
+   }
+  },
+  {
+   "lang": "ur",
+   "category": "phishing_link",
+   "thisWeek": 0,
+   "out": {
+    "title": "اس ہفتے یہ فراڈ عام ہے: جعلی لاگ اِن لنک",
+    "body": "آج کل بہت سے لوگوں کو اس طرح کے میسج آ رہے ہیں۔",
+    "nextStep": "لنک نہ کھولیں۔ اگر وہ ویب سائٹ چاہیے تو اس کا پتا خود ٹائپ کریں۔"
+   }
+  },
+  {
+   "lang": "ur",
+   "category": "phishing_link",
+   "thisWeek": 1,
+   "out": {
+    "title": "اس ہفتے یہ فراڈ عام ہے: جعلی لاگ اِن لنک",
+    "body": "پچھلے 7 دنوں میں 1 رپورٹ (نام اور نمبر چھپا کر)۔",
+    "nextStep": "لنک نہ کھولیں۔ اگر وہ ویب سائٹ چاہیے تو اس کا پتا خود ٹائپ کریں۔"
+   }
+  },
+  {
+   "lang": "ur",
+   "category": "phishing_link",
+   "thisWeek": 2,
+   "out": {
+    "title": "اس ہفتے یہ فراڈ عام ہے: جعلی لاگ اِن لنک",
+    "body": "پچھلے 7 دنوں میں 2 رپورٹس (نام اور نمبر چھپا کر)۔",
+    "nextStep": "لنک نہ کھولیں۔ اگر وہ ویب سائٹ چاہیے تو اس کا پتا خود ٹائپ کریں۔"
+   }
+  },
+  {
+   "lang": "ur",
+   "category": "phishing_link",
+   "thisWeek": 17,
+   "out": {
+    "title": "اس ہفتے یہ فراڈ عام ہے: جعلی لاگ اِن لنک",
+    "body": "پچھلے 7 دنوں میں 17 رپورٹس (نام اور نمبر چھپا کر)۔",
+    "nextStep": "لنک نہ کھولیں۔ اگر وہ ویب سائٹ چاہیے تو اس کا پتا خود ٹائپ کریں۔"
+   }
+  },
+  {
+   "lang": "ur",
+   "category": "other",
+   "thisWeek": 0,
+   "out": {
+    "title": "اس ہفتے یہ فراڈ عام ہے: دوسرے فراڈ",
+    "body": "آج کل بہت سے لوگوں کو اس طرح کے میسج آ رہے ہیں۔",
+    "nextStep": "اسے ڈیلیٹ کر دیں اور جواب نہ دیں۔ اگر فکر ہو تو اُس کمپنی یا شخص سے خود اُس نمبر پر رابطہ کریں جس پر آپ کو پہلے سے بھروسا ہے۔"
+   }
+  },
+  {
+   "lang": "ur",
+   "category": "other",
+   "thisWeek": 1,
+   "out": {
+    "title": "اس ہفتے یہ فراڈ عام ہے: دوسرے فراڈ",
+    "body": "پچھلے 7 دنوں میں 1 رپورٹ (نام اور نمبر چھپا کر)۔",
+    "nextStep": "اسے ڈیلیٹ کر دیں اور جواب نہ دیں۔ اگر فکر ہو تو اُس کمپنی یا شخص سے خود اُس نمبر پر رابطہ کریں جس پر آپ کو پہلے سے بھروسا ہے۔"
+   }
+  },
+  {
+   "lang": "ur",
+   "category": "other",
+   "thisWeek": 2,
+   "out": {
+    "title": "اس ہفتے یہ فراڈ عام ہے: دوسرے فراڈ",
+    "body": "پچھلے 7 دنوں میں 2 رپورٹس (نام اور نمبر چھپا کر)۔",
+    "nextStep": "اسے ڈیلیٹ کر دیں اور جواب نہ دیں۔ اگر فکر ہو تو اُس کمپنی یا شخص سے خود اُس نمبر پر رابطہ کریں جس پر آپ کو پہلے سے بھروسا ہے۔"
+   }
+  },
+  {
+   "lang": "ur",
+   "category": "other",
+   "thisWeek": 17,
+   "out": {
+    "title": "اس ہفتے یہ فراڈ عام ہے: دوسرے فراڈ",
+    "body": "پچھلے 7 دنوں میں 17 رپورٹس (نام اور نمبر چھپا کر)۔",
+    "nextStep": "اسے ڈیلیٹ کر دیں اور جواب نہ دیں۔ اگر فکر ہو تو اُس کمپنی یا شخص سے خود اُس نمبر پر رابطہ کریں جس پر آپ کو پہلے سے بھروسا ہے۔"
+   }
+  }
+ ],
+ "dismissCases": [
+  {
+   "category": "courier_fee",
+   "now": 0,
+   "tz": 0,
+   "out": "courier_fee:0"
+  },
+  {
+   "category": "courier_fee",
+   "now": 0,
+   "tz": 300,
+   "out": "courier_fee:0"
+  },
+  {
+   "category": "courier_fee",
+   "now": 0,
+   "tz": -480,
+   "out": "courier_fee:0"
+  },
+  {
+   "category": "courier_fee",
+   "now": 0,
+   "tz": 330,
+   "out": "courier_fee:0"
+  },
+  {
+   "category": "courier_fee",
+   "now": 0,
+   "tz": 840,
+   "out": "courier_fee:0"
+  },
+  {
+   "category": "courier_fee",
+   "now": 0,
+   "tz": -720,
+   "out": "courier_fee:0"
+  },
+  {
+   "category": "courier_fee",
+   "now": -1,
+   "tz": 0,
+   "out": "courier_fee:0"
+  },
+  {
+   "category": "courier_fee",
+   "now": -1,
+   "tz": 300,
+   "out": "courier_fee:0"
+  },
+  {
+   "category": "courier_fee",
+   "now": -1,
+   "tz": -480,
+   "out": "courier_fee:0"
+  },
+  {
+   "category": "courier_fee",
+   "now": -1,
+   "tz": 330,
+   "out": "courier_fee:0"
+  },
+  {
+   "category": "courier_fee",
+   "now": -1,
+   "tz": 840,
+   "out": "courier_fee:0"
+  },
+  {
+   "category": "courier_fee",
+   "now": -1,
+   "tz": -720,
+   "out": "courier_fee:0"
+  },
+  {
+   "category": "courier_fee",
+   "now": -86400000,
+   "tz": 0,
+   "out": "courier_fee:0"
+  },
+  {
+   "category": "courier_fee",
+   "now": -86400000,
+   "tz": 300,
+   "out": "courier_fee:0"
+  },
+  {
+   "category": "courier_fee",
+   "now": -86400000,
+   "tz": -480,
+   "out": "courier_fee:0"
+  },
+  {
+   "category": "courier_fee",
+   "now": -86400000,
+   "tz": 330,
+   "out": "courier_fee:0"
+  },
+  {
+   "category": "courier_fee",
+   "now": -86400000,
+   "tz": 840,
+   "out": "courier_fee:0"
+  },
+  {
+   "category": "courier_fee",
+   "now": -86400000,
+   "tz": -720,
+   "out": "courier_fee:0"
+  },
+  {
+   "category": "courier_fee",
+   "now": -691200000,
+   "tz": 0,
+   "out": "courier_fee:-1"
+  },
+  {
+   "category": "courier_fee",
+   "now": -691200000,
+   "tz": 300,
+   "out": "courier_fee:-1"
+  },
+  {
+   "category": "courier_fee",
+   "now": -691200000,
+   "tz": -480,
+   "out": "courier_fee:-1"
+  },
+  {
+   "category": "courier_fee",
+   "now": -691200000,
+   "tz": 330,
+   "out": "courier_fee:-1"
+  },
+  {
+   "category": "courier_fee",
+   "now": -691200000,
+   "tz": 840,
+   "out": "courier_fee:-1"
+  },
+  {
+   "category": "courier_fee",
+   "now": -691200000,
+   "tz": -720,
+   "out": "courier_fee:-1"
+  },
+  {
+   "category": "courier_fee",
+   "now": 1795953600000,
+   "tz": 0,
+   "out": "courier_fee:2969"
+  },
+  {
+   "category": "courier_fee",
+   "now": 1795953600000,
+   "tz": 300,
+   "out": "courier_fee:2969"
+  },
+  {
+   "category": "courier_fee",
+   "now": 1795953600000,
+   "tz": -480,
+   "out": "courier_fee:2969"
+  },
+  {
+   "category": "courier_fee",
+   "now": 1795953600000,
+   "tz": 330,
+   "out": "courier_fee:2969"
+  },
+  {
+   "category": "courier_fee",
+   "now": 1795953600000,
+   "tz": 840,
+   "out": "courier_fee:2970"
+  },
+  {
+   "category": "courier_fee",
+   "now": 1795953600000,
+   "tz": -720,
+   "out": "courier_fee:2969"
+  },
+  {
+   "category": "courier_fee",
+   "now": 1795978799999,
+   "tz": 0,
+   "out": "courier_fee:2969"
+  },
+  {
+   "category": "courier_fee",
+   "now": 1795978799999,
+   "tz": 300,
+   "out": "courier_fee:2969"
+  },
+  {
+   "category": "courier_fee",
+   "now": 1795978799999,
+   "tz": -480,
+   "out": "courier_fee:2969"
+  },
+  {
+   "category": "courier_fee",
+   "now": 1795978799999,
+   "tz": 330,
+   "out": "courier_fee:2970"
+  },
+  {
+   "category": "courier_fee",
+   "now": 1795978799999,
+   "tz": 840,
+   "out": "courier_fee:2970"
+  },
+  {
+   "category": "courier_fee",
+   "now": 1795978799999,
+   "tz": -720,
+   "out": "courier_fee:2969"
+  },
+  {
+   "category": "courier_fee",
+   "now": 1795978800000,
+   "tz": 0,
+   "out": "courier_fee:2969"
+  },
+  {
+   "category": "courier_fee",
+   "now": 1795978800000,
+   "tz": 300,
+   "out": "courier_fee:2970"
+  },
+  {
+   "category": "courier_fee",
+   "now": 1795978800000,
+   "tz": -480,
+   "out": "courier_fee:2969"
+  },
+  {
+   "category": "courier_fee",
+   "now": 1795978800000,
+   "tz": 330,
+   "out": "courier_fee:2970"
+  },
+  {
+   "category": "courier_fee",
+   "now": 1795978800000,
+   "tz": 840,
+   "out": "courier_fee:2970"
+  },
+  {
+   "category": "courier_fee",
+   "now": 1795978800000,
+   "tz": -720,
+   "out": "courier_fee:2969"
+  },
+  {
+   "category": "courier_fee",
+   "now": 1795978800001,
+   "tz": 0,
+   "out": "courier_fee:2969"
+  },
+  {
+   "category": "courier_fee",
+   "now": 1795978800001,
+   "tz": 300,
+   "out": "courier_fee:2970"
+  },
+  {
+   "category": "courier_fee",
+   "now": 1795978800001,
+   "tz": -480,
+   "out": "courier_fee:2969"
+  },
+  {
+   "category": "courier_fee",
+   "now": 1795978800001,
+   "tz": 330,
+   "out": "courier_fee:2970"
+  },
+  {
+   "category": "courier_fee",
+   "now": 1795978800001,
+   "tz": 840,
+   "out": "courier_fee:2970"
+  },
+  {
+   "category": "courier_fee",
+   "now": 1795978800001,
+   "tz": -720,
+   "out": "courier_fee:2969"
+  },
+  {
+   "category": "courier_fee",
+   "now": 1795996799999,
+   "tz": 0,
+   "out": "courier_fee:2969"
+  },
+  {
+   "category": "courier_fee",
+   "now": 1795996799999,
+   "tz": 300,
+   "out": "courier_fee:2970"
+  },
+  {
+   "category": "courier_fee",
+   "now": 1795996799999,
+   "tz": -480,
+   "out": "courier_fee:2969"
+  },
+  {
+   "category": "courier_fee",
+   "now": 1795996799999,
+   "tz": 330,
+   "out": "courier_fee:2970"
+  },
+  {
+   "category": "courier_fee",
+   "now": 1795996799999,
+   "tz": 840,
+   "out": "courier_fee:2970"
+  },
+  {
+   "category": "courier_fee",
+   "now": 1795996799999,
+   "tz": -720,
+   "out": "courier_fee:2969"
+  },
+  {
+   "category": "courier_fee",
+   "now": 1795996800000,
+   "tz": 0,
+   "out": "courier_fee:2970"
+  },
+  {
+   "category": "courier_fee",
+   "now": 1795996800000,
+   "tz": 300,
+   "out": "courier_fee:2970"
+  },
+  {
+   "category": "courier_fee",
+   "now": 1795996800000,
+   "tz": -480,
+   "out": "courier_fee:2969"
+  },
+  {
+   "category": "courier_fee",
+   "now": 1795996800000,
+   "tz": 330,
+   "out": "courier_fee:2970"
+  },
+  {
+   "category": "courier_fee",
+   "now": 1795996800000,
+   "tz": 840,
+   "out": "courier_fee:2970"
+  },
+  {
+   "category": "courier_fee",
+   "now": 1795996800000,
+   "tz": -720,
+   "out": "courier_fee:2969"
+  },
+  {
+   "category": "courier_fee",
+   "now": 1799020800000,
+   "tz": 0,
+   "out": "courier_fee:2975"
+  },
+  {
+   "category": "courier_fee",
+   "now": 1799020800000,
+   "tz": 300,
+   "out": "courier_fee:2975"
+  },
+  {
+   "category": "courier_fee",
+   "now": 1799020800000,
+   "tz": -480,
+   "out": "courier_fee:2974"
+  },
+  {
+   "category": "courier_fee",
+   "now": 1799020800000,
+   "tz": 330,
+   "out": "courier_fee:2975"
+  },
+  {
+   "category": "courier_fee",
+   "now": 1799020800000,
+   "tz": 840,
+   "out": "courier_fee:2975"
+  },
+  {
+   "category": "courier_fee",
+   "now": 1799020800000,
+   "tz": -720,
+   "out": "courier_fee:2974"
+  },
+  {
+   "category": "courier_fee",
+   "now": 1700000000000,
+   "tz": 0,
+   "out": "courier_fee:2811"
+  },
+  {
+   "category": "courier_fee",
+   "now": 1700000000000,
+   "tz": 300,
+   "out": "courier_fee:2811"
+  },
+  {
+   "category": "courier_fee",
+   "now": 1700000000000,
+   "tz": -480,
+   "out": "courier_fee:2811"
+  },
+  {
+   "category": "courier_fee",
+   "now": 1700000000000,
+   "tz": 330,
+   "out": "courier_fee:2811"
+  },
+  {
+   "category": "courier_fee",
+   "now": 1700000000000,
+   "tz": 840,
+   "out": "courier_fee:2811"
+  },
+  {
+   "category": "courier_fee",
+   "now": 1700000000000,
+   "tz": -720,
+   "out": "courier_fee:2811"
+  },
+  {
+   "category": "fake_prize",
+   "now": 1795953600000,
+   "tz": 300,
+   "out": "fake_prize:2969"
+  },
+  {
+   "category": "account_blocked",
+   "now": 1795953600000,
+   "tz": 300,
+   "out": "account_blocked:2969"
+  },
+  {
+   "category": "family_emergency",
+   "now": 1795953600000,
+   "tz": 300,
+   "out": "family_emergency:2969"
+  },
+  {
+   "category": "courier_fee",
+   "now": 1795953600000,
+   "tz": 300,
+   "out": "courier_fee:2969"
+  },
+  {
+   "category": "fake_job",
+   "now": 1795953600000,
+   "tz": 300,
+   "out": "fake_job:2969"
+  },
+  {
+   "category": "fake_payment",
+   "now": 1795953600000,
+   "tz": 300,
+   "out": "fake_payment:2969"
+  },
+  {
+   "category": "investment",
+   "now": 1795953600000,
+   "tz": 300,
+   "out": "investment:2969"
+  },
+  {
+   "category": "phishing_link",
+   "now": 1795953600000,
+   "tz": 300,
+   "out": "phishing_link:2969"
+  },
+  {
+   "category": "other",
+   "now": 1795953600000,
+   "tz": 300,
+   "out": "other:2969"
+  }
+ ]
+}

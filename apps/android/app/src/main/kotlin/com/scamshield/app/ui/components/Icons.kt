@@ -50,6 +50,7 @@ object SsIcons {
     val Speaker = lineIcon("speaker", "M4 9.5h3.5L12 6v12l-4.5-3.5H4z", "M15.5 9.5a3.5 3.5 0 0 1 0 5", "M18 7a7 7 0 0 1 0 10")
     /** "Stop reading" (web StopIcon). */
     val Stop = lineIcon("stop", "M8.5 7h7a1.5 1.5 0 0 1 1.5 1.5v7a1.5 1.5 0 0 1-1.5 1.5h-7A1.5 1.5 0 0 1 7 15.5v-7A1.5 1.5 0 0 1 8.5 7z")
+    val Share = lineIcon("share", "M18 3a3 3 0 1 0 0 6a3 3 0 1 0 0-6z", "M6 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6z", "M18 15a3 3 0 1 0 0 6a3 3 0 1 0 0-6z", "M8.6 13.5l6.8 4", "M15.4 6.5l-6.8 4")
     val Image = lineIcon("image", "M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z", "M4 16l5-5 4 4 2.5-2.5L20 17", "M15 7.5a1.5 1.5 0 1 0 0 3a1.5 1.5 0 1 0 0-3z")
 }
 

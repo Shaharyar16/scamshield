@@ -176,8 +176,35 @@ const val DEFAULT_ON_DEVICE_TIMEOUT_MS: Long = 90_000
 
 private fun clock(opts: CheckOptions): () -> Double = opts.now ?: { System.nanoTime() / 1e6 }
 
-/** Stage 0 + Stage 1. Never sends unmasked text to the cloud. */
+/**
+ * Stage 0 + Stage 1. Never sends unmasked text to the cloud.
+ * Every result carries `learned` (task 9.2b): the learned first check, computed on this phone from the raw text and
+ * never sent anywhere. It may change a verdict only through applyLearned (ship gate; off by default).
+ */
 suspend fun checkMessage(message: String, models: ModelAdapters, opts: CheckOptions = CheckOptions()): CheckOutput {
+    val out = checkMessageStages(message, models, opts)
+    return out.copy(result = applyLearned(out.result, learnedCheck(message), opts.learnedBlend ?: LEARNED_SHIPS))
+}
+
+/**
+ * Attaches the learned first check to a result and, only when [blend] is on (the ship gate passed), lets it raise a
+ * stage-0 "safe" (source RULES) to "suspicious" ("Check first"). Never makes "scam", never lowers a verdict, never
+ * touches a model verdict. `reason` keeps the rules' own value; `learned.used` says it was lifted.
+ */
+fun applyLearned(result: CheckResult, l: LearnedResult, blend: Boolean, threshold: Double = LEARNED_THRESHOLD): CheckResult {
+    fun r4(x: Double) = jsRound(x * 10000) / 10000.0
+    val flagged = l.score >= threshold
+    val lift = blend && result.source == Source.RULES && blendLearned(result.verdict, l.score, true, threshold).used
+    val learned = LearnedInfo(r4(l.score), threshold, flagged, lift, l.top.map { it.copy(weight = r4(it.weight)) })
+    if (!lift) return result.copy(learned = learned)
+    return result.copy(
+        verdict = Verdict.SUSPICIOUS, category = ScamCategory.OTHER, confidence = 0.5, redFlags = emptyList(),
+        advice = nextStepFor(Verdict.SUSPICIOUS, ScamCategory.OTHER) ?: "Check with the sender another way before you reply.",
+        learned = learned,
+    )
+}
+
+private suspend fun checkMessageStages(message: String, models: ModelAdapters, opts: CheckOptions): CheckOutput {
     val now = clock(opts)
     val t0 = now()
     val h = analyzeHeuristics(message, opts.extraKeywords)

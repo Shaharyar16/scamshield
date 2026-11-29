@@ -81,6 +81,15 @@ class CheckViewModel(app: Application) : AndroidViewModel(app) {
 
     val board = CommunityController(ss.communitySource, viewModelScope, ss.environment.online)
 
+    /** "Going around this week" (9.4): Remote Config + the board's masked reports. Hidden for a week via DataStore. */
+    val wave = com.scamshield.app.community.ScamWaveController(ss.communitySource, ss.settings, viewModelScope)
+
+    /** "See scams this week" on the banner. */
+    fun waveSeeBoard() = openCommunity()
+
+    /** "Hide this for a week". */
+    fun waveHide() = wave.hide()
+
     private var shareReportsNow = false
     val report = ReportFlow(
         writer = ss.reportWriter, hashes = ss.reportedHashes, scope = viewModelScope,
@@ -287,12 +296,18 @@ class CheckViewModel(app: Application) : AndroidViewModel(app) {
         refreshSms()
         refreshNotif()
         viewModelScope.launch { ss.settings.shareReports.collect { shareReportsNow = it } }
-        viewModelScope.launch { ss.environment.online.collect { report.setOnline(it) } }
+        viewModelScope.launch {
+            ss.environment.online.collect {
+                report.setOnline(it)
+                if (it) wave.retryIfFailed()
+            }
+        }
         // Remote Config changes apply from the next check on, without a release.
         viewModelScope.launch {
             remote.collect { snap ->
                 controller.applyConfig(snap.values.toCheckConfig(controller.currentConfig))
                 board.setEnabled(snap.values.communityEnabled)
+                wave.setConfig(snap.values.scamWave, snap.values.communityEnabled)
                 controller.setCommunityEnabled(snap.values.communityEnabled)
                 if (!snap.values.communityEnabled) report.close()
             }

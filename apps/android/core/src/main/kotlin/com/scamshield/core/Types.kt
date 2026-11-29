@@ -62,6 +62,24 @@ data class CheckResult(
     val reason: RulesReason? = null,
     /** Set when core moved the model's verdict (see calibrateVerdict). */
     val calibrated: Calibration? = null,
+    /**
+     * Task 9.2b: the learned first check ("Learned check (on this device)"), on every result checkMessage returns.
+     * Computed locally from the raw text; nothing is sent anywhere. Information only unless the ship gate passed.
+     */
+    val learned: LearnedInfo? = null,
+)
+
+/** The learned first check on one message (see Learned.kt). */
+data class LearnedInfo(
+    /** 0..1 (4 dp): how much the message looks like the spam / scam training examples. */
+    val score: Double,
+    /** The model's threshold; `flagged` = score >= threshold. */
+    val threshold: Double,
+    val flagged: Boolean,
+    /** True only when the learned check changed this verdict (a rules "safe" -> "suspicious"). Always false while the gate is closed. */
+    val used: Boolean,
+    /** The n-grams that pushed the score up most (max 5; weight = logit contribution, 4 dp). Raw text: keep on the phone. */
+    val top: List<LearnedFeature>,
 )
 
 data class SecondOpinion(
@@ -142,4 +160,9 @@ data class CheckOptions(
     val cloudAfterTimeout: Boolean = false,
     /** Clock injection for tests, in ms. */
     val now: (() -> Double)? = null,
+    /**
+     * Task 9.2b: let the learned first check turn a stage-0 (source RULES) "safe" into "suspicious". null = LEARNED_SHIPS,
+     * the ship-gate result recorded in model.json (currently false: information only). Never makes "scam".
+     */
+    val learnedBlend: Boolean? = null,
 )

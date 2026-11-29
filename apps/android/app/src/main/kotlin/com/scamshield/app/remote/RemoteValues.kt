@@ -2,6 +2,9 @@ package com.scamshield.app.remote
 
 import com.scamshield.app.check.CheckConfig
 import com.scamshield.core.PROMPT_VERSION
+import com.scamshield.core.SCAM_WAVE_DEFAULTS
+import com.scamshield.core.ScamWaveConfig
+import com.scamshield.core.scamWaveConfigFrom
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonPrimitive
@@ -13,7 +16,7 @@ const val LITE_MODEL = "gemini-3.5-flash-lite"
 
 val REMOTE_KEYS: List<String> = listOf(
     "escalation_threshold", "cloud_escalation_enabled", "scam_keywords_extra", "prompt_version", "community_enabled",
-    "cloud_model_fast", "cloud_model_deep",
+    "scam_wave_enabled", "scam_wave_min_reports", "scam_wave_category", "cloud_model_fast", "cloud_model_deep",
 )
 
 /** In-app defaults. Must equal remoteconfig.template.json (RemoteConfigDefaultsTest reads the file). */
@@ -23,6 +26,9 @@ val REMOTE_DEFAULTS: Map<String, String> = linkedMapOf(
     "scam_keywords_extra" to "[]",
     "prompt_version" to PROMPT_VERSION,
     "community_enabled" to "true",
+    "scam_wave_enabled" to "true",
+    "scam_wave_min_reports" to "3",
+    "scam_wave_category" to "auto",
     "cloud_model_fast" to LITE_MODEL,
     "cloud_model_deep" to LITE_MODEL,
 )
@@ -34,6 +40,8 @@ data class RemoteValues(
     /** What Remote Config says. The prompts this build sends are always core PROMPT_VERSION. */
     val promptVersion: String = PROMPT_VERSION,
     val communityEnabled: Boolean = true,
+    /** "Going around this week" banner (9.4): core scamWaveConfigFrom, same parsing as the web ("auto" = ""). */
+    val scamWave: ScamWaveConfig = SCAM_WAVE_DEFAULTS,
     val cloudModelFast: String = LITE_MODEL,
     val cloudModelDeep: String = LITE_MODEL,
 )
@@ -76,6 +84,7 @@ fun parseRemoteValues(get: (String) -> String): RemoteValues {
         scamKeywordsExtra = parseKeywords(get("scam_keywords_extra")),
         promptVersion = if (Regex("""^v\d+$""").matches(pv)) pv else PROMPT_VERSION,
         communityEnabled = parseBool(get("community_enabled"), true),
+        scamWave = scamWaveConfigFrom(get("scam_wave_enabled"), get("scam_wave_min_reports"), get("scam_wave_category")),
         cloudModelFast = safeModelName(get("cloud_model_fast"), LITE_MODEL),
         cloudModelDeep = safeModelName(get("cloud_model_deep"), LITE_MODEL),
     )

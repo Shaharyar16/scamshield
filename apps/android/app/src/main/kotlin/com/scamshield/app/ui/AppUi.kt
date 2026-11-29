@@ -183,6 +183,9 @@ interface CheckActions {
     // UI language (9.1): Privacy and onboarding step 1
     fun onLanguage(lang: com.scamshield.core.UiLang) {}
     fun onOnbTrySample() {}
+    // "Going around this week" banner (9.4) on the Check screen
+    fun onWaveSeeBoard() {}
+    fun onWaveHide() {}
 }
 
 /** The phone's 12/24-hour setting, for times in History and Under the hood (QA7-P2-05). */
@@ -222,6 +225,7 @@ fun CheckApp(
     family: com.scamshield.app.family.FamilyUi = com.scamshield.app.family.FamilyUi(),
     remote: com.scamshield.app.remote.RemoteSnapshot = com.scamshield.app.remote.RemoteSnapshot(),
     onboarding: OnboardingUi = OnboardingUi(),
+    wave: com.scamshield.app.community.WaveUi? = null,
 ) {
     val c = LocalScamShieldColors.current
     // The stored "onboarding done" flag is read at start (a few ms): plain paper meanwhile, so Check never flashes.
@@ -251,7 +255,7 @@ fun CheckApp(
                     when (nav.tab) {
                         Tab.CHECK -> when {
                             shotOpen -> ScreenshotScreen(shot, state.nano, thumbnail, actions)
-                            state.screen == Screen.CHECK -> CheckScreen(state, actions, sms, thumbnail, notif)
+                            state.screen == Screen.CHECK -> CheckScreen(state, actions, sms, thumbnail, notif, wave)
                             else -> ExplainScreen(state, actions)
                         }
                         Tab.HISTORY -> {

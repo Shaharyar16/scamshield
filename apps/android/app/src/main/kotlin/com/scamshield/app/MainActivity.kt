@@ -125,6 +125,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         DebugTools.onIntent(this, intent)
         vm.refreshDebugNote()
+        DebugTools.waveCategory(intent)?.let(vm.wave::debugOverride)
         // Onboarding: a warning tap or a share goes straight to the check (onboarding waits for the next normal launch).
         // After process death the ViewModel is new (not loaded yet), so the same intent must bypass it again.
         if (isCheckIntent(intent) && (savedInstanceState == null || !vm.onboarding.ui.value.loaded)) vm.onboarding.bypass()
@@ -146,11 +147,12 @@ class MainActivity : ComponentActivity() {
             val family by vm.family.ui.collectAsState()
             val remote by vm.remote.collectAsState()
             val onboarding by vm.onboarding.ui.collectAsState()
+            val wave by vm.wave.state.collectAsState()
             ScamShieldTheme(largeText = prefs.largeText) {
                 CompositionLocalProvider(LocalReadAloud provides readAloud) {
                     CheckApp(
                         state, actions, sms = sms, notif = notif, shot = shot, thumbnail = thumb, nav = nav, history = history, prefs = prefs,
-                        board = board, report = report, family = family, remote = remote, onboarding = onboarding,
+                        board = board, report = report, family = family, remote = remote, onboarding = onboarding, wave = wave,
                     )
                 }
             }
@@ -164,6 +166,7 @@ class MainActivity : ComponentActivity() {
         setIntent(intent)
         DebugTools.onIntent(this, intent)
         vm.refreshDebugNote()
+        DebugTools.waveCategory(intent)?.let(vm.wave::debugOverride)
         if (isCheckIntent(intent)) vm.onboarding.bypass()
         else if (DebugTools.resetOnboarding(intent)) vm.onboarding.reset()
         handleIntent(intent)
@@ -270,6 +273,8 @@ class MainActivity : ComponentActivity() {
         override fun onDownloadNano() = vm.downloadNano()
 
         override fun onOpenCommunity() = vm.openCommunity()
+        override fun onWaveSeeBoard() = vm.waveSeeBoard()
+        override fun onWaveHide() = vm.waveHide()
         override fun onCloseCommunity() = vm.closeCommunity()
         override fun onCommunityFilter(filter: BoardFilter) = vm.board.setFilter(filter)
         override fun onCommunityRetry() = vm.board.retry()

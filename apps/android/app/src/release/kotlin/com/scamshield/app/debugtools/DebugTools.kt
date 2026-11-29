@@ -12,4 +12,6 @@ object DebugTools {
     fun fakeCloudNote(context: Context): String? = null
     /** Release builds can't reset onboarding from an intent. */
     fun resetOnboarding(intent: Intent?): Boolean = false
+    /** Release builds follow Remote Config only. */
+    fun waveCategory(intent: Intent?): String? = null
 }

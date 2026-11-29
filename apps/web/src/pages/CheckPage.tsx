@@ -250,7 +250,6 @@ export default function CheckPage() {
       }}
     >
       <h1 className="vh">{t("check.h1")}</h1>
-      <ScamWaveBanner />
       <div className={`check-grid${editing ? "" : " has-result"}`}>
         <section className="check-main" aria-labelledby={labelId}>
           <div className="lbl">
@@ -362,6 +361,8 @@ export default function CheckPage() {
               {view.kind === "result" && <Provenance result={view.result} quickOnly={view.quickOnly} />}
             </>
           )}
+          {/* 9.4: below the check box, so it never pushes the box down when it arrives (QA9 P2). */}
+          <ScamWaveBanner />
         </section>
 
         <aside className="check-side" aria-label={t("check.resultAria")} ref={asideRef} tabIndex={-1}>

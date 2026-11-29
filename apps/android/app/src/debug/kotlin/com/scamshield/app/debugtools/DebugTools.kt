@@ -37,6 +37,13 @@ object DebugTools {
     const val SMS_EXTRA = "sms_protection"
     const val NOTIF_EXTRA = "notif_protection"
     const val RESET_ONBOARDING_EXTRA = "reset_onboarding"
+    const val WAVE_EXTRA = "wave"
+
+    /**
+     * `--es wave courier_fee` forces a scam-wave category the way Remote Config `scam_wave_category` does (web: ?wave=);
+     * `--es wave auto` goes back to Remote Config. Null = the intent doesn't say.
+     */
+    fun waveCategory(intent: Intent?): String? = intent?.getStringExtra(WAVE_EXTRA)?.also { Log.i(TAG, "Scam wave override: $it") }
 
     /** True when the intent asks to show onboarding again (`--ez reset_onboarding true`). */
     fun resetOnboarding(intent: Intent?): Boolean {

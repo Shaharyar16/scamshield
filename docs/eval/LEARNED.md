@@ -81,3 +81,5 @@ Recall by language (learned only, fixtures + red team): English 91/122, Roman Ur
 ## Kotlin parity
 
 The golden is `packages/core/test/golden/learned.json`. It has 407 entries: 16 tokeniser edge cases, the 120 fixtures and the 271 red-team messages. Each entry has the text, tokens, bucket count, score (6 dp) and the top n-grams (weight 6 dp). The exact tokeniser and scoring contract is in the header comment of `packages/core/src/learned.ts`. Regenerate after retraining with `node scripts/eval/eval-learned.mjs`.
+
+Android: `apps/android/core/.../Learned.kt` reproduces it (`LearnedParityTest`: all 407 entries, score and weights within 1e-6, same tokens, bucket counts and top n-grams). The phone loads a byte copy of `model.json` kept in sync by `apps/android/tools/learned-golden.ts` (`check-parity.mjs` fails when it is stale). Android's Under the hood shows only the score per check; the n-grams never leave memory.

@@ -327,6 +327,13 @@ private fun HoodRow(r: CheckRecord, nowMs: Long) {
         }
         val signals = r.signals.split(',').filter { it.isNotBlank() && it != "low_risk_link" }
         if (signals.isNotEmpty()) Text(tr("hood.signs", "list" to signals.joinToString("; ") { L.signalLabel(it).trimEnd('.', '۔').replaceFirstChar { ch -> ch.lowercase() } }), style = SsType.meta, color = c.ink2)
+        // 9.2b: the learned first check's score (information only while its ship gate is closed). No n-grams here.
+        r.learnedScore?.let { score ->
+            Text(
+                tr("hood.learned", "score" to "%.2f".format(java.util.Locale.US, score), "state" to tr(if (r.learnedUsed == true) "hood.learnedUsed" else "hood.learnedInfo")),
+                style = SsType.meta, color = c.ink2,
+            )
+        }
         Text(
             tr("hood.timeSent", "time" to (if (r.sourceValue == Source.RULES && calls.isEmpty()) tr("hood.instant") else L.formatLatency(r.latencyMs.toDouble())), "sent" to (if (r.bytesSent == 0L) tr("bytes.many", "n" to 0) else tr("hood.sentMasked", "bytes" to formatBytes(r.bytesSent)))),
             style = SsType.meta, color = c.ink,

@@ -65,6 +65,10 @@ data class CheckRecord(
     val promptVersion: String,
     /** Second stamp line for payment screenshots ("Looks edited"), else null. */
     val stampSmall: String?,
+    /** 9.2b: the learned first check's score (0..1, 4 dp), null when it did not run. No n-grams (raw text). */
+    val learnedScore: Double? = null,
+    /** True only if the learned check changed the verdict (never while its ship gate is closed). */
+    val learnedUsed: Boolean? = null,
 )
 
 @Dao
@@ -105,7 +109,15 @@ interface HistoryDao {
 /** Retention: the last 200 checks. */
 const val HISTORY_LIMIT = 200
 
-@Database(entities = [CheckRecord::class], version = 1, exportSchema = false)
+/** v2 (9.2b): two nullable columns for the learned check. Old rows keep null; nothing else changes. */
+val MIGRATION_1_2 = object : androidx.room.migration.Migration(1, 2) {
+    override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE checks ADD COLUMN learnedScore REAL")
+        db.execSQL("ALTER TABLE checks ADD COLUMN learnedUsed INTEGER")
+    }
+}
+
+@Database(entities = [CheckRecord::class], version = 2, exportSchema = false)
 abstract class HistoryDatabase : RoomDatabase() {
     abstract fun dao(): HistoryDao
 
@@ -113,6 +125,6 @@ abstract class HistoryDatabase : RoomDatabase() {
         const val NAME = "history.db"
 
         fun open(context: Context): HistoryDatabase =
-            Room.databaseBuilder(context.applicationContext, HistoryDatabase::class.java, NAME).build()
+            Room.databaseBuilder(context.applicationContext, HistoryDatabase::class.java, NAME).addMigrations(MIGRATION_1_2).build()
     }
 }

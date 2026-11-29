@@ -163,6 +163,9 @@ fun buildRecord(i: HistoryInput): CheckRecord {
         cloudModel = i.cloudModel,
         promptVersion = i.promptVersion,
         stampSmall = i.stampSmall,
+        // 9.2b: the learned check's score only (a number, 4 dp). Its top n-grams come from the raw text: never kept.
+        learnedScore = r.learned?.score,
+        learnedUsed = r.learned?.used,
     )
 }
 

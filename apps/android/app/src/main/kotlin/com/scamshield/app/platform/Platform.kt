@@ -18,6 +18,7 @@ import com.scamshield.app.check.DeviceEnvironment
 import com.scamshield.app.check.NanoStatus
 import com.scamshield.app.check.SettingsStore
 import com.scamshield.app.onboarding.OnboardingStore
+import com.scamshield.app.community.WaveDismissStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -31,7 +32,7 @@ private val Context.settingsDataStore: DataStore<Preferences> by preferencesData
  * "Check incoming text messages" and "Check message notifications" stay in SharedPreferences (SmsSettings,
  * NotifSettings): the SMS receiver and the notification listener read them synchronously.
  */
-class DataStoreSettings(private val store: DataStore<Preferences>) : SettingsStore, OnboardingStore {
+class DataStoreSettings(private val store: DataStore<Preferences>) : SettingsStore, OnboardingStore, WaveDismissStore {
     constructor(context: Context) : this(context.applicationContext.settingsDataStore)
 
     private val askKey = booleanPreferencesKey("ask_before_cloud")
@@ -39,6 +40,7 @@ class DataStoreSettings(private val store: DataStore<Preferences>) : SettingsSto
     private val shareReportsKey = booleanPreferencesKey("share_reports")
     private val onboardingDoneKey = booleanPreferencesKey("onboarding_done")
     private val uiLangKey = stringPreferencesKey("ui_lang")
+    private val scamWaveHiddenKey = stringPreferencesKey("scam_wave_hidden")
 
     override val askBeforeCloud: Flow<Boolean?> = store.data.map { it[askKey] }
 
@@ -53,6 +55,13 @@ class DataStoreSettings(private val store: DataStore<Preferences>) : SettingsSto
 
     /** The UI language (Phase 9.1): "en" (default) or "ur". Unknown or unset values are English. */
     val uiLang: Flow<UiLang> = store.data.map { UiLang.of(it[uiLangKey]) ?: UiLang.DEFAULT }
+
+    /** "Hide this for a week" (9.4): the scam-wave dismiss key (category + local week), never anything about messages. */
+    override val scamWaveHidden: Flow<String?> = store.data.map { it[scamWaveHiddenKey] }
+
+    override suspend fun setScamWaveHidden(key: String) {
+        store.edit { it[scamWaveHiddenKey] = key }
+    }
 
     suspend fun setUiLang(value: UiLang) {
         store.edit { it[uiLangKey] = value.wire }

@@ -83,6 +83,8 @@ import com.scamshield.app.ui.theme.LocalScamShieldColors
 import com.scamshield.app.ui.theme.SsType
 import com.scamshield.app.ui.theme.forContent
 import com.scamshield.app.i18n.L
+import com.scamshield.app.i18n.AppLang
+import com.scamshield.app.check.askFamilyMessageFor
 import com.scamshield.app.i18n.localFlagReason
 import com.scamshield.core.SCREENSHOT_FALLBACK_ADVICE
 import com.scamshield.core.screenshotStamp
@@ -99,7 +101,10 @@ import com.scamshield.core.signalLabel
 import kotlinx.coroutines.launch
 
 @Composable
-fun CheckScreen(s: CheckUiState, actions: CheckActions, sms: SmsSettingUi = SmsSettingUi(), thumbnail: ImageBitmap? = null, notif: NotifSettingUi = NotifSettingUi()) {
+fun CheckScreen(
+    s: CheckUiState, actions: CheckActions, sms: SmsSettingUi = SmsSettingUi(), thumbnail: ImageBitmap? = null, notif: NotifSettingUi = NotifSettingUi(),
+    wave: com.scamshield.app.community.WaveUi? = null,
+) {
     val c = LocalScamShieldColors.current
     // QA7-P1-01: a new result, "Check another message" or an opened warning starts at the top (stamp and heading in
     // view). Keyed on the phase and the result, so typing or a second opinion arriving never moves the page.
@@ -117,6 +122,8 @@ fun CheckScreen(s: CheckUiState, actions: CheckActions, sms: SmsSettingUi = SmsS
         ) {
             if (s.fakeCloudNote != null) Text(s.fakeCloudNote, style = SsType.meta, color = c.ink2)
             if (s.notice != null) Notice(s.notice, tone = NoticeTone.PLAIN)
+            // 9.4: "Going around this week", on the home (empty / typing) screen only, above the box in the page flow.
+            if (wave != null && s.phase == Phase.EDITING && !s.fromScreenshot) ScamWaveBanner(wave, actions)
             // 7g2: an opened sample is never mistaken for a real text.
             if (s.origin == CheckOrigin.SAMPLE && s.phase != Phase.EDITING) SampleBanner()
             if (s.fromScreenshot) ScreenshotWords(thumbnail, editing = s.phase == Phase.EDITING)
@@ -385,6 +392,9 @@ private fun Result(s: CheckUiState, actions: CheckActions) {
             }
             // Report: not on a safe or unread result, a sample, or while Remote Config turns the board off. The words follow
             // the verdict as on the web: "Report this scam" for a scam only, "Report this message" for check first.
+            // 9.3: the masked summary goes to the phone's share sheet (never the raw message). Scam / Check first only.
+            val askFamily = remember(s.text, r, s.names, s.hidden, AppLang.current, unchecked) { askFamilyMessageFor(s, r, AppLang.current, unchecked) }
+            if (askFamily != null) AskFamilyButton(askFamily, Modifier.fillMaxWidth())
             if (r.verdict != Verdict.SAFE && !unchecked && s.communityEnabled && s.origin != CheckOrigin.SAMPLE) {
                 GhostButton(com.scamshield.app.community.ReportCopy.buttonFor(r.verdict), onClick = actions::onReportCurrent, modifier = Modifier.fillMaxWidth())
             }
