@@ -56,13 +56,13 @@ After every task: `pnpm typecheck && pnpm test && pnpm build`, screenshots to `d
 - [x] Redeploy
 
 ## Phase 5 Ã¢â‚¬â€ Quality pass and submission material
-- [ ] Full visual QA: screenshot every page and state at 1440 and 390 widths, compare with docs/design, fix issues
+- [x] Full visual QA: screenshot every page and state at 1440 and 390 widths, compare with docs/design, fix issues
 - [x] Accessibility pass: keyboard-only run through, focus visible, labels, contrast, reduced motion
 - [x] Security pass: run the Firebase `firestore-security-rules-auditor` skill; grep repo for keys/tokens/real numbers
-- [ ] Performance: Lighthouse on the hosted landing and /check; fix obvious issues
+- [x] Performance: Lighthouse on the hosted landing and /check; fix obvious issues
 - [x] README complete (value prop, how hybrid inference is used with code pointers, features, architecture diagram, setup, testing, hosted URL, what was built during the hackathon, license)
 - [x] `docs/SUBMISSION.md`: Devpost description draft, 3-minute video script with shot list, testing instructions for judges
-- [ ] Final: tag `v1.0.0`, push
+- [x] Final: tag `v1.0.0`, push
 
 ## Phase 6 — Extra polish (started early, overnight)
 - [x] 6a Fixtures to 120 (24 Urdu script, 33 Roman Urdu) + accuracy script + real Gemini Nano eval harness; calibration tuned

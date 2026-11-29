@@ -3,7 +3,7 @@
 Newest entries at the bottom. One line per finished task: `YYYY-MM-DD HH:MM — task — result (commit sha)`.
 
 ## Status
-- Phase: 0 done → starting 0.5 (context docs)
+- Phase: 5 done, v1.0.0 released; Phase 6 polish loop
 - Firebase project: `scamshield-drgth` (Firestore `(default)` in asia-south1, web app `1:329928957735:web:92d92ebce9092237c7d302`)
 - Repo: https://github.com/Shaharyar16/scamshield (public, Apache-2.0 detected)
 - Hosted URL: **https://scamshield-drgth.web.app** (live; App Check reCAPTCHA Enterprise, AI Logic enforced)
@@ -18,6 +18,7 @@ Newest entries at the bottom. One line per finished task: `YYYY-MM-DD HH:MM — 
 - 2026-11-29 06:00–07:50 — Core 79 fixtures/100 tests + calibration (7422410); web shell (e7e5330); /check + /check/explain real hybrid (b263014); extension foundation (3a9c1be) + WhatsApp card/popup on mock (49ec440); rules hardened (bbcc28b); 12 seed reports; Hosting live with reCAPTCHA Enterprise App Check, AI Logic enforced — hosted masked cloud check verified 2.0 s / 186 bytes.
 - 2026-11-29 06:20 — Extension report flow + release packaging (cdf8900); GitHub Release v0.9.0 with scamshield-extension.zip (stable latest/download URL) linked from the landing page (QA1-P0-02 fixed); hosting redeployed.
 - 2026-11-29 07:20 — Security pass (9717e50): rules audit 4/5 no major findings, secret/PII sweep clean, CSP + security headers live and verified (fresh-context reCAPTCHA + masked cloud check 3.0 s).
+- 2026-11-29 08:40 — QA round 2 (extension+docs and web): 0 P0, 12 P1 — all P1 fixed (no unearned green stamp, numbered quick-look flags, on-device timeout → rules, link guard while checking, ask-first setting in extension, hosted practice chat /try/chat.html + /try/email.html). Prompt version single-sourced from core (v5). Visual QA vs designs done. Lighthouse 100 a11y/best-practices/SEO. Tagged **v1.0.0**; GitHub Release v1.0.0 with the extension zip; verified the release build on the hosted practice chat.
 
 ## Decisions
 (Record every decision made without the human: what, why, alternatives.)
