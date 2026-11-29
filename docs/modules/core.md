@@ -203,7 +203,7 @@ Stage 0 = rules alone (`stage0Verdict`). "Right direction" = scam/suspicious fla
 | 2026-11-29 | 79 | 77/79 = 97.5% | 75/79 = 94.9% | 100% / 95.9% | 49/49 = 100% | Misses: u03, u05 (suspicious → safe). 0 safe → scam |
 | 2026-11-29 (6a) | 120 | 120/120 = 100% | 111/120 = 92.5% | 100% / 100% | 60/60 = 100% | 41 new fixtures; rules retuned for them (loan, SIM/PTA, Urdu investment, bank-caller, stranger openers). 9 scams read as suspicious. 0 safe → scam |
 | 2026-11-29 (QA2) | 120 | 120/120 = 100% | 113/120 = 94.2% | 100% / 100% | 60/60 = 100% | `money_to_number` no longer matches amounts/years; `details_ask`, advance-fee and seat-scarcity rules added. 7 scams read as suspicious |
-| 2026-11-29 (QA3) | 120 | 120/120 = 100% | 113/120 = 94.2% | 100% / 100% | 60/60 = 100% | Unchanged: match priority, link folding and the floor don't change stage-0 scores. Prompt v6 not yet run on real Nano |
+| 2026-11-29 (QA3) | 120 | 120/120 = 100% | 113/120 = 94.2% | 100% / 100% | 60/60 = 100% | Unchanged: match priority, link folding and the floor don't change stage-0 scores. Duplicate `loan_offer` / `stranger_friendly` / `account_alert` rules removed (they were counted twice): only u03, u05, u15 scores dropped, no verdict changed. Prompt v6 not yet run on real Nano |
 
 Confusion matrix, 2026-11-29 (QA2, 120 fixtures; rows are the real label, columns the stage-0 verdict):
 | | scam | suspicious | safe |

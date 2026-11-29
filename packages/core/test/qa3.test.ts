@@ -182,3 +182,9 @@ test("QA3-P2-05: the score still counts every link sign (accuracy unchanged)", (
 test("QA3: the default on-device budget is 90 s", () => {
   eq(DEFAULT_ON_DEVICE_TIMEOUT_MS, 90_000, "default");
 });
+
+test("QA3 follow-up: each rule counts once (loan_offer, stranger_friendly, account_alert were listed twice)", () => {
+  eq(analyzeHeuristics("Hi dear, want to be friends?").score, 0.1, "stranger_friendly once");
+  eq(analyzeHeuristics("We noticed unusual activity on your account").score, 0.1, "account_alert once");
+  eq(analyzeHeuristics("Instant loan available for everyone").score, 0.3, "loan_offer once");
+});

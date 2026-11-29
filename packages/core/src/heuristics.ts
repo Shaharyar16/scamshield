@@ -71,12 +71,6 @@ const RULES: Rule[] = [
   { id: "stranger_friendly", weight: 0.1, re: /\b(hi dear|hello dear|want to be (your )?friends?)\b/i },
   // Account alerts that push you to "contact" someone: suspicious, but common in genuine alerts too
   { id: "account_alert", weight: 0.1, re: /\b(unusual (sign[- ]?in|activity|transaction|login)|suspicious (activity|login))\b/i },
-  // "Your loan is approved, pay a file/processing fee first"
-  { id: "loan_offer", weight: 0.3, re: /\b(instant loan|loan (of [^.!?\n]{0,20})?(is |has been )?(approved|manzoor|sanctioned)|loan [^.!?\n]{0,25}manzoor)\b/i, ur: /قرض[^۔.!?\n]{0,30}منظور/u },
-  // Strangers being friendly: the opener of romance / "wrong number" scams
-  { id: "stranger_friendly", weight: 0.1, re: /\b(hi dear|hello dear|want to be (your )?friends?)\b/i },
-  // Account alerts that push you to "contact" someone: suspicious, but common in genuine alerts too
-  { id: "account_alert", weight: 0.1, re: /\b(unusual (sign[- ]?in|activity|transaction|login)|suspicious (activity|login))\b/i },
   // "I already paid you": the fake-payment / overpayment opener
   { id: "payment_claim", weight: 0.2, re: /\b(i have (sent|transferred|paid)|maine [^.!?\n]{0,30}bhej diye|payment will (show|reflect)|will (show|reflect) in your account|zyada (chale|bhej) (gaye|diye))\b/i },
   { id: "too_good", weight: 0.2, re: /\b(business opportunity|change your life|easy money|risk[- ]free|koi risk nahi)\b/i },
