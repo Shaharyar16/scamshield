@@ -114,6 +114,25 @@ object Copy {
     const val SMS_OPEN_SETTINGS = "Open phone settings"
     const val SMS_GONE = "That warning was already opened or is too old. Nothing was sent."
 
+    // Message notifications (7e)
+    const val NOTIF_SETTING = "Check message notifications (WhatsApp and others)"
+    const val NOTIF_SETTING_HINT = "A quick check on this phone when a new message notification arrives. We warn you about scams. Nothing is sent."
+    const val NOTIF_EXPLAIN_TITLE = "Before you turn this on"
+    const val NOTIF_READS_LEAD = "What it reads:"
+    const val NOTIF_READS = "the words of new message notifications from WhatsApp, WhatsApp Business, Messages, Samsung Messages, Telegram, Signal, Messenger and imo. Nothing from other apps, and not your old chats."
+    const val NOTIF_STAYS_LEAD = "What stays on this phone:"
+    const val NOTIF_STAYS = "everything. Each message is checked here and is not sent. Only if you open a warning and tap “Explain in detail” is a masked copy sent, with names and numbers hidden."
+    const val NOTIF_OFF_LEAD = "How to stop it:"
+    const val NOTIF_OFF = "turn this switch off. You can also remove ScamShield from “Notification access” at any time."
+    const val NOTIF_EXPLAIN_NEXT = "Your phone will open “Notification access” next. Turn on ScamShield there, then come back."
+    const val NOTIF_CONTINUE = "Open notification access"
+    const val NOTIF_NOT_NOW = "Not now"
+    const val NOTIF_ACCESS_MISSING = "Notification access is still off for ScamShield, so it can’t check your message notifications yet."
+    const val NOTIF_CANNOT_WARN = "Notifications from ScamShield are blocked, so it can’t warn you. Allow them in your phone’s settings."
+    const val NOTIF_ACCESS_LEFT_ON = "ScamShield isn’t reading any notifications. You can also remove it from “Notification access”."
+    const val NOTIF_OPEN_ACCESS = "Open notification access"
+    const val NOTIF_OPEN_APP_SETTINGS = "Open phone settings"
+
     // Screenshots (7d)
     const val SHOT_PICK = "Check a screenshot"
     const val SHOT_TITLE = "Check a payment screenshot"

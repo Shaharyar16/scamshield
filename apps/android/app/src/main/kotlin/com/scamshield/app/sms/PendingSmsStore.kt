@@ -1,6 +1,7 @@
 package com.scamshield.app.sms
 
 import android.content.Context
+import com.scamshield.app.check.ErrorLog
 import java.io.File
 import java.util.UUID
 
@@ -24,7 +25,7 @@ class PendingSmsStore(private val dir: File, private val clock: () -> Long = Sys
         runCatching {
             dir.mkdirs()
             File(dir, id).writeText(text, Charsets.UTF_8)
-        }
+        }.onFailure { ErrorLog.w("ScamShield.Pending", "Could not save the warned message", it) }
         return id
     }
 
@@ -34,7 +35,7 @@ class PendingSmsStore(private val dir: File, private val clock: () -> Long = Sys
         if (id == null || !ID.matches(id)) return null // never touch a path built from an unchecked string
         val file = File(dir, id)
         val mem = memory.remove(id)
-        val fromFile = if (mem == null && file.isFile && clock() - file.lastModified() <= maxAgeMs) runCatching { file.readText(Charsets.UTF_8) }.getOrNull() else null
+        val fromFile = if (mem == null && file.isFile && clock() - file.lastModified() <= maxAgeMs) runCatching { file.readText(Charsets.UTF_8) }.onFailure { ErrorLog.w("ScamShield.Pending", "Could not read the warned message", it) }.getOrNull() else null
         file.delete()
         val text = mem?.takeIf { clock() - it.first <= maxAgeMs }?.second ?: fromFile
         return text

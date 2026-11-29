@@ -61,6 +61,10 @@ import com.scamshield.app.check.Screen
 import com.scamshield.app.shot.ScreenshotUiState
 import com.scamshield.app.shot.ShotPhase
 import com.scamshield.app.sms.SmsSettingUi
+import com.scamshield.app.notif.NotifSettingUi
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.graphics.ImageBitmap
 import com.scamshield.app.ui.components.GhostButton
 import com.scamshield.app.ui.components.MaskedText
@@ -71,6 +75,7 @@ import com.scamshield.app.ui.components.VSpace
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import com.scamshield.app.ui.components.PrimaryButton
+import com.scamshield.app.ui.components.QuietButton
 import com.scamshield.app.ui.components.SsIcon
 import com.scamshield.app.ui.components.SsIcons
 import com.scamshield.app.ui.components.Tag
@@ -102,6 +107,12 @@ interface CheckActions {
     fun onSmsContinue() {}
     fun onSmsNotNow() {}
     fun onSmsOpenSettings() {}
+    // Message notifications (7e)
+    fun onNotifToggle(value: Boolean) {}
+    fun onNotifContinue() {}
+    fun onNotifNotNow() {}
+    fun onNotifOpenAccess() {}
+    fun onNotifOpenAppSettings() {}
     // Screenshots (7d)
     fun onPickScreenshot() {}
     fun onShotRetry() {}
@@ -130,6 +141,7 @@ fun CheckApp(
     actions: CheckActions,
     fixedNow: Long? = null,
     sms: SmsSettingUi = SmsSettingUi(),
+    notif: NotifSettingUi = NotifSettingUi(),
     shot: ScreenshotUiState = ScreenshotUiState(),
     thumbnail: ImageBitmap? = null,
 ) {
@@ -145,7 +157,7 @@ fun CheckApp(
             Box(Modifier.fillMaxSize().then(if (sheetOpen) Modifier.clearAndSetSemantics {} else Modifier)) {
                 when {
                     shotOpen -> ScreenshotScreen(shot, state.nano, thumbnail, actions)
-                    state.screen == Screen.CHECK -> CheckScreen(state, actions, sms, thumbnail)
+                    state.screen == Screen.CHECK -> CheckScreen(state, actions, sms, thumbnail, notif)
                     else -> ExplainScreen(state, actions)
                 }
             }
@@ -356,4 +368,87 @@ fun SmsSettingRow(sms: SmsSettingUi, actions: CheckActions, modifier: Modifier =
             }
         }
     }
+}
+
+/**
+ * "Check message notifications (WhatsApp and others)". Off by default. Turning it on first explains what is read,
+ * what stays on the phone and how to stop, and only then sends the user to the phone's "Notification access" screen.
+ * The switch shows the real state when the user comes back (on only with access granted).
+ */
+@Composable
+fun NotifSettingRow(n: NotifSettingUi, actions: CheckActions, modifier: Modifier = Modifier) {
+    val c = LocalScamShieldColors.current
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = 64.dp)
+                .toggleable(value = n.on, role = Role.Switch, onValueChange = actions::onNotifToggle)
+                .padding(vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(Copy.NOTIF_SETTING, style = SsType.bodyMedium, color = c.ink)
+                Text(Copy.NOTIF_SETTING_HINT, style = SsType.meta, color = c.ink2)
+            }
+            Switch(
+                checked = n.on,
+                onCheckedChange = null,
+                colors = SwitchDefaults.colors(
+                    checkedThumbColor = c.surface, checkedTrackColor = c.ink, checkedBorderColor = c.ink,
+                    uncheckedThumbColor = c.surface, uncheckedTrackColor = c.line2, uncheckedBorderColor = c.line2,
+                ),
+            )
+        }
+        if (n.on && n.checkedToday > 0) {
+            val warned = if (n.warnedToday == 1) "1 warning" else "${n.warnedToday} warnings"
+            val checked = if (n.checkedToday == 1) "1 message" else "${n.checkedToday} messages"
+            Text("Today: $checked checked on this phone, $warned.", style = SsType.meta, color = c.ink2)
+        }
+        val live = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+        when {
+            n.explaining -> Notice(Copy.NOTIF_EXPLAIN_TITLE, tone = NoticeTone.PLAIN, modifier = live) {
+                VSpace(2.dp)
+                LeadParagraph(Copy.NOTIF_READS_LEAD, Copy.NOTIF_READS)
+                VSpace(6.dp)
+                LeadParagraph(Copy.NOTIF_STAYS_LEAD, Copy.NOTIF_STAYS)
+                VSpace(6.dp)
+                LeadParagraph(Copy.NOTIF_OFF_LEAD, Copy.NOTIF_OFF)
+                VSpace(6.dp)
+                Text(Copy.NOTIF_EXPLAIN_NEXT, style = SsType.body, color = c.ink)
+                VSpace(8.dp)
+                PrimaryButton(Copy.NOTIF_CONTINUE, onClick = actions::onNotifContinue, modifier = Modifier.fillMaxWidth())
+                VSpace(4.dp)
+                GhostButton(Copy.NOTIF_NOT_NOW, onClick = actions::onNotifNotNow, modifier = Modifier.fillMaxWidth())
+            }
+            n.accessMissing -> Notice(Copy.NOTIF_ACCESS_MISSING, tone = NoticeTone.AMBER, modifier = live) {
+                VSpace(6.dp)
+                GhostButton(Copy.NOTIF_OPEN_ACCESS, onClick = actions::onNotifOpenAccess, modifier = Modifier.fillMaxWidth())
+            }
+            n.on && n.cannotWarn -> Notice(Copy.NOTIF_CANNOT_WARN, tone = NoticeTone.AMBER, modifier = live) {
+                VSpace(6.dp)
+                GhostButton(Copy.NOTIF_OPEN_APP_SETTINGS, onClick = actions::onNotifOpenAppSettings, modifier = Modifier.fillMaxWidth())
+            }
+            n.accessLeftOn -> Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(Copy.NOTIF_ACCESS_LEFT_ON, style = SsType.meta, color = c.ink2)
+                QuietButton(Copy.NOTIF_OPEN_ACCESS, onClick = actions::onNotifOpenAccess)
+            }
+        }
+    }
+}
+
+/** A paragraph that starts with a short bold lead ("What it reads:"). */
+@Composable
+private fun LeadParagraph(lead: String, body: String) {
+    val c = LocalScamShieldColors.current
+    Text(
+        buildAnnotatedString {
+            withStyle(SpanStyle(fontWeight = FontWeight.SemiBold)) { append(lead) }
+            append(" ")
+            append(body)
+        },
+        style = SsType.body,
+        color = c.ink,
+    )
 }

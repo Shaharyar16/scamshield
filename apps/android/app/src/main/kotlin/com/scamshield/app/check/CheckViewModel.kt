@@ -13,6 +13,8 @@ import com.scamshield.app.shot.ImageLoading
 import com.scamshield.app.shot.MlKitTextReader
 import com.scamshield.app.shot.ScreenshotController
 import com.scamshield.app.shot.ShotPhase
+import com.scamshield.app.notif.NotifSettingUi
+import com.scamshield.app.notif.NotifSettings
 import com.scamshield.app.sms.SmsSettingUi
 import com.scamshield.app.sms.SmsSettings
 import kotlinx.coroutines.Dispatchers
@@ -50,8 +52,12 @@ class CheckViewModel(app: Application) : AndroidViewModel(app) {
     private val _sms = MutableStateFlow(SmsSettingUi())
     val sms: StateFlow<SmsSettingUi> = _sms.asStateFlow()
 
+    private val _notif = MutableStateFlow(NotifSettingUi())
+    val notif: StateFlow<NotifSettingUi> = _notif.asStateFlow()
+
     init {
         refreshSms()
+        refreshNotif()
         // Drop the picture once neither the screenshot screen nor its words are on screen.
         viewModelScope.launch {
             combine(screenshot.state, controller.state) { shot, s -> shot.phase == ShotPhase.IDLE && !s.fromScreenshot }
@@ -117,6 +123,53 @@ class CheckViewModel(app: Application) : AndroidViewModel(app) {
         SmsSettings.setEnabled(ctx, granted)
         _sms.update { it.copy(explaining = false, denied = !granted) }
         refreshSms()
+    }
+
+    // ---- "Check message notifications" (7e) ----
+
+    /** The real state: on only when the user turned it on AND the phone gives ScamShield notification access. */
+    fun refreshNotif() {
+        val ctx = getApplication<Application>()
+        val enabled = NotifSettings.isEnabled(ctx)
+        val access = NotifSettings.hasAccess(ctx)
+        val stats = NotifSettings.stats(ctx)
+        _notif.update {
+            it.copy(
+                on = enabled && access,
+                accessMissing = enabled && !access && !it.explaining,
+                cannotWarn = !NotifSettings.canWarn(ctx),
+                accessLeftOn = !enabled && access && !it.explaining,
+                checkedToday = stats.checkedToday,
+                warnedToday = stats.warnedToday,
+            )
+        }
+    }
+
+    /** Off: stop at once. On: straight on if access is already there; otherwise explain first. */
+    fun notifToggle(value: Boolean) {
+        val ctx = getApplication<Application>()
+        if (!value) {
+            NotifSettings.setEnabled(ctx, false)
+            _notif.update { it.copy(explaining = false) }
+        } else if (NotifSettings.hasAccess(ctx) && !NotifSettings.needsPostPermission(ctx)) {
+            NotifSettings.setEnabled(ctx, true)
+            _notif.update { it.copy(explaining = false) }
+        } else {
+            _notif.update { it.copy(explaining = true) }
+        }
+        refreshNotif()
+    }
+
+    fun notifNotNow() {
+        _notif.update { it.copy(explaining = false) }
+        refreshNotif()
+    }
+
+    /** "Open notification access": the user agreed after reading the explanation. */
+    fun notifContinue() {
+        NotifSettings.setEnabled(getApplication(), true)
+        _notif.update { it.copy(explaining = false) }
+        refreshNotif()
     }
 
     override fun onCleared() {

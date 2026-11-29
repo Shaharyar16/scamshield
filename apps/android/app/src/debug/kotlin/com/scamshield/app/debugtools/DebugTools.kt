@@ -3,6 +3,7 @@ package com.scamshield.app.debugtools
 import android.content.Context
 import android.content.Intent
 import android.util.Log
+import com.scamshield.app.notif.NotifSettings
 import com.scamshield.app.sms.SmsSettings
 import com.scamshield.core.ModelAdapters
 
@@ -19,6 +20,11 @@ import com.scamshield.core.ModelAdapters
  * "Check incoming text messages" without tapping the switch (the permissions still have to be granted, e.g. with
  * `adb shell pm grant com.scamshield.app android.permission.RECEIVE_SMS`):
  *   adb shell am start -n com.scamshield.app/.MainActivity --ez sms_protection true
+ *
+ * "Check message notifications" without tapping the switch (access still has to be granted:
+ * `adb shell cmd notification allow_listener com.scamshield.app/com.scamshield.app.notif.MessageNotificationListener`):
+ *   adb shell am start -n com.scamshield.app/.MainActivity --ez notif_protection true
+ * Debug builds also accept notifications from com.android.shell, so `adb shell cmd notification post` can test it.
  */
 object DebugTools {
     private const val TAG = "DebugTools"
@@ -26,6 +32,7 @@ object DebugTools {
     private const val KEY = "fake_cloud"
     const val EXTRA = "fake_cloud"
     const val SMS_EXTRA = "sms_protection"
+    const val NOTIF_EXTRA = "notif_protection"
 
     fun mode(context: Context): FakeCloudMode {
         val v = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY, null)
@@ -43,6 +50,11 @@ object DebugTools {
             val on = intent.getBooleanExtra(SMS_EXTRA, false)
             SmsSettings.setEnabled(context, on)
             Log.i(TAG, "SMS protection switch: $on (active: ${SmsSettings.isActive(context)})")
+        }
+        if (extras.containsKey(NOTIF_EXTRA)) {
+            val on = intent.getBooleanExtra(NOTIF_EXTRA, false)
+            NotifSettings.setEnabled(context, on)
+            Log.i(TAG, "Notification check switch: $on (active: ${NotifSettings.isActive(context)})")
         }
         if (!extras.containsKey(EXTRA)) return
         @Suppress("DEPRECATION")

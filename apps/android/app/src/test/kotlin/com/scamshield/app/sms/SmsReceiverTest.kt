@@ -39,6 +39,7 @@ class SmsReceiverTest {
     private val sender = "+923110000482"
 
     @Before fun setUp() {
+        com.scamshield.app.notif.RecentMessages.clear()
         PendingSmsStore.get(app).clear()
         nm.cancelAll()
     }

@@ -15,6 +15,11 @@ import androidx.compose.runtime.getValue
 import com.scamshield.app.check.CheckViewModel
 import com.scamshield.app.check.Copy
 import com.scamshield.app.debugtools.DebugTools
+import com.scamshield.app.check.ErrorLog
+import com.scamshield.app.notif.NotifProtection
+import com.scamshield.app.notif.NotifSettings
+import android.Manifest
+import android.content.ActivityNotFoundException
 import com.scamshield.app.shot.ShareInput
 import com.scamshield.app.sms.PendingSmsStore
 import com.scamshield.app.sms.SmsProtection
@@ -33,6 +38,22 @@ class MainActivity : ComponentActivity() {
         vm.smsPermissionResult(granted)
     }
 
+    /** POST_NOTIFICATIONS for message-notification warnings (Android 13+), then the "Notification access" screen. */
+    private val notifPostPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
+        if (!NotifSettings.hasAccess(this)) openNotifAccess()
+        vm.refreshNotif()
+    }
+
+    private fun openNotifAccess() {
+        try {
+            startActivity(NotifProtection.accessSettingsIntent(this))
+        } catch (e: ActivityNotFoundException) {
+            ErrorLog.w("ScamShield.Notif", "No detail screen for notification access; opening the list", e)
+            runCatching { startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
+                .onFailure { ErrorLog.w("ScamShield.Notif", "No notification access screen", it) }
+        }
+    }
+
     /** The system photo picker: no storage permission, and only the chosen picture is shared with us. */
     private val pickImage = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri: Uri? ->
         if (uri != null) vm.openImage(uri)
@@ -49,7 +70,8 @@ class MainActivity : ComponentActivity() {
             val shot by vm.screenshot.state.collectAsState()
             val thumb by vm.thumbnail.collectAsState()
             val sms by vm.sms.collectAsState()
-            ScamShieldTheme { CheckApp(state, actions, sms = sms, shot = shot, thumbnail = thumb) }
+            val notif by vm.notif.collectAsState()
+            ScamShieldTheme { CheckApp(state, actions, sms = sms, notif = notif, shot = shot, thumbnail = thumb) }
         }
         // A fresh launch from the share sheet or a warning; not again after a rotation (the ViewModel already has it).
         if (savedInstanceState == null) handleIntent(intent)
@@ -66,6 +88,7 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         vm.refreshSms() // the user may have changed the permissions in the phone's settings
+        vm.refreshNotif() // ... or notification access
     }
 
     private fun handleIntent(intent: Intent?) {
@@ -110,6 +133,16 @@ class MainActivity : ComponentActivity() {
         override fun onSmsOpenSettings() {
             startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)))
         }
+
+        override fun onNotifToggle(value: Boolean) = vm.notifToggle(value)
+        override fun onNotifNotNow() = vm.notifNotNow()
+        override fun onNotifContinue() {
+            vm.notifContinue()
+            if (NotifSettings.needsPostPermission(this@MainActivity)) notifPostPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+            else if (!NotifSettings.hasAccess(this@MainActivity)) openNotifAccess()
+        }
+        override fun onNotifOpenAccess() = openNotifAccess()
+        override fun onNotifOpenAppSettings() = onSmsOpenSettings()
 
         override fun onPickScreenshot() = pickImage.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
         override fun onShotRetry() = vm.screenshot.retry()

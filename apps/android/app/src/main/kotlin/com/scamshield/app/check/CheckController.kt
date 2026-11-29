@@ -50,6 +50,8 @@ data class CheckConfig(
     val onDeviceTimeoutMs: Long = DEFAULT_ON_DEVICE_TIMEOUT_MS,
 )
 
+private const val TAG = "ScamShield.Check"
+
 /**
  * The check screen's state machine: stage-0 quick look at once, then the model's answer; the consent sheet before
  * any cloud call when the user wants to be asked; the masked "Explain in detail" second opinion.
@@ -175,10 +177,12 @@ class CheckController(
                 checkMessage(text, tracked, opts)
             } catch (e: CancellationException) {
                 throw e
-            } catch (_: PrivacyViolation) {
+            } catch (e: PrivacyViolation) {
+                ErrorLog.w(TAG, "Check refused: masking failed", e)
                 if (id == checkId) _state.update { it.copy(phase = Phase.ERROR, error = CheckError.PRIVACY, stage = null) }
                 return@launch
-            } catch (_: Exception) {
+            } catch (e: Exception) {
+                ErrorLog.w(TAG, "Check failed", e)
                 if (id == checkId) _state.update { it.copy(phase = Phase.ERROR, error = CheckError.GENERIC, stage = null) }
                 return@launch
             }
@@ -341,11 +345,14 @@ class CheckController(
                 OpinionUi.Ready(op, preview)
             } catch (e: CancellationException) {
                 throw e
-            } catch (_: PrivacyViolation) {
+            } catch (e: PrivacyViolation) {
+                ErrorLog.w(TAG, "Second opinion refused: masking failed", e)
                 OpinionUi.Failed(OpinionError.PRIVACY, null)
-            } catch (_: CloudDisabled) {
+            } catch (e: CloudDisabled) {
+                ErrorLog.w(TAG, "Second opinion: cloud disabled", e)
                 OpinionUi.Failed(OpinionError.DISABLED, preview)
             } catch (e: Exception) {
+                ErrorLog.w(TAG, "Second opinion failed", e)
                 OpinionUi.Failed(
                     when (classifyCloudError(e)) {
                         CloudFailure.DAILY_LIMIT -> OpinionError.LIMIT

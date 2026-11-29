@@ -4,6 +4,7 @@ import android.content.ContentResolver
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
+import com.scamshield.app.check.ErrorLog
 import java.io.InputStream
 import kotlin.math.roundToInt
 
@@ -53,5 +54,12 @@ object ImageLoading {
     }
 
     fun decode(resolver: ContentResolver, uri: Uri, max: Int = MAX_SIDE): Bitmap? =
-        runCatching { decode({ resolver.openInputStream(uri) }, max) }.getOrNull()
+        try {
+            decode({ resolver.openInputStream(uri) }, max).also { if (it == null) ErrorLog.w(TAG, "Not a picture Android can decode: $uri") }
+        } catch (e: Exception) {
+            ErrorLog.w(TAG, "Could not open the shared picture $uri", e)
+            null
+        }
+
+    private const val TAG = "ScamShield.Image"
 }

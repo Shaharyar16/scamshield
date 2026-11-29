@@ -61,6 +61,16 @@ import com.scamshield.core.screenshotStamp
 // Screenshot check on a phone (docs/design/06-screenshot.html, one column): the picture, the amber "Check first"
 // stamp (always, a screenshot is never proof of payment), numbered findings, "Do this instead", where it ran.
 
+/**
+ * The line under the title must match the path the picture takes. Gemini Nano looks at the picture only when it
+ * is on this phone (CHECKING, its RESULT or ERROR); otherwise ML Kit reads the words on the phone.
+ */
+fun screenshotSubtitle(phase: ShotPhase, nano: NanoStatus): String = when (phase) {
+    ShotPhase.CHECKING, ShotPhase.RESULT, ShotPhase.ERROR -> Copy.SHOT_SUB_NANO
+    ShotPhase.READING, ShotPhase.NO_TEXT -> Copy.SHOT_OCR_LINE
+    ShotPhase.PREPARING, ShotPhase.BAD_IMAGE, ShotPhase.IDLE -> if (nano == NanoStatus.AVAILABLE) Copy.SHOT_SUB_NANO else Copy.SHOT_OCR_LINE
+}
+
 @Composable
 fun ScreenshotScreen(s: ScreenshotUiState, nano: NanoStatus, thumbnail: ImageBitmap?, actions: CheckActions) {
     val c = LocalScamShieldColors.current
@@ -72,8 +82,7 @@ fun ScreenshotScreen(s: ScreenshotUiState, nano: NanoStatus, thumbnail: ImageBit
         ) {
             QuietButton(Copy.SHOT_BACK, onClick = actions::onShotClose, icon = SsIcons.Back)
             Text(Copy.SHOT_TITLE, style = SsType.h1, color = c.ink, modifier = Modifier.semantics { heading() })
-            val reading = s.phase == ShotPhase.READING || s.phase == ShotPhase.NO_TEXT
-            Text(if (reading) Copy.SHOT_OCR_LINE else Copy.SHOT_SUB_NANO, style = SsType.body, color = c.ink2)
+            Text(screenshotSubtitle(s.phase, nano), style = SsType.body, color = c.ink2)
             if (thumbnail != null) ScreenshotThumb(thumbnail, Modifier.fillMaxWidth(), maxHeight = 340.dp)
             when (s.phase) {
                 ShotPhase.PREPARING -> Working(Copy.SHOT_PREPARING, s.startedAtMs, local = false)

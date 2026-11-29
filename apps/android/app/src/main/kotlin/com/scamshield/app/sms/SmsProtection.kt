@@ -13,6 +13,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import com.scamshield.app.MainActivity
 import com.scamshield.app.R
+import com.scamshield.app.notif.RecentMessages
 import com.scamshield.core.Verdict
 
 /** One incoming text, with its parts already joined (multipart SMS arrive as several PDUs). */
@@ -62,8 +63,9 @@ object SmsProtection {
             val warning = triageSms(text)
             SmsSettings.record(context, warned = warning != null)
             if (warning == null) continue // ordinary message: no notification
-            val id = PendingSmsStore.get(context).put(text)
-            if (notify(context, id, warning, maskedSenderLabel(m.sender))) posted += warning
+            // The messaging app's own notification of this text may already have been warned about (7e).
+            if (!RecentMessages.claimSmsWarning(text)) continue
+            if (postWarning(context, text, warning, maskedSenderLabel(m.sender), NOTIFICATION_TAG)) posted += warning
         }
         return posted
     }
@@ -112,15 +114,21 @@ object SmsProtection {
             .build()
     }
 
-    private fun notify(context: Context, id: String, warning: SmsWarning, senderLabel: String?): Boolean {
+    /**
+     * Keeps [text] in the app-private store (the warning carries only its id) and shows the warning. Shared by the
+     * SMS receiver and the notification listener. False when notifications are blocked (nothing is kept then).
+     */
+    fun postWarning(context: Context, text: String, warning: SmsWarning, subText: String?, tag: String): Boolean {
         val nm = NotificationManagerCompat.from(context)
         if (!nm.areNotificationsEnabled()) return false
         ensureChannel(context)
+        val id = PendingSmsStore.get(context).put(text)
         return try {
-            nm.notify(NOTIFICATION_TAG, id.hashCode(), build(context, id, warning, senderLabel))
+            nm.notify(tag, id.hashCode(), build(context, id, warning, subText))
             true
         } catch (e: SecurityException) {
             Log.w("SmsProtection", "POST_NOTIFICATIONS was revoked", e)
+            PendingSmsStore.get(context).take(id)
             false
         }
     }

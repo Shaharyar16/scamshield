@@ -27,7 +27,8 @@ object SmsSettings {
 
     fun setEnabled(context: Context, value: Boolean) {
         prefs(context).edit().putBoolean(KEY_ENABLED, value).apply()
-        if (!value) PendingSmsStore.get(context).clear()
+        // Warnings from message notifications (7e) use the same store; keep it while that is on.
+        if (!value && !com.scamshield.app.notif.NotifSettings.isEnabled(context)) PendingSmsStore.get(context).clear()
     }
 
     /** Permissions the feature needs, asked for at the moment the switch is turned on. */

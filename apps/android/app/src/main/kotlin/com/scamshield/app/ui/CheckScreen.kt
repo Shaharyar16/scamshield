@@ -81,6 +81,7 @@ import com.scamshield.core.CATEGORY_LABEL
 import com.scamshield.core.SCREENSHOT_FALLBACK_ADVICE
 import com.scamshield.core.screenshotStamp
 import com.scamshield.app.sms.SmsSettingUi
+import com.scamshield.app.notif.NotifSettingUi
 import androidx.compose.ui.graphics.ImageBitmap
 import com.scamshield.core.CheckResult
 import com.scamshield.core.Source
@@ -92,7 +93,7 @@ import com.scamshield.core.signalLabel
 import kotlinx.coroutines.launch
 
 @Composable
-fun CheckScreen(s: CheckUiState, actions: CheckActions, sms: SmsSettingUi = SmsSettingUi(), thumbnail: ImageBitmap? = null) {
+fun CheckScreen(s: CheckUiState, actions: CheckActions, sms: SmsSettingUi = SmsSettingUi(), thumbnail: ImageBitmap? = null, notif: NotifSettingUi = NotifSettingUi()) {
     val c = LocalScamShieldColors.current
     Column(Modifier.fillMaxSize().safeDrawingPadding()) {
         TopBar(s.nano)
@@ -119,6 +120,8 @@ fun CheckScreen(s: CheckUiState, actions: CheckActions, sms: SmsSettingUi = SmsS
                 Divider()
                 SmsSettingRow(sms, actions)
             }
+            Divider()
+            NotifSettingRow(notif, actions)
         }
     }
 }

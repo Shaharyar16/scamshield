@@ -49,5 +49,17 @@
                 <action android:name="android.provider.Telephony.SMS_RECEIVED" />
             </intent-filter>
         </receiver>
+
+        <!-- "Check message notifications" (off by default; the user grants Notification access in the phone's settings).
+             Reads new message notifications from a short list of messaging apps only. Stage 0, on the phone. -->
+        <service
+            android:name=".notif.MessageNotificationListener"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
     </application>
 </manifest>

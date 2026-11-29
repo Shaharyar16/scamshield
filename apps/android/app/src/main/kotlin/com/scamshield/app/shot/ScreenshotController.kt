@@ -1,6 +1,7 @@
 package com.scamshield.app.shot
 
 import com.scamshield.app.check.DeviceEnvironment
+import com.scamshield.app.check.ErrorLog
 import com.scamshield.app.check.NanoStatus
 import com.scamshield.core.CheckOptions
 import com.scamshield.core.OnDeviceImageAdapter
@@ -90,7 +91,7 @@ class ScreenshotController<I>(
         image = img
         val id = ++runId
         job = scope.launch {
-            val nano = env.nanoStatus() == NanoStatus.AVAILABLE && runCatching { imageModel.isOnDeviceImageAvailable() }.getOrDefault(false)
+            val nano = env.nanoStatus() == NanoStatus.AVAILABLE && runCatching { imageModel.isOnDeviceImageAvailable() }.onFailure { ErrorLog.w(TAG, "Image availability check failed", it) }.getOrDefault(false)
             if (id != runId) return@launch
             if (nano) checkOnDevice(img, id) else readWords(img, id)
         }
@@ -103,11 +104,14 @@ class ScreenshotController<I>(
         } catch (e: CancellationException) {
             throw e
         } catch (e: ScreenshotUnavailable) {
+            ErrorLog.w(TAG, "Nano screenshot check unavailable: ${e.reason}", e)
             if (e.reason == ScreenshotUnavailable.Reason.TIMEOUT) ScreenshotUiState(ShotPhase.ERROR, timedOut = true)
             else { if (id == runId) readWords(img, id); return } // Nano went away: read the words on the phone instead
-        } catch (_: OnDeviceSourceMismatch) {
+        } catch (e: OnDeviceSourceMismatch) {
+            ErrorLog.w(TAG, "Screenshot answer did not come from the device", e)
             ScreenshotUiState(ShotPhase.ERROR) // never used, never retried
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            ErrorLog.w(TAG, "Nano screenshot check failed", e)
             ScreenshotUiState(ShotPhase.ERROR)
         }
         if (id == runId) _state.value = next
@@ -119,7 +123,8 @@ class ScreenshotController<I>(
             reader.read(img).trim()
         } catch (e: CancellationException) {
             throw e
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            ErrorLog.w(TAG, "Reading the words in the screenshot failed", e)
             ""
         }
         if (id != runId) return
@@ -152,5 +157,9 @@ class ScreenshotController<I>(
     private fun cancel() {
         runId++
         job?.cancel()
+    }
+
+    private companion object {
+        const val TAG = "ScamShield.Shot"
     }
 }
