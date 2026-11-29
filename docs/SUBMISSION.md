@@ -53,6 +53,7 @@ ScamShield is a web app and a Chrome extension.
   - the SDK's reported `inferenceSource`;
   - latency, bytes sent and the exact masked payload;
   - live Remote Config values.
+- **In Urdu, and out loud:** every surface has an English | اردو switch, with a right-to-left layout and the Nastaliq font. In the web app and the extension, every verdict has **Read this to me**, in English or Urdu, for relatives who find reading hard.
 - **Also included:**
   - local-only History;
   - a community board, "Scams this week", built from masked reports people choose to share;
@@ -152,7 +153,7 @@ The same Firebase AI Logic hybrid API runs both paths. Total length is **2:50 at
 
 **Setup before recording:**
 - **Laptop:** Gemini Nano already **available**. Warm it up with one check first; the verdict appears in about 6 s on a CPU-only laptop.
-- **Chrome:** the extension v1.0.7 loaded, and WhatsApp Web logged in.
+- **Chrome:** the extension v1.0.8 loaded, and WhatsApp Web logged in.
 - **Galaxy A54:**
   - the ScamShield APK from the latest GitHub release installed;
   - onboarding finished, with "Warn me about scam text messages" allowed;
@@ -245,7 +246,7 @@ Paste this into Devpost's "Testing instructions" field.
 ### Before submitting (checklist for the team)
 
 - [ ] **Human:** record the demo video (section 2), upload it, and put the link on Devpost. The README line already says "the link is on the Devpost page"; optionally add the direct link there too.
-- [x] Release **v1.0.7** published with the asset `scamshield-extension.zip`, built with its own revocable App Check debug token (see PROGRESS.md "Needs human"), so `releases/latest/download/scamshield-extension.zip` serves it. The README and the testing steps above use that link.
+- [x] Release **v1.0.8** published with the asset `scamshield-extension.zip`, built with its own revocable App Check debug token (see PROGRESS.md "Needs human"), so `releases/latest/download/scamshield-extension.zip` serves it. The README and the testing steps above use that link.
 - [x] `/try/chat.html` and `/try/email.html` are live, and the release manifest's content scripts match them.
 - [x] The on-device time limit (90 s) and quick-check fallback are wired in both the web app and the extension, as the README and the diagram describe.
 - [x] The repo's About section shows the website URL and the Apache-2.0 license.
