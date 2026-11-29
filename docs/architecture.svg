@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 680" width="1200" height="680" role="img" aria-labelledby="title desc" font-family="'Fira Sans', system-ui, -apple-system, 'Segoe UI', sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 880" width="1200" height="880" role="img" aria-labelledby="title desc" font-family="'Fira Sans', system-ui, -apple-system, 'Segoe UI', sans-serif">
   <title id="title">ScamShield hybrid inference pipeline</title>
-  <desc id="desc">A message first gets a rules check on the laptop (stage 0); ordinary chat stops there. Otherwise ScamShield asks Chrome whether Gemini Nano is available. If yes, Firebase AI Logic runs Gemini Nano with InferenceMode ONLY_ON_DEVICE on the raw text, and zero bytes leave the laptop; if Nano does not answer within the time limit (90 seconds, in the web app and the extension), the check falls back to the rules-only quick check instead of the cloud. If Nano is not available, names, phone numbers, CNIC, account and card numbers are masked on the laptop first. By default (web app and extension) the user is then shown the exact masked text and nothing leaves until they tap "Send the masked copy". Only then does the masked text go to a PREFER_ON_DEVICE model, which may run in the cloud. All paths produce a verdict with red flags, one next step and a tag showing where it ran. Optionally (stage 2) the message is masked again, shown to the user first by default, checked by a guard, and sent with ONLY_IN_CLOUD to Gemini for a second opinion; real names are swapped back in on the laptop. Around the pipeline: the web app on Firebase Hosting and the Chrome extension, whose offscreen document runs the models; App Check on every AI Logic call; Remote Config for thresholds and model names; Firestore stores only masked reports the user chose to share.</desc>
+  <desc id="desc">A message first gets a rules check on the laptop (stage 0); ordinary chat stops there. Otherwise ScamShield asks Chrome whether Gemini Nano is available. If yes, Firebase AI Logic runs Gemini Nano with InferenceMode ONLY_ON_DEVICE on the raw text, and zero bytes leave the laptop; if Nano does not answer within the time limit (90 seconds, in the web app and the extension), the check falls back to the rules-only quick check instead of the cloud. If Nano is not available, names, phone numbers, CNIC, account and card numbers are masked on the laptop first. By default (web app and extension) the user is then shown the exact masked text and nothing leaves until they tap "Send the masked copy". Only then does the masked text go to a PREFER_ON_DEVICE model, which may run in the cloud. All paths produce a verdict with red flags, one next step and a tag showing where it ran. Optionally (stage 2) the message is masked again, shown to the user first by default, checked by a guard, and sent with ONLY_IN_CLOUD to Gemini for a second opinion; real names are swapped back in on the laptop. Around the pipeline: the web app on Firebase Hosting and the Chrome extension, whose offscreen document runs the models; App Check on every AI Logic call; Remote Config for thresholds and model names; Firestore stores only masked reports the user chose to share. The same design runs on three surfaces on one Firebase project: the web app, the Chrome extension, and the Android app, whose Kotlin port of the core is parity-tested against the TypeScript; on phones with Gemini Nano raw text stays on the phone (ONLY_ON_DEVICE), and on budget phones without Nano it is masked on the phone before PREFER_ON_DEVICE falls back to the cloud.</desc>
 
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
@@ -34,7 +34,7 @@
   </style>
 
   <!-- Background -->
-  <rect width="1200" height="680" fill="#EEF1EC"/>
+  <rect width="1200" height="880" fill="#EEF1EC"/>
 
   <!-- Header -->
   <text class="h" x="30" y="46" font-size="26" font-weight="700">How ScamShield checks a message</text>
@@ -200,15 +200,15 @@
   <rect x="30" y="546" width="270" height="108" rx="12" class="side"/>
   <text class="t" x="46" y="570">Where it runs</text>
   <text class="b" x="46" y="591">Web app on Firebase Hosting.</text>
-  <text class="b" x="46" y="608">Chrome extension: content scripts</text>
-  <text class="b" x="46" y="625">on WhatsApp Web and Gmail, models</text>
-  <text class="b" x="46" y="642">in an offscreen document.</text>
+  <text class="b" x="46" y="608">Chrome extension: models in an</text>
+  <text class="b" x="46" y="625">offscreen document. Android app:</text>
+  <text class="b" x="46" y="642">AICore when the phone has Nano.</text>
 
   <rect x="320" y="546" width="270" height="108" rx="12" class="side"/>
   <text class="t" x="336" y="570">App Check</text>
   <text class="b" x="336" y="591">Every AI Logic call carries a token.</text>
   <text class="b" x="336" y="608">Web: reCAPTCHA Enterprise.</text>
-  <text class="b" x="336" y="625">Extension: registered debug token.</text>
+  <text class="b" x="336" y="625">Extension, Android: debug tokens.</text>
   <text class="b" x="336" y="642">Enforcement is on for AI Logic.</text>
 
   <rect x="610" y="546" width="270" height="108" rx="12" class="side"/>
@@ -224,4 +224,26 @@
   <text class="b" x="916" y="608">share. Security rules reject long</text>
   <text class="b" x="916" y="625">digit runs and email addresses.</text>
   <text class="b" x="916" y="642">Never raw messages or history.</text>
+  <line x1="30" y1="684" x2="1170" y2="684" stroke="#D3D9D3" stroke-width="1"/>
+  <text class="h" x="30" y="716" font-size="20" font-weight="800">Three surfaces, one Firebase project, one privacy design</text>
+  <text class="b" x="30" y="738">The same pipeline everywhere: packages/core in TypeScript, and a Kotlin port on Android that a parity test keeps identical on all 120 fixtures.</text>
+
+  <rect x="30" y="756" width="360" height="104" rx="12" class="side"/>
+  <text class="t" x="46" y="780">Web app (laptop)</text>
+  <text class="b" x="46" y="801">Paste or share a message, or check a</text>
+  <text class="b" x="46" y="818">payment screenshot. Gemini Nano in</text>
+  <text class="b" x="46" y="835">Chrome, verdict streamed in about 6 s.</text>
+
+  <rect x="420" y="756" width="360" height="104" rx="12" class="side"/>
+  <text class="t" x="436" y="780">Chrome extension (laptop)</text>
+  <text class="b" x="436" y="801">Warns under scams as they arrive on</text>
+  <text class="b" x="436" y="818">WhatsApp Web and Gmail, and switches</text>
+  <text class="b" x="436" y="835">off their links. Nano offscreen.</text>
+
+  <rect x="810" y="756" width="360" height="104" rx="12" class="side"/>
+  <text class="t" x="826" y="780">Android app (phone)</text>
+  <text class="b" x="826" y="801">Scam text warnings, shared messages and</text>
+  <text class="b" x="826" y="818">screenshots. Nano phones: ONLY_ON_DEVICE.</text>
+  <text class="b" x="826" y="835">Budget phones: masked on the phone, then</text>
+  <text class="b" x="826" y="852">PREFER_ON_DEVICE falls back to the cloud.</text>
 </svg>
