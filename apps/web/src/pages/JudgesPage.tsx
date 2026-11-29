@@ -9,7 +9,7 @@ import { PageHeader } from "../components/PageHeader";
 import { SourceTag } from "../components/SourceTag";
 import { useModelStatus } from "../hooks/useModelStatus";
 import { EXAMPLES } from "../lib/examples";
-import { EXTENSION_ZIP_URL, REPO_URL } from "../lib/links";
+import { ANDROID_APK_URL, EXTENSION_ZIP_URL, REPO_URL } from "../lib/links";
 import { TextSizeButton } from "../layout/TextSizeButton";
 import "./judges.css";
 
@@ -188,6 +188,31 @@ export default function JudgesPage() {
           <li className="tour-step">
             <span className="n" aria-hidden="true">
               5
+            </span>
+            <div className="tour-body">
+              <h2>Try the Android app</h2>
+              <p>
+                The same checks on a phone: warnings for scam text messages, and a check for anything you share to it. Most phones
+                can&rsquo;t run Gemini Nano, so there the app hides names and numbers on the phone before asking Gemini in the
+                cloud. It shows the exact masked text and waits for your tap.
+              </p>
+              <ol className="tour-install">
+                <li>On an Android phone or emulator (Android 8 or newer), download the APK and allow the install.</li>
+                <li>Paste a message into Check, or share one to ScamShield from any app.</li>
+                <li>In Privacy, turn on &ldquo;Check incoming text messages&rdquo;, then text the phone a scam. On an emulator: <code>adb emu sms send 03000000318 &quot;BISP: Your payment of Rs 25,000 is approved. Pay a Rs 500 fee today. Reply with your CNIC.&quot;</code></li>
+                <li>Open More, then Under the hood, to see where each check ran.</li>
+              </ol>
+              <div className="tour-acts">
+                <Button href={ANDROID_APK_URL} icon={<DownloadIcon />}>
+                  Get the Android app (APK)
+                </Button>
+              </div>
+            </div>
+          </li>
+
+          <li className="tour-step">
+            <span className="n" aria-hidden="true">
+              6
             </span>
             <div className="tour-body">
               <h2>Other things to try</h2>

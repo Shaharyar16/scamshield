@@ -10,7 +10,7 @@ import { SourceTag } from "../components/SourceTag";
 import { Stamp } from "../components/Stamp";
 import { useModelStatus } from "../hooks/useModelStatus";
 import { EXAMPLES } from "../lib/examples";
-import { EXTENSION_ZIP_URL, REPO_URL } from "../lib/links";
+import { ANDROID_APK_URL, EXTENSION_ZIP_URL, REPO_URL } from "../lib/links";
 import "./landing.css";
 
 const TRY_EXAMPLES = [
@@ -264,6 +264,28 @@ export default function LandingPage() {
           <p className="install-try">
             Installed it? <a href="/try/chat.html">Try it on a practice chat</a> or a{" "}
             <a href="/try/email.html">practice inbox</a>, with invented messages.
+          </p>
+        </div>
+      </section>
+
+      <section className="install-cta" id="android" aria-labelledby="android-title">
+        <div className="sec-head">
+          <h2 id="android-title" tabIndex={-1}>
+            Get the Android app
+          </h2>
+          <p>
+            ScamShield for Android warns you about scam text messages, checks messages and screenshots you share to it, and can
+            read WhatsApp notifications if you allow it. On phones with Gemini Nano the check runs on the phone. On other phones,
+            names and numbers are hidden on the phone first, and Gemini in the cloud is asked only when you say so.
+          </p>
+        </div>
+        <div className="install-acts">
+          <Button href={ANDROID_APK_URL} icon={<DownloadIcon />}>
+            Get the Android app (APK)
+          </Button>
+          <p className="install-note">
+            Needs Android 8 or newer. It isn&rsquo;t in the Play Store yet: open the file on your phone and allow the install
+            when Android asks.
           </p>
         </div>
       </section>

@@ -30,6 +30,11 @@ export const LANDING_NAV: NavItem[] = [
 /** Optional download link for the packed extension (a GitHub release asset). */
 export const EXTENSION_ZIP_URL = (import.meta.env.VITE_EXTENSION_ZIP_URL as string | undefined) || undefined;
 
+/** Stable download link for the Android app (APK asset of the latest GitHub release). */
+export const ANDROID_APK_URL =
+  (import.meta.env.VITE_ANDROID_APK_URL as string | undefined) ||
+  "https://github.com/Shaharyar16/scamshield/releases/latest/download/scamshield-android.apk";
+
 /** Extra pages, listed in the footer and the mobile menu. */
 export const MORE_NAV: NavItem[] = [
   { to: "/under-the-hood", label: "Under the hood" },
