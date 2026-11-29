@@ -174,7 +174,7 @@ function renderPriority(loaded) {
     if (!rows.length) continue;
     n += rows.length;
     out.push(`### ${g.screen}`, "", `Source: \`${g.file}\``, "", "| English | اردو | screen | key | notes |", "|---|---|---|---|---|");
-    for (const r of rows) out.push(`| ${cell(r.en)} | ${r.ur ? cell(r.ur) : "**MISSING**"} | ${cell(g.screen.replace(/s*(.*)$/, "").split(", ")[0])} | \`${cell(r.key)}\` | ${cell(r.note)} |`);
+    for (const r of rows) out.push(`| ${cell(r.en)} | ${r.ur ? cell(r.ur) : "**MISSING**"} | ${cell(g.screen.replace(/\s*\(.*\)$/, "").split(": ")[0])} | \`${cell(r.key)}\` | ${cell(r.note)} |`);
     out.push("");
   }
   out.splice(2, 0, `**${n} priority strings.** Everything after this section is secondary.`, "");

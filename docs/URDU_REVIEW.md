@@ -32,16 +32,16 @@ Source: `packages/core/src/i18n.ts`
 
 | English | اردو | screen | key | notes |
 |---|---|---|---|---|
-| Scam | فراڈ |  | `VERDICT_STAMP.scam` | Stamp word. فراڈ is what most people say; دھوکا is the alternative. |
-| Check first | پہلے تصدیق کریں |  | `VERDICT_STAMP.suspicious` | Amber stamp. Alternatives: پہلے جانچ لیں / پہلے پرکھ لیں. Must stay short. |
-| Looks safe | محفوظ لگتا ہے |  | `VERDICT_STAMP.safe` | Green stamp, short. |
-| Very likely | قوی امکان |  | `STAMP_SMALL.scam_very_likely` | Small line under the stamp, confidence 0.85 and above. |
-| Likely | امکان ہے |  | `STAMP_SMALL.scam_likely` | Small line under the stamp, confidence below 0.85. |
-| Some warning signs | کچھ خطرے کی نشانیاں |  | `STAMP_SMALL.suspicious` |  |
-| No warning signs | خطرے کی کوئی نشانی نہیں |  | `STAMP_SMALL.safe` |  |
-| Very sure | پورا یقین |  | `CONFIDENCE.very_sure` |  |
-| Fairly sure | کافی حد تک یقین |  | `CONFIDENCE.fairly_sure` |  |
-| Not sure | یقین نہیں |  | `CONFIDENCE.not_sure` |  |
+| Scam | فراڈ | Verdict stamp and its small line | `VERDICT_STAMP.scam` | Stamp word. فراڈ is what most people say; دھوکا is the alternative. |
+| Check first | پہلے تصدیق کریں | Verdict stamp and its small line | `VERDICT_STAMP.suspicious` | Amber stamp. Alternatives: پہلے جانچ لیں / پہلے پرکھ لیں. Must stay short. |
+| Looks safe | محفوظ لگتا ہے | Verdict stamp and its small line | `VERDICT_STAMP.safe` | Green stamp, short. |
+| Very likely | قوی امکان | Verdict stamp and its small line | `STAMP_SMALL.scam_very_likely` | Small line under the stamp, confidence 0.85 and above. |
+| Likely | امکان ہے | Verdict stamp and its small line | `STAMP_SMALL.scam_likely` | Small line under the stamp, confidence below 0.85. |
+| Some warning signs | کچھ خطرے کی نشانیاں | Verdict stamp and its small line | `STAMP_SMALL.suspicious` |  |
+| No warning signs | خطرے کی کوئی نشانی نہیں | Verdict stamp and its small line | `STAMP_SMALL.safe` |  |
+| Very sure | پورا یقین | Verdict stamp and its small line | `CONFIDENCE.very_sure` |  |
+| Fairly sure | کافی حد تک یقین | Verdict stamp and its small line | `CONFIDENCE.fairly_sure` |  |
+| Not sure | یقین نہیں | Verdict stamp and its small line | `CONFIDENCE.not_sure` |  |
 
 ### Kind of scam, under the stamp (all three apps)
 
@@ -49,16 +49,16 @@ Source: `packages/core/src/i18n.ts`
 
 | English | اردو | screen | key | notes |
 |---|---|---|---|---|
-| Fake prize message | جعلی انعام کا پیغام |  | `CATEGORY_LABEL.fake_prize` |  |
-| Fake “account blocked” message | اکاؤنٹ بند ہونے کا جعلی پیغام |  | `CATEGORY_LABEL.account_blocked` |  |
-| “Family emergency” money request | گھر کی ایمرجنسی کے نام پر پیسوں کا تقاضا |  | `CATEGORY_LABEL.family_emergency` |  |
-| Fake courier or customs fee | جعلی کوریئر یا کسٹم فیس |  | `CATEGORY_LABEL.courier_fee` |  |
-| Fake job offer | نوکری کی جعلی پیشکش |  | `CATEGORY_LABEL.fake_job` |  |
-| Fake payment proof | ادائیگی کا جعلی ثبوت |  | `CATEGORY_LABEL.fake_payment` |  |
-| Too-good-to-be-true investment | ناقابلِ یقین منافع والی سرمایہ کاری |  | `CATEGORY_LABEL.investment` | English is “Too-good-to-be-true investment”. |
-| Link to a fake website | جعلی ویب سائٹ کا لنک |  | `CATEGORY_LABEL.phishing_link` |  |
-| Warning signs found | خطرے کی نشانیاں ملی ہیں |  | `CATEGORY_LABEL.other` | Shown when warning signs fit no known kind of scam. |
-| Ordinary message | عام پیغام |  | `CATEGORY_LABEL.none` |  |
+| Fake prize message | جعلی انعام کا پیغام | Kind of scam, under the stamp | `CATEGORY_LABEL.fake_prize` |  |
+| Fake “account blocked” message | اکاؤنٹ بند ہونے کا جعلی پیغام | Kind of scam, under the stamp | `CATEGORY_LABEL.account_blocked` |  |
+| “Family emergency” money request | گھر کی ایمرجنسی کے نام پر پیسوں کا تقاضا | Kind of scam, under the stamp | `CATEGORY_LABEL.family_emergency` |  |
+| Fake courier or customs fee | جعلی کوریئر یا کسٹم فیس | Kind of scam, under the stamp | `CATEGORY_LABEL.courier_fee` |  |
+| Fake job offer | نوکری کی جعلی پیشکش | Kind of scam, under the stamp | `CATEGORY_LABEL.fake_job` |  |
+| Fake payment proof | ادائیگی کا جعلی ثبوت | Kind of scam, under the stamp | `CATEGORY_LABEL.fake_payment` |  |
+| Too-good-to-be-true investment | ناقابلِ یقین منافع والی سرمایہ کاری | Kind of scam, under the stamp | `CATEGORY_LABEL.investment` | English is “Too-good-to-be-true investment”. |
+| Link to a fake website | جعلی ویب سائٹ کا لنک | Kind of scam, under the stamp | `CATEGORY_LABEL.phishing_link` |  |
+| Warning signs found | خطرے کی نشانیاں ملی ہیں | Kind of scam, under the stamp | `CATEGORY_LABEL.other` | Shown when warning signs fit no known kind of scam. |
+| Ordinary message | عام پیغام | Kind of scam, under the stamp | `CATEGORY_LABEL.none` |  |
 
 ### The one next step (all three apps)
 
@@ -66,16 +66,16 @@ Source: `packages/core/src/i18n.ts`
 
 | English | اردو | screen | key | notes |
 |---|---|---|---|---|
-| Delete it and don’t reply. If you’re worried, contact the company or person yourself on a number you already trust. | اسے ڈیلیٹ کر دیں اور جواب نہ دیں۔ اگر فکر ہو تو اُس کمپنی یا شخص سے خود اُس نمبر پر رابطہ کریں جس پر آپ کو پہلے سے بھروسا ہے۔ |  | `DEFAULT_NEXT_STEP.scam` |  |
-| Don’t send money or codes yet. Check with the person or company yourself, on a number you already trust. | ابھی نہ پیسے بھیجیں، نہ کوئی کوڈ بتائیں۔ پہلے اُس شخص یا کمپنی سے خود اُس نمبر پر بات کریں جس پر آپ کو پہلے سے بھروسا ہے۔ |  | `DEFAULT_NEXT_STEP.suspicious` |  |
-| Call them on the number you already have. Ask something only they would know. | انہیں اُس نمبر پر فون کریں جو آپ کے پاس پہلے سے ہے۔ کوئی ایسی بات پوچھیں جو صرف وہی جانتے ہوں۔ |  | `NEXT_STEP_BY_CATEGORY.family_emergency` |  |
-| Delete it. A real prize or payment never asks you for a fee, a code or your CNIC by message. | اسے ڈیلیٹ کر دیں۔ اصلی انعام یا رقم کے لیے کبھی میسج پر فیس، کوڈ یا آپ کا CNIC نہیں مانگا جاتا۔ |  | `NEXT_STEP_BY_CATEGORY.fake_prize` |  |
-| Delete it. If you’re worried, open your wallet or bank app yourself, or call the helpline printed on your card. | اسے ڈیلیٹ کر دیں۔ اگر فکر ہو تو اپنی موبائل والٹ یا بینک ایپ خود کھولیں، یا اپنے کارڈ پر لکھی ہیلپ لائن پر فون کریں۔ |  | `NEXT_STEP_BY_CATEGORY.account_blocked` | “wallet” written as موبائل والٹ (JazzCash/Easypaisa type apps). Is والیٹ more usual? |
-| Delete it. Track the parcel yourself on the courier’s own app or website. | اسے ڈیلیٹ کر دیں۔ پارسل کا پتا خود کوریئر کی اپنی ایپ یا ویب سائٹ پر کریں۔ |  | `NEXT_STEP_BY_CATEGORY.courier_fee` |  |
-| Don’t pay any fee. Real employers don’t charge you to start work. | کوئی فیس نہ دیں۔ اصلی نوکری دینے والے کام شروع کروانے کے پیسے نہیں لیتے۔ |  | `NEXT_STEP_BY_CATEGORY.fake_job` |  |
-| Open your own wallet or bank app and check your balance. A screenshot is never proof of payment. | اپنی موبائل والٹ یا بینک ایپ کھول کر اپنا بیلنس دیکھیں۔ اسکرین شاٹ کبھی بھی ادائیگی کا ثبوت نہیں ہوتا۔ |  | `NEXT_STEP_BY_CATEGORY.fake_payment` |  |
-| Don’t send money. A promise of guaranteed profit is a classic scam sign. | پیسے نہ بھیجیں۔ پکے منافع کا وعدہ فراڈ کی پرانی نشانی ہے۔ |  | `NEXT_STEP_BY_CATEGORY.investment` |  |
-| Don’t open the link. If you need the website, type its address yourself. | لنک نہ کھولیں۔ اگر وہ ویب سائٹ چاہیے تو اس کا پتا خود ٹائپ کریں۔ |  | `NEXT_STEP_BY_CATEGORY.phishing_link` |  |
+| Delete it and don’t reply. If you’re worried, contact the company or person yourself on a number you already trust. | اسے ڈیلیٹ کر دیں اور جواب نہ دیں۔ اگر فکر ہو تو اُس کمپنی یا شخص سے خود اُس نمبر پر رابطہ کریں جس پر آپ کو پہلے سے بھروسا ہے۔ | The one next step | `DEFAULT_NEXT_STEP.scam` |  |
+| Don’t send money or codes yet. Check with the person or company yourself, on a number you already trust. | ابھی نہ پیسے بھیجیں، نہ کوئی کوڈ بتائیں۔ پہلے اُس شخص یا کمپنی سے خود اُس نمبر پر بات کریں جس پر آپ کو پہلے سے بھروسا ہے۔ | The one next step | `DEFAULT_NEXT_STEP.suspicious` |  |
+| Call them on the number you already have. Ask something only they would know. | انہیں اُس نمبر پر فون کریں جو آپ کے پاس پہلے سے ہے۔ کوئی ایسی بات پوچھیں جو صرف وہی جانتے ہوں۔ | The one next step | `NEXT_STEP_BY_CATEGORY.family_emergency` |  |
+| Delete it. A real prize or payment never asks you for a fee, a code or your CNIC by message. | اسے ڈیلیٹ کر دیں۔ اصلی انعام یا رقم کے لیے کبھی میسج پر فیس، کوڈ یا آپ کا CNIC نہیں مانگا جاتا۔ | The one next step | `NEXT_STEP_BY_CATEGORY.fake_prize` |  |
+| Delete it. If you’re worried, open your wallet or bank app yourself, or call the helpline printed on your card. | اسے ڈیلیٹ کر دیں۔ اگر فکر ہو تو اپنی موبائل والٹ یا بینک ایپ خود کھولیں، یا اپنے کارڈ پر لکھی ہیلپ لائن پر فون کریں۔ | The one next step | `NEXT_STEP_BY_CATEGORY.account_blocked` | “wallet” written as موبائل والٹ (JazzCash/Easypaisa type apps). Is والیٹ more usual? |
+| Delete it. Track the parcel yourself on the courier’s own app or website. | اسے ڈیلیٹ کر دیں۔ پارسل کا پتا خود کوریئر کی اپنی ایپ یا ویب سائٹ پر کریں۔ | The one next step | `NEXT_STEP_BY_CATEGORY.courier_fee` |  |
+| Don’t pay any fee. Real employers don’t charge you to start work. | کوئی فیس نہ دیں۔ اصلی نوکری دینے والے کام شروع کروانے کے پیسے نہیں لیتے۔ | The one next step | `NEXT_STEP_BY_CATEGORY.fake_job` |  |
+| Open your own wallet or bank app and check your balance. A screenshot is never proof of payment. | اپنی موبائل والٹ یا بینک ایپ کھول کر اپنا بیلنس دیکھیں۔ اسکرین شاٹ کبھی بھی ادائیگی کا ثبوت نہیں ہوتا۔ | The one next step | `NEXT_STEP_BY_CATEGORY.fake_payment` |  |
+| Don’t send money. A promise of guaranteed profit is a classic scam sign. | پیسے نہ بھیجیں۔ پکے منافع کا وعدہ فراڈ کی پرانی نشانی ہے۔ | The one next step | `NEXT_STEP_BY_CATEGORY.investment` |  |
+| Don’t open the link. If you need the website, type its address yourself. | لنک نہ کھولیں۔ اگر وہ ویب سائٹ چاہیے تو اس کا پتا خود ٹائپ کریں۔ | The one next step | `NEXT_STEP_BY_CATEGORY.phishing_link` |  |
 
 ### Warning signs, numbered under the message (all three apps)
 
@@ -83,37 +83,37 @@ Source: `packages/core/src/i18n.ts`
 
 | English | اردو | screen | key | notes |
 |---|---|---|---|---|
-| Asks for a code, PIN or password. | کوڈ، PIN یا پاس ورڈ مانگتا ہے۔ |  | `SIGNAL_LABEL.credential_ask` |  |
-| Asks for your CNIC or ID card number. | آپ کا CNIC یا شناختی کارڈ نمبر مانگتا ہے۔ |  | `SIGNAL_LABEL.cnic_ask` |  |
-| Asks for your bank, card or account details. | آپ کے بینک، کارڈ یا اکاؤنٹ کی تفصیلات مانگتا ہے۔ |  | `SIGNAL_LABEL.details_ask` |  |
-| Says you won a prize or were approved for money. | کہتا ہے کہ آپ نے انعام جیتا ہے یا آپ کے لیے رقم منظور ہوئی ہے۔ |  | `SIGNAL_LABEL.prize` |  |
-| Threatens to block or close your account. | آپ کا اکاؤنٹ بند کرنے کی دھمکی دیتا ہے۔ |  | `SIGNAL_LABEL.threat_block` |  |
-| Rushes you to act right now. | فوراً کچھ کرنے کی جلدی ڈالتا ہے۔ |  | `SIGNAL_LABEL.urgency` |  |
-| Asks you to send money. | آپ سے پیسے بھیجنے کو کہتا ہے۔ |  | `SIGNAL_LABEL.money_request` |  |
-| Asks you to send money to a number or account. | کسی نمبر یا اکاؤنٹ پر پیسے بھیجنے کو کہتا ہے۔ |  | `SIGNAL_LABEL.money_to_number` |  |
-| Says they urgently need money. | کہتا ہے کہ اسے فوراً پیسوں کی ضرورت ہے۔ |  | `SIGNAL_LABEL.money_need` |  |
-| Says this is a new number or a friend’s phone. | کہتا ہے کہ یہ نیا نمبر ہے یا کسی دوست کا فون ہے۔ |  | `SIGNAL_LABEL.new_number` |  |
-| Tells you not to call. | کہتا ہے کہ فون نہ کریں۔ |  | `SIGNAL_LABEL.dont_call` |  |
-| Asks for a fee to release a parcel. | پارسل چھڑوانے کے لیے فیس مانگتا ہے۔ |  | `SIGNAL_LABEL.fee_to_release` |  |
-| Offers easy money for simple work. | آسان کام کے بدلے آسانی سے پیسے کمانے کی پیشکش کرتا ہے۔ |  | `SIGNAL_LABEL.job_easy_money` |  |
-| Asks for a fee before you get anything. | کچھ ملنے سے پہلے ہی فیس مانگتا ہے۔ |  | `SIGNAL_LABEL.upfront_fee` |  |
-| Points to a screenshot as proof of payment. | ادائیگی کے ثبوت کے طور پر اسکرین شاٹ دکھاتا ہے۔ |  | `SIGNAL_LABEL.fake_payment` |  |
-| Says they already paid you. | کہتا ہے کہ اس نے آپ کو پیسے بھیج دیے ہیں۔ |  | `SIGNAL_LABEL.payment_claim` |  |
-| Says a loan is approved, usually before asking for a fee. | کہتا ہے کہ قرض منظور ہو گیا ہے، اور اکثر اس کے بعد فیس مانگتا ہے۔ |  | `SIGNAL_LABEL.loan_offer` |  |
-| A stranger being unusually friendly. | کوئی اجنبی ضرورت سے زیادہ میٹھی باتیں کر رہا ہے۔ |  | `SIGNAL_LABEL.stranger_friendly` | English: “A stranger being unusually friendly.” Tone check please. |
-| Warns about unusual activity on your account. | آپ کے اکاؤنٹ پر کسی غیر معمولی سرگرمی کی خبر دیتا ہے۔ |  | `SIGNAL_LABEL.account_alert` |  |
-| Reports money that already moved and asks for nothing. | بتاتا ہے کہ رقم پہلے ہی منتقل ہو چکی ہے، اور آپ سے کچھ نہیں مانگتا۔ |  | `SIGNAL_LABEL.reassurance` |  |
-| Sounds too good to be true. | اتنا اچھا ہے کہ سچ نہیں لگتا۔ |  | `SIGNAL_LABEL.too_good` |  |
-| Promises guaranteed or very high profit. | پکے یا بہت زیادہ منافع کا وعدہ کرتا ہے۔ |  | `SIGNAL_LABEL.investment` |  |
-| Says there are only a few places left. | کہتا ہے کہ بس چند جگہیں باقی ہیں۔ |  | `SIGNAL_LABEL.scarcity` |  |
-| Uses the name of a government body, bank or helpline. | کسی سرکاری ادارے، بینک یا ہیلپ لائن کا نام استعمال کرتا ہے۔ |  | `SIGNAL_LABEL.impersonate_official` |  |
-| Asks you to verify or update your details. | آپ سے اپنی تفصیلات کی تصدیق یا اپڈیٹ کرنے کو کہتا ہے۔ |  | `SIGNAL_LABEL.verify_update` |  |
-| Comes from someone you don’t know. | کسی ایسے شخص کی طرف سے ہے جسے آپ نہیں جانتے۔ |  | `SIGNAL_LABEL.unknown_contact` |  |
-| Contains a link. | اس میں ایک لنک ہے۔ |  | `SIGNAL_LABEL.has_link` |  |
-| Uses a short link that hides where it goes. | چھوٹا لنک ہے جو یہ چھپاتا ہے کہ وہ کہاں لے جاتا ہے۔ |  | `SIGNAL_LABEL.short_link` |  |
-| The link ends in an address often used by scam sites. | لنک کا پتا ایسے آخری حصے پر ختم ہوتا ہے جو اکثر فراڈ ویب سائٹس استعمال کرتی ہیں۔ |  | `SIGNAL_LABEL.suspicious_domain` | About endings like .top or .xyz. Hard to say simply. |
-| The link copies a real name with extra words or numbers. | لنک کسی اصلی نام کی نقل ہے، ساتھ میں فالتو الفاظ یا نمبر لگے ہیں۔ |  | `SIGNAL_LABEL.lookalike_domain` |  |
-| Reads like a genuine “never share your code” notice. | یہ ایک اصلی “اپنا کوڈ کسی کو نہ بتائیں” والی ہدایت جیسا لگتا ہے۔ |  | `SIGNAL_LABEL.safety_notice` | A genuine bank notice that says never share your code. |
+| Asks for a code, PIN or password. | کوڈ، PIN یا پاس ورڈ مانگتا ہے۔ | Warning signs, numbered under the message | `SIGNAL_LABEL.credential_ask` |  |
+| Asks for your CNIC or ID card number. | آپ کا CNIC یا شناختی کارڈ نمبر مانگتا ہے۔ | Warning signs, numbered under the message | `SIGNAL_LABEL.cnic_ask` |  |
+| Asks for your bank, card or account details. | آپ کے بینک، کارڈ یا اکاؤنٹ کی تفصیلات مانگتا ہے۔ | Warning signs, numbered under the message | `SIGNAL_LABEL.details_ask` |  |
+| Says you won a prize or were approved for money. | کہتا ہے کہ آپ نے انعام جیتا ہے یا آپ کے لیے رقم منظور ہوئی ہے۔ | Warning signs, numbered under the message | `SIGNAL_LABEL.prize` |  |
+| Threatens to block or close your account. | آپ کا اکاؤنٹ بند کرنے کی دھمکی دیتا ہے۔ | Warning signs, numbered under the message | `SIGNAL_LABEL.threat_block` |  |
+| Rushes you to act right now. | فوراً کچھ کرنے کی جلدی ڈالتا ہے۔ | Warning signs, numbered under the message | `SIGNAL_LABEL.urgency` |  |
+| Asks you to send money. | آپ سے پیسے بھیجنے کو کہتا ہے۔ | Warning signs, numbered under the message | `SIGNAL_LABEL.money_request` |  |
+| Asks you to send money to a number or account. | کسی نمبر یا اکاؤنٹ پر پیسے بھیجنے کو کہتا ہے۔ | Warning signs, numbered under the message | `SIGNAL_LABEL.money_to_number` |  |
+| Says they urgently need money. | کہتا ہے کہ اسے فوراً پیسوں کی ضرورت ہے۔ | Warning signs, numbered under the message | `SIGNAL_LABEL.money_need` |  |
+| Says this is a new number or a friend’s phone. | کہتا ہے کہ یہ نیا نمبر ہے یا کسی دوست کا فون ہے۔ | Warning signs, numbered under the message | `SIGNAL_LABEL.new_number` |  |
+| Tells you not to call. | کہتا ہے کہ فون نہ کریں۔ | Warning signs, numbered under the message | `SIGNAL_LABEL.dont_call` |  |
+| Asks for a fee to release a parcel. | پارسل چھڑوانے کے لیے فیس مانگتا ہے۔ | Warning signs, numbered under the message | `SIGNAL_LABEL.fee_to_release` |  |
+| Offers easy money for simple work. | آسان کام کے بدلے آسانی سے پیسے کمانے کی پیشکش کرتا ہے۔ | Warning signs, numbered under the message | `SIGNAL_LABEL.job_easy_money` |  |
+| Asks for a fee before you get anything. | کچھ ملنے سے پہلے ہی فیس مانگتا ہے۔ | Warning signs, numbered under the message | `SIGNAL_LABEL.upfront_fee` |  |
+| Points to a screenshot as proof of payment. | ادائیگی کے ثبوت کے طور پر اسکرین شاٹ دکھاتا ہے۔ | Warning signs, numbered under the message | `SIGNAL_LABEL.fake_payment` |  |
+| Says they already paid you. | کہتا ہے کہ اس نے آپ کو پیسے بھیج دیے ہیں۔ | Warning signs, numbered under the message | `SIGNAL_LABEL.payment_claim` |  |
+| Says a loan is approved, usually before asking for a fee. | کہتا ہے کہ قرض منظور ہو گیا ہے، اور اکثر اس کے بعد فیس مانگتا ہے۔ | Warning signs, numbered under the message | `SIGNAL_LABEL.loan_offer` |  |
+| A stranger being unusually friendly. | کوئی اجنبی ضرورت سے زیادہ میٹھی باتیں کر رہا ہے۔ | Warning signs, numbered under the message | `SIGNAL_LABEL.stranger_friendly` | English: “A stranger being unusually friendly.” Tone check please. |
+| Warns about unusual activity on your account. | آپ کے اکاؤنٹ پر کسی غیر معمولی سرگرمی کی خبر دیتا ہے۔ | Warning signs, numbered under the message | `SIGNAL_LABEL.account_alert` |  |
+| Reports money that already moved and asks for nothing. | بتاتا ہے کہ رقم پہلے ہی منتقل ہو چکی ہے، اور آپ سے کچھ نہیں مانگتا۔ | Warning signs, numbered under the message | `SIGNAL_LABEL.reassurance` |  |
+| Sounds too good to be true. | اتنا اچھا ہے کہ سچ نہیں لگتا۔ | Warning signs, numbered under the message | `SIGNAL_LABEL.too_good` |  |
+| Promises guaranteed or very high profit. | پکے یا بہت زیادہ منافع کا وعدہ کرتا ہے۔ | Warning signs, numbered under the message | `SIGNAL_LABEL.investment` |  |
+| Says there are only a few places left. | کہتا ہے کہ بس چند جگہیں باقی ہیں۔ | Warning signs, numbered under the message | `SIGNAL_LABEL.scarcity` |  |
+| Uses the name of a government body, bank or helpline. | کسی سرکاری ادارے، بینک یا ہیلپ لائن کا نام استعمال کرتا ہے۔ | Warning signs, numbered under the message | `SIGNAL_LABEL.impersonate_official` |  |
+| Asks you to verify or update your details. | آپ سے اپنی تفصیلات کی تصدیق یا اپڈیٹ کرنے کو کہتا ہے۔ | Warning signs, numbered under the message | `SIGNAL_LABEL.verify_update` |  |
+| Comes from someone you don’t know. | کسی ایسے شخص کی طرف سے ہے جسے آپ نہیں جانتے۔ | Warning signs, numbered under the message | `SIGNAL_LABEL.unknown_contact` |  |
+| Contains a link. | اس میں ایک لنک ہے۔ | Warning signs, numbered under the message | `SIGNAL_LABEL.has_link` |  |
+| Uses a short link that hides where it goes. | چھوٹا لنک ہے جو یہ چھپاتا ہے کہ وہ کہاں لے جاتا ہے۔ | Warning signs, numbered under the message | `SIGNAL_LABEL.short_link` |  |
+| The link ends in an address often used by scam sites. | لنک کا پتا ایسے آخری حصے پر ختم ہوتا ہے جو اکثر فراڈ ویب سائٹس استعمال کرتی ہیں۔ | Warning signs, numbered under the message | `SIGNAL_LABEL.suspicious_domain` | About endings like .top or .xyz. Hard to say simply. |
+| The link copies a real name with extra words or numbers. | لنک کسی اصلی نام کی نقل ہے، ساتھ میں فالتو الفاظ یا نمبر لگے ہیں۔ | Warning signs, numbered under the message | `SIGNAL_LABEL.lookalike_domain` |  |
+| Reads like a genuine “never share your code” notice. | یہ ایک اصلی “اپنا کوڈ کسی کو نہ بتائیں” والی ہدایت جیسا لگتا ہے۔ | Warning signs, numbered under the message | `SIGNAL_LABEL.safety_notice` | A genuine bank notice that says never share your code. |
 
 ### Read this to me: what is spoken
 
@@ -121,18 +121,18 @@ Source: `packages/core/src/spoken.ts`
 
 | English | اردو | screen | key | notes |
 |---|---|---|---|---|
-| This looks like a scam. | یہ فراڈ لگتا ہے۔ |  | `STAMP.scam` | Read aloud first, then the small stamp line (e.g. “قوی امکان”). |
-| Check first. | پہلے تصدیق کریں۔ |  | `STAMP.suspicious` |  |
-| This looks safe. | یہ محفوظ لگتا ہے۔ |  | `STAMP.safe` |  |
-| Warning signs: | خطرے کی نشانیاں: |  | `WARNING_SIGNS` |  |
-| What to do: | کیا کریں: |  | `WHAT_TO_DO` |  |
-| One | ایک |  | `NUMBER.0` | List numbers are read as words: “ایک: …”, “دو: …”. |
-| Two | دو |  | `NUMBER.1` |  |
-| Three | تین |  | `NUMBER.2` |  |
-| Four | چار |  | `NUMBER.3` |  |
-| Five | پانچ |  | `NUMBER.4` |  |
-| Six | چھ |  | `NUMBER.5` |  |
-| Seven | سات |  | `NUMBER.6` |  |
+| This looks like a scam. | یہ فراڈ لگتا ہے۔ | Read this to me | `STAMP.scam` | Read aloud first, then the small stamp line (e.g. “قوی امکان”). |
+| Check first. | پہلے تصدیق کریں۔ | Read this to me | `STAMP.suspicious` |  |
+| This looks safe. | یہ محفوظ لگتا ہے۔ | Read this to me | `STAMP.safe` |  |
+| Warning signs: | خطرے کی نشانیاں: | Read this to me | `WARNING_SIGNS` |  |
+| What to do: | کیا کریں: | Read this to me | `WHAT_TO_DO` |  |
+| One | ایک | Read this to me | `NUMBER.0` | List numbers are read as words: “ایک: …”, “دو: …”. |
+| Two | دو | Read this to me | `NUMBER.1` |  |
+| Three | تین | Read this to me | `NUMBER.2` |  |
+| Four | چار | Read this to me | `NUMBER.3` |  |
+| Five | پانچ | Read this to me | `NUMBER.4` |  |
+| Six | چھ | Read this to me | `NUMBER.5` |  |
+| Seven | سات | Read this to me | `NUMBER.6` |  |
 
 ### Web: Check a message (buttons, tags, result)
 
@@ -140,25 +140,25 @@ Source: `apps/web/src/i18n/strings.ts`
 
 | English | اردو | screen | key | notes |
 |---|---|---|---|---|
-| Read this to me | یہ مجھے پڑھ کر سنائیں |  | `read.button` | Button on every verdict. Speaks the stamp, the next step and the warning signs. Short alternative: سنائیں. |
-| Stop reading | سنانا بند کریں |  | `read.stop` |  |
-| No Urdu voice is installed on this device. You can add one in your system’s language settings. | اس ڈیوائس پر اردو کی کوئی آواز انسٹال نہیں ہے۔ آپ اپنے سسٹم کی زبان کی سیٹنگز میں جا کر اردو کی آواز شامل کر سکتے ہیں۔ |  | `read.noUrdu` | Shown when the Urdu UI is on but the computer has no Urdu text-to-speech voice. |
-| Read in English instead | اس کے بجائے انگریزی میں سنائیں |  | `read.inEnglish` |  |
-| Checked on this laptop | اسی لیپ ٹاپ پر چیک ہوا |  | `source.onDevice` |  |
-| Cloud, masked | کلاؤڈ، چھپا کر |  | `source.cloud` | Blue tag: checked by Gemini in the cloud, with personal details masked. |
-| Quick check, no AI | فوری جانچ، AI کے بغیر |  | `source.rules` |  |
-| Warning signs | خطرے کی نشانیاں |  | `slip.warningSigns` |  |
-| What to do | اب کیا کریں |  | `slip.whatToDo` |  |
-| Check a message | پیغام چیک کریں |  | `check.h1` |  |
-| Check this message | یہ پیغام چیک کریں |  | `check.submit` |  |
-| Check another message | دوسرا پیغام چیک کریں |  | `check.another` |  |
-| Check with Gemini in the cloud (masked) | کلاؤڈ میں Gemini سے چیک کروائیں (چھپا کر) |  | `check.askCloud` |  |
-| This looks like a scam at first glance. | پہلی نظر میں یہ فراڈ لگتا ہے۔ |  | `quick.scam` |  |
-| This has some warning signs. | اس میں خطرے کی کچھ نشانیاں ہیں۔ |  | `quick.suspicious` |  |
-| Nothing obvious at first glance. | پہلی نظر میں کوئی واضح بات نہیں۔ |  | `quick.safe` |  |
-| Explain in detail | تفصیل سے سمجھائیں |  | `result.explain` |  |
-| It’s a scam | یہ فراڈ ہے |  | `result.isScam` |  |
-| It’s not a scam | یہ فراڈ نہیں ہے |  | `result.notScam` |  |
+| Read this to me | یہ مجھے پڑھ کر سنائیں | Web | `read.button` | Button on every verdict. Speaks the stamp, the next step and the warning signs. Short alternative: سنائیں. |
+| Stop reading | سنانا بند کریں | Web | `read.stop` |  |
+| No Urdu voice is installed on this device. You can add one in your system’s language settings. | اس ڈیوائس پر اردو کی کوئی آواز انسٹال نہیں ہے۔ آپ اپنے سسٹم کی زبان کی سیٹنگز میں جا کر اردو کی آواز شامل کر سکتے ہیں۔ | Web | `read.noUrdu` | Shown when the Urdu UI is on but the computer has no Urdu text-to-speech voice. |
+| Read in English instead | اس کے بجائے انگریزی میں سنائیں | Web | `read.inEnglish` |  |
+| Checked on this laptop | اسی لیپ ٹاپ پر چیک ہوا | Web | `source.onDevice` |  |
+| Cloud, masked | کلاؤڈ، چھپا کر | Web | `source.cloud` | Blue tag: checked by Gemini in the cloud, with personal details masked. |
+| Quick check, no AI | فوری جانچ، AI کے بغیر | Web | `source.rules` |  |
+| Warning signs | خطرے کی نشانیاں | Web | `slip.warningSigns` |  |
+| What to do | اب کیا کریں | Web | `slip.whatToDo` |  |
+| Check a message | پیغام چیک کریں | Web | `check.h1` |  |
+| Check this message | یہ پیغام چیک کریں | Web | `check.submit` |  |
+| Check another message | دوسرا پیغام چیک کریں | Web | `check.another` |  |
+| Check with Gemini in the cloud (masked) | کلاؤڈ میں Gemini سے چیک کروائیں (چھپا کر) | Web | `check.askCloud` |  |
+| This looks like a scam at first glance. | پہلی نظر میں یہ فراڈ لگتا ہے۔ | Web | `quick.scam` |  |
+| This has some warning signs. | اس میں خطرے کی کچھ نشانیاں ہیں۔ | Web | `quick.suspicious` |  |
+| Nothing obvious at first glance. | پہلی نظر میں کوئی واضح بات نہیں۔ | Web | `quick.safe` |  |
+| Explain in detail | تفصیل سے سمجھائیں | Web | `result.explain` |  |
+| It’s a scam | یہ فراڈ ہے | Web | `result.isScam` |  |
+| It’s not a scam | یہ فراڈ نہیں ہے | Web | `result.notScam` |  |
 
 ### Web: Send a masked copy? (consent) and the privacy promise
 
@@ -166,16 +166,16 @@ Source: `apps/web/src/i18n/strings.ts`
 
 | English | اردو | screen | key | notes |
 |---|---|---|---|---|
-| Send a masked copy to Gemini? | Gemini کو چھپائی ہوئی کاپی بھیجیں؟ |  | `confirm.title` |  |
-| Your laptop has replaced every number and the names it recognised with placeholders. Check for any name it missed. This is exactly what Gemini in the cloud would see: | آپ کے لیپ ٹاپ نے ہر نمبر اور پہچانے گئے نام کی جگہ نشان لگا دیے ہیں۔ دیکھ لیں کہ کوئی نام رہ تو نہیں گیا۔ کلاؤڈ میں Gemini کو بالکل یہی نظر آئے گا: |  | `confirm.body` | “placeholders” = نشان (the blue chips like “شخص 1”). |
-| Would be sent to Gemini | یہ Gemini کو بھیجا جائے گا |  | `confirm.wouldBeSent` |  |
-| Send the masked copy | چھپائی ہوئی کاپی بھیجیں |  | `confirm.send` |  |
-| Don’t send | نہ بھیجیں |  | `confirm.dontSend` |  |
-| Stays on your laptop | آپ کے لیپ ٹاپ پر ہی رہتا ہے |  | `pcol.stayTitle` |  |
-| Sent only when needed | صرف ضرورت پر بھیجا جاتا ہے |  | `pcol.askTitle` |  |
-| Never sent | کبھی نہیں بھیجا جاتا |  | `pcol.neverTitle` |  |
-| Stayed on your laptop | آپ کے لیپ ٹاپ پر ہی رہا |  | `explain.stayed` |  |
-| Sent to Gemini | Gemini کو بھیجا گیا |  | `explain.sent` |  |
+| Send a masked copy to Gemini? | Gemini کو چھپائی ہوئی کاپی بھیجیں؟ | Web | `confirm.title` |  |
+| Your laptop has replaced every number and the names it recognised with placeholders. Check for any name it missed. This is exactly what Gemini in the cloud would see: | آپ کے لیپ ٹاپ نے ہر نمبر اور پہچانے گئے نام کی جگہ نشان لگا دیے ہیں۔ دیکھ لیں کہ کوئی نام رہ تو نہیں گیا۔ کلاؤڈ میں Gemini کو بالکل یہی نظر آئے گا: | Web | `confirm.body` | “placeholders” = نشان (the blue chips like “شخص 1”). |
+| Would be sent to Gemini | یہ Gemini کو بھیجا جائے گا | Web | `confirm.wouldBeSent` |  |
+| Send the masked copy | چھپائی ہوئی کاپی بھیجیں | Web | `confirm.send` |  |
+| Don’t send | نہ بھیجیں | Web | `confirm.dontSend` |  |
+| Stays on your laptop | آپ کے لیپ ٹاپ پر ہی رہتا ہے | Web | `pcol.stayTitle` |  |
+| Sent only when needed | صرف ضرورت پر بھیجا جاتا ہے | Web | `pcol.askTitle` |  |
+| Never sent | کبھی نہیں بھیجا جاتا | Web | `pcol.neverTitle` |  |
+| Stayed on your laptop | آپ کے لیپ ٹاپ پر ہی رہا | Web | `explain.stayed` |  |
+| Sent to Gemini | Gemini کو بھیجا گیا | Web | `explain.sent` |  |
 
 ### Web: landing page first screen
 
@@ -183,10 +183,10 @@ Source: `apps/web/src/i18n/strings.ts`
 
 | English | اردو | screen | key | notes |
 |---|---|---|---|---|
-| Know it’s a scam before you reply. | جواب دینے سے پہلے جان لیں کہ یہ فراڈ ہے۔ |  | `landing.h1` |  |
-| ScamShield reads your WhatsApp and Gmail messages on your own laptop and warns you about fake prizes, “account blocked” threats and urgent money requests. Your chats stay on your laptop; if a second opinion is needed, numbers and the names we recognise are masked first, and you see the text before it goes. | ScamShield آپ کے WhatsApp اور Gmail کے پیغامات آپ کے اپنے لیپ ٹاپ پر پڑھتا ہے، اور جعلی انعام، “اکاؤنٹ بند” کی دھمکیوں اور فوراً پیسے مانگنے والے پیغامات سے خبردار کرتا ہے۔ آپ کی چیٹس آپ کے لیپ ٹاپ پر ہی رہتی ہیں۔ اگر دوسری رائے کی ضرورت ہو تو نمبر اور پہچانے گئے نام پہلے چھپا دیے جاتے ہیں، اور بھیجنے سے پہلے آپ متن دیکھ لیتے ہیں۔ |  | `landing.lede` |  |
-| Get the Chrome extension | Chrome ایکسٹینشن لیں |  | `landing.ctaExtension` |  |
-| Get the Android app (APK) | Android ایپ لیں (APK) |  | `landing.androidButton` |  |
+| Know it’s a scam before you reply. | جواب دینے سے پہلے جان لیں کہ یہ فراڈ ہے۔ | Web | `landing.h1` |  |
+| ScamShield reads your WhatsApp and Gmail messages on your own laptop and warns you about fake prizes, “account blocked” threats and urgent money requests. Your chats stay on your laptop; if a second opinion is needed, numbers and the names we recognise are masked first, and you see the text before it goes. | ScamShield آپ کے WhatsApp اور Gmail کے پیغامات آپ کے اپنے لیپ ٹاپ پر پڑھتا ہے، اور جعلی انعام، “اکاؤنٹ بند” کی دھمکیوں اور فوراً پیسے مانگنے والے پیغامات سے خبردار کرتا ہے۔ آپ کی چیٹس آپ کے لیپ ٹاپ پر ہی رہتی ہیں۔ اگر دوسری رائے کی ضرورت ہو تو نمبر اور پہچانے گئے نام پہلے چھپا دیے جاتے ہیں، اور بھیجنے سے پہلے آپ متن دیکھ لیتے ہیں۔ | Web | `landing.lede` |  |
+| Get the Chrome extension | Chrome ایکسٹینشن لیں | Web | `landing.ctaExtension` |  |
+| Get the Android app (APK) | Android ایپ لیں (APK) | Web | `landing.androidButton` |  |
 
 ### Chrome extension: warning card in WhatsApp Web / Gmail
 
@@ -194,27 +194,27 @@ Source: `apps/extension/src/i18n/strings.ts`
 
 | English | اردو | screen | key | notes |
 |---|---|---|---|---|
-| Real prizes never ask you to pay a fee or send a code. Don’t reply or send anything. | اصلی انعام کے لیے کبھی فیس یا کوڈ نہیں مانگا جاتا۔ جواب نہ دیں اور کچھ نہ بھیجیں۔ |  | `card.line.fake_prize` |  |
-| Banks and wallets never ask for your PIN or a code in a message. Don’t reply. Call the helpline printed on your card. | بینک اور موبائل والٹ کبھی میسج میں آپ کا PIN یا کوڈ نہیں مانگتے۔ جواب نہ دیں۔ اپنے کارڈ پر لکھی ہیلپ لائن پر فون کریں۔ |  | `card.line.account_blocked` |  |
-| Someone may be pretending to be family. Call them on the number you already have before you send any money. | ہو سکتا ہے کوئی آپ کا رشتہ دار بن کر بات کر رہا ہو۔ پیسے بھیجنے سے پہلے انہیں اُس نمبر پر فون کریں جو آپ کے پاس پہلے سے ہے۔ |  | `card.line.family_emergency` |  |
-| Don’t pay a delivery fee from a message. Check with the courier yourself, on their own number. | میسج دیکھ کر ڈلیوری فیس نہ دیں۔ کوریئر کمپنی سے خود اُن کے اپنے نمبر پر پتا کریں۔ |  | `card.line.courier_fee` |  |
-| Real jobs don’t ask you to pay to start. Don’t send money or copies of your documents. | اصلی نوکری شروع کرنے کے لیے پیسے نہیں مانگے جاتے۔ نہ پیسے بھیجیں، نہ اپنے کاغذات کی کاپیاں۔ |  | `card.line.fake_job` |  |
-| Don’t hand anything over until the money shows in your own bank or wallet app. | جب تک رقم آپ کی اپنی بینک یا والٹ ایپ میں نظر نہ آئے، کوئی چیز حوالے نہ کریں۔ |  | `card.line.fake_payment` |  |
-| Big, sure profits are a common trick. Don’t send money. | بڑے اور پکے منافع کا وعدہ ایک عام دھوکا ہے۔ پیسے نہ بھیجیں۔ |  | `card.line.investment` |  |
-| This link may lead to a fake website. Don’t open it or type any password or code. | یہ لنک کسی جعلی ویب سائٹ پر لے جا سکتا ہے۔ اسے نہ کھولیں، نہ کوئی پاس ورڈ یا کوڈ لکھیں۔ |  | `card.line.phishing_link` |  |
-| This has the signs of a scam. Don’t reply, pay or share any code. | اس میں فراڈ کی نشانیاں ہیں۔ نہ جواب دیں، نہ پیسے دیں، نہ کوئی کوڈ بتائیں۔ |  | `card.line.other` |  |
-| Don’t send money or codes yet. Check with the person or company yourself, on a number you already trust. | ابھی نہ پیسے بھیجیں، نہ کوئی کوڈ بتائیں۔ اُس شخص یا کمپنی سے خود اُس نمبر پر پتا کریں جس پر آپ کو پہلے سے بھروسا ہے۔ |  | `card.line.check` |  |
-| Send the masked copy | چھپائی ہوئی کاپی بھیجیں |  | `card.ask.yes` | Button. “Masked copy” = a copy with names and numbers hidden. |
-| Checked on this laptop | اسی لیپ ٹاپ پر جانچا گیا |  | `card.tag.local` | Green provenance tag. Must stay short; same words as the web app if possible. |
-| Cloud, masked | کلاؤڈ، چھپا کر |  | `card.tag.cloud` | Blue provenance tag: the message went to the cloud with names and numbers hidden. |
-| Quick check | فوری جانچ |  | `card.tag.rules` |  |
-| Why is this a scam? | یہ فراڈ کیوں ہے؟ |  | `card.why.scam` |  |
-| Why should I be careful? | مجھے کیوں محتاط رہنا چاہیے؟ |  | `card.why.check` |  |
-| It’s not a scam | یہ فراڈ نہیں ہے |  | `card.notScamBtn.scam` |  |
-| It’s safe | یہ محفوظ ہے |  | `card.notScamBtn.check` |  |
-| What gave it away | کن باتوں سے پتا چلا |  | `card.flagsHeading` |  |
-| Read this to me | یہ مجھے پڑھ کر سنائیں |  | `card.read` | Button inside the opened card. Reads the stamp, the next step and the warning signs aloud. Same words as the web app. |
-| Stop reading | سنانا بند کریں |  | `card.read.stop` |  |
+| Real prizes never ask you to pay a fee or send a code. Don’t reply or send anything. | اصلی انعام کے لیے کبھی فیس یا کوڈ نہیں مانگا جاتا۔ جواب نہ دیں اور کچھ نہ بھیجیں۔ | Chrome extension | `card.line.fake_prize` |  |
+| Banks and wallets never ask for your PIN or a code in a message. Don’t reply. Call the helpline printed on your card. | بینک اور موبائل والٹ کبھی میسج میں آپ کا PIN یا کوڈ نہیں مانگتے۔ جواب نہ دیں۔ اپنے کارڈ پر لکھی ہیلپ لائن پر فون کریں۔ | Chrome extension | `card.line.account_blocked` |  |
+| Someone may be pretending to be family. Call them on the number you already have before you send any money. | ہو سکتا ہے کوئی آپ کا رشتہ دار بن کر بات کر رہا ہو۔ پیسے بھیجنے سے پہلے انہیں اُس نمبر پر فون کریں جو آپ کے پاس پہلے سے ہے۔ | Chrome extension | `card.line.family_emergency` |  |
+| Don’t pay a delivery fee from a message. Check with the courier yourself, on their own number. | میسج دیکھ کر ڈلیوری فیس نہ دیں۔ کوریئر کمپنی سے خود اُن کے اپنے نمبر پر پتا کریں۔ | Chrome extension | `card.line.courier_fee` |  |
+| Real jobs don’t ask you to pay to start. Don’t send money or copies of your documents. | اصلی نوکری شروع کرنے کے لیے پیسے نہیں مانگے جاتے۔ نہ پیسے بھیجیں، نہ اپنے کاغذات کی کاپیاں۔ | Chrome extension | `card.line.fake_job` |  |
+| Don’t hand anything over until the money shows in your own bank or wallet app. | جب تک رقم آپ کی اپنی بینک یا والٹ ایپ میں نظر نہ آئے، کوئی چیز حوالے نہ کریں۔ | Chrome extension | `card.line.fake_payment` |  |
+| Big, sure profits are a common trick. Don’t send money. | بڑے اور پکے منافع کا وعدہ ایک عام دھوکا ہے۔ پیسے نہ بھیجیں۔ | Chrome extension | `card.line.investment` |  |
+| This link may lead to a fake website. Don’t open it or type any password or code. | یہ لنک کسی جعلی ویب سائٹ پر لے جا سکتا ہے۔ اسے نہ کھولیں، نہ کوئی پاس ورڈ یا کوڈ لکھیں۔ | Chrome extension | `card.line.phishing_link` |  |
+| This has the signs of a scam. Don’t reply, pay or share any code. | اس میں فراڈ کی نشانیاں ہیں۔ نہ جواب دیں، نہ پیسے دیں، نہ کوئی کوڈ بتائیں۔ | Chrome extension | `card.line.other` |  |
+| Don’t send money or codes yet. Check with the person or company yourself, on a number you already trust. | ابھی نہ پیسے بھیجیں، نہ کوئی کوڈ بتائیں۔ اُس شخص یا کمپنی سے خود اُس نمبر پر پتا کریں جس پر آپ کو پہلے سے بھروسا ہے۔ | Chrome extension | `card.line.check` |  |
+| Send the masked copy | چھپائی ہوئی کاپی بھیجیں | Chrome extension | `card.ask.yes` | Button. “Masked copy” = a copy with names and numbers hidden. |
+| Checked on this laptop | اسی لیپ ٹاپ پر جانچا گیا | Chrome extension | `card.tag.local` | Green provenance tag. Must stay short; same words as the web app if possible. |
+| Cloud, masked | کلاؤڈ، چھپا کر | Chrome extension | `card.tag.cloud` | Blue provenance tag: the message went to the cloud with names and numbers hidden. |
+| Quick check | فوری جانچ | Chrome extension | `card.tag.rules` |  |
+| Why is this a scam? | یہ فراڈ کیوں ہے؟ | Chrome extension | `card.why.scam` |  |
+| Why should I be careful? | مجھے کیوں محتاط رہنا چاہیے؟ | Chrome extension | `card.why.check` |  |
+| It’s not a scam | یہ فراڈ نہیں ہے | Chrome extension | `card.notScamBtn.scam` |  |
+| It’s safe | یہ محفوظ ہے | Chrome extension | `card.notScamBtn.check` |  |
+| What gave it away | کن باتوں سے پتا چلا | Chrome extension | `card.flagsHeading` |  |
+| Read this to me | یہ مجھے پڑھ کر سنائیں | Chrome extension | `card.read` | Button inside the opened card. Reads the stamp, the next step and the warning signs aloud. Same words as the web app. |
+| Stop reading | سنانا بند کریں | Chrome extension | `card.read.stop` |  |
 
 ### Chrome extension: popup
 
@@ -222,14 +222,14 @@ Source: `apps/extension/src/i18n/strings.ts`
 
 | English | اردو | screen | key | notes |
 |---|---|---|---|---|
-| Needs attention | توجہ چاہیے |  | `popup.tag.error` |  |
-| Paused | رکا ہوا |  | `popup.tag.paused` |  |
-| Protected | محفوظ |  | `popup.tag.protected` |  |
-| checked today | آج جانچے گئے |  | `popup.checked.offline` |  |
-| message checked today | پیغام آج جانچا گیا |  | `popup.checked.one` |  |
-| messages checked today | پیغام آج جانچے گئے |  | `popup.checked.many` |  |
-| scam caught | فراڈ پکڑا گیا |  | `popup.scams.one` |  |
-| scams caught | فراڈ پکڑے گئے |  | `popup.scams.many` |  |
+| Needs attention | توجہ چاہیے | Chrome extension | `popup.tag.error` |  |
+| Paused | رکا ہوا | Chrome extension | `popup.tag.paused` |  |
+| Protected | محفوظ | Chrome extension | `popup.tag.protected` |  |
+| checked today | آج جانچے گئے | Chrome extension | `popup.checked.offline` |  |
+| message checked today | پیغام آج جانچا گیا | Chrome extension | `popup.checked.one` |  |
+| messages checked today | پیغام آج جانچے گئے | Chrome extension | `popup.checked.many` |  |
+| scam caught | فراڈ پکڑا گیا | Chrome extension | `popup.scams.one` |  |
+| scams caught | فراڈ پکڑے گئے | Chrome extension | `popup.scams.many` |  |
 
 ### Android: scam warning notifications
 
@@ -237,29 +237,29 @@ Source: `apps/android/app/src/main/kotlin/com/scamshield/app/i18n/Strings.kt`
 
 | English | اردو | screen | key | notes |
 |---|---|---|---|---|
-| Try it with a sample scam | نمونے کے فراڈ سے آزمائیں |  | `sample.button` |  |
-| Sample message | نمونے کا پیغام |  | `sample.label` |  |
-| Sample: | نمونہ: |  | `sample.titlePrefix` | Put before a notification title (keep the trailing space). |
-| ScamShield found a message to check | ScamShield کو چیک کرنے کے لیے ایک پیغام ملا |  | `warn.publicTitle` | Lock-screen line: must not mention scams or the sender, only that a message needs checking. |
-| Tap to see why. | وجہ دیکھنے کے لیے ٹیپ کریں۔ |  | `warn.tap` |  |
-| This looks like a fake prize message | یہ جعلی انعام کا پیغام لگتا ہے |  | `warn.fake_prize.scam` |  |
-| Don’t share any code or pay a fee. | کوئی کوڈ نہ بتائیں اور نہ کوئی فیس دیں۔ |  | `warn.fake_prize.text` |  |
-| This looks like a fake “account blocked” message | یہ اکاؤنٹ بند ہونے کا جعلی پیغام لگتا ہے |  | `warn.account_blocked.scam` |  |
-| Don’t share your PIN or any code. | اپنا PIN یا کوئی کوڈ نہ بتائیں۔ |  | `warn.account_blocked.text` |  |
-| This may be a fake family emergency | یہ گھر کی جعلی ایمرجنسی ہو سکتی ہے |  | `warn.family_emergency.scam` |  |
-| Call them on the number you already have before you send money. | پیسے بھیجنے سے پہلے انہیں اُس نمبر پر فون کریں جو آپ کے پاس پہلے سے ہے۔ |  | `warn.family_emergency.text` |  |
-| This looks like a fake delivery fee message | یہ ڈیلیوری فیس کا جعلی پیغام لگتا ہے |  | `warn.courier_fee.scam` |  |
-| Don’t pay the fee or open the link. | فیس نہ دیں اور لنک نہ کھولیں۔ |  | `warn.courier_fee.text` |  |
-| This looks like a fake job offer | یہ نوکری کی جعلی پیشکش لگتی ہے |  | `warn.fake_job.scam` |  |
-| Don’t pay any fee to start a job. | نوکری شروع کرنے کے لیے کوئی فیس نہ دیں۔ |  | `warn.fake_job.text` |  |
-| This looks like a fake payment message | یہ ادائیگی کا جعلی پیغام لگتا ہے |  | `warn.fake_payment.scam` |  |
-| Check your own bank or wallet app before you send anything back. | کچھ بھی واپس بھیجنے سے پہلے اپنی بینک یا موبائل والٹ ایپ خود دیکھیں۔ |  | `warn.fake_payment.text` |  |
-| This looks like a risky money offer | یہ پیسوں کی ایک خطرناک پیشکش لگتی ہے |  | `warn.investment.scam` |  |
-| Don’t send money for promised profits. | وعدہ کیے گئے منافع کے لیے پیسے نہ بھیجیں۔ |  | `warn.investment.text` |  |
-| This message has a link that may be fake | اس پیغام میں ایک ایسا لنک ہے جو جعلی ہو سکتا ہے |  | `warn.phishing_link.scam` |  |
-| Don’t open the link or type in any details. | لنک نہ کھولیں اور نہ اس میں کوئی تفصیل لکھیں۔ |  | `warn.phishing_link.text` |  |
-| This message looks like a scam | یہ پیغام فراڈ لگتا ہے |  | `warn.default.scam` |  |
-| Don’t reply, pay or share any code. | جواب نہ دیں، پیسے نہ دیں اور کوئی کوڈ نہ بتائیں۔ |  | `warn.default.scamText` |  |
+| Try it with a sample scam | نمونے کے فراڈ سے آزمائیں | Android | `sample.button` |  |
+| Sample message | نمونے کا پیغام | Android | `sample.label` |  |
+| Sample: | نمونہ: | Android | `sample.titlePrefix` | Put before a notification title (keep the trailing space). |
+| ScamShield found a message to check | ScamShield کو چیک کرنے کے لیے ایک پیغام ملا | Android | `warn.publicTitle` | Lock-screen line: must not mention scams or the sender, only that a message needs checking. |
+| Tap to see why. | وجہ دیکھنے کے لیے ٹیپ کریں۔ | Android | `warn.tap` |  |
+| This looks like a fake prize message | یہ جعلی انعام کا پیغام لگتا ہے | Android | `warn.fake_prize.scam` |  |
+| Don’t share any code or pay a fee. | کوئی کوڈ نہ بتائیں اور نہ کوئی فیس دیں۔ | Android | `warn.fake_prize.text` |  |
+| This looks like a fake “account blocked” message | یہ اکاؤنٹ بند ہونے کا جعلی پیغام لگتا ہے | Android | `warn.account_blocked.scam` |  |
+| Don’t share your PIN or any code. | اپنا PIN یا کوئی کوڈ نہ بتائیں۔ | Android | `warn.account_blocked.text` |  |
+| This may be a fake family emergency | یہ گھر کی جعلی ایمرجنسی ہو سکتی ہے | Android | `warn.family_emergency.scam` |  |
+| Call them on the number you already have before you send money. | پیسے بھیجنے سے پہلے انہیں اُس نمبر پر فون کریں جو آپ کے پاس پہلے سے ہے۔ | Android | `warn.family_emergency.text` |  |
+| This looks like a fake delivery fee message | یہ ڈیلیوری فیس کا جعلی پیغام لگتا ہے | Android | `warn.courier_fee.scam` |  |
+| Don’t pay the fee or open the link. | فیس نہ دیں اور لنک نہ کھولیں۔ | Android | `warn.courier_fee.text` |  |
+| This looks like a fake job offer | یہ نوکری کی جعلی پیشکش لگتی ہے | Android | `warn.fake_job.scam` |  |
+| Don’t pay any fee to start a job. | نوکری شروع کرنے کے لیے کوئی فیس نہ دیں۔ | Android | `warn.fake_job.text` |  |
+| This looks like a fake payment message | یہ ادائیگی کا جعلی پیغام لگتا ہے | Android | `warn.fake_payment.scam` |  |
+| Check your own bank or wallet app before you send anything back. | کچھ بھی واپس بھیجنے سے پہلے اپنی بینک یا موبائل والٹ ایپ خود دیکھیں۔ | Android | `warn.fake_payment.text` |  |
+| This looks like a risky money offer | یہ پیسوں کی ایک خطرناک پیشکش لگتی ہے | Android | `warn.investment.scam` |  |
+| Don’t send money for promised profits. | وعدہ کیے گئے منافع کے لیے پیسے نہ بھیجیں۔ | Android | `warn.investment.text` |  |
+| This message has a link that may be fake | اس پیغام میں ایک ایسا لنک ہے جو جعلی ہو سکتا ہے | Android | `warn.phishing_link.scam` |  |
+| Don’t open the link or type in any details. | لنک نہ کھولیں اور نہ اس میں کوئی تفصیل لکھیں۔ | Android | `warn.phishing_link.text` |  |
+| This message looks like a scam | یہ پیغام فراڈ لگتا ہے | Android | `warn.default.scam` |  |
+| Don’t reply, pay or share any code. | جواب نہ دیں، پیسے نہ دیں اور کوئی کوڈ نہ بتائیں۔ | Android | `warn.default.scamText` |  |
 
 ### Android: Check screen and consent
 
@@ -267,18 +267,18 @@ Source: `apps/android/app/src/main/kotlin/com/scamshield/app/i18n/Strings.kt`
 
 | English | اردو | screen | key | notes |
 |---|---|---|---|---|
-| Verdict: {big}. | فیصلہ: {big}۔ |  | `stamp.desc` |  |
-| Verdict: {big}. {small}. | فیصلہ: {big}۔ {small}۔ |  | `stamp.descSmall` |  |
-| Quick check | فوری جانچ |  | `stamp.quickCheck` |  |
-| Quick check, no AI | فوری جانچ، AI کے بغیر |  | `tag.quickNoAi` |  |
-| Cloud, masked | کلاؤڈ، چھپا کر |  | `tag.cloudMasked` |  |
-| On this phone | اسی فون پر |  | `tag.onThisPhone` |  |
-| Not checked yet | ابھی چیک نہیں ہوا |  | `tag.notCheckedYet` |  |
-| Checked on this phone | اسی فون پر جانچا گیا |  | `tag.checkedOnPhone` |  |
-| Quick check, then Gemini (masked) | فوری جانچ، پھر Gemini (چھپا کر) |  | `tag.quickThenGemini` |  |
-| Quick check only | صرف فوری جانچ |  | `tag.quickOnly` |  |
-| Gemini Nano ready | Gemini Nano تیار ہے |  | `tag.nanoReady` |  |
-| Nano downloading | Nano ڈاؤن لوڈ ہو رہا ہے |  | `tag.nanoDownloading` |  |
+| Verdict: {big}. | فیصلہ: {big}۔ | Android | `stamp.desc` |  |
+| Verdict: {big}. {small}. | فیصلہ: {big}۔ {small}۔ | Android | `stamp.descSmall` |  |
+| Quick check | فوری جانچ | Android | `stamp.quickCheck` |  |
+| Quick check, no AI | فوری جانچ، AI کے بغیر | Android | `tag.quickNoAi` |  |
+| Cloud, masked | کلاؤڈ، چھپا کر | Android | `tag.cloudMasked` |  |
+| On this phone | اسی فون پر | Android | `tag.onThisPhone` |  |
+| Not checked yet | ابھی چیک نہیں ہوا | Android | `tag.notCheckedYet` |  |
+| Checked on this phone | اسی فون پر جانچا گیا | Android | `tag.checkedOnPhone` |  |
+| Quick check, then Gemini (masked) | فوری جانچ، پھر Gemini (چھپا کر) | Android | `tag.quickThenGemini` |  |
+| Quick check only | صرف فوری جانچ | Android | `tag.quickOnly` |  |
+| Gemini Nano ready | Gemini Nano تیار ہے | Android | `tag.nanoReady` |  |
+| Nano downloading | Nano ڈاؤن لوڈ ہو رہا ہے | Android | `tag.nanoDownloading` |  |
 
 ---
 
