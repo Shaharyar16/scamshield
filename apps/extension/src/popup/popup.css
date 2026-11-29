@@ -90,11 +90,19 @@ html[lang="ur"] .big { line-height: 1.1; }
 html[lang="ur"] .ask-row select { height: auto; min-height: 2.25rem; max-width: 10.5rem; }
 html[lang="ur"] .banner b { margin-bottom: 0; }
 
-/* 9.4 "Going around this week" (scam-wave.md): quiet strip under the header, amber edge on the reading side. */
-.wave { border-bottom: 1px solid var(--line); border-inline-start: 3px solid var(--amber-ink); padding: 0.75rem 1.25rem; padding-inline: calc(1.25rem - 3px) 1.25rem; font-size: 0.8438rem; color: var(--ink-2); background: var(--surface); }
-.wave b { display: block; font-weight: 600; font-size: 0.9062rem; color: var(--ink); }
-.wave p { margin: 0.25rem 0 0; }
-.wave-acts { display: flex; flex-wrap: wrap; gap: 0.25rem 1.125rem; margin-top: 0.5rem; font-size: 0.8125rem; }
+/* 9.4 "Going around this week" (scam-wave.md): compact, quiet strip under the header, amber edge on the reading side.
+   Title on one line, the count line, the two links on one row. */
+.wave { border-bottom: 1px solid var(--line); border-inline-start: 3px solid var(--amber-ink); padding: 0.375rem 1.25rem; padding-inline: calc(1.25rem - 3px) 1.25rem; font-size: 0.8125rem; line-height: 1.3; color: var(--ink-2); background: var(--surface); }
+.wave b { display: block; font-weight: 600; font-size: 0.875rem; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wave p { margin: 0.0625rem 0 0; }
+.wave-acts { display: flex; flex-wrap: nowrap; white-space: nowrap; gap: 1rem; margin-top: 0.1875rem; }
 .wave-acts .link:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 2px; }
-html[lang="ur"] .wave { padding-block: 0.5rem; }
-html[lang="ur"] .wave b, html[lang="ur"] .wave p, html[lang="ur"] .wave-acts { line-height: 1.8; }
+html[lang="ur"] .wave { padding-block: 0.375rem 0.5rem; }
+html[lang="ur"] .wave b, html[lang="ur"] .wave p, html[lang="ur"] .wave-acts { line-height: 2; }
+html[lang="ur"] .wave p { margin-top: 0.125rem; }
+html[lang="ur"] .wave-acts { margin-top: 0.25rem; }
+
+/* "ScamShield works on WhatsApp Web and Gmail." scrolls with the content (it used to sit between the scrolling
+   area and the footer, where the last row looked clipped under it). */
+.pb .info { padding: 0; margin: 0.75rem 0 0; }
+html[lang="ur"] .pb .info { padding: 0; line-height: 1.9; }

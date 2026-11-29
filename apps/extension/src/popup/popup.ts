@@ -241,9 +241,13 @@ function familyRow(x: Model): string {
 
 const escHtml = (v: string) => v.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] as string);
 
-function footer(x: Model, left: string, right: string): string {
-  const note = x.onSupportedSite ? "" : `<p class="info">${tr(langOf(x))("popup.supported")}</p>`;
-  return `${note}<div class="pf"><span>${left}</span>${right}</div>`;
+/** "ScamShield works on WhatsApp Web and Gmail." when this tab is neither; the end of the scrolling area. */
+function supportedNote(x: Model): string {
+  return x.onSupportedSite ? "" : `<p class="info">${tr(langOf(x))("popup.supported")}</p>`;
+}
+
+function footer(left: string, right: string): string {
+  return `<div class="pf"><span>${left}</span>${right}</div>`;
 }
 
 const checkLink = (lang: UiLang) => `<button class="link" data-act="open-web">${tr(lang)("popup.checkMessage")}</button>`;
@@ -307,7 +311,7 @@ function render() {
     ? status.model === "downloadable" ? `<button class="link" data-act="download">${t("popup.getModel")}</button>` : modelFooter(status.model, status.downloadProgress, lang)
     : t("popup.notRunning");
   const waveHtml = state === "error" ? "" : waveBannerHtml(wave, lang, { hidden: x.waveHidden, now: Date.now(), tzOffsetMinutes: tzOffset(), boardUrl: WEB_COMMUNITY_URL });
-  root.innerHTML = `${header(state, lang)}${banner}${waveHtml}<div class="pb">${body}${sitesList(x)}</div>${footer(x, left, checkLink(lang))}`;
+  root.innerHTML = `${header(state, lang)}${banner}${waveHtml}<div class="pb">${body}${sitesList(x)}${supportedNote(x)}</div>${footer(left, checkLink(lang))}`;
 }
 
 // ---------- events ----------
