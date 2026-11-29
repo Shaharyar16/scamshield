@@ -222,7 +222,7 @@ export async function secondOpinion(message: string, first: CheckResult, names: 
 /** Stage-0 signals that count as real evidence of a scam (money, codes, links, pressure, impersonation of family). */
 export const STRONG_SIGNALS: readonly string[] = ["credential_ask", "cnic_ask", "money_request", "money_to_number", "money_need",
   "has_link", "short_link", "suspicious_domain", "lookalike_domain", "urgency", "new_number", "dont_call", "fake_payment",
-  "payment_claim", "prize", "threat_block", "fee_to_release", "upfront_fee", "investment", "job_easy_money"];
+  "payment_claim", "prize", "threat_block", "fee_to_release", "upfront_fee", "investment", "job_easy_money", "loan_offer"];
 /** Below this model confidence, a verdict without any rule evidence is calibrated down one step. */
 export const CALIBRATION_MAX_CONFIDENCE = 0.8;
 
@@ -237,6 +237,11 @@ export const CALIBRATION_MAX_CONFIDENCE = 0.8;
 export function calibrateVerdict<T extends { verdict: Verdict; confidence: number; category: ScamCategory; redFlags: RedFlag[]; advice: string }>(
   v: T, h: Pick<ReturnType<typeof analyzeHeuristics>, "score" | "signals" | "script">,
 ): T & { calibrated?: Calibration } {
+  // A genuine "never share this code" notice (stage-0 `safety_notice`: no link, no money ask) is never a
+  // "scam", in any script and at any confidence. Real Nano called an Urdu bank OTP notice a scam (n33).
+  if (v.verdict === "scam" && h.signals.includes("safety_notice")) {
+    return { ...v, verdict: "suspicious", calibrated: { from: "scam", to: "suspicious", reason: "safety_notice" } };
+  }
   if (v.verdict === "safe" || h.script !== "latin" || v.confidence >= CALIBRATION_MAX_CONFIDENCE) return v;
   if (h.score >= RULE_THRESHOLDS.suspicious || h.signals.some((s) => STRONG_SIGNALS.includes(s) || s.startsWith("keyword:"))) return v;
   if (v.verdict === "suspicious") {

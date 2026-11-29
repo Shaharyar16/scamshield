@@ -54,7 +54,7 @@ export interface CheckResult {
   calibrated?: Calibration;
 }
 
-export interface Calibration { from: Verdict; to: Verdict; reason: "no_rule_evidence" }
+export interface Calibration { from: Verdict; to: Verdict; reason: "no_rule_evidence" | "safety_notice" }
 
 export type RulesReason = "ordinary" | "on_device_unavailable" | "cloud_not_allowed" | "model_error";
 

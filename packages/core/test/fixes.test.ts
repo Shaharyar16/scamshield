@@ -132,6 +132,19 @@ test("calibration: never downgrades verdicts with rule evidence, confident verdi
   eq(urdu.verdict, "suspicious", "Urdu script is not calibrated");
 });
 
+test("calibration: genuine OTP notices (en, Roman Urdu, Urdu) are never 'scam', even when Nano is sure", async () => {
+  for (const id of ["n13", "n31", "n32", "n33"]) {
+    const f = fixture(id);
+    assert(analyzeHeuristics(f.text).signals.includes("safety_notice"), `${id} has safety_notice`);
+    const out = await checkMessage(f.text, recorder({ available: true, reply: () => verdict({ verdict: "scam", confidence: 0.95, category: "account_blocked" }) }).models);
+    if (out.result.stage === 0) continue; // answered by the rules
+    eq(out.result.verdict, "suspicious", `${id} capped at suspicious`);
+    eq(out.result.calibrated?.reason, "safety_notice", `${id} marker`);
+  }
+  const scam = await checkMessage("Never share your PIN with anyone else. Send it only to our agent at 0300 0000123 with Rs 500 fee.", recorder({ available: true, reply: () => verdict({ confidence: 0.95 }) }).models);
+  eq(scam.result.verdict, "scam", "a money ask disables the safety notice, so no cap");
+});
+
 test("prompt: ordinary plans with family are described as safe", () => {
   assert(verdictPrompt("x", []).includes("Ordinary requests to talk, meet or plan with family or friends, with no money, codes or links, are safe."), "line present");
 });

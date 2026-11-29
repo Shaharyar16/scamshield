@@ -23,11 +23,11 @@ console.log("");
 for (const c of LABELS) console.log(`${pad(c)} precision ${pct(e.perClass[c].precision)}  recall ${pct(e.perClass[c].recall)}`);
 console.log(`not-safe     precision ${pct(e.flagged.precision)}  recall ${pct(e.flagged.recall)}`);
 console.log(`Exact label: ${e.exact}/${e.total} = ${pct(e.exact / e.total)}`);
-console.log(`Right direction: ${e.directionCorrect}/${e.total} = ${pct(e.directionCorrect / e.total)} (target >= 85%)`);
+console.log(`Right direction: ${e.directionCorrect}/${e.total} = ${pct(e.directionCorrect / e.total)} (target >= 90%)`);
 if (e.misses.length) console.log(`Wrong direction: ${e.misses.map((m) => `${m.id} (${m.label} -> ${m.predicted})`).join(", ")}`);
 
 const m = evaluateMasking(fixtures);
 console.log("");
 console.log(`PII masking recall without the model (local detector only): ${m.masked}/${m.items} = ${pct(m.masked / m.items)}`);
 if (m.leaked.length) console.log(`Leaked: ${m.leaked.map((l) => `${l.id}:${l.pii}`).join(", ")}`);
-if (e.directionCorrect / e.total < 0.85 || m.leaked.length) process.exitCode = 1;
+if (e.directionCorrect / e.total < 0.9 || m.leaked.length) process.exitCode = 1;

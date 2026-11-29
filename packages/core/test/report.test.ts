@@ -28,6 +28,12 @@ test("report: category none → other, language kept, hide-a-word, truncation", 
   assert(!/\[[A-Z]*_?\d*…$/.test(ph.maskedText), `never ends inside a placeholder: ${ph.maskedText.slice(-20)}`);
 });
 
+test("report: residualNames lists capitalised leftovers for the preview", () => {
+  const d = buildReport("Send the money through Zoravar today, he is waiting.", [], res());
+  eq(JSON.stringify(d.residualNames), '["Zoravar"]', "unknown name shown to the user");
+  eq(buildReport(fixture("s04").text, ["Bilal"], res()).residualNames.length, 0, "nothing left in s04");
+});
+
 test("report: refusals mirror the rules", () => {
   const d = { maskedText: "send to [PHONE_1]", category: "fake_prize" as const, language: "en" as const };
   assert(toReportFields(d, "sms").ok, "valid");

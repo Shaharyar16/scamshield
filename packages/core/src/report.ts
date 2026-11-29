@@ -4,6 +4,7 @@
 import type { CheckResult, Language, ScamCategory } from "./types.ts";
 import { maskText, containsPii, looksMaskedForUpload, truncateMasked } from "./redact.ts";
 import { PrivacyViolation } from "./router.ts";
+import { residualNameRisk } from "./names.ts";
 import { CATEGORIES } from "./schema.ts";
 import type { ReportSite } from "./labels.ts";
 
@@ -21,6 +22,8 @@ export interface ReportDraft {
   truncated: boolean;
   /** True when Firestore would reject it (7+ digits after removing spaces/dots/dashes, or an email). Disable "Share". */
   hasLongNumber: boolean;
+  /** Capitalised words left that may be names the detector missed (residualNameRisk). Show them in the preview. */
+  residualNames: string[];
   /** placeholder → original. Client only; never written. */
   map: Record<string, string>;
   category: ReportCategory;
@@ -42,6 +45,7 @@ export function buildReport(text: string, names: readonly string[], result: Pick
     maskedText: cut.text,
     truncated: cut.truncated,
     hasLongNumber: !looksMaskedForUpload(cut.text || "x", REPORT_MAX),
+    residualNames: residualNameRisk(cut.text),
     map: r.map,
     category: result.category === "none" ? "other" : result.category,
     language: REPORT_LANGUAGES.includes(result.language) ? result.language : "other",
