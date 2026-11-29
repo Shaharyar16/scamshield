@@ -7,6 +7,7 @@ import { Button } from "../components/Button";
 import { ConfirmCloudDialog } from "../components/ConfirmCloudDialog";
 import { ReportSheet } from "../components/ReportSheet";
 import { AskFamily } from "../components/AskFamily";
+import { ScamWaveBanner } from "../components/ScamWaveBanner";
 import { CloudIcon, ImageIcon, LaptopIcon, QuickIcon } from "../components/Icons";
 import { MaskedText } from "../components/MaskedText";
 import { MessageWithFlags } from "../components/MessageWithFlags";
@@ -249,6 +250,7 @@ export default function CheckPage() {
       }}
     >
       <h1 className="vh">{t("check.h1")}</h1>
+      <ScamWaveBanner />
       <div className={`check-grid${editing ? "" : " has-result"}`}>
         <section className="check-main" aria-labelledby={labelId}>
           <div className="lbl">
