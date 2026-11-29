@@ -1,0 +1,13 @@
+package com.scamshield.app.debugtools
+
+import android.content.Context
+import android.content.Intent
+import com.scamshield.core.ModelAdapters
+
+/** Release builds: no fake cloud, ever. Every cloud call is real (and masked by core). */
+@Suppress("UNUSED_PARAMETER")
+object DebugTools {
+    fun adapters(context: Context, real: ModelAdapters): ModelAdapters = real
+    fun onIntent(context: Context, intent: Intent?) = Unit
+    fun fakeCloudNote(context: Context): String? = null
+}

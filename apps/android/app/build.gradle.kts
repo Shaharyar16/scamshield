@@ -51,6 +51,11 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    testOptions {
+        // Robolectric (screenshot tests) needs the merged resources, fonts included.
+        unitTests.isIncludeAndroidResources = true
+    }
+
     buildFeatures {
         compose = true
         buildConfig = true
@@ -72,6 +77,8 @@ dependencies {
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.process)
     implementation(libs.androidx.lifecycle.runtime.ktx)
+    implementation(libs.androidx.lifecycle.viewmodel.compose)
+    implementation(libs.androidx.datastore.preferences)
 
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)
@@ -90,4 +97,32 @@ dependencies {
     implementation(libs.kotlinx.coroutines.core)
 
     testImplementation(libs.junit)
+    testImplementation(libs.kotlinx.coroutines.test)
+    // JVM screenshot tests (Robolectric native graphics + Roborazzi), run only with -Pscreenshots (see ScreenshotTest).
+    testImplementation(platform(libs.compose.bom))
+    testImplementation(libs.compose.ui.test.junit4)
+    testImplementation(libs.androidx.test.ext.junit)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.roborazzi)
+    testImplementation(libs.roborazzi.compose)
+    debugImplementation(libs.compose.ui.test.manifest)
+}
+
+// The shared fixtures stay in packages/core (one source of truth for TS and Kotlin).
+val fixturesFile = rootProject.layout.projectDirectory.file("../../packages/core/test/fixtures/messages.json")
+// `gradlew :app:testDebugUnitTest -Pscreenshots` renders docs/screenshots/android/*.png with Roborazzi.
+val screenshots = providers.gradleProperty("screenshots").isPresent
+val screenshotDir = rootProject.layout.projectDirectory.dir("../../docs/screenshots/android").asFile.absolutePath
+
+tasks.withType<Test>().configureEach {
+    inputs.file(fixturesFile)
+    systemProperty("scamshield.fixtures", fixturesFile.asFile.absolutePath)
+    systemProperty("scamshield.screenshots", screenshots.toString())
+    systemProperty("scamshield.screenshotDir", screenshotDir)
+    if (screenshots) {
+        systemProperty("roborazzi.test.record", "true")
+        outputs.upToDateWhen { false }
+    }
+    maxHeapSize = "1536m"
+    testLogging { events("failed"); exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL }
 }

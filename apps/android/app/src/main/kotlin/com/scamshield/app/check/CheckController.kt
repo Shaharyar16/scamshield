@@ -1,0 +1,342 @@
+package com.scamshield.app.check
+
+import com.scamshield.core.CheckOptions
+import com.scamshield.core.CheckOutput
+import com.scamshield.core.CloudDisabled
+import com.scamshield.core.DEFAULT_ON_DEVICE_TIMEOUT_MS
+import com.scamshield.core.ModelAdapters
+import com.scamshield.core.PrivacyViolation
+import com.scamshield.core.Redaction
+import com.scamshield.core.RulesReason
+import com.scamshield.core.Source
+import com.scamshield.core.analyzeHeuristics
+import com.scamshield.core.checkMessage
+import com.scamshield.core.detectNames
+import com.scamshield.core.maskText
+import com.scamshield.core.mergeNames
+import com.scamshield.core.modelCanChangeVerdict
+import com.scamshield.core.residualNameRisk
+import com.scamshield.core.rulesOnlyVerdict
+import com.scamshield.core.secondOpinion
+import com.scamshield.core.shouldEscalate
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+/** "Ask before sending to the cloud", persisted (DataStore in the app). Null = never set by the user. */
+interface SettingsStore {
+    val askBeforeCloud: Flow<Boolean?>
+    suspend fun setAskBeforeCloud(value: Boolean)
+}
+
+/** What the phone can do right now. */
+interface DeviceEnvironment {
+    suspend fun nanoStatus(): NanoStatus
+    val online: StateFlow<Boolean>
+}
+
+/** Remote Config values (template defaults until Remote Config is wired on Android). */
+data class CheckConfig(
+    val escalationThreshold: Double = 0.6,
+    val cloudEnabled: Boolean = true,
+    val extraKeywords: List<String> = emptyList(),
+    val onDeviceTimeoutMs: Long = DEFAULT_ON_DEVICE_TIMEOUT_MS,
+)
+
+/**
+ * The check screen's state machine: stage-0 quick look at once, then the model's answer; the consent sheet before
+ * any cloud call when the user wants to be asked; the masked "Explain in detail" second opinion.
+ * Pure Kotlin (no android.*), so it is unit-tested with fake adapters. The ViewModel only hosts it.
+ *
+ * PRIVACY: this class never sends anything itself. Core decides what goes where (raw text only to runOnDevice,
+ * maskText output to runHybrid/runCloud). The consent sheet shows core's own maskText output with the same
+ * inputs core uses, so the preview is exactly what would leave the phone. Unmasking happens in core, on the phone.
+ */
+class CheckController(
+    adapters: ModelAdapters,
+    private val env: DeviceEnvironment,
+    private val settings: SettingsStore,
+    private val scope: CoroutineScope,
+    private val clock: () -> Long = { System.currentTimeMillis() },
+    private val config: CheckConfig = CheckConfig(),
+    fakeCloudNote: String? = null,
+) {
+    private val _state = MutableStateFlow(CheckUiState(fakeCloudNote = fakeCloudNote, cloudEnabled = config.cloudEnabled))
+    val state: StateFlow<CheckUiState> = _state.asStateFlow()
+
+    private val tracked = TrackedAdapters(adapters) { stage ->
+        if (stage != Stage.SECOND_OPINION) _state.update { if (it.phase == Phase.CHECKING) it.copy(stage = stage) else it }
+    }
+
+    private var storedAsk: Boolean? = null
+    private var checkId = 0
+    private var checkJob: Job? = null
+    private var opinionId = 0
+    private var opinionJob: Job? = null
+    /** The masked text the user already agreed to send for this check (no second sheet for the same text). */
+    private var approvedMasked: String? = null
+
+    init {
+        scope.launch {
+            val s = env.nanoStatus()
+            _state.update { it.copy(nano = s) }
+            recomputeAsk()
+        }
+        scope.launch { settings.askBeforeCloud.collect { storedAsk = it; recomputeAsk() } }
+        scope.launch { env.online.collect { o -> _state.update { it.copy(online = o) } } }
+    }
+
+    /** Default ON when Nano isn't available (every check would need the cloud); the user's choice wins once made. */
+    private fun recomputeAsk() = _state.update { it.copy(askBeforeCloud = storedAsk ?: (it.nano != NanoStatus.AVAILABLE)) }
+
+    fun setAskBeforeCloud(value: Boolean) {
+        storedAsk = value
+        recomputeAsk()
+        scope.launch { settings.setAskBeforeCloud(value) }
+    }
+
+    fun setFakeCloudNote(note: String?) = _state.update { it.copy(fakeCloudNote = note) }
+
+    fun setText(text: String) =_state.update { if (it.phase == Phase.EDITING) it.copy(text = text) else it }
+
+    /** Text shared into the app (ACTION_SEND): start a fresh check with it. */
+    fun checkShared(text: String) {
+        checkAnother()
+        setText(text.take(Copy.MAX_CHARS * 2))
+        check()
+    }
+
+    fun check() {
+        val s = _state.value
+        if (!s.canCheck || s.phase != Phase.EDITING) return
+        run(s.text.trim(), confirmed = false)
+    }
+
+    private fun options(confirmed: Boolean, s: CheckUiState = _state.value) = CheckOptions(
+        escalationThreshold = config.escalationThreshold,
+        cloudEscalationEnabled = config.cloudEnabled,
+        extraKeywords = config.extraKeywords,
+        // Offline: never try the cloud (rules-only with the offline reason).
+        askBeforeCloud = s.askBeforeCloud || !s.online,
+        userConfirmed = confirmed && s.online,
+        extraNames = s.hidden,
+        onDeviceTimeoutMs = config.onDeviceTimeoutMs,
+    )
+
+    private fun run(text: String, confirmed: Boolean) {
+        val id = ++checkId
+        checkJob?.cancel()
+        cancelOpinion()
+        tracked.reset()
+        val h = analyzeHeuristics(text, config.extraKeywords)
+        val needsModel = h.needsModel && modelCanChangeVerdict(h)
+        val opts = options(confirmed)
+        val s0 = _state.value
+        val cloudNext = s0.online && config.cloudEnabled && (!opts.askBeforeCloud || opts.userConfirmed)
+        _state.update {
+            it.copy(
+                text = text, phase = Phase.CHECKING, quick = if (needsModel) rulesOnlyVerdict(h, 0) else null, result = null,
+                quickReason = null, error = null, consent = null, screen = Screen.CHECK, opinion = OpinionUi.Idle, autoOpinion = false,
+                stage = when {
+                    !needsModel -> null
+                    it.nano == NanoStatus.AVAILABLE -> Stage.ON_DEVICE
+                    cloudNext -> Stage.CLOUD_VERDICT
+                    else -> null
+                },
+                startedAtMs = clock(),
+            )
+        }
+        checkJob = scope.launch {
+            val out = try {
+                checkMessage(text, tracked, opts)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: PrivacyViolation) {
+                if (id == checkId) _state.update { it.copy(phase = Phase.ERROR, error = CheckError.PRIVACY, stage = null) }
+                return@launch
+            } catch (_: Exception) {
+                if (id == checkId) _state.update { it.copy(phase = Phase.ERROR, error = CheckError.GENERIC, stage = null) }
+                return@launch
+            }
+            if (id == checkId) finish(text, out, opts)
+        }
+    }
+
+    private fun finish(text: String, out: CheckOutput, opts: CheckOptions) {
+        val r = out.result
+        val s = _state.value
+        val names = mergeNames(out.names, s.hidden)
+        if (r.source != Source.RULES) {
+            if (r.sentToCloud != null && opts.userConfirmed) approvedMasked = r.sentToCloud
+            _state.update { it.copy(phase = Phase.RESULT, result = r, quickReason = null, names = names, stage = null) }
+            if (shouldEscalate(r, opts) && s.online) startOpinion(confirmed = false, auto = true)
+            return
+        }
+        val reason = when (r.reason) {
+            null, RulesReason.ORDINARY -> null
+            RulesReason.CLOUD_NOT_ALLOWED -> if (!s.online) QuickReason.OFFLINE else QuickReason.ASK_FIRST
+            RulesReason.ON_DEVICE_UNAVAILABLE -> QuickReason.CLOUD_DISABLED
+            RulesReason.MODEL_TIMEOUT -> QuickReason.TIMEOUT
+            RulesReason.MODEL_ERROR -> when (tracked.lastCloudError?.let(::classifyCloudError)) {
+                CloudFailure.DAILY_LIMIT -> QuickReason.CLOUD_LIMIT
+                CloudFailure.BUSY -> QuickReason.CLOUD_BUSY
+                CloudFailure.OTHER -> QuickReason.CLOUD_ERROR
+                null -> if (tracked.hybridCalls > 0) QuickReason.CLOUD_ERROR else QuickReason.DEVICE_ERROR
+            }
+        }
+        // Ask first: open the sheet straight away with exactly what core would send (same maskText inputs).
+        val consent = if (reason == QuickReason.ASK_FIRST && s.cloudEnabled) checkConsent(text, s.hidden) else null
+        _state.update { it.copy(phase = Phase.RESULT, result = r, quickReason = reason, names = names, stage = null, consent = consent) }
+    }
+
+    /** Preview for the stage-1 masked check: core calls maskText(message, detectNames(message), extraNames). */
+    private fun checkConsent(text: String, hidden: List<String>): ConsentRequest {
+        val masked = maskText(text, detectNames(text), hidden).masked
+        return ConsentRequest(ConsentPurpose.CHECK, masked, (residualNameRisk(masked) + hidden).distinct())
+    }
+
+    /** Preview for the second opinion: core calls maskText(message, names, extraNames). */
+    private fun opinionPreview(s: CheckUiState): Redaction = maskText(s.text, s.names, s.hidden)
+
+    private fun explainConsent(s: CheckUiState): ConsentRequest {
+        val masked = opinionPreview(s).masked
+        return ConsentRequest(ConsentPurpose.EXPLAIN, masked, (residualNameRisk(masked) + s.hidden).distinct())
+    }
+
+    /** "Check with Gemini in the cloud (masked)" on a quick-check-only result. */
+    fun askCloud() {
+        val s = _state.value
+        if (s.phase != Phase.RESULT || !s.online || !s.cloudEnabled) return
+        val preview = checkConsent(s.text, s.hidden)
+        if (s.askBeforeCloud && preview.masked != approvedMasked) _state.update { it.copy(consent = preview) }
+        else run(s.text, confirmed = true)
+    }
+
+    /** "Send the masked copy": the tap is the user's consent for exactly the text shown. */
+    fun confirmConsent() {
+        val c = _state.value.consent ?: return
+        approvedMasked = c.masked
+        _state.update { it.copy(consent = null) }
+        when (c.purpose) {
+            ConsentPurpose.CHECK -> run(_state.value.text, confirmed = true)
+            ConsentPurpose.EXPLAIN -> startOpinion(confirmed = true)
+        }
+    }
+
+    /** "Don't send": nothing leaves the phone; the quick check (or the first result) stays. */
+    fun declineConsent() = _state.update { it.copy(consent = null) }
+
+    /** Hide (or un-hide) a word the detector may have missed. Re-masks the preview. */
+    fun toggleHide(word: String) {
+        val s = _state.value
+        val c = s.consent ?: return
+        val hidden = if (word in s.hidden) s.hidden - word else s.hidden + word
+        val next = s.copy(hidden = hidden, names = if (word in s.hidden) s.names - word else s.names)
+        val consent = when (c.purpose) {
+            ConsentPurpose.CHECK -> checkConsent(s.text, hidden)
+            ConsentPurpose.EXPLAIN -> explainConsent(next)
+        }
+        _state.update { next.copy(consent = consent.copy(residual = (c.residual + consent.residual).distinct())) }
+    }
+
+    /** Keep the quick look as the answer; the model call is cancelled. */
+    fun stopWaiting() {
+        val s = _state.value
+        if (s.phase != Phase.CHECKING || s.quick == null) return
+        checkId++
+        checkJob?.cancel()
+        _state.update { it.copy(phase = Phase.RESULT, result = it.quick, quickReason = QuickReason.STOPPED, stage = null) }
+    }
+
+    fun retry() {
+        val s = _state.value
+        if (s.phase == Phase.ERROR) run(s.text, confirmed = false)
+    }
+
+    /** From an error: the rules-only verdict, nothing sent. */
+    fun showQuickCheck() {
+        val s = _state.value
+        if (s.phase != Phase.ERROR) return
+        val r = rulesOnlyVerdict(analyzeHeuristics(s.text, config.extraKeywords), 0)
+        _state.update { it.copy(phase = Phase.RESULT, result = r, quickReason = QuickReason.STOPPED, error = null) }
+    }
+
+    fun checkAnother() {
+        checkId++
+        checkJob?.cancel()
+        cancelOpinion()
+        approvedMasked = null
+        _state.update {
+            it.copy(
+                text = "", phase = Phase.EDITING, quick = null, result = null, quickReason = null, names = emptyList(), hidden = emptyList(),
+                stage = null, error = null, consent = null, screen = Screen.CHECK, opinion = OpinionUi.Idle, autoOpinion = false,
+            )
+        }
+    }
+
+    // ---- Explain in detail (stage 2, ONLY_IN_CLOUD, masked) ----
+
+    fun explain() {
+        val s = _state.value
+        if (s.result == null || s.phase != Phase.RESULT) return
+        _state.update { it.copy(screen = Screen.EXPLAIN) }
+        when (s.opinion) {
+            is OpinionUi.Ready, is OpinionUi.Loading -> Unit
+            else -> startOpinion(confirmed = false)
+        }
+    }
+
+    fun retryOpinion() = startOpinion(confirmed = false)
+
+    fun back() = _state.update { it.copy(screen = Screen.CHECK, consent = if (it.consent?.purpose == ConsentPurpose.EXPLAIN) null else it.consent) }
+
+    private fun cancelOpinion() {
+        opinionId++
+        opinionJob?.cancel()
+    }
+
+    private fun startOpinion(confirmed: Boolean, auto: Boolean = false) {
+        val s = _state.value
+        val first = s.result ?: return
+        val preview = opinionPreview(s)
+        if (!s.cloudEnabled) return _state.update { it.copy(opinion = OpinionUi.Failed(OpinionError.DISABLED, preview)) }
+        if (!s.online) return _state.update { it.copy(opinion = OpinionUi.Failed(OpinionError.OFFLINE, preview)) }
+        if (!auto && s.askBeforeCloud && !confirmed && preview.masked != approvedMasked) {
+            _state.update { it.copy(consent = explainConsent(s), opinion = OpinionUi.Idle) }
+            return
+        }
+        if (confirmed) approvedMasked = preview.masked
+        val id = ++opinionId
+        _state.update { it.copy(opinion = OpinionUi.Loading(clock(), preview), autoOpinion = auto) }
+        // The gate was checked above (consent, Remote Config, online); core re-checks it with userConfirmed.
+        val opts = options(confirmed = true, s).copy(askBeforeCloud = s.askBeforeCloud, userConfirmed = true)
+        opinionJob = scope.launch {
+            val next: OpinionUi = try {
+                val op = secondOpinion(s.text, first, s.names, tracked, opts)
+                OpinionUi.Ready(op, preview)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: PrivacyViolation) {
+                OpinionUi.Failed(OpinionError.PRIVACY, null)
+            } catch (_: CloudDisabled) {
+                OpinionUi.Failed(OpinionError.DISABLED, preview)
+            } catch (e: Exception) {
+                OpinionUi.Failed(
+                    when (classifyCloudError(e)) {
+                        CloudFailure.DAILY_LIMIT -> OpinionError.LIMIT
+                        CloudFailure.BUSY -> OpinionError.BUSY
+                        CloudFailure.OTHER -> OpinionError.CLOUD
+                    },
+                    preview,
+                )
+            }
+            if (id == opinionId) _state.update { it.copy(opinion = next) }
+        }
+    }
+}

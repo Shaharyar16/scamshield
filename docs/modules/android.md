@@ -213,7 +213,43 @@ The debug build sets (2) with `resValue` from `appcheck-debug.properties` (`APPC
 - Structured output uses `generateObject(Type.firebaseAISchema(), prompt)`. The object is re-encoded as JSON with the TS field names and parsed by core. `SchemaParityTest` checks the field names and enum values against core.
 - It compiles but is not called yet (no cloud calls in 7a).
 
+
+## Check screen and second opinion (Phase 7b)
+| Path | What it is |
+|---|---|
+| `app/src/main/res/font/` | Bitter 700/800/900 (static instances of `Bitter[wght].ttf`, made with fontTools) and Fira Sans 400/500/600, from github.com/google/fonts. OFL texts and notes in `app/src/main/assets/licenses/` |
+| `ui/theme/Theme.kt` | Colour tokens from base.css (plus the mockups' one-off amber/cloud/pii values), `Bitter`/`FiraSans` families, `SsType` scale (body 17 sp, message 18 sp, meta 15 sp; all sp, so it follows the font scale) |
+| `ui/components/Stamp.kt` | `VerdictStamp`: -7 degrees, 4 dp border + 2 dp outline 5 dp out, uppercase Bitter Black, generated ink-grain mask (DstIn), 180 ms land once; skipped when `ANIMATOR_DURATION_SCALE == 0` ("Remove animations"). Big word capped at 1.15x font scale so "Check first" fits |
+| `ui/components/Components.kt`, `Messages.kt`, `Icons.kt` | Buttons (52 dp), tags, meter (progress semantics), notices, `BandedText` (draws flag underlines, PII highlight and placeholder chips from the text layout), `FlaggedMessage` (numbers match the list), `MaskedText`, `PiiText`, line icons (laptop became a phone) |
+| `ui/AppUi.kt`, `ui/CheckScreen.kt`, `ui/ExplainScreen.kt` | Root (`CheckApp`), top bar with Nano status, consent sheet (drawn in-window with a scrim; underlying content hidden from TalkBack; Back closes it), "Ask before sending to the cloud" switch row, the check screen states and the explain screen |
+| `check/CheckController.kt` | Pure-Kotlin state machine (no android.*): quick look, upgrade, consent, stop waiting, errors, explain. Interfaces `SettingsStore`, `DeviceEnvironment`, `CheckConfig` (RC template defaults) |
+| `check/CheckState.kt`, `Copy.kt`, `Tracking.kt` | UI state; phone copy (web wording, "laptop" -> "phone"), `headlineFor`, `formatSwapFooter`, `reportStepsFor`; `TrackedAdapters` (stage events + last cloud error), `classifyCloudError` (429 daily vs busy, same regexes as the web + `QuotaExceededException` by name) |
+| `check/CheckViewModel.kt`, `platform/Platform.kt` | ViewModel host; DataStore settings (`ask_before_cloud`, unset = ON unless Nano is AVAILABLE); `AndroidEnvironment` (Nano status via `onDeviceExtension.checkStatus()`, connectivity callback) |
+| `src/debug/.../debugtools/` | `DebugTools` + `FakeCloudAdapters`/`FakeCloud`: debug-only fake cloud (see below). `src/release/.../DebugTools.kt` is a no-op: release builds have no fake code at all |
+| `MainActivity` | `singleTop`; `ACTION_SEND` `text/plain` intent filter ("Check with ScamShield") starts a fresh check with the shared text |
+
+Flow: "Check this message" shows the stage-0 quick look at once (`rulesOnlyVerdict`), then core `checkMessage` runs through `TrackedAdapters`. With Nano unavailable and "Ask before sending" on (the default then), core returns rules-only (`cloud_not_allowed`) without calling anything, and the consent sheet opens with `maskText(text, detectNames(text), hidden)`: the exact text core would send. "Send the masked copy" re-runs with `userConfirmed`; "Don't send" keeps the quick check. Residual capitalised words (`residualNameRisk`) can be hidden from the sheet. A 429 on the hybrid call becomes the "cloud limit" (daily) or "busy" banner on the kept quick result; no automatic retry, and Explain is disabled after a daily-limit hit. Offline: quick check only, no sheet. "Explain in detail" asks again unless the identical masked text was already approved, then `secondOpinion` (ONLY_IN_CLOUD) masks with the check's names + hidden words and unmasks on the phone. `shouldEscalate` starts it automatically (never when asking is on).
+
+### Fake cloud (debug builds only)
+Default in debug: **on** (canned, schema-valid answers built from the masked prompt; 1.6 s / 2.2 s delays; placeholders come back and are unmasked locally). A note on the check screen says so. ONLY_ON_DEVICE calls are never faked. The choice is remembered (SharedPreferences `scamshield_debug_tools`).
+```
+adb shell am start -n com.scamshield.app/.MainActivity --es fake_cloud off    # real Firebase AI Logic cloud (spends quota)
+adb shell am start -n com.scamshield.app/.MainActivity --es fake_cloud on     # canned answers (default)
+adb shell am start -n com.scamshield.app/.MainActivity --es fake_cloud limit  # every cloud call fails with a 429 daily limit
+adb shell am start -n com.scamshield.app/.MainActivity --es fake_cloud busy   # every cloud call fails with a 429 per-minute limit
+```
+Release builds: always the real cloud (the release source set has no fake).
+
+### Screenshots (JVM, no emulator)
+Robolectric 4.18.1 (native graphics, `@Config(sdk = [36])`, plain `Application` so Firebase isn't started) + Roborazzi 1.79.0 (library only, no Gradle plugin). States come from the real `CheckController` with fake adapters.
+```
+apps/android/gradlew.bat :app:testDebugUnitTest -Pscreenshots --tests "*ScreenshotTest*"
+```
+writes `docs/screenshots/android/{check-empty,check-checking,check-scam,check-checkfirst,check-safe,consent-sheet,explain-result,cloud-limit}.png` (411 x 891 dp at xhdpi; explain-result is the full page, 411 x 1900 dp). Without `-Pscreenshots` the class is skipped.
+
 ## Status
 - Setup done (Part 1): toolchain, AVD, Firebase app, App Check debug token, docs verified.
 - **7a done (2026-11-29):** Gradle project; `:core` Kotlin port with parity (120/120 fixtures, 2,520/2,520 fields) and the privacy tripwire (12 tests); app shell (Firebase, App Check debug provider with the pre-seeded token, themed placeholder screen); Firebase adapter skeleton. `gradlew testDebugUnitTest assembleDebug` is green (18 unit tests). Not run on the emulator yet.
-- Next (7b): check screen UI (Bitter + Fira Sans fonts, stamp), wire `checkMessage` to `FirebaseModels`, verify the masked cloud path on the emulator.
+- **7b built (2026-11-29, not run on the emulator yet):** check screen (empty, checking with quick look and elapsed seconds, scam / check first / safe, quick-check-only reasons, error, privacy refusal, offline, cloud limit), consent sheet, Explain in detail, share-to-check, DataStore setting, fonts, stamp, debug fake cloud. `gradlew testDebugUnitTest assembleDebug` green: 18 new `CheckControllerTest` tests (quick look then upgrade, Nano unavailable masked hybrid, ask default + decline sends nothing, accept sends exactly the preview, hide a word, 429 daily/busy, explain masked + unmask locally, explain 429, offline, ordinary chat, stop waiting, setting persisted, shared text, app-level fixture tripwire through check + explain, fake cloud schema-valid for all fixtures, fake modes never reach the real cloud, error classification) + 4 schema + 2 parity + 12 tripwire. Zero real cloud calls were made. 8 Roborazzi screenshots.
+- Deviations from the web: the "What to do" box is not repeated (the headline is the one next step, as on the web after QA3); the explain boxes come before the answer (web QA4); "Report this scam" and "It's not a scam" are not on Android yet; the top-bar tag says "No Gemini Nano" (the empty state explains in full); Remote Config is not wired (template defaults in `CheckConfig`).
+- Next: emulator check of 7b (fake cloud, then one real masked call), then Remote Config, history, SMS/notification checks.

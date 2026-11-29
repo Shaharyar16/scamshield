@@ -1,0 +1,7 @@
+Fonts bundled in res/font (SIL Open Font License 1.1, see the OFL files next to this one):
+
+- Bitter (The Bitter Project Authors). bitter_bold.ttf, bitter_extrabold.ttf and bitter_black.ttf are static
+  instances (wght 700, 800, 900) of Bitter[wght].ttf from github.com/google/fonts (ofl/bitter), made with
+  fontTools varLib.instancer. Font name unchanged ("Bitter"); the Reserved Font Name "Bitter Pro" is not used.
+- Fira Sans (The Mozilla Foundation and Telefonica S.A.). fira_sans_regular.ttf, fira_sans_medium.ttf and
+  fira_sans_semibold.ttf, unmodified, from github.com/google/fonts (ofl/firasans).

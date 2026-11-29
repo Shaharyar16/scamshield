@@ -1,0 +1,278 @@
+package com.scamshield.app.ui
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.paneTitle
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.scamshield.app.check.CheckUiState
+import com.scamshield.app.check.ConsentPurpose
+import com.scamshield.app.check.ConsentRequest
+import com.scamshield.app.check.Copy
+import com.scamshield.app.check.NanoStatus
+import com.scamshield.app.check.Screen
+import com.scamshield.app.ui.components.GhostButton
+import com.scamshield.app.ui.components.MaskedText
+import com.scamshield.app.ui.components.MinTouch
+import com.scamshield.app.ui.components.PrimaryButton
+import com.scamshield.app.ui.components.SsIcon
+import com.scamshield.app.ui.components.SsIcons
+import com.scamshield.app.ui.components.Tag
+import com.scamshield.app.ui.components.TagKind
+import com.scamshield.app.ui.theme.Bitter
+import com.scamshield.app.ui.theme.LocalScamShieldColors
+import com.scamshield.app.ui.theme.SsType
+import kotlinx.coroutines.delay
+
+/** Everything the screens can ask for. The controller implements it; screenshot tests pass no-ops. */
+interface CheckActions {
+    fun onText(text: String) {}
+    fun onPaste(text: String) {}
+    fun onCheck() {}
+    fun onStopWaiting() {}
+    fun onExplain() {}
+    fun onCheckAnother() {}
+    fun onAskCloud() {}
+    fun onRetry() {}
+    fun onShowQuickCheck() {}
+    fun onConfirmConsent() {}
+    fun onDeclineConsent() {}
+    fun onToggleHide(word: String) {}
+    fun onAskBeforeCloud(value: Boolean) {}
+    fun onBack() {}
+    fun onRetryOpinion() {}
+}
+
+/** Fixed "now" for screenshot tests (elapsed seconds); null = the real clock. */
+val LocalFixedNow = compositionLocalOf<Long?> { null }
+
+/** Whole seconds since [startMs], ticking once a second while [running]. */
+@Composable
+fun elapsedSeconds(startMs: Long, running: Boolean): Int {
+    val fixed = LocalFixedNow.current
+    if (fixed != null) return ((fixed - startMs) / 1000).toInt().coerceAtLeast(0)
+    var now by remember(startMs) { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(startMs, running) {
+        while (running) { now = System.currentTimeMillis(); delay(1000) }
+    }
+    return ((now - startMs) / 1000).toInt().coerceAtLeast(0)
+}
+
+@Composable
+fun CheckApp(state: CheckUiState, actions: CheckActions, fixedNow: Long? = null) {
+    val c = LocalScamShieldColors.current
+    CompositionLocalProvider(LocalFixedNow provides fixedNow) {
+        val sheetOpen = state.consent != null
+        BackHandler(enabled = sheetOpen) { actions.onDeclineConsent() }
+        BackHandler(enabled = !sheetOpen && state.screen == Screen.EXPLAIN) { actions.onBack() }
+        Box(Modifier.fillMaxSize().background(c.paper)) {
+            // While the sheet is open, TalkBack only sees the sheet.
+            Box(Modifier.fillMaxSize().then(if (sheetOpen) Modifier.clearAndSetSemantics {} else Modifier)) {
+                when (state.screen) {
+                    Screen.CHECK -> CheckScreen(state, actions)
+                    Screen.EXPLAIN -> ExplainScreen(state, actions)
+                }
+            }
+            state.consent?.let { ConsentSheet(it, state.hidden, actions) }
+        }
+    }
+}
+
+/** Top bar: the seal mark and the Gemini Nano status. */
+@Composable
+fun TopBar(nano: NanoStatus) {
+    val c = LocalScamShieldColors.current
+    Column {
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = 60.dp).padding(horizontal = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Box(
+                    Modifier.size(30.dp).border(2.5.dp, c.red, CircleShape).padding(3.dp).border(1.dp, c.red, CircleShape),
+                    contentAlignment = Alignment.Center,
+                ) { SsIcon(SsIcons.Check, tint = c.red, size = 13.dp) }
+                Text(
+                    "ScamShield", color = c.ink, fontFamily = Bitter, fontWeight = FontWeight.ExtraBold, fontSize = 21.sp,
+                    modifier = Modifier.semantics { heading() },
+                )
+            }
+            when (nano) {
+                NanoStatus.AVAILABLE -> Tag("Gemini Nano ready", TagKind.LOCAL, icon = SsIcons.Phone)
+                // Short labels so the tag fits beside the mark on a phone; the empty state explains in full.
+                NanoStatus.DOWNLOADING -> Tag("Nano downloading", TagKind.NEUTRAL)
+                NanoStatus.DOWNLOADABLE -> Tag("Nano not downloaded", TagKind.NEUTRAL)
+                NanoStatus.UNAVAILABLE -> Tag("No Gemini Nano", TagKind.NEUTRAL, modifier = Modifier.semantics { contentDescription = "Gemini Nano is not on this phone" })
+                NanoStatus.CHECKING -> Unit
+            }
+        }
+        Box(Modifier.fillMaxWidth().height(1.dp).background(c.line))
+    }
+}
+
+/** The dashed border of the "Sent to Gemini" box. */
+fun Modifier.dashedBorder(color: Color, radius: Dp, width: Dp = 1.dp): Modifier = drawBehind {
+    val w = width.toPx()
+    drawRoundRect(
+        color = color,
+        topLeft = androidx.compose.ui.geometry.Offset(w / 2, w / 2),
+        size = androidx.compose.ui.geometry.Size(size.width - w, size.height - w),
+        cornerRadius = CornerRadius(radius.toPx()),
+        style = Stroke(width = w, pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 3.dp.toPx()))),
+    )
+}
+
+/** The blue "masked" box: exactly the text that leaves (or would leave) the phone. */
+@Composable
+fun CloudBox(caption: String, masked: String, modifier: Modifier = Modifier) {
+    val c = LocalScamShieldColors.current
+    Column(
+        modifier.fillMaxWidth().background(c.cloudWash, RoundedCornerShape(12.dp)).dashedBorder(c.cloudLine, 12.dp).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            SsIcon(SsIcons.Cloud, tint = c.cloud, size = 18.dp)
+            Text(caption, color = c.cloud, style = SsType.label)
+        }
+        MaskedText(masked, chip = c.surface)
+    }
+}
+
+/**
+ * Bottom sheet before any cloud call ("Ask before sending to the cloud"). It shows the exact masked text; the tap on
+ * "Send the masked copy" is the consent. Drawn in the screen's own window (not a dialog), with a scrim that closes it.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun ConsentSheet(req: ConsentRequest, hidden: List<String>, actions: CheckActions) {
+    val c = LocalScamShieldColors.current
+    Box(Modifier.fillMaxSize()) {
+        Box(
+            Modifier
+                .fillMaxSize()
+                .background(c.ink.copy(alpha = 0.45f))
+                .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClickLabel = Copy.CONSENT_DONT) { actions.onDeclineConsent() }
+                .clearAndSetSemantics {},
+        )
+        Column(
+            Modifier
+                .align(Alignment.BottomCenter)
+                .fillMaxWidth()
+                .heightIn(max = 760.dp)
+                .background(c.surface, RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp))
+                .semantics { paneTitle = Copy.CONSENT_TITLE }
+                .navigationBarsPadding()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp, vertical = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            Box(Modifier.align(Alignment.CenterHorizontally).width(40.dp).height(4.dp).background(c.line2, RoundedCornerShape(2.dp)))
+            Text(Copy.CONSENT_TITLE, style = SsType.h2, color = c.ink, modifier = Modifier.semantics { heading() })
+            Text(Copy.CONSENT_BODY, style = SsType.body, color = c.ink2)
+            CloudBox(Copy.CONSENT_WOULD_SEND, req.masked)
+            if (req.residual.isNotEmpty()) {
+                Text(Copy.CONSENT_RESIDUAL, style = SsType.body, color = c.ink2)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    for (w in req.residual) {
+                        val on = w in hidden
+                        Row(
+                            Modifier
+                                .heightIn(min = MinTouch)
+                                .background(if (on) c.cloudWash else c.surface, RoundedCornerShape(24.dp))
+                                .border(1.dp, if (on) c.cloud else c.line2, RoundedCornerShape(24.dp))
+                                .toggleable(value = on, role = Role.Checkbox, onValueChange = { actions.onToggleHide(w) })
+                                .padding(horizontal = 16.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(if (on) "$w is hidden" else "Hide $w", style = SsType.label, color = if (on) c.cloud else c.ink)
+                        }
+                    }
+                }
+            }
+            PrimaryButton(
+                if (req.purpose == ConsentPurpose.EXPLAIN) Copy.CONSENT_SEND_EXPLAIN else Copy.CONSENT_SEND,
+                onClick = actions::onConfirmConsent,
+                icon = SsIcons.Cloud,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            GhostButton(Copy.CONSENT_DONT, onClick = actions::onDeclineConsent, modifier = Modifier.fillMaxWidth())
+            Text("You can turn this question off under the message box.", style = SsType.meta, color = c.ink2)
+        }
+    }
+}
+
+/** "Ask before sending to the cloud" switch row (persisted in DataStore). The whole row is the 48 dp target. */
+@Composable
+fun AskSettingRow(checked: Boolean, onChange: (Boolean) -> Unit, modifier: Modifier = Modifier) {
+    val c = LocalScamShieldColors.current
+    Row(
+        modifier
+            .fillMaxWidth()
+            .heightIn(min = 64.dp)
+            .toggleable(value = checked, role = Role.Switch, onValueChange = onChange)
+            .padding(vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(Copy.ASK_SETTING, style = SsType.bodyMedium, color = c.ink)
+            Text(Copy.ASK_SETTING_HINT, style = SsType.meta, color = c.ink2)
+        }
+        Switch(
+            checked = checked,
+            onCheckedChange = null,
+            colors = SwitchDefaults.colors(
+                checkedThumbColor = c.surface, checkedTrackColor = c.ink, checkedBorderColor = c.ink,
+                uncheckedThumbColor = c.surface, uncheckedTrackColor = c.line2, uncheckedBorderColor = c.line2,
+            ),
+        )
+    }
+}

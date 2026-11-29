@@ -3,10 +3,20 @@ package com.scamshield.app
 import android.app.Application
 import com.google.firebase.FirebaseApp
 import com.scamshield.app.ai.FirebaseModels
+import com.scamshield.app.debugtools.DebugTools
+import com.scamshield.app.platform.AndroidEnvironment
+import com.scamshield.app.platform.DataStoreSettings
+import com.scamshield.core.ModelAdapters
 
 class ScamShieldApp : Application() {
     /** Firebase AI Logic adapters for core. Models are created lazily on first use; nothing is called at start-up. */
     val models: FirebaseModels by lazy { FirebaseModels() }
+
+    /** What the check screen uses. Debug builds wrap the cloud side in a fake (DebugTools); release builds use [models]. */
+    val adapters: ModelAdapters by lazy { DebugTools.adapters(this, models) }
+
+    val environment: AndroidEnvironment by lazy { AndroidEnvironment(this, models) }
+    val settings: DataStoreSettings by lazy { DataStoreSettings(this) }
 
     override fun onCreate() {
         super.onCreate()

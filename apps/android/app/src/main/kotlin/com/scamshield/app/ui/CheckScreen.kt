@@ -1,0 +1,465 @@
+package com.scamshield.app.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalClipboard
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.hideFromAccessibility
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import com.scamshield.app.check.CheckError
+import com.scamshield.app.check.CheckUiState
+import com.scamshield.app.check.Copy
+import com.scamshield.app.check.NanoStatus
+import com.scamshield.app.check.OpinionUi
+import com.scamshield.app.check.Phase
+import com.scamshield.app.check.QuickReason
+import com.scamshield.app.check.Stage
+import com.scamshield.app.check.curly
+import com.scamshield.app.check.headlineFor
+import com.scamshield.app.check.notCheckedYet
+import com.scamshield.app.check.utf8Bytes
+import com.scamshield.app.ui.components.Card
+import com.scamshield.app.ui.components.Divider
+import com.scamshield.app.ui.components.FlaggedMessage
+import com.scamshield.app.ui.components.GhostButton
+import com.scamshield.app.ui.components.Meter
+import com.scamshield.app.ui.components.Notice
+import com.scamshield.app.ui.components.NoticeTone
+import com.scamshield.app.ui.components.NumberedRow
+import com.scamshield.app.ui.components.PrimaryButton
+import com.scamshield.app.ui.components.QuietButton
+import com.scamshield.app.ui.components.SsIcon
+import com.scamshield.app.ui.components.SsIcons
+import com.scamshield.app.ui.components.StampSize
+import com.scamshield.app.ui.components.Tag
+import com.scamshield.app.ui.components.TagKind
+import com.scamshield.app.ui.components.VSpace
+import com.scamshield.app.ui.components.VerdictStamp
+import com.scamshield.app.ui.components.placedFlags
+import com.scamshield.app.ui.components.toneColor
+import com.scamshield.app.ui.theme.LocalScamShieldColors
+import com.scamshield.app.ui.theme.SsType
+import com.scamshield.core.CATEGORY_LABEL
+import com.scamshield.core.CheckResult
+import com.scamshield.core.Source
+import com.scamshield.core.VERDICT_TONE
+import com.scamshield.core.Verdict
+import com.scamshield.core.confidenceLabel
+import com.scamshield.core.formatLatency
+import com.scamshield.core.signalLabel
+import kotlinx.coroutines.launch
+
+@Composable
+fun CheckScreen(s: CheckUiState, actions: CheckActions) {
+    val c = LocalScamShieldColors.current
+    Column(Modifier.fillMaxSize().safeDrawingPadding()) {
+        TopBar(s.nano)
+        Column(
+            Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .imePadding()
+                .padding(horizontal = 16.dp, vertical = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(18.dp),
+        ) {
+            if (s.fakeCloudNote != null) Text(s.fakeCloudNote, style = SsType.meta, color = c.ink2)
+            when (s.phase) {
+                Phase.EDITING -> Editing(s, actions)
+                Phase.CHECKING -> Checking(s, actions)
+                Phase.RESULT -> Result(s, actions)
+                Phase.ERROR -> ErrorState(s, actions)
+            }
+            Divider()
+            AskSettingRow(s.askBeforeCloud, actions::onAskBeforeCloud)
+        }
+    }
+}
+
+// ---------------- Editing (empty / typing) ----------------
+
+@Composable
+private fun Editing(s: CheckUiState, actions: CheckActions) {
+    val c = LocalScamShieldColors.current
+    val clipboard = LocalClipboard.current
+    val scope = rememberCoroutineScope()
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text(Copy.LABEL, style = SsType.label, color = c.ink, modifier = Modifier.semantics { heading() })
+        Text(Copy.HINT, style = SsType.meta, color = c.ink2)
+        BasicTextField(
+            value = s.text,
+            onValueChange = actions::onText,
+            textStyle = SsType.message.copy(color = c.ink),
+            cursorBrush = SolidColor(c.ink),
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 200.dp, max = 420.dp)
+                .semantics { contentDescription = Copy.LABEL },
+            decorationBox = { inner ->
+                Box(
+                    Modifier.fillMaxWidth().background(c.surface, RoundedCornerShape(12.dp)).border(1.dp, c.line2, RoundedCornerShape(12.dp))
+                        .padding(horizontal = 18.dp, vertical = 16.dp),
+                ) {
+                    if (s.text.isEmpty()) Text(Copy.PLACEHOLDER, style = SsType.message, color = c.ink3, modifier = Modifier.semantics { hideFromAccessibility() })
+                    inner()
+                }
+            },
+        )
+        if (s.text.length > Copy.COUNTER_FROM) {
+            Text("%,d of 4,000 characters".format(s.text.length), style = SsType.meta, color = if (s.tooLong) c.red else c.ink2)
+        }
+        if (s.tooLong) Text(Copy.TOO_LONG, style = SsType.body, color = c.ink)
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+            GhostButton(Copy.PASTE, icon = SsIcons.Paste, onClick = {
+                scope.launch {
+                    val t = runCatching { clipboard.getClipEntry()?.clipData?.getItemAt(0)?.text?.toString() }.getOrNull()
+                    if (!t.isNullOrBlank()) actions.onPaste(t)
+                }
+            })
+            PrimaryButton(Copy.CHECK, onClick = actions::onCheck, enabled = s.canCheck, modifier = Modifier.weight(1f))
+        }
+        if (s.text.isBlank()) Text(Copy.PASTE_FIRST, style = SsType.meta, color = c.ink2)
+    }
+    EmptySlip(s)
+}
+
+@Composable
+private fun EmptySlip(s: CheckUiState) {
+    val c = LocalScamShieldColors.current
+    val nano = s.nano == NanoStatus.AVAILABLE
+    Card {
+        Text(Copy.EMPTY_SLIP, style = SsType.h3, color = c.ink)
+        VSpace(10.dp)
+        StepLine(1, "A quick check runs instantly on this phone.", SsIcons.Quick, c.ink2)
+        StepLine(
+            2,
+            if (nano) "Gemini Nano reads it on this phone. Nothing is sent."
+            else "This phone can’t run Gemini Nano, so names and numbers are masked on this phone first.",
+            SsIcons.Phone, c.green,
+        )
+        StepLine(
+            3,
+            if (s.askBeforeCloud) "Gemini in the cloud only sees the masked copy, and only after you say yes."
+            else "Gemini in the cloud only sees the masked copy, and only when it’s needed.",
+            SsIcons.Cloud, c.cloud,
+        )
+    }
+}
+
+@Composable
+private fun StepLine(n: Int, text: String, icon: androidx.compose.ui.graphics.vector.ImageVector, tint: Color) {
+    val c = LocalScamShieldColors.current
+    Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top) {
+        Box(Modifier.size(28.dp).background(c.sunk, CircleShape), contentAlignment = Alignment.Center) { SsIcon(icon, tint = tint, size = 16.dp) }
+        Text("$n. $text", style = SsType.body, color = c.ink, modifier = Modifier.weight(1f))
+    }
+}
+
+// ---------------- Checking (quick look + calm progress) ----------------
+
+@Composable
+private fun Checking(s: CheckUiState, actions: CheckActions) {
+    val c = LocalScamShieldColors.current
+    val q = s.quick
+    val secs = elapsedSeconds(s.startedAtMs, true)
+    val cloud = s.stage == Stage.CLOUD_VERDICT
+    val onDevice = s.stage == Stage.ON_DEVICE
+    val line = if (cloud) Copy.PENDING_CLOUD else if (onDevice) Copy.PENDING_DEVICE else Copy.PENDING_READY
+    if (q != null) {
+        Slip(if (q.verdict == Verdict.SAFE) c.line2 else toneColor(VERDICT_TONE.getValue(q.verdict))) {
+            Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                // No green stamp before a model has read it (web QA2W-P1-01).
+                if (q.verdict != Verdict.SAFE) VerdictStamp(q.verdict, q.confidence, size = StampSize.MINI, modifier = Modifier.padding(6.dp))
+                Tag("Quick check, no AI", TagKind.NEUTRAL, icon = SsIcons.Quick)
+            }
+            Text(
+                Copy.QUICK_TITLE.getValue(q.verdict), style = SsType.h2, color = c.ink,
+                modifier = Modifier.semantics { heading(); liveRegion = LiveRegionMode.Polite },
+            )
+            QuickSigns(q)
+        }
+    }
+    Column(
+        Modifier.fillMaxWidth().background(c.surface, RoundedCornerShape(12.dp)).border(1.dp, c.line, RoundedCornerShape(12.dp)).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            CircularProgressIndicator(modifier = Modifier.size(20.dp), color = if (cloud) c.cloud else c.green, strokeWidth = 2.5.dp, trackColor = c.sunk)
+            Text(line, style = SsType.body, color = c.ink, modifier = Modifier.weight(1f))
+            Text("$secs s", style = SsType.bodyMedium, color = c.ink2, modifier = Modifier.semantics { hideFromAccessibility() })
+        }
+        val slow = if (onDevice && secs >= 12) Copy.SLOW_DEVICE else if (cloud && secs >= 10) Copy.SLOW_CLOUD else null
+        if (slow != null) Text(slow, style = SsType.meta, color = c.ink2)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            when {
+                cloud -> Tag("Cloud, masked", TagKind.CLOUD, icon = SsIcons.Cloud)
+                onDevice -> Tag("On this phone", TagKind.LOCAL, icon = SsIcons.Phone)
+            }
+        }
+        if (q != null) QuietButton(Copy.STOP_WAITING, onClick = actions::onStopWaiting)
+    }
+    MessageCard(s.text, emptyList())
+}
+
+/** Quick-look signs: quoted ones numbered (they're underlined below once the result is in), the rest plain. */
+@Composable
+private fun QuickSigns(q: CheckResult) {
+    val c = LocalScamShieldColors.current
+    val labels = q.redFlags.map { it.reason }.ifEmpty { q.signals.filter { it != "low_risk_link" }.map(::signalLabel) }.distinct()
+    if (labels.isEmpty()) return
+    Column {
+        Divider()
+        for (l in labels) {
+            Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Box(Modifier.padding(top = 10.dp).size(6.dp).background(c.ink2, CircleShape))
+                Text(l, style = SsType.body, color = c.ink)
+            }
+        }
+    }
+}
+
+// ---------------- Result ----------------
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun Result(s: CheckUiState, actions: CheckActions) {
+    val c = LocalScamShieldColors.current
+    val r = s.result ?: return
+    val quickOnly = s.quickReason != null
+    val unchecked = notCheckedYet(r, quickOnly)
+    val flags = placedFlags(s.text, r.redFlags)
+    val accent = if (unchecked) c.line2 else toneColor(VERDICT_TONE.getValue(r.verdict))
+    val canAskCloud = s.quickReason in setOf(QuickReason.ASK_FIRST, QuickReason.TIMEOUT, QuickReason.CLOUD_ERROR, QuickReason.DEVICE_ERROR, QuickReason.STOPPED, QuickReason.CLOUD_BUSY) &&
+        s.cloudEnabled && s.online
+    Slip(accent) {
+        if (unchecked) {
+            Tag("Not checked yet", TagKind.NEUTRAL, icon = SsIcons.Quick)
+        } else {
+            val ordinary = r.source == Source.RULES && !quickOnly && r.verdict == Verdict.SAFE
+            VerdictStamp(
+                r.verdict, r.confidence, small = if (ordinary || quickOnly) "Quick check" else null, landKey = r,
+                modifier = Modifier.padding(start = 10.dp, top = 8.dp, bottom = 10.dp),
+            )
+        }
+        Text(CATEGORY_LABEL.getValue(r.category), style = SsType.meta, color = c.ink2)
+        Text(
+            curly(if (unchecked) Copy.NOT_CHECKED else headlineFor(r)), style = SsType.h2, color = c.ink,
+            modifier = Modifier.semantics { heading(); liveRegion = LiveRegionMode.Polite },
+        )
+        if (quickOnly) {
+            Notice(Copy.QUICK_ONLY_TITLE, body = reasonCopy(s.quickReason!!)) {
+                if (canAskCloud) {
+                    VSpace(6.dp)
+                    PrimaryButton(Copy.ASK_CLOUD, onClick = actions::onAskCloud, icon = SsIcons.Cloud, modifier = Modifier.fillMaxWidth())
+                }
+            }
+        }
+        if (r.source != Source.RULES && r.verdict != Verdict.SAFE) {
+            Meter(r.confidence, accent, if (r.verdict == Verdict.SUSPICIOUS) "Not sure, check first" else confidenceLabel(r.confidence))
+        }
+        if (flags.isNotEmpty()) {
+            Column {
+                Divider()
+                flags.forEachIndexed { i, f ->
+                    NumberedRow(i + 1, curly(f.reason), c.red)
+                    Divider()
+                }
+            }
+        } else if (r.verdict == Verdict.SAFE && r.source != Source.RULES) {
+            Text(Copy.SAFE_LINE, style = SsType.body, color = c.ink2)
+        }
+        ProvenanceTag(r, quickOnly)
+        OpinionLine(s)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            if (r.verdict != Verdict.SAFE && !unchecked) {
+                val ready = s.opinion is OpinionUi.Ready
+                PrimaryButton(
+                    if (ready) Copy.READ_OPINION else Copy.EXPLAIN, onClick = actions::onExplain, icon = SsIcons.Cloud,
+                    enabled = ready || (s.online && s.cloudEnabled && s.quickReason != QuickReason.CLOUD_LIMIT), modifier = Modifier.fillMaxWidth(),
+                )
+            }
+            GhostButton(Copy.CHECK_ANOTHER, onClick = actions::onCheckAnother, modifier = Modifier.fillMaxWidth())
+        }
+        if (r.verdict != Verdict.SAFE && !unchecked) {
+            val hint = when {
+                !s.online -> Copy.NEEDS_INTERNET
+                s.quickReason == QuickReason.CLOUD_LIMIT -> "Second opinions are back when the daily limit resets."
+                else -> Copy.EXPLAIN_HINT
+            }
+            Text(hint, style = SsType.meta, color = c.ink2)
+        }
+    }
+    MessageCard(s.text, flags)
+    WhereLine(r, s.quickReason)
+    Provenance(r, flags.size, s.quickReason)
+}
+
+private fun reasonCopy(r: QuickReason): String = when (r) {
+    QuickReason.OFFLINE -> Copy.OFFLINE
+    QuickReason.ASK_FIRST -> Copy.ASK_FIRST
+    QuickReason.CLOUD_LIMIT -> Copy.CLOUD_LIMIT
+    QuickReason.CLOUD_BUSY -> Copy.CLOUD_BUSY
+    QuickReason.CLOUD_DISABLED -> Copy.CLOUD_DISABLED
+    QuickReason.TIMEOUT -> Copy.TIMEOUT
+    QuickReason.CLOUD_ERROR -> Copy.CLOUD_ERROR
+    QuickReason.DEVICE_ERROR -> Copy.DEVICE_ERROR
+    QuickReason.STOPPED -> Copy.STOPPED
+}
+
+/** A cloud call was attempted (and refused or failed): never claim "nothing was sent". */
+private fun cloudTried(q: QuickReason?) = q == QuickReason.CLOUD_LIMIT || q == QuickReason.CLOUD_BUSY || q == QuickReason.CLOUD_ERROR
+
+@Composable
+private fun ProvenanceTag(r: CheckResult, quickOnly: Boolean) {
+    val c = LocalScamShieldColors.current
+    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+        when {
+            r.source == Source.ON_DEVICE -> Tag("Checked on this phone", TagKind.LOCAL, icon = SsIcons.Phone)
+            r.source == Source.CLOUD -> Tag("Cloud, masked", TagKind.CLOUD, icon = SsIcons.Cloud)
+            else -> Tag(if (quickOnly) "Quick check only" else "Quick check", TagKind.NEUTRAL, icon = SsIcons.Quick)
+        }
+        Text(if (r.source == Source.RULES) "instantly" else "in ${formatLatency(r.latencyMs.toDouble())}", style = SsType.meta, color = c.ink2)
+    }
+}
+
+/** Automatic second opinion (shouldEscalate): calm status, then a pointer to it. */
+@Composable
+private fun OpinionLine(s: CheckUiState) {
+    if (!s.autoOpinion) return
+    val c = LocalScamShieldColors.current
+    when (s.opinion) {
+        is OpinionUi.Loading -> Notice(Copy.GETTING_OPINION, tone = NoticeTone.CLOUD, body = "Gemini in the cloud is reading the masked copy.")
+        is OpinionUi.Ready -> Text("A second opinion from Gemini is ready.", style = SsType.body, color = c.cloud)
+        else -> Unit
+    }
+}
+
+@Composable
+private fun Slip(accent: Color, content: @Composable () -> Unit) {
+    val c = LocalScamShieldColors.current
+    val shape = RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp, bottomStart = 12.dp, bottomEnd = 12.dp)
+    Column(Modifier.fillMaxWidth().clip(shape).background(c.surface).border(1.dp, c.line, shape)) {
+        Box(Modifier.fillMaxWidth().height(6.dp).background(accent))
+        Column(Modifier.padding(horizontal = 18.dp, vertical = 18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) { content() }
+    }
+}
+
+/** The message in read mode, red flags underlined and numbered like the list above. */
+@Composable
+private fun MessageCard(text: String, flags: List<com.scamshield.core.PlacedFlag>) {
+    val c = LocalScamShieldColors.current
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text(Copy.LABEL, style = SsType.label, color = c.ink, modifier = Modifier.semantics { heading() })
+        Box(Modifier.fillMaxWidth().background(c.surface, RoundedCornerShape(12.dp)).border(1.dp, c.line2, RoundedCornerShape(12.dp)).padding(horizontal = 18.dp, vertical = 16.dp)) {
+            FlaggedMessage(text, flags)
+        }
+    }
+}
+
+@Composable
+private fun WhereLine(r: CheckResult, q: QuickReason?) {
+    val c = LocalScamShieldColors.current
+    val s = formatLatency(r.latencyMs.toDouble())
+    val (icon, tint, text) = when {
+        r.source == Source.CLOUD -> Triple(SsIcons.Cloud, c.cloud, "Checked in the cloud in $s. Numbers and the names we recognised were masked first.")
+        r.source == Source.ON_DEVICE -> Triple(SsIcons.Phone, c.green, "Checked on this phone in $s. Nothing was sent.")
+        cloudTried(q) -> Triple(SsIcons.Quick, c.ink2, "This is the quick check from this phone. Only a masked copy went to the cloud, and no answer came back.")
+        else -> Triple(SsIcons.Quick, c.ink2, "Checked instantly on this phone. Nothing was sent.")
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
+        SsIcon(icon, tint = tint, size = 18.dp, modifier = Modifier.padding(top = 2.dp))
+        Text(text, style = SsType.meta, color = c.ink2)
+    }
+}
+
+@Composable
+private fun Provenance(r: CheckResult, flagCount: Int, q: QuickReason?) {
+    val c = LocalScamShieldColors.current
+    var showSent by rememberSaveable(r.sentToCloud) { mutableStateOf(false) }
+    val sent = r.sentToCloud
+    Column(Modifier.fillMaxWidth()) {
+        Divider()
+        Stat("$flagCount", if (flagCount == 1) "warning sign found in the message" else "warning signs found in the message")
+        Divider()
+        if (r.source == Source.CLOUD && sent != null) {
+            val n = utf8Bytes(sent)
+            Stat("$n bytes", "of masked text sent to Gemini")
+            QuietButton(if (showSent) "Hide what was sent" else "See what was sent", onClick = { showSent = !showSent }, color = c.cloud)
+            if (showSent) { CloudBox("Sent to Gemini (masked)", sent); VSpace(10.dp) }
+        } else if (!cloudTried(q)) {
+            Stat("0 bytes", "sent to any server for this check")
+        } else {
+            Stat("Masked", "copy sent to Gemini, no answer")
+        }
+        Divider()
+        Stat(
+            if (r.source == Source.RULES) "Instant" else formatLatency(r.latencyMs.toDouble()),
+            when (r.source) { Source.ON_DEVICE -> "to check, on this phone"; Source.CLOUD -> "to check, in the cloud"; Source.RULES -> "quick check on this phone" },
+        )
+    }
+}
+
+@Composable
+private fun Stat(big: String, small: String) {
+    val c = LocalScamShieldColors.current
+    Row(Modifier.fillMaxWidth().padding(vertical = 10.dp).semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        Text(big, style = SsType.stat, color = c.ink, modifier = Modifier.width(118.dp))
+        Text(small, style = SsType.meta, color = c.ink2, modifier = Modifier.weight(1f))
+    }
+}
+
+// ---------------- Error ----------------
+
+@Composable
+private fun ErrorState(s: CheckUiState, actions: CheckActions) {
+    val c = LocalScamShieldColors.current
+    val privacy = s.error == CheckError.PRIVACY
+    Slip(c.line2) {
+        Text(
+            if (privacy) Copy.PRIVACY_TITLE else Copy.ERR_TITLE, style = SsType.h2, color = c.ink,
+            modifier = Modifier.semantics { heading(); liveRegion = LiveRegionMode.Assertive },
+        )
+        Text(if (privacy) Copy.PRIVACY_BODY else Copy.ERR_BODY, style = SsType.body, color = c.ink2)
+        if (!privacy) PrimaryButton(Copy.TRY_AGAIN, onClick = actions::onRetry, modifier = Modifier.fillMaxWidth())
+        GhostButton(Copy.SHOW_QUICK, onClick = actions::onShowQuickCheck, modifier = Modifier.fillMaxWidth())
+        GhostButton(Copy.CHECK_ANOTHER, onClick = actions::onCheckAnother, modifier = Modifier.fillMaxWidth())
+    }
+    MessageCard(s.text, emptyList())
+}
