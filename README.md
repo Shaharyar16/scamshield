@@ -2,11 +2,12 @@
 
 **Know it's a scam before you reply.** ScamShield checks WhatsApp Web and Gmail messages for scams **on your own laptop** with Gemini Nano. If a message needs a deeper look, it masks names, numbers and account details on the laptop first. Only then does cloud Gemini give a second opinion.
 
-Built for Google's **#BuildHybridAI 2026** hackathon (Web/Chrome track) with **Firebase AI Logic hybrid inference**.
+Built for Google's **#BuildHybridAI 2026** hackathon (Web/Chrome track) with **Firebase AI Logic hybrid inference**. One Firebase project and one privacy design run on **three surfaces**: the web app, the Chrome extension, and an Android app.
 
 - **Judges, start here:** https://scamshield-drgth.web.app/judges is a 2-minute guided tour that works with or without Gemini Nano.
 - **Hosted demo:** https://scamshield-drgth.web.app
-- **Chrome extension:** [download `scamshield-extension.zip`](https://github.com/Shaharyar16/scamshield/releases/latest/download/scamshield-extension.zip) (v1.0.6), then follow [Try it](#try-it). You don't need a WhatsApp or Gmail account: it runs on a hosted [practice chat](https://scamshield-drgth.web.app/try/chat.html) and [practice inbox](https://scamshield-drgth.web.app/try/email.html).
+- **Chrome extension:** [download `scamshield-extension.zip`](https://github.com/Shaharyar16/scamshield/releases/latest/download/scamshield-extension.zip) (v1.0.7), then follow [Try it](#try-it). You don't need a WhatsApp or Gmail account: it runs on a hosted [practice chat](https://scamshield-drgth.web.app/try/chat.html) and [practice inbox](https://scamshield-drgth.web.app/try/email.html).
+- **Android app:** [download `scamshield-android.apk`](https://github.com/Shaharyar16/scamshield/releases/latest/download/scamshield-android.apk) (v1.0.7, Android 8+). It warns about scam texts and checks anything you share to it. On phones with Gemini Nano it checks on the phone; on budget phones without Nano it masks names and numbers on the phone first, then asks cloud Gemini. See [Android app](#android-app).
 - **Demo video:** the link is on the Devpost page.
 
 ![A fake BISP prize message checked on /check. A rotated red SCAM stamp, four warning signs underlined and numbered in the message (a prize, a CNIC request, a code request, a deadline), one next step ("Delete it. A real prize or payment never asks you for a fee, a code or your CNIC by message."), and the line "Checked on this laptop in 47.4 s. Nothing was sent."](docs/screenshots/readme/check-result-scam-1280.png)
@@ -164,6 +165,30 @@ The models run in an **offscreen document**, because the Prompt API isn't availa
 - **Link check (Tier 3):** point at a link on WhatsApp Web or Gmail for an instant risk read of the **domain only**. Risky links get a click guard. *local rules, plus an on-device read*
 - **Family alerts and larger text (Tier 3):** you join a family circle from the welcome tab or the popup, and only masked alerts are sent. Larger text applies to the popup, the welcome tab and the in-page cards.
 
+### Android app
+
+Kotlin and Jetpack Compose. It uses the same Firebase project, the same Firebase AI Logic hybrid API (`firebase-ai` + `firebase-ai-ondevice`) and the same privacy rule.
+
+**The detection core is a Kotlin port of `packages/core`.** It covers the rules, masking, prompts, the router, and the report, family and screenshot builders. A **parity test** runs all 120 fixtures through both versions and requires identical results. A **privacy tripwire** fails if any fixture's personal data reaches a cloud call, Firestore or the local history.
+
+- **Hybrid on a phone:**
+  - On phones with Gemini Nano (Pixel 9 and later, Galaxy S25 and similar), raw text goes only to `InferenceMode.ONLY_ON_DEVICE`, with the same availability and `inferenceSource` guards as the web app.
+  - On the budget phones most people use, Nano isn't available. The app masks names and numbers **on the phone**, shows the exact masked text, and only then uses `PREFER_ON_DEVICE`, which falls back to the cloud.
+- **Scam text warnings:** incoming SMS get the instant rules check, with no model and no network. A scam raises a private notification ("This looks like a fake prize message"), and tapping it opens the full check.
+- **Message notifications (optional, off by default):** the same check for WhatsApp, Telegram, Signal and other messaging notifications. It is explained before Android's Notification access screen.
+- **Share to ScamShield:** share text, or a payment screenshot.
+  - With Nano, the screenshot is checked on the phone as one image.
+  - Without Nano, the words are read on the phone with ML Kit text recognition and checked as masked text. The picture is never sent.
+- **Try it with a sample scam:** an invented message goes through the same steps as a real SMS and raises the real warning, labelled "Sample message". This is for anyone without a second phone.
+- **Also in the app:**
+  - History, which stays on the phone and stores masked text only;
+  - Privacy settings: ask before cloud, text and notification checks, larger text;
+  - Scams this week, and masked reports;
+  - Family alerts (masked, under the same Firestore rules);
+  - Remote Config;
+  - **Under the hood**, which shows each check's adapter, mode, `inferenceSource`, time and masked payload;
+  - first-run onboarding.
+
 | Second opinion, masked side by side | Extension card (practice inbox) |
 |---|---|
 | ![The explain page. Left: the original family-emergency message with the name, phone number and account highlighted as "stayed on your laptop". Below it, the same text as sent to Gemini, with Person 1, Phone 1 and Account 1 chips. Right: Gemini's answer "This is a family emergency scam", four steps, and generic "Report it" rows, with the real values swapped back in on the laptop.](docs/screenshots/readme/explain-result-1280.png) | ![The practice inbox with an invented "Parcel held at customs" email. Above the email body, a ScamShield card: a red SCAM stamp, "Fake delivery fee", one next step, the buttons "Why is this a scam?" and "It's not a scam", and the tag "Checked on this laptop". The email's link is struck through.](docs/screenshots/readme/ext-email-card-1280.png) |
@@ -285,7 +310,7 @@ Both paths end on the side-by-side page: yellow values stayed on the laptop, and
 
 ### Chrome extension
 
-1. Download [`scamshield-extension.zip`](https://github.com/Shaharyar16/scamshield/releases/latest/download/scamshield-extension.zip) from the latest [GitHub Release](https://github.com/Shaharyar16/scamshield/releases) (v1.0.6) and unzip it.
+1. Download [`scamshield-extension.zip`](https://github.com/Shaharyar16/scamshield/releases/latest/download/scamshield-extension.zip) from the latest [GitHub Release](https://github.com/Shaharyar16/scamshield/releases) (v1.0.7) and unzip it.
 2. Open `chrome://extensions` and turn on **Developer mode** (top right).
 3. Click **Load unpacked** and choose the unzipped folder (the one that contains `manifest.json`).
 4. The welcome tab opens. Follow its three steps. Step 2 starts the Gemini Nano download if Chrome doesn't have it yet.
@@ -295,6 +320,16 @@ Both paths end on the side-by-side page: yellow values stayed on the laptop, and
 If the popup says nothing has been checked yet, open the practice chat. It needs no account.
 
 The extension's cloud features (second opinions, reports, family alerts) use an App Check debug token that is registered for the release build. If a build has no token, the extension still checks everything on the laptop, and cloud second opinions are switched off.
+
+### Android app
+
+1. On an Android phone or emulator (Android 8 or newer), download [`scamshield-android.apk`](https://github.com/Shaharyar16/scamshield/releases/latest/download/scamshield-android.apk) from the latest release and allow the install. It is signed for sideloading, not the Play Store.
+2. Follow the short first-run steps. You can allow scam text warnings now or later in **Privacy**.
+3. Paste a message into **Check**, or share text or a screenshot to ScamShield from any app. Without Gemini Nano, read the masked copy and tap **Send the masked copy**.
+4. No second phone? Tap **Try it with a sample scam**. On an emulator you can also send a real test SMS: `adb emu sms send 03000000318 "BISP: Your payment of Rs 25,000 is approved. Pay a Rs 500 fee today. Reply with your CNIC."`
+5. Open **More**, then **Under the hood**, to see where each check ran.
+
+Build it yourself: see [docs/modules/android.md](docs/modules/android.md). It covers JDK 21, the Android SDK, `google-services.json`, and the App Check debug token.
 
 ## Set up and run locally
 
@@ -426,6 +461,10 @@ apps/extension/         Chrome MV3 extension (Vite + CRXJS)
   src/background/         Service worker: routing, daily counters
   src/offscreen/          Offscreen document: Firebase AI Logic, Remote Config, reports, family alerts
   src/popup/, src/welcome/
+apps/android/           Android app (Kotlin, Jetpack Compose, Gradle KTS)
+  core/                   Pure Kotlin port of packages/core, with parity goldens generated from the TypeScript
+  app/                    Firebase AI Logic hybrid adapters, SMS and notification checks, share, screenshots, history, onboarding
+  tools/                  Parity golden generators (node) and check-parity.mjs
 e2e/                    Playwright demo-path and axe accessibility tests
 docs/                   Plan, progress log, module docs, feature specs, design references, screenshots, eval results, SECURITY.md
 firestore.rules, remoteconfig.template.json, firebase.json
@@ -459,7 +498,7 @@ Everything in this repository was built during the hackathon, Nov 28 to 30, 2026
   - An offscreen document running Firebase AI Logic (we checked that the Prompt API is exposed there).
   - The WhatsApp Web card and the popup.
   - The welcome tab, the Gmail card, link hover checks, live Remote Config, larger text, family alerts and the report flow.
-  - Release packaging (v1.0.6 zip on GitHub Releases) and hosted practice pages for trying it.
+  - Release packaging (v1.0.7 zip on GitHub Releases) and hosted practice pages for trying it.
 - **Security and hosting:**
   - Hardened and audited Firestore rules (99 emulator cases).
   - reCAPTCHA Enterprise App Check with AI Logic enforcement on.
