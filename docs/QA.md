@@ -14,7 +14,7 @@ Owners: `web-check-side` (/check, /check/explain, report sheet, screenshot check
 
 ### P0: blocks the demo
 
-- [ ] **QA1-P0-01: Names the local detector misses reach the cloud unmasked (privacy invariant)** (core, web-check-side, web-pages)
+- [x] **QA1-P0-01: Names the local detector misses reach the cloud unmasked (privacy invariant)** (core, web-check-side, web-pages)
   - **What:** On the masked path (no Nano, which covers the hosted demo for most judges), only `detectNames()` finds names. In the hosted check, the request body of the `gemini-3.5-flash-lite:generateContent` call (reqid 98) contained `Contact Jibran Malik if needed.` verbatim. "Bilal", both numbers and the account were masked. The second-opinion request (reqid 101) carried the same unmasked name. An offline probe of `maskText(t, detectNames(t))` gave these results:
     - `Contact Jibran Malik`: unmasked.
     - `my mother's name is Shamim Akhtar`: unmasked.
@@ -34,13 +34,15 @@ Owners: `web-check-side` (/check, /check/explain, report sheet, screenshot check
     4. Soften the absolute copy: "Names we find are masked", and drop "Never sent: Names" in favour of "Masked before anything leaves".
   - **Fixed (web, 2026-11-29):** "Ask me before using the cloud" is ON by default (`lib/settings.ts`), so without Nano the user sees the exact masked text before anything is sent. Privacy copy made honest everywhere in apps/web ("numbers and the names we recognise are masked"; explain page no longer says "removed everything that could identify you"; privacy columns list "Names we recognise (you see the text before it goes)" instead of "Names"). **Still open:** core name detection (names.ts) and `residualNameRisk` (not exported yet, so no "these words might be names" list), and an "Anything else to hide?" field before the first cloud check needs core `CheckOptions` extra names.
   - **Fixed (extension part, 2026-11-29):** ask-before-cloud is now automatic by default in the extension: when Gemini Nano isn't available, nothing leaves the laptop until the user taps "Check with Gemini in the cloud (masked)", and the card shows exactly the masked text that tap sends ("This is exactly what Gemini will see:"). The user's explicit choice still wins. `apps/extension/src/offscreen/handler.ts` (`askFirst`, `cloudPreview`), `src/content/card.ts` (`askBlock`), `src/lib/stats.ts` (`askBeforeCloud: null` = automatic); tests in `apps/extension/test/routing.test.ts`. Core name detection (items 1, 2) and the web copy (item 4) are not extension work.
-- [ ] **QA1-P0-02: Judges cannot get the extension** (docs, extension)
+  - **Round 2 (verified fixed):** offline probe `maskText(t, detectNames(t))` now gives `Contact [PERSON_1]`, `name is [PERSON_1]`, `I am [PERSON_1]`, `Dear Mr. [PERSON_1]`, `to [PERSON_1] at the gate` (Zorawar). Live in the extension with Nano stubbed unavailable: s04 got a rules-only card, no cloud request until the tap, and the request body after the tap held `[PERSON_1]`, `[PHONE_1]`, `[ACCOUNT_1]` only. Left over: `92 300 0000123` is still masked as `[ACCOUNT_1]` (QA2-P2-13).
+- [x] **QA1-P0-02: Judges cannot get the extension** (docs, extension)
   - **What:** Every page's top bar has "Install the extension", and the landing has "Get the Chrome extension". Both go to `/#install`, which says "The download link is coming soon. See the README on GitHub." The README has no install steps either. The WhatsApp and Gmail extension is the Tier 1 core demo and the Web/Chrome track entry.
   - **Evidence:** `docs/screenshots/qa/qa-landing-1440.png` (bottom section).
   - **Fix:** Build a release zip (with the release-only debug token flow already prepared in `a3d71e4`). Attach it to a GitHub Release, link it from `#install` and the README, and include the 3 load-unpacked steps in the README.
   - **Extension part (2026-11-29):** `pnpm --filter @scamshield/extension package` now writes `apps/extension/release/scamshield-extension-<version>.zip` + `.sha256` (release App Check debug token; see `apps/extension/ARCHITECTURE.md` "Release zip"). Hosting the zip and the README/landing link are still open (docs, web).
-- [ ] **QA1-P0-03: README misses required sections (hackathon requirement 5)** (docs)
-  - **What:** `README.md` (38 lines) has the value proposition and the hybrid table. It is missing the features list, setup and run instructions, test instructions, the hosted demo flow for judges, and the "what was built during the hackathon" summary. It even says "_(Full feature list, architecture diagram, setup and testing instructions are completed during the build)_".
+  - **Round 2 (verified fixed):** https://github.com/Shaharyar16/scamshield/releases/latest/download/scamshield-extension.zip returns 200 (790 KB). The zip has `manifest.json` at its root, matches only `web.whatsapp.com` and `mail.google.com`, has no mock origins, and holds only the release token. README "Try it" has the load-unpacked steps. Still open: the release is tagged v0.9.0, but its zip says 1.0.0. Judges also have nothing to test it on (QA2-P1-06).
+- [x] **QA1-P0-03: README misses required sections (hackathon requirement 5)** (docs)
+  - **What:** `README.md` (38 lines) has the value proposition and the hybrid table. It is missing the features list, setup and run instructions, test instructions, the hosted demo flow for judges, and the "what was built during the hackathon" summary. **Round 2: fixed.** All the requirement-5 sections are present. The inaccuracies left are listed under QA2-P1-05 and QA2-P2-09 to 11. Originally it even said "_(Full feature list, architecture diagram, setup and testing instructions are completed during the build)_".
   - **Evidence:** `README.md:23`.
   - **Fix:** Write the Phase 5 README now, not at the end. Include: features, how hybrid inference is used with file pointers (`apps/web/src/lib/firebase.ts`, `packages/core/src/router.ts`), App Check, setup (`.env.example`), `pnpm test`, judge test steps (hosted URL, the example buttons, Under the hood, extension zip), and what was built during the hackathon.
 - [ ] **QA1-P0-04: The cloud daily quota can take the second opinion down during judging** (web-check-side, extension)
@@ -126,7 +128,7 @@ Owners: `web-check-side` (/check, /check/explain, report sheet, screenshot check
 
 Automated with `e2e/a11y.spec.ts` (`pnpm e2e`, @axe-core/playwright 4.14.1): every route at 1280 and 390 px, WCAG 2.0/2.1 A + AA tags, failing on serious or critical violations. Routes: /, /check (empty and a stubbed cloud result), /check/explain, /history (empty, and the dev `?demo=1` list with an expanded row), /community, /privacy, /under-the-hood, /practice (intro, question + feedback), /family (signed out), /family?example=1, 404. Result 2026-11-29: 26 pass, 2 marked `test.fixme` (below).
 
-- [ ] **QA1-AXE-01** (web-check-side, shared component): `color-contrast` [serious] on `.tag-lat`, the latency inside the cloud `SourceTag` ("Cloud, masked · 14.8 s") on the /check result, at 1280 and 390 px. Cause: `.tag .tag-lat{font-weight:400;opacity:.85}` in `apps/web/src/styles/components.css`. The blue `--cloud` on `--cloud-wash` is about 4.5:1, so any fade drops it below AA. Fix: remove `opacity:.85` (keep `font-weight:400` for the quieter look). Then remove `fixme` from the "check /check (cloud result)" case in `e2e/a11y.spec.ts`.
+- [x] **QA1-AXE-01** (web-check-side, shared component): `color-contrast` [serious] on `.tag-lat`, the latency inside the cloud `SourceTag` ("Cloud, masked · 14.8 s") on the /check result, at 1280 and 390 px. Cause: `.tag .tag-lat{font-weight:400;opacity:.85}` in `apps/web/src/styles/components.css`. The blue `--cloud` on `--cloud-wash` is about 4.5:1, so any fade drops it below AA. Fix: remove `opacity:.85` (keep `font-weight:400` for the quieter look). Then remove `fixme` from the "check /check (cloud result)" case in `e2e/a11y.spec.ts`. **Round 2: fixed.** `components.css:34` has no opacity, and no route sets `fixme`.
 - [x] **QA1-AXE-02** (web-pages): /history list `color-contrast` [serious] on the amber "Check first" mini stamp, plus `.tag-lat` inside expanded rows.
   - **Fixed (web-pages):** history mini stamps use the text-safe `--amber` at 19px/900 (large text, about 3.7:1 against a 3:1 threshold), and history tags show latency without the fade (page CSS). The stamp column is 164px.
 - [x] **QA1-AXE-03** (web-pages): /history `label-content-name-mismatch` [serious] on every row button (the `aria-label` didn't contain the visible preview and time text).
@@ -141,8 +143,8 @@ Full write-up in `docs/SECURITY.md`. The rules audit (firebase-security-rules-au
 - [ ] **QA1-SEC-02** (minor, rules): no rate limit on `reports` create (`firestore.rules:264`) or on alert create (`:299`). Fix after the hackathon: a per-uid counter document, or a Cloud Function writer. App Check enforcement (SEC-01) is the cheap first step.
 - [ ] **QA1-SEC-03** (minor, rules): any signed-in user can `get` a join code (`:306`). The space is 31^6 and codes last at most 24 h, so guessing one is impractical and runs into quota first. Expired codes are never deleted. Fix (human): a Firestore TTL policy on `joinCodes.expiresAt`. Optional: a shorter TTL.
 - [ ] **QA1-SEC-04** (minor, defence in depth): `looksMasked` (`:116-127`) can't catch names, or numbers split by `/`, `_` or commas. This is accepted because dates and amounts use those separators. The client redactor and the masked preview are the main guard.
-- [ ] **QA1-SEC-05** (extension): `web_accessible_resources` exposes fonts and content-script chunks to WhatsApp and Gmail with `use_dynamic_url: false`, so those sites can detect the extension. The chunks contain no config or tokens (checked). Fix: `use_dynamic_url: true`.
-- [ ] **QA1-SEC-06** (core, test data): real-looking numbers without a 0000 block in `packages/core/test/practice.test.ts:25,33` and `docs/features/practice.md:124` (a real-looking mobile number, a real-looking +92 number). A real-provider email, a real-provider email address, in `packages/core/test/redact.test.ts:27,30,31,78` and `scripts/rules-tests/README.md:25`. Fix: keep each "real-looking" shape, but use an unassigned prefix and an `.example` domain.
+- [ ] **QA1-SEC-05** (extension) (round 2: still open; the release manifest has `use_dynamic_url: false` on all three entries): `web_accessible_resources` exposes fonts and content-script chunks to WhatsApp and Gmail with `use_dynamic_url: false`, so those sites can detect the extension. The chunks contain no config or tokens (checked). Fix: `use_dynamic_url: true`.
+- [x] **QA1-SEC-06** (core, test data) (round 2: fixed in b42b9db; a grep finds no non-0000 numbers or real-provider emails in those files): real-looking numbers without a 0000 block in `packages/core/test/practice.test.ts:25,33` and `docs/features/practice.md:124` (a real-looking mobile number, a real-looking +92 number). A real-provider email, a real-provider email address, in `packages/core/test/redact.test.ts:27,30,31,78` and `scripts/rules-tests/README.md:25`. Fix: keep each "real-looking" shape, but use an unassigned prefix and an `.example` domain.
 - [ ] **QA1-SEC-07** (web, human): restrict the public Firebase web API key to the Firebase APIs in use (Google Cloud console > Credentials). Referrer restrictions would break the extension, so restrict by API only.
 - [x] **QA1-SEC-08** (hosting): no security headers. **Fixed (web-pages):** `firebase.json` now sends a CSP (reCAPTCHA Enterprise, Firebase, Google sign-in popup, self-hosted fonts, a hash for the one inline script), plus `nosniff`, `Referrer-Policy`, `Permissions-Policy` and `COOP: same-origin-allow-popups`. Verified on a local server sending the same headers, with no CSP violations across landing, /check (quick look and screenshot), /community (App Check exchange, Firestore), /family (Google popup and auth iframe), /practice, /under-the-hood. **If the inline script in `apps/web/index.html` changes, update its sha256 in `firebase.json`.**
 - Clean: no debug token, private key, service account or extra API key in tracked files, git history or bundles. `.env.local` was never committed. The release extension zip contains only the release token.
@@ -157,7 +159,7 @@ Full write-up in `docs/SECURITY.md`. The rules audit (firebase-security-rules-au
   - **Fixed (2026-11-29):** short `code` in Under the hood cards no longer wraps mid-token; model names come from Remote Config.
 - [x] **QA1-P2-16** (web-pages): History has two near-duplicate subtitles: "Saved only on this laptop. Nothing here is sent anywhere." and "Saved only in this browser. Delete it any time." At 375px the filter chip rows scroll sideways and cut off "Quick loo…" and "Gmail" with no affordance. Evidence: `qa-history-390.jpeg`, `qa-history-list-1440.png`. Fix: keep one line, and let chip groups wrap.
   - **Fixed (web-pages):** kept one subtitle line ("Saved only on this laptop. Nothing here is sent anywhere.", with the laptop icon). Below 768px the history chip groups wrap instead of scrolling, so every option is visible (`.hist .chips{flex-wrap:wrap}`). Screenshot: `history-mobile-390.png`.
-- [ ] **QA1-P2-17** (web-pages, core): The community board shows a row with **0 reports** ("Too-good investment, down from 1") under "Scams going around this week". With only 12 seeds, the counts (3, 2, 1, 1, 1) look thin next to the design's 312/241. There is a stray space before the closing quote after a link chip. Evidence: `qa-community-dev-1440.png`. Fix: hide rows with 0 reports this week; seed about 40 to 60 invented reports spread over 7 days (keep the "example reports" note).
+- [x] **QA1-P2-17** (web-pages, core) (round 2: Firestore now has 52 seed reports, `seed-01` to `seed-52`; the README still says 12, see QA2-P2-10): The community board shows a row with **0 reports** ("Too-good investment, down from 1") under "Scams going around this week". With only 12 seeds, the counts (3, 2, 1, 1, 1) look thin next to the design's 312/241. There is a stray space before the closing quote after a link chip. Evidence: `qa-community-dev-1440.png`. Fix: hide rows with 0 reports this week; seed about 40 to 60 invented reports spread over 7 days (keep the "example reports" note).
   - **Fixed (web-pages):** rows with 0 reports this week are hidden from the "this week" table ("Where they arrive" still counts 14 days); the filter-empty copy now says "…this week". The stray space after link chips was the chip padding, now tighter (see P2-14). Seeding about 40 to 60 more invented reports is a data task for the orchestrator (`scripts/seed-reports.ts`), not done here. Test updated (`lib/community.test.ts`). Screenshot: `community-1440.png`.
 - [x] **QA1-P2-18** (web-pages): Heading order skips levels: the community aside "Where they arrive" is an h3 after the h1, and the landing sheet uses an h3 inside the figure after the h1. Evidence: Lighthouse heading-order. Fix: use h2 elements, or styled `p` elements.
   - **Fixed (landing part, 2026-11-29):** the landing figure heading is a styled `p`. Community aside heading left to its owner.
@@ -180,8 +182,8 @@ Full write-up in `docs/SECURITY.md`. The rules audit (firebase-security-rules-au
   - **Fixed: 2026-11-29 (extension):** text is found through `[data-pre-plain-text]` first (its `[dir]` child, then the container itself); `.selectable-text` is the last resort and logs a one-time `console.warn` when used (`whatsappSelectors.ts`).
 - [ ] **QA1-P2-27** (docs): Several committed screenshots are stale. `ext-popup-normal.png` shows Gmail as "Coming soon", and the card shots predate calibration. Re-shoot before Devpost.
   - **Fixed (extension, 2026-11-29):** every `docs/screenshots/ext-*.png` is now from the current build (1.0.0): WhatsApp card states (checking, scam, explain with a real masked second opinion, explain loading, not a scam, check first, safe), Gmail cards (checking, scam, normal/large text, safe, narrow), link cards and guard, all welcome steps and family screens (padlock icon on "Masked before anything leaves"), and all popup states. The four `ext-report-*.png` shots are from an hour earlier (same UI; only the hint grey is now the darker `--ink-3` #5D6973, matching the web fix). The obsolete `ext-popup-foundation.png` and `ext-welcome-foundation.png` were removed. Store shots: `docs/store/`.
-- [ ] **QA1-P2-28** (docs): The GitHub repo About has no website URL. Set it to https://scamshield-drgth.web.app. The license (Apache-2.0) shows correctly.
-- [ ] **QA1-P2-29** (docs): Add a post-deploy smoke check to `deploy-clean.ps1`: fetch /community, /practice and /family, and fail if placeholder copy is present. QA saw a stale hosted build for about 10 minutes.
+- [ ] **QA1-P2-28** (docs) (round 2: still open, `gh repo view` gives `homepageUrl: ""`): The GitHub repo About has no website URL. Set it to https://scamshield-drgth.web.app. The license (Apache-2.0) shows correctly.
+- [ ] **QA1-P2-29** (docs) (round 2: still open, no smoke check in `scripts/dev/deploy-clean.ps1`): Add a post-deploy smoke check to `deploy-clean.ps1`: fetch /community, /practice and /family, and fail if placeholder copy is present. QA saw a stale hosted build for about 10 minutes.
 - [ ] **QA1-P2-30** (web-pages): The amber "Check first" stamp uses `--amber-ink` (about 2.2:1). The design system accepts this because the h2 carries the meaning. Make sure every amber stamp has an h2 or label next to it, including history rows and family alerts.
   - **Fixed (web-pages):** history rows with the amber "Check first" stamp now also say "Check first" in `--ink-2` text above the category. Family alerts are always scams (red tag with text). Practice only uses red and green stamps next to a right or wrong h2. Other pages belong to the other builder.
 
@@ -193,7 +195,7 @@ Full write-up in `docs/SECURITY.md`. The rules audit (firebase-security-rules-au
 | 2 | Gemini Nano via Prompt API + cloud fallback through same SDK | Pass (code) | `runOnDevice` guards with `LanguageModel.availability()` and checks `inferenceSource`; I could not verify on-device in MCP tabs (quirk) |
 | 3 | App Check | **Pass** | Hosted request carries `x-firebase-appcheck` with `"provider":"recaptcha_enterprise"`; extension uses debug-token flow (`apps/extension/src/lib/firebase.ts:30-36`) |
 | 4 | Public repo, Apache-2.0 LICENSE at root, shown in About | **Pass** | `gh repo view`: PUBLIC, licenseInfo apache-2.0 |
-| 5 | README sections | **Fail** | QA1-P0-03 |
+| 5 | README sections | **Fail** in round 1, **Pass** in round 2 | QA1-P0-03; accuracy fixes in QA2 |
 | 6 | No secrets | **Pass** | `git grep` found no private keys or debug tokens, `.env.local` is not tracked, and `.gitignore` covers env/service accounts. The only key-like strings are the public Firebase web config and the public reCAPTCHA site key (in PROGRESS.md). The hosted bundle (24 chunks) has no UUID debug token. Fixture phone numbers all use `0000` blocks |
 | 7 | English | Pass | |
 | 8 | Hosted demo | Pass, with a risk | Works; see QA1-P0-04 (quota) and QA1-P0-02 (no extension download) |
@@ -221,3 +223,168 @@ Full write-up in `docs/SECURITY.md`. The rules audit (firebase-security-rules-au
 - Empty, error and 404 states are designed and written in calm, plain English ("This link doesn't go anywhere", "Nothing to explain yet").
 - The community board, history, practice and family dashboard all read as one product in the same quiet system. Spot the scam works offline with a practice set when Nano is missing.
 - Remote Config is live on Under the hood with "Listening for changes", which shows that config changes behaviour without a release.
+
+---
+
+## QA round 2 — part 1 (extension + docs) (2026-11-29)
+
+**Scope and method.**
+
+- **Extension, live.** Dev build (`build:dev`, 1.0.0) loaded with `load-ext.mjs` into the dev Chrome on port 9222. I drove it over raw CDP, because the Chrome DevTools MCP is attached to a different browser that other agents use. Mock pages were served on :5199.
+- **Network.** A monitor attached to the offscreen document logged every network request with its body.
+- **Model budget.** About 6 real on-device verdicts. Then Gemini Nano hung at the browser level: even a bare `LanguageModel.create()` in the offscreen document timed out after 30 to 90 s, including after **Restart checker**. My guess is a stuck session from another tab in the same Chrome (`localhost:5173/check?mode=screenshot` was open the whole time). So I checked the Gmail card, and the no-Nano path, by stubbing `LanguageModel.availability()` to `"unavailable"` in the offscreen document (stub restored afterwards).
+- **Cloud calls:** exactly 2, both `gemini-3.5-flash-lite` 200:
+  1. "Why is this a scam?" on s02 with Nano available.
+  2. "Check with Gemini in the cloud (masked)" on s04 with Nano stubbed unavailable.
+- **Report:** stopped at the preview, so nothing was written to Firestore.
+- **Afterwards:** extension uninstalled, mock server stopped, prod rebuilt (`pnpm --filter @scamshield/extension build`, exit 0, no :5199 match in `dist/manifest.json`).
+- **Screenshots:** `docs/screenshots/qa2/`.
+- **Docs.** I checked every path, script, number and link in README.md, docs/SUBMISSION.md and docs/architecture.svg against the code, `docs/eval/*.json`, Firestore and GitHub.
+
+**Setup steps, run for real.**
+
+| Step | Result |
+|---|---|
+| `pnpm install --frozen-lockfile` | Exit 0 ("Already up to date") |
+| `pnpm typecheck` | Exit 0 (core, extension, web) |
+| `pnpm test` | Exit 0: core 117, web 98, extension 119 |
+| `pnpm --filter @scamshield/core accuracy` | Matches the README exactly: 120/120 direction, 111/120 exact, 60/60 masking |
+| `node scripts/check-no-secrets.mjs` | OK |
+| Hosted https://scamshield-drgth.web.app | 200 |
+| Release `releases/latest/download/scamshield-extension.zip` | 200, 790 KB, valid MV3 zip with `manifest.json` at its root |
+
+### P0: blocks the demo
+
+None found in this part. The privacy invariant held everywhere I could observe:
+
+- With Nano unavailable, a scam message produced **no** cloud request until the tap. The body sent after the tap held only `[PERSON_1]`, `[PHONE_1]` and `[ACCOUNT_1]`: no "Bilal", no `0321 0000917`, no `0110 0000 4455`.
+- `chrome.storage.local`, `sync` and `session` held no message text, names, numbers or `data-id`s after the whole session. Scanned for Bilal, 0321, 0000917, 4455, Mubarak, BISP, Ammi, g00gle, wallet-verify and `false_`.
+
+### P1: visible to judges
+
+- [ ] **QA2-P1-01: Links in a message stay live while it waits for its check (20 to 25 s here), so a scam link can be opened before the card arrives** (extension)
+  - **What:**
+    - While the slim "ScamShield is checking this message…" line shows, the message's link is still a normal blue link. The check takes 20 to 25 s on this laptop.
+    - Requests also queue one at a time, newest first. So an older message can wait through a whole other check before its own starts.
+    - I added a message with `https://g00gle.com/forms` and then u04. I clicked the link while the first message was still queued: **`https://g00gle.com/forms` opened in a new tab**.
+    - About 20 s later, the same message got a SCAM card, "Dangerous link… We've turned off the link."
+    - The stage-0 rules already flag that domain instantly (the hover card said "Check first: swaps letters for numbers"). The click guard only covers `high` links in messages that have finished checking.
+  - **Evidence:**
+    - `docs/screenshots/qa2/qa2-wa-checking-1440.png`: live link under "checking".
+    - `qa2-wa-suspicious-1440.png`: the same message later stamped SCAM.
+    - CDP target list showed a new `https://g00gle.com/forms` tab.
+  - **Fix:** In the content script, treat links in a pending (checking or queued) message as guarded:
+    1. On click, show the click-guard dialog with "ScamShield is still checking this message. Open anyway?" and "Don't open it" as the default.
+    2. Better still, have the service worker answer with the stage-0 result first (it's instant). Apply `disableLinks` right away when stage 0 says scam or a link is `high`/`check`, and relax it when the model says safe.
+  - This is also the demo script's own step ("Hover the struck-through link, click it: nothing opens"). It only works if the presenter waits.
+- [ ] **QA2-P1-02: No timeout on the on-device verdict. If Nano stalls, the card says "checking" forever, and the instant rules verdict is never shown** (extension, core)
+  - **What:**
+    - With Nano hung, the Gmail mock's s03 email showed "ScamShield is checking this email on your laptop…" for **over 10 minutes**. The link stayed clickable all that time.
+    - The rules-only path, which I forced with the availability stub, decides the same email in **8 ms**: SCAM, "Fake account warning", links disabled.
+    - Nothing in `router.ts`, the offscreen `handler.ts` or the controllers bounds the `runOnDevice` call. Only the link check has `LINK_MODEL_TIMEOUT_MS`.
+    - A judge on a laptop where Nano is slow or wedged (first download, low memory, GPU driver issue) would see the extension do nothing.
+  - **Evidence:**
+    - `qa2-gmail-checking-1440.png` and `qa2-gmail-scam-large-1440.png`: still "checking" after 91 s.
+    - `qa2-gmail-scam-nonano-1440.png`: the same email on the rules path.
+    - Offscreen probe: `LanguageModel.create()` gave "create timeout 30003".
+  - **Fix:**
+    1. Race stage 1 against a budget, about 45 to 60 s (Remote Config `on_device_timeout_ms` if you want it tunable). On timeout, return the stage-0 result with `source: "rules"` and the "Quick check" tag. Offer the masked cloud check through the existing ask-first block.
+    2. Count it in `stats.errors`, so the popup can say so.
+    3. Same for the web app's `/check` (web owners: check that `checkSession.ts` has a bound).
+- [ ] **QA2-P1-03: Keyboard focus is lost after "Why is this a scam?" and "Check with Gemini in the cloud (masked)"** (extension, accessibility)
+  - **What:**
+    - I focused the card button and pressed Enter. Afterwards the accessibility tree shows no focused node: focus fell to the document.
+    - This happened on the WhatsApp scam card, the no-Nano ask block (`data-action="ask"`) and the Gmail card.
+    - A keyboard or screen-reader user has to Tab from the top of WhatsApp again, which means walking through every chat.
+    - "Show less", "Report", Esc in the report panel, "It's not a scam" and "Undo" all keep focus correctly. The card re-renders its shadow content and drops the active element.
+  - **Evidence:** CDP `Accessibility.getFullAXTree` after each action. Focused after explain: `RootWebArea` only. Focused after "Show less": `button "Why is this a scam?"`.
+  - **Fix:** after re-rendering, restore focus to the element with the same `data-action`. Or move focus to the new "What gave it away" heading (`tabindex="-1"`), and announce the second opinion through the existing live region when it lands.
+- [ ] **QA2-P1-04: The welcome tab promises "You see the masked copy first", but with Gemini Nano available the cloud is called without a preview, and the extension has no "ask me first" switch** (extension, copy)
+  - **What:**
+    - Welcome step 1, third row: "Masked before anything leaves. Phone numbers, CNICs, account numbers and the names we find. **You see the masked copy first.**"
+    - With Nano available (`askFirst` false), tapping "Why is this a scam?" sent the masked text to Gemini **immediately**. The request went out at 01:34:42, about 0.5 s after the tap, and the masked text was only viewable afterwards under "See what was sent".
+    - Low-confidence and Urdu-script on-device verdicts are also escalated in the background with no tap (`handler.ts:197`).
+    - The popup's Settings has no "Ask me before using the cloud" row. `settings.askBeforeCloud` is `null` (automatic), and the web app's `/privacy` switch doesn't reach the extension. So a user with Nano can't opt in to seeing it first.
+  - **Evidence:** `qa2-welcome-step1-1440.png`, `qa2-wa-explain-1440.png`, the netlog timestamps, `qa2-popup-settings-open.png`.
+  - **Fix:** do both:
+    1. Change the copy to what is always true: "You can always see exactly what was sent."
+    2. Add an "Ask me before using the cloud" switch to the popup Settings and welcome step 3, writing `settings.askBeforeCloud`. With it on, "Why is this a scam?" shows the existing ask block.
+  - This is a privacy promise on the first screen after install, so it should be exactly right.
+- [ ] **QA2-P1-05: SUBMISSION.md gives a Nano accuracy figure that no eval supports** (docs)
+  - **What:** `docs/SUBMISSION.md:87` says "Nano got the direction right on 101 of 105 messages (96.2%), with a median of 17.2 s on-device". No file in `docs/eval/` or `docs/modules/core.md` has 101/105 or 17.2 s. The full run is **114/120 (95.0%), median 16.6 s, p90 41.7 s** (`nano-eval-2026-11-29.json`). The 96.2% belongs to the 26-message targeted re-run (25/26). The file itself says "Don't add claims that aren't in those files", and judges read this text first.
+  - **Evidence:** `docs/eval/*.json` `summary` blocks; README.md:209-214 has the correct numbers.
+  - **Fix:** replace it with "On a CPU-only laptop, Nano got the direction right on 114 of 120 messages (95.0%), with a median of 16.6 s on-device". Optionally add "after calibration, a re-run of the 26 it got wrong removed every safe-called-scam". In the same paragraph, change "about 100 core tests" to 117.
+- [ ] **QA2-P1-06: Judges have no realistic way to try the extension** (docs, extension)
+  - **What:**
+    - The release build only runs on `web.whatsapp.com` and `mail.google.com`. The mock pages are dev-only.
+    - Testing step B4 says "have someone send you a message". A judge would need a second phone or a second email account.
+    - Emailing the example to yourself does **not** work: the Gmail script skips messages from the signed-in account (spec §2.3). Nothing tells the judge this, so they will conclude the extension is broken.
+    - The welcome tab's last step only offers "Open WhatsApp Web" or "Try it on the website first".
+  - **Evidence:** release `manifest.json` content-script matches; `docs/SUBMISSION.md:173-178`; README "Try it > Chrome extension" step 5; `qa2-welcome-done-1440.png`.
+  - **Fix (pick one, in this order):**
+    1. Publish a "practice chat" page on the hosted site (for example `/try/chat`). It should copy the WhatsApp mock's structure, be clearly labelled "Practice chat, not WhatsApp", and have buttons that "receive" the example messages. Add that origin and path to the **release** content-script matches, and link it from the welcome "You're all set" step ("Try it on a practice chat") and from testing step B.
+    2. At minimum, add to the testing steps: "Send it from a different email address. ScamShield doesn't check emails you sent yourself."
+
+### P2: polish
+
+- [ ] **QA2-P2-01** (extension, visual): **On every welcome step, and on the report panel title, the step heading shows a heavy focus box on arrival.**
+  - **What:** On load (and after Next), the h2 gets programmatic focus and a 2px ink outline that hugs the text. On step 1 that's a black box around "ScamShield checks your messages for scams, right on this laptop.", the first thing a judge sees after install. In the report panel the ring is clipped by the scroll box (only the bottom and left edges show). Moving focus to the heading is right; the ring styling is what looks unfinished.
+  - **Evidence:** `qa2-welcome-step1-1440.png`, `qa2-welcome-step2-1440.png`, `qa2-welcome-done-1440.png`, `qa2-wa-report-preview-1440.png`.
+  - **Fix:** `h2[tabindex="-1"]:focus{outline:none}` (headings aren't interactive). Or give it `outline-offset:6px; border-radius:6px`, and only for `:focus-visible` after a keyboard action.
+- [ ] **QA2-P2-02** (extension): Mask chips in the card leave a gap before punctuation: "it's me Person 1 . My phone…", "Phone 1 . I'm". The web fixed this in round 1 (QA1-P2-14), but the extension card didn't get the fix. Evidence: `qa2-wa-nonano-ask-1440.png`. Fix: no whitespace text nodes around the chip, and `margin-inline:0 .1em`.
+- [ ] **QA2-P2-03** (extension): The "Report it" rows (for example "Report the number to PTA", "Complain to FIA's cybercrime wing") are grey filled boxes that look like buttons but do nothing when clicked. On the Gmail card the line is "Report the number to PTA.", but an email has no number. Evidence: `qa2-wa-explain-1440.png`, `qa2-gmail-explain-ask-1440.png`. Fix: render them as a plain bulleted list. For the email variant, use "Report it as phishing in Gmail (the three-dot menu > Report phishing)".
+- [ ] **QA2-P2-04** (extension, copy): The expanded card is about 1,070 px tall at 1440 and has three separate "what to do" blocks:
+  1. the card line;
+  2. "What the check on this laptop said: Do not click the link or share your CNIC. Report this message.";
+  3. four numbered steps.
+
+  The design rule is "one plain next step". Evidence: `qa2-wa-explain-1440.png`. Fix: once a second opinion is shown, hide "What the check on this laptop said". Or show only the first 2 steps, with "More steps".
+- [ ] **QA2-P2-05** (extension): A keyboard-opened link hover card stays open about 300 ms after focus moves on, and covers the next focused button ("Why is this a scam?"). Evidence: `qa2-wa-scam-focus-1.png`. Fix: on `focusout` to an element that isn't a link, close it at once (keep the delay for pointer leave only).
+- [ ] **QA2-P2-06** (extension, copy): The card says "We've turned off the link." when all 3 links in the message were disabled. Evidence: `qa2-wa-links-msg-1440.png`. Fix: say "the links" when there are 2 or more.
+- [ ] **QA2-P2-07** (extension, copy): The offline popup promises "Second opinions will be sent when you're back online". The feature spec's status says the offline queue isn't built, so nothing will be sent later. Evidence: `qa2-popup-offline.png`. Fix: "Second opinions need the internet. Checks on this laptop still work."
+- [ ] **QA2-P2-08** (extension): The no-Nano (rules, "Quick check") card's expanded view has no "What gave it away" list, although stage 0 found signals. So the numbered red flags (a core design rule) disappear exactly when a judge has no Nano. Evidence: `qa2-wa-nonano-ask-1440.png`. Fix: build numbered flags from the heuristic signal quotes (core already has signal ids and matches).
+- [ ] **QA2-P2-09** (docs): README's Remote Config table says the `prompt_version` default is `v3`. `remoteconfig.template.json` and both apps use `v4`. All three `docs/eval` runs are `promptVersion: "v3"`, so the shipped v4 prompt has never been measured. Fix: put `v4` in the table, and add "measured with prompt v3" to the accuracy section heading.
+- [ ] **QA2-P2-10** (docs): The README says the community board "starts with 12 invented example reports". Firestore has 52 (`reports/seed-01` to `seed-52`), and `scripts/seed-reports.ts` defines 53. The README and SUBMISSION say "about 100 tests" for core; the real count is 117 (core.md says 120). Fix: update all three to the real numbers.
+- [ ] **QA2-P2-11** (docs): `docs/architecture.svg` and README "How it works" step 2 show "Nano not available → mask → `PREFER_ON_DEVICE`" as automatic. The default is ask-first: nothing is sent until the user taps, and they see the masked text first. This is the strongest privacy behaviour in the product, and the diagram leaves it out. Fix: add a small gate box between "Mask first" and "Stage 1: hybrid": "Ask first (default): show the masked text, send only on tap". Add one line to step 2.
+- [ ] **QA2-P2-12** (docs, release): The latest GitHub Release is tagged **v0.9.0**, but its `scamshield-extension.zip` has `"version": "1.0.0"`. The repo About still has no website (QA1-P2-28). Fix: publish v1.0.0 with this zip (already planned) and set the homepage to https://scamshield-drgth.web.app.
+- [ ] **QA2-P2-13** (core): `92 300 0000123` (a +92 phone without the plus) is still masked as `[ACCOUNT_1]`, so the chip says "Account 1" for a phone number. It is masked either way, so this is only a labelling issue. Fix: treat `^92\s?3\d{2}` as a phone in `redact.ts`.
+- [ ] **QA2-P2-14** (extension): The Gmail masked preview renders the sender as `From: Wallet Support < Link: wallet-verify-pk.top >`. The link chip sits inside angle brackets with spaces around it. Evidence: `qa2-gmail-explain-ask-1440.png`. Fix: for the preview, build the `From:` line as `From: Wallet Support (wallet-verify-pk.top)`, or skip link-chipping inside the From line.
+- [ ] **QA2-P2-15** (extension): "Undo" after "It's not a scam" re-disables the links, but doesn't decrement `stats.markedNotScam` (it stayed 1). The design's toolbar badge (a red count on the ScamShield icon in 04-chat) isn't built: `chrome.action.getBadgeText` was `""` after 5 scams. Fix: decrement on undo. A badge is optional.
+
+### Hackathon requirements (part 1 view)
+
+| # | Requirement | Status | Evidence |
+|---|---|---|---|
+| 1 | Firebase AI Logic hybrid called at runtime | **Pass** (extension) | Offscreen `firebasevertexai.googleapis.com/.../gemini-3.5-flash-lite:generateContent` 200 (twice), via `getGenerativeModel` modes in `apps/extension/src/lib/firebase.ts` |
+| 2 | Nano via Prompt API + cloud fallback, same SDK | **Pass** | s02, links, class-notes and u04 verdicts tagged "Checked on this laptop" (`onDevice: 5`); cloud only through `ONLY_IN_CLOUD` after masking |
+| 3 | App Check | **Pass** | Offscreen `exchangeDebugToken` 200 before any AI call; the release zip has the release token, which is not in git |
+| 4 | Apache-2.0, public | **Pass** | `gh repo view`: PUBLIC, apache-2.0 |
+| 5 | README sections | **Pass** | Value proposition, hybrid usage with file paths, features, setup, testing, "Built during the hackathon" all present; number fixes in QA2-P1-05, P2-09 and P2-10 |
+| 6 | No secrets | **Pass** | `git grep` for the dev debug token printed by the SDK and for the release token prefix: no hits. No `.env*` tracked except `.env.example`. `check-no-secrets.mjs` OK |
+| 8 | Hosted demo | **Pass** | 200 |
+
+### Docs truthfulness: checked and correct
+
+- Every path the README links exists, including the `trackedAdapters.ts`, `cloudFallback.ts` and `remoteConfig.ts` files, `check-no-secrets.mjs`, `seed-reports.ts`, the rules-tests README, `nano-eval.mjs`, `names.ts`, and the `rc-*.png` and screenshot files.
+- Scripts `pnpm check`, `ship`, `e2e`, `dev:web`, core `accuracy` and `test:node` exist.
+- `firebase@13.4.0` and `@firebase/ai@3.1.0` match the lockfile.
+- These README numbers match the files:
+  - The stage-0 table matches the accuracy script output.
+  - The Nano table matches `docs/eval` (114/120, 93/120, 5, 44/54, 110/10, 16.6/41.7 s; re-run 25/26, 14/26, 0, 3/4, 15.7/37.4 s).
+  - The practice bank has 28 items.
+  - The example button labels ("BISP prize" … "Ordinary message") match `apps/web/src/lib/examples.ts`.
+  - The first commit is `7974516`.
+- No invented helplines or statistics in the extension copy. "Call the helpline printed on your card" is generic. "Report the number to PTA" and "FIA's cybercrime wing" name real bodies with no numbers.
+
+### What's strong (extension)
+
+- **The card is close to the design.** The WhatsApp card matches `04-chat.html`: red left rule, rotated SCAM stamp, Bitter title, three buttons, footer with the green "Checked on this laptop" tag, the link struck through with "ScamShield turned off this link". Its copy is our own plain sentence, not raw model output (QA1-P1-12 confirmed fixed). See `qa2-wa-scam-1440.png`.
+- **The popup is close to the design.** It matches `05-popup.html`: Bitter numbers, green and blue split bar with an honest key, ink toggles, footer. All nine emulated states render clean copy with no overflow. Settings fold away, so the popup stays within 600 px until opened. See `qa2-popup-*.png`.
+- **The ask-first block is the best privacy UX in the product.** "This is exactly what Gemini will see:", then the masked text with Person, Phone and Account chips, then one explicit button. The request body matched the preview exactly.
+- **Report preview** shows a "This is all that will be shared" box with a link chip that keeps only the domain, plus kind, site and language. Focus starts on its title, and Esc returns focus to "Report".
+- **Large text** scales the card, popup (to 460 px) and welcome with no horizontal scroll. At a 760 px window the card stacks to one column. See `qa2-wa-scam-largetext-1440.png` and `-760.png`.
+- **Other details:**
+  - Re-render and duplicate handling held.
+  - "It's not a scam" turns the links back on, and "Undo" turns them off again, with focus kept.
+  - The safe "Eid" message (n27) no longer gets a false "Check first".
+  - The live region announces "ScamShield: this message looks like a scam."
