@@ -189,6 +189,7 @@ The same Firebase AI Logic hybrid API runs both paths. Total length is **2:50 at
 4. Laptop: `/check` BISP prize, the on-device stamp, a zoom on the provenance tag.
 5. Laptop: Family emergency, the masked dialog, the explain side-by-side.
 6. Laptop: WhatsApp Web scam card, the disabled link, "Why is this a scam?", an ordinary message with no card.
+6b. Laptop: a message from an **unknown number** arrives while another chat is open. The chat row is marked red ("Looks like a scam — open to see why") before it is opened. Then open it and show the full card. If WhatsApp is in a background tab, the Chrome notification appears instead.
 7. A54: an SMS arrives and shows the ScamShield warning.
 8. A54: tap the warning, the quick check, "Check with Gemini in the cloud (masked)", the masked consent sheet, "Send the masked copy", the Cloud, masked verdict.
 9. A54: share a payment screenshot, the words read on the phone, the "Check first" stamp. **Verify on the A54 first**; cut if unreliable.

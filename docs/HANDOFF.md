@@ -7,6 +7,14 @@ _Rewrite this whole file at the end of every session. Written for a FRESH sessio
 ## Current run (human's brief, 2026-11-29)
 Goal: Grand Prize ("strong consideration" for multi-platform). Track A = Android app (Phase 7), Track B = speed pass (Phase 8). Usage policy: Opus agents for building and privacy-sensitive work, Sonnet `helper` for chores, **max 2 subagents in parallel, 1 while the emulator runs**, no Fable. Free tier only, never enable anything paid; stub the cloud in tests; real cloud calls only to verify a feature (running count in PROGRESS.md "Cloud quota policy"); on a 429 switch to stubs.
 
+## REAL-WORLD FINDINGS (human, 2026-11-29 ~23:00) — before any other Phase 9 work
+1. P0 extension checks nothing on real WhatsApp Web (new DOM: bare data-id, tail-in/tail-out icons, no ticks) → extension-builder fixing incoming detection (legacy prefix → tail icons → inherit → geometry), unread-on-open, background chrome.notifications, popup diagnostic, new-DOM mock + e2e. IN PROGRESS.
+2. P0 catch scams without the chat open: chat-list row markers (2a) WAIT for the human's chat-list probe result (snippet given in chat); 2b/2c in the item-1 brief; 2e video line added.
+3. P1 rules miss "you just won 10000rs … code sent to your whatsapp" → core-engineer IN PROGRESS (prize/AMOUNT, whatsapp_code, redteam.json); then Kotlin port + regenerate ALL goldens (golden, i18n, spoken) + regression test on both. Also fix spoken.ts String.replace "$" bug (use a replacer fn) and regenerate spoken-golden.
+4. P1 Play Protect blocks the full APK → "lite" flavor without RECEIVE_SMS/notification listener; assets scamshield-android-lite.apk (recommended) + scamshield-android.apk + scamshield-extension.zip; README, /judges step 5, SUBMISSION lead with lite.
+5. Ship 1–4 as v1.0.9, verify all 3 links, deploy, give the human exact retest steps.
+Then the order below. The human's phone (SM-G610F, Android 8.1) may be on USB: always `adb -s <serial>`; the emulator is emulator-5554.
+
 ## PRIORITY ORDER until the freeze (human, 2026-11-29 ~21:30) — keep going overnight
 1. QA8b fixes → release v1.0.8 (same asset names; verify both latest/download links; README/SUBMISSION scoped to what actually ships).
 2. 9.1b "PRIORITY — review these first" section in docs/URDU_REVIEW.md (~100–150 main-flow/video strings, grouped by screen, English | Urdu | screen) — MUST exist before the human wakes.
