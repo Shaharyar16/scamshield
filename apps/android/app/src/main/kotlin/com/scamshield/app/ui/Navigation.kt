@@ -1,6 +1,7 @@
 package com.scamshield.app.ui
 
 import com.scamshield.app.i18n.tr
+import com.scamshield.app.ui.theme.headlineInset
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -102,7 +103,7 @@ private fun iconFor(t: Tab) = when (t) {
 fun PageTitle(title: String, sub: String? = null) {
     val c = LocalScamShieldColors.current
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(title, style = SsType.h1, color = c.ink, modifier = Modifier.semantics { heading() })
+        Text(title, style = SsType.h1, color = c.ink, modifier = Modifier.headlineInset().semantics { heading() })
         if (sub != null) Text(sub, style = SsType.body, color = c.ink2)
     }
 }

@@ -3,6 +3,7 @@ package com.scamshield.app.history
 import com.scamshield.core.Source
 import com.scamshield.core.Verdict
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -49,6 +50,14 @@ class HistoryFilterTest {
         // QA7-P2-05: the phone's 12-hour setting.
         assertEquals("Today, 6:24 PM", formatWhen(ms(2026, 11, 29, 18, 24), now, zone, use24Hour = false))
         assertEquals("Yesterday, 9:05 AM", formatWhen(ms(2026, 11, 28, 9, 5), now, zone, use24Hour = false))
+        // QA8B-P2-03: Urdu names the part of the day, never AM/PM.
+        val ur = com.scamshield.core.UiLang.UR
+        val evening = formatWhen(ms(2026, 11, 29, 18, 24), now, zone, use24Hour = false, lang = ur)
+        assertTrue(evening, evening.contains("شام 6:24") && !evening.contains("PM"))
+        assertTrue(formatWhen(ms(2026, 11, 28, 9, 5), now, zone, use24Hour = false, lang = ur).contains("صبح 9:05"))
+        assertTrue(formatWhen(ms(2026, 11, 28, 13, 5), now, zone, use24Hour = false, lang = ur).contains("دوپہر 1:05"))
+        assertTrue(formatWhen(ms(2026, 11, 28, 23, 5), now, zone, use24Hour = false, lang = ur).contains("رات 11:05"))
+        assertTrue(formatWhen(ms(2026, 11, 28, 23, 5), now, zone, use24Hour = true, lang = ur).contains("23:05"))
         assertEquals("412 bytes", formatBytes(412))
         assertEquals("1.2 KB", formatBytes(1234))
     }

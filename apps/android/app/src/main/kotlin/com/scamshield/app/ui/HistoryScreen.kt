@@ -47,6 +47,7 @@ import com.scamshield.app.history.NOT_KEPT
 import com.scamshield.app.history.SCREENSHOT_SNIPPET
 import com.scamshield.app.history.stampSmallInUiLang
 import com.scamshield.app.i18n.L
+import com.scamshield.app.i18n.localFlagReason
 import com.scamshield.app.ui.theme.inUiLang
 import com.scamshield.app.history.categoryLabel
 import com.scamshield.app.history.filtered
@@ -331,7 +332,7 @@ fun HistoryDetail(r: CheckRecord, nano: NanoStatus, actions: CheckActions, commu
                     Column {
                         Divider()
                         flags.forEachIndexed { i, f ->
-                            NumberedRow(i + 1, curly(f.reason), c.red)
+                            NumberedRow(i + 1, curly(localFlagReason(f.reason)), c.red)
                             Divider()
                         }
                     }

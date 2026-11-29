@@ -53,3 +53,19 @@ fun tr(key: String, vararg slots: Pair<String, Any?>): String = trIn(AppLang.cur
 
 /** In Urdu, keeps [s] left to right (a phone number, a code, a URL, a masked token); unchanged in English. */
 fun ltr(s: String): String = if (AppLang.rtl && s.isNotEmpty()) "$LRI$s$PDI" else s
+
+private val EN_REASON_ID: Map<String, String> by lazy {
+    com.scamshield.core.SIGNAL_LABEL.entries.associate { (id, text) -> text to id }
+}
+private val KEYWORD_REASON = Regex("""^Contains “(.+)”, a word seen in recent scams\.$""")
+
+/**
+ * QA8B-P1-01 (web `localFlagReason`): a warning-sign sentence in [lang]. Rule flags (and model flags that core's
+ * reconcile step matched to a rule) carry core's fixed English sentence; in Urdu it is swapped for core's Urdu one
+ * (`labelsFor(lang).signalLabel(id)`). Anything else is the model's own words and is shown as returned.
+ */
+fun localFlagReason(reason: String, lang: UiLang = AppLang.current): String {
+    if (lang == UiLang.EN) return reason
+    val id = EN_REASON_ID[reason] ?: KEYWORD_REASON.matchEntire(reason)?.let { "keyword:${it.groupValues[1]}" } ?: return reason
+    return labelsFor(lang).signalLabel(id)
+}

@@ -71,7 +71,8 @@ fun PrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifi
         contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
     ) {
         if (icon != null) { SsIcon(icon, tint = if (enabled) c.surface else c.ink2); Box(Modifier.width(8.dp)) }
-        Text(text, style = SsType.button)
+        // A label that wraps (or has a planned second line, like the Urdu cloud button) stays centred: QA8B-P2-01.
+        Text(text, style = SsType.button, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
     }
 }
 
@@ -111,7 +112,7 @@ enum class TagKind { LOCAL, CLOUD, NEUTRAL, RED }
 
 /** Pill tag ("Checked on this phone", "Cloud, masked", "Quick check"). Always text, never colour alone. */
 @Composable
-fun Tag(text: String, kind: TagKind, modifier: Modifier = Modifier, icon: ImageVector? = null) {
+fun Tag(text: String, kind: TagKind, modifier: Modifier = Modifier, icon: ImageVector? = null, singleLine: Boolean = false) {
     val c = LocalScamShieldColors.current
     val (bg, fg) = when (kind) {
         TagKind.LOCAL -> c.greenWash to c.green
@@ -128,7 +129,8 @@ fun Tag(text: String, kind: TagKind, modifier: Modifier = Modifier, icon: ImageV
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         if (icon != null) SsIcon(icon, tint = fg, size = 16.dp)
-        Text(text, color = fg, style = SsType.tag)
+        if (singleLine) Text(text, color = fg, style = SsType.tag, maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+        else Text(text, color = fg, style = SsType.tag)
     }
 }
 

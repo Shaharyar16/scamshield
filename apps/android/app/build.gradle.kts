@@ -35,8 +35,8 @@ android {
         minSdk = 26
         targetSdk = 37
         // Matches the GitHub release v1.0.7.
-        versionCode = 7
-        versionName = "1.0.7"
+        versionCode = 8
+        versionName = "1.0.8"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

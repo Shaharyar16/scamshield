@@ -1,6 +1,9 @@
 package com.scamshield.app.ui
 
 import com.scamshield.app.i18n.tr
+import com.scamshield.app.i18n.AppLang
+import com.scamshield.app.i18n.ltr
+import com.scamshield.app.remote.RcStatus
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -204,11 +207,19 @@ private fun RemoteCard(r: RemoteSnapshot) {
         Text(tr("hood.rc"), style = SsType.h3, color = c.ink, modifier = Modifier.semantics { heading() })
         VSpace(4.dp)
         val fetched = r.fetchedAt?.let { tr("hood.lastFetched", "when" to formatWhen(it, now, use24Hour = use24Hour()).replaceFirstChar { ch -> ch.lowercase() }) } ?: ""
-        Text(tr("hood.fetch", "status" to r.status.wire, "fetched" to fetched) + if (r.realtime) tr("hood.realtime") else "", style = SsType.meta, color = c.ink2)
+        // QA8B-P2-03: the status word is a label people read, so it is translated (English keeps the SDK's word).
+        val status = when (r.status) {
+            RcStatus.NO_FETCH_YET -> tr("hood.st.noFetchYet")
+            RcStatus.FETCHING -> tr("hood.st.fetching")
+            RcStatus.SUCCESS -> tr("hood.st.success")
+            RcStatus.FAILURE -> tr("hood.st.failure")
+            RcStatus.THROTTLE -> tr("hood.st.throttle")
+        }
+        Text(tr("hood.fetch", "status" to status, "fetched" to fetched) + if (r.realtime) tr("hood.realtime") else "", style = SsType.meta, color = c.ink2)
         VSpace(6.dp)
         for (k in REMOTE_KEYS) {
             val src = when (r.sources[k]) { RcSource.REMOTE -> tr("hood.srcRemote"); RcSource.DEFAULT -> tr("hood.srcDefault"); else -> tr("hood.srcStatic") }
-            KeyValue(k, "${r.raw[k] ?: ""} ($src)", code = true)
+            KeyValue(k, "${r.raw[k] ?: ""} ($src)", code = true, keyCode = true)
         }
         VSpace(4.dp)
         Text(
@@ -222,18 +233,30 @@ private fun RemoteCard(r: RemoteSnapshot) {
 
 private fun nanoWords(n: NanoStatus, d: NanoDownloadUi): String = when {
     n == NanoStatus.AVAILABLE -> tr("hood.nanoReady")
-    d.running || n == NanoStatus.DOWNLOADING -> tr("hood.nanoDownloading", "pct" to (d.percent?.let { " $it%" } ?: ""))
+    d.running || n == NanoStatus.DOWNLOADING -> tr("hood.nanoDownloading", "pct" to (d.percent?.let { if (AppLang.rtl) " $it فیصد" else " $it%" } ?: ""))
     n == NanoStatus.DOWNLOADABLE -> tr("hood.nanoDownloadable")
     n == NanoStatus.UNAVAILABLE -> tr("hood.nanoUnavailable")
     else -> tr("hood.nanoChecking")
 }
 
 @Composable
-private fun KeyValue(key: String, value: String, code: Boolean = false) {
+private fun KeyValue(key: String, value: String, code: Boolean = false, keyCode: Boolean = false) {
     val c = LocalScamShieldColors.current
-    Row(Modifier.fillMaxWidth().padding(vertical = 5.dp).semantics(mergeDescendants = true) {}, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(key, style = SsType.meta, color = c.ink2, modifier = Modifier.weight(0.45f))
-        Text(value, style = if (code) Code.copy(color = c.ink) else SsType.meta.copy(color = c.ink), modifier = Modifier.weight(0.55f))
+    val keyStyle = if (keyCode) Code.copy(color = c.ink2) else SsType.meta.copy(color = c.ink2)
+    // Technical values keep their own order inside Urdu ("0.6 (remote)", not "(remote) 0.6"): QA8B-P2-02.
+    val shown = if (code) ltr(value) else value
+    val valueStyle = if (code) Code.copy(color = c.ink) else SsType.meta.copy(color = c.ink)
+    if (AppLang.rtl) {
+        // Urdu: label above value, so neither a long key nor a long value wraps mid-word (QA8B-P2-02, P2-08).
+        Column(Modifier.fillMaxWidth().padding(vertical = 4.dp).semantics(mergeDescendants = true) {}) {
+            Text(key, style = keyStyle)
+            Text(shown, style = valueStyle)
+        }
+    } else {
+        Row(Modifier.fillMaxWidth().padding(vertical = 5.dp).semantics(mergeDescendants = true) {}, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(key, style = keyStyle, modifier = Modifier.weight(0.45f).alignByBaseline())
+            Text(shown, style = valueStyle, modifier = Modifier.weight(0.55f).alignByBaseline())
+        }
     }
 }
 

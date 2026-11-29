@@ -1,6 +1,7 @@
 package com.scamshield.app.ui
 
 import com.scamshield.app.i18n.tr
+import com.scamshield.app.ui.theme.headlineInset
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -94,7 +95,7 @@ fun ExplainScreen(s: CheckUiState, actions: CheckActions) {
         ) {
             QuietButton(Copy.BACK, onClick = actions::onBack, icon = SsIcons.Back, color = c.ink2)
             if (s.origin == com.scamshield.app.history.CheckOrigin.SAMPLE) SampleBanner()
-            Text(if (sentOut) Copy.EXPLAIN_H1_SENT else Copy.EXPLAIN_H1_WOULD, style = SsType.h1, color = c.ink, modifier = Modifier.semantics { heading() })
+            Text(if (sentOut) Copy.EXPLAIN_H1_SENT else Copy.EXPLAIN_H1_WOULD, style = SsType.h1, color = c.ink, modifier = Modifier.headlineInset().semantics { heading() })
             Text(if (sentOut) Copy.EXPLAIN_SUB_SENT else Copy.EXPLAIN_SUB_WOULD, style = SsType.body, color = c.ink2)
 
             // What stayed on the phone.

@@ -83,6 +83,7 @@ import com.scamshield.app.ui.theme.LocalScamShieldColors
 import com.scamshield.app.ui.theme.SsType
 import com.scamshield.app.ui.theme.forContent
 import com.scamshield.app.i18n.L
+import com.scamshield.app.i18n.localFlagReason
 import com.scamshield.core.SCREENSHOT_FALLBACK_ADVICE
 import com.scamshield.core.screenshotStamp
 import com.scamshield.app.sms.SmsSettingUi
@@ -300,7 +301,7 @@ private fun Checking(s: CheckUiState, actions: CheckActions) {
 @Composable
 private fun QuickSigns(q: CheckResult) {
     val c = LocalScamShieldColors.current
-    val labels = q.redFlags.map { it.reason }.ifEmpty { q.signals.filter { it != "low_risk_link" }.map(L::signalLabel) }.distinct()
+    val labels = q.redFlags.map { localFlagReason(it.reason) }.ifEmpty { q.signals.filter { it != "low_risk_link" }.map(L::signalLabel) }.distinct()
     if (labels.isEmpty()) return
     Column {
         Divider()
@@ -362,7 +363,7 @@ private fun Result(s: CheckUiState, actions: CheckActions) {
             Column {
                 Divider()
                 flags.forEachIndexed { i, f ->
-                    NumberedRow(i + 1, curly(f.reason), c.red)
+                    NumberedRow(i + 1, curly(localFlagReason(f.reason)), c.red)
                     Divider()
                 }
             }

@@ -1,6 +1,7 @@
 package com.scamshield.app.ui
 
 import com.scamshield.app.i18n.tr
+import com.scamshield.app.ui.theme.headlineInset
 import com.scamshield.app.sample.SampleCopy
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -170,7 +171,7 @@ private fun Header(step: OnbStep, actions: CheckActions) {
 @Composable
 private fun StepHeading(text: String, big: Boolean = false) {
     val c = LocalScamShieldColors.current
-    Text(text, style = if (big) SsType.h1 else SsType.h2, color = c.ink, modifier = Modifier.semantics { heading() })
+    Text(text, style = if (big) SsType.h1 else SsType.h2, color = c.ink, modifier = Modifier.headlineInset().semantics { heading() })
 }
 
 // ---- Step 1: what it does ----

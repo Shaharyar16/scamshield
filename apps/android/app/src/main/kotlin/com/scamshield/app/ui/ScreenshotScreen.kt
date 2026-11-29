@@ -1,6 +1,7 @@
 package com.scamshield.app.ui
 
 import com.scamshield.app.i18n.tr
+import com.scamshield.app.ui.theme.headlineInset
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -85,7 +86,7 @@ fun ScreenshotScreen(s: ScreenshotUiState, nano: NanoStatus, thumbnail: ImageBit
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             QuietButton(Copy.SHOT_BACK, onClick = actions::onShotClose, icon = SsIcons.Back)
-            Text(Copy.SHOT_TITLE, style = SsType.h1, color = c.ink, modifier = Modifier.semantics { heading() })
+            Text(Copy.SHOT_TITLE, style = SsType.h1, color = c.ink, modifier = Modifier.headlineInset().semantics { heading() })
             Text(screenshotSubtitle(s.phase, nano), style = SsType.body, color = c.ink2)
             if (thumbnail != null) ScreenshotThumb(thumbnail, Modifier.fillMaxWidth(), maxHeight = 340.dp)
             when (s.phase) {

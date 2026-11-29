@@ -276,7 +276,11 @@ fun CheckApp(
     }
 }
 
-/** Top bar: the seal mark and the Gemini Nano status. */
+/**
+ * Top bar: the seal mark and the Gemini Nano status. QA8B-P1-02: the status tag is always one line, so the bar keeps
+ * its height at any font scale. It shows the full label when it fits beside the mark, else a shorter one (TalkBack
+ * still reads the full sentence); an ellipsis is only the last resort.
+ */
 @Composable
 fun TopBar(nano: NanoStatus) {
     val c = LocalScamShieldColors.current
@@ -284,19 +288,34 @@ fun TopBar(nano: NanoStatus) {
         Row(
             Modifier.fillMaxWidth().heightIn(min = 60.dp).padding(horizontal = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             SealMark()
+            Box(Modifier.width(12.dp))
             when (nano) {
-                NanoStatus.AVAILABLE -> Tag(tr("tag.nanoReady"), TagKind.LOCAL, icon = SsIcons.Phone)
-                // Short labels so the tag fits beside the mark on a phone; the empty state explains in full.
-                NanoStatus.DOWNLOADING -> Tag(tr("tag.nanoDownloading"), TagKind.NEUTRAL)
-                NanoStatus.DOWNLOADABLE -> Tag(tr("tag.nanoNotDownloaded"), TagKind.NEUTRAL)
-                NanoStatus.UNAVAILABLE -> Tag(tr("tag.noNano"), TagKind.NEUTRAL, modifier = Modifier.semantics { contentDescription = tr("tag.noNanoA11y") })
+                NanoStatus.AVAILABLE -> FittingTag(tr("tag.nanoReady"), tr("tag.nanoReadyShort"), TagKind.LOCAL, SsIcons.Phone, Modifier.weight(1f))
+                NanoStatus.DOWNLOADING -> FittingTag(tr("tag.nanoDownloading"), tr("tag.nanoDownloadingShort"), TagKind.NEUTRAL, null, Modifier.weight(1f))
+                NanoStatus.DOWNLOADABLE -> FittingTag(tr("tag.nanoNotDownloaded"), tr("tag.nanoNotDownloadedShort"), TagKind.NEUTRAL, null, Modifier.weight(1f))
+                NanoStatus.UNAVAILABLE -> FittingTag(tr("tag.noNano"), tr("tag.noNanoShort"), TagKind.NEUTRAL, null, Modifier.weight(1f), a11y = tr("tag.noNanoA11y"))
                 NanoStatus.CHECKING -> Unit
             }
         }
         Box(Modifier.fillMaxWidth().height(1.dp).background(c.line))
+    }
+}
+
+/** A one-line tag at the end of the top bar: [full] if it fits, else [short], else [short] with an ellipsis. */
+@Composable
+private fun FittingTag(full: String, short: String, kind: TagKind, icon: androidx.compose.ui.graphics.vector.ImageVector?, modifier: Modifier, a11y: String = full) {
+    androidx.compose.foundation.layout.BoxWithConstraints(modifier, contentAlignment = Alignment.CenterEnd) {
+        val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+        val style = SsType.tag
+        // Tag chrome: 12 dp padding each side, plus a 16 dp icon and a 6 dp gap.
+        val chrome = 24.dp + (if (icon != null) 22.dp else 0.dp)
+        val fullWidth = with(androidx.compose.ui.platform.LocalDensity.current) {
+            measurer.measure(full, style, maxLines = 1, softWrap = false).size.width.toDp()
+        }
+        val text = if (fullWidth + chrome <= maxWidth) full else short
+        Tag(text, kind, icon = icon, singleLine = true, modifier = Modifier.semantics { contentDescription = a11y })
     }
 }
 

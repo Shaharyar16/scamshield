@@ -20,60 +20,69 @@ None.
 
 ### P1 (visible to judges)
 
-- [ ] **QA8B-P1-01 — The red-flag list on every quick-check result is English in Urdu mode.**
+- [x] **QA8B-P1-01 — The red-flag list on every quick-check result is English in Urdu mode.**
   - Where: Check result card for scam/check-first from the rule-based quick check, e.g. the wallet message: "Threatens to block or close your account.", "Rushes you to act right now.", "The link ends in an address often used by scam sites.", "Asks for a code, PIN or password." The numbered list is LTR-aligned with the number at the right, so the card looks half English.
   - What: these are the fixed, rule-generated reasons from core (stage 0), not model output. The doc excuses model output only, and `labelsFor(lang).signal(...)` already exists in the port (web and extension translate these).
   - Why it matters: it is the most-read part of the verdict for an Urdu reader, directly under the Urdu headline and stamp, and the SMS notification text is Urdu, so the app is inconsistent.
   - Fix: for `source = rules` (and any id in `CORE_STRINGS.signal`) show `L.signal(id)` in Urdu; keep model-written reasons as they are with `dir="auto"` behavior.
   - Screenshot: `docs/screenshots/android/qa8b-english-flags.png`.
+  - Fixed: `localFlagReason()` (apps/android/.../i18n/AppLang.kt, mirrors web verdictLabels.ts) maps core's fixed English rule sentence (and the keyword template) back to its signal id and shows `labelsFor(UR).signalLabel(id)`; model-written reasons stay as returned. Used on the Check slip, the quick-look list and History. Test: `LocalFlagReasonTest` (4). Evidence: docs/screenshots/android/qa8b-p1-01-fixed.png.
 
-- [ ] **QA8B-P1-02 — With Urdu and Larger text (font scale 1.3), the top-bar status chip wraps and swallows the header.**
+- [x] **QA8B-P1-02 — With Urdu and Larger text (font scale 1.3), the top-bar status chip wraps and swallows the header.**
   - Where: every screen's top bar ("Gemini Nano نہیں" chip next to the wordmark), seen on Privacy with Larger text on at 1.3.
   - What: the chip wraps to two lines ("Gemini Nano" / "نہیں"), grows to about 250 px tall, pushes the wordmark down, and the bar becomes roughly twice its normal height, overlapping the content below. At 1.3 without Larger text the chip is fine.
   - Why it matters: Larger text exists for the older readers this mode targets, and the header is on every screen.
   - Fix: `maxLines = 1` with ellipsis or an icon-only chip at large scale, and a fixed maximum bar height so the wordmark never moves.
   - Screenshot: `docs/screenshots/android/qa8b-largetext-header-chip.png`.
+  - Fixed: the top-bar tag is always one line (`Tag(singleLine)`), takes the space left beside the wordmark, and switches to a short label ("Nano نہیں" / "No Nano", etc.) when the full one does not fit (measured); TalkBack still reads the full sentence; ellipsis only as last resort. No font shrinking. Evidence (Urdu, font scale 1.3 + Larger text): docs/screenshots/android/qa8b-p1-02-fixed.png.
 
 ### P2 (polish)
 
-- [ ] **QA8B-P2-01 — "Check with Gemini in the cloud (masked)" button wraps awkwardly and its icon floats.**
+- [x] **QA8B-P2-01 — "Check with Gemini in the cloud (masked)" button wraps awkwardly and its icon floats.**
   - Where: Check result, amber "just a quick check" box; worse at 1.3 (also `qa8b-font13-stamp.png` for the stamp at 1.3, which is fine).
   - What: "کلاؤڈ میں Gemini سے چیک کروائیں (چھپا کر)" breaks inside the parenthetical and the cloud icon sits at the top of the first line instead of centered; at 1.3 it is a 2-line button with the icon top-right.
   - Fix: shorten the label and move "(چھپا کر)" to a second line on purpose, and center the icon (`verticalAlignment = CenterVertically`).
   - Screenshot: `docs/screenshots/android/qa8b-cloud-button-wrap.png`.
+  - Fixed: Urdu label is now two planned lines, "Gemini سے چیک کروائیں" / "(کلاؤڈ میں، چھپا کر)", and primary-button labels are centred; the icon sits centred beside both lines.
 
-- [ ] **QA8B-P2-02 — Under the hood: Remote Config values and keys are scrambled or broken.**
+- [x] **QA8B-P2-02 — Under the hood: Remote Config values and keys are scrambled or broken.**
   - Where: Under the hood, Remote Config card and "This phone" card.
   - What: (a) `0.6 (remote)` shows as "(remote) 0.6" and `[] (remote)` as "(remote) []", while `true (remote)` and `v7 (remote)` show the other way round: the mono value is not isolated, so neutral characters flip in the RTL row. (b) Keys wrap mid-word: "cloud_escalation_en / abled", "scam_keywords_extr / a". (c) The Urdu labels have 2x line height, so the label sits about 30 px lower than the top-aligned mono value (for example "0.6" against "آگے بھیجنے کی حد").
   - Why it matters: this is the judges' page.
   - Fix: wrap each value with `ltr()` (LRI/PDI), stop key wrapping (smaller size or key above value), align label and value on the first baseline.
   - Screenshot: `docs/screenshots/android/qa8b-underhood-remoteconfig.png`.
+  - Fixed: technical values are wrapped in an LTR isolate ("0.6 (remote)" in order), keys are mono; in Urdu each row is label above value, so keys never wrap mid-word and nothing is misaligned; English rows align on the first baseline.
 
-- [ ] **QA8B-P2-03 — English left inside Urdu sentences.**
+- [x] **QA8B-P2-03 — English left inside Urdu sentences.**
   - Where: time "9:29 PM" in History rows and Under the hood ("آخری بار آج، 9:28 PM لیا گیا"), and the status word "success" in the Under the hood Remote Config line.
   - Fix: Urdu AM/PM ("صبح"/"شام") or 24-hour time, and a translated status word.
+  - Fixed: 12-hour times in Urdu name the part of the day ("رات 9:52", "صبح 9:05", دوپہر, شام; 24-hour unchanged); the Remote Config status word is translated ("کامیاب").
 
-- [ ] **QA8B-P2-04 — The sample-warning notification title has no space after the prefix.**
+- [x] **QA8B-P2-04 — The sample-warning notification title has no space after the prefix.**
   - Where: `dumpsys` shows `android.title = نمونہ:یہ گھر کی جعلی ایمرجنسی ہو سکتی ہے`, and the public version `نمونہ:ScamShield کو چیک کرنے کے لیے ایک پیغام ملا`.
   - Fix: "نمونہ: " with a space (verify on the shade; the dump may not show a no-break space).
+  - Fixed: Urdu prefix is "نمونہ: " (dumpsys: "نمونہ: یہ جعلی انعام کا پیغام لگتا ہے").
 
-- [ ] **QA8B-P2-05 — Quotation marks look wrong in Nastaliq text.**
+- [x] **QA8B-P2-05 — Quotation marks look wrong in Nastaliq text.**
   - Where: onboarding step 3 ("“تفصیل سے سمجھائیں” پر ٹیپ کریں"), Privacy ("بھیجیں" toggle text), the hint under the Explain button, Under the hood ("ran").
   - What: the font draws the curly quotes like ",," and, when a quoted phrase wraps, both marks can end up at one end of the line.
   - Fix: Urdu guillemets or ASCII quotes with LRI/PDI around the quoted button name, or draw the quote marks in Fira.
   - Screenshot: `docs/screenshots/android/qa8b-quotes-onboarding.png`.
+  - Fixed: Urdu strings use « » (mirrored correctly in RTL, kept with the quoted words) instead of curly quotes; the "ran" note now starts with Urdu so its paragraph is right-to-left.
 
-- [ ] **QA8B-P2-06 — "%125" order in the trend line.**
+- [x] **QA8B-P2-06 — "%125" order in the trend line.**
   - Where: Scams this week card, "9 رپورٹیں، %125 زیادہ".
   - What: the percent sign lands on the wrong side of the number (the number is isolated, the `%` is outside the isolate).
   - Fix: put `%` inside the isolate ("125%") or write "125 فیصد".
   - Screenshot: `docs/screenshots/android/qa8b-community-percent.png`.
+  - Fixed: Urdu writes "{p} فیصد زیادہ/کم" (also the model-download percent on Privacy and Under the hood), so there is no neutral % sign to flip.
 
-- [ ] **QA8B-P2-07 — Nastaliq headline flourishes overshoot the right margin by about 20 px.**
+- [x] **QA8B-P2-07 — Nastaliq headline flourishes overshoot the right margin by about 20 px.**
   - Where: titles that start with ک or ل (Privacy "کیا آپ کے فون پر رہتا ہے…", the "کوڈ" label in Family circle). Not clipped, but outside the gutter.
   - Fix: optional; 4 dp extra end padding on headline text.
+  - Fixed: Urdu h1 headlines get start padding of 8 dp times the font scale (`Modifier.headlineInset()`); the Privacy title flourish now ends inside the gutter at 1.3 + Larger text.
 
-- [ ] **QA8B-P2-08 — Under the hood "This phone" values wrap onto two lines** ("اس فون پر نہیں (UNAVAILABLE)"). Fix: give the value column more width or stack label above value in Urdu.
+- [x] **QA8B-P2-08 — Under the hood "This phone" values wrap onto two lines** ("اس فون پر نہیں (UNAVAILABLE)"). Fix: give the value column more width or stack label above value in Urdu. Fixed: in Urdu, Under the hood rows stack label above value, so the value has the full width.
 
 - [ ] **QA8B-P2-09 — Cloud second-opinion language could not be verified.**
   - Where: Explain screen. The fake cloud answers in English, so I cannot tell whether the real prompt asks Gemini to answer in the UI language.

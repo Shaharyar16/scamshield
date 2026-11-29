@@ -281,6 +281,7 @@ fun List<CheckRecord>.filtered(f: HistoryFilter): List<CheckRecord> = filter { r
 
 private val TIME = DateTimeFormatter.ofPattern("HH:mm", Locale.ENGLISH)
 private val TIME_12 = DateTimeFormatter.ofPattern("h:mm a", Locale.ENGLISH)
+private val TIME_12_DIGITS = DateTimeFormatter.ofPattern("h:mm", Locale.ENGLISH)
 private val DAY = DateTimeFormatter.ofPattern("d MMM", Locale.ENGLISH)
 private val DAY_YEAR = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.ENGLISH)
 
@@ -292,13 +293,28 @@ fun formatWhen(atMs: Long, nowMs: Long, zone: ZoneId = ZoneId.systemDefault(), u
     val at = Instant.ofEpochMilli(atMs).atZone(zone)
     val today = Instant.ofEpochMilli(nowMs).atZone(zone).toLocalDate()
     val d: LocalDate = at.toLocalDate()
-    val t = at.format(if (use24Hour) TIME else TIME_12)
+    val t = when {
+        use24Hour -> at.format(TIME)
+        lang == UiLang.UR -> "${urduDayPart(at.hour)} ${at.format(TIME_12_DIGITS)}"
+        else -> at.format(TIME_12)
+    }
     return when {
         d == today -> trIn(lang, "when.today", "time" to t)
         d == today.minusDays(1) -> trIn(lang, "when.yesterday", "time" to t)
         d.year == today.year -> trIn(lang, "when.day", "day" to dayName(at, false, lang), "time" to t)
         else -> trIn(lang, "when.day", "day" to dayName(at, true, lang), "time" to t)
     }
+}
+
+/**
+ * QA8B-P2-03: the 12-hour clock in Urdu names the part of the day instead of AM/PM ("شام 6:24", "صبح 9:05"), the way
+ * people say it: صبح 4–11, دوپہر 12–15, شام 16–18, رات 19–3.
+ */
+internal fun urduDayPart(hour: Int): String = when (hour) {
+    in 4..11 -> "صبح"
+    in 12..15 -> "دوپہر"
+    in 16..18 -> "شام"
+    else -> "رات"
 }
 
 /** Urdu month names for dates in History (Western digits, as everywhere in the app). */

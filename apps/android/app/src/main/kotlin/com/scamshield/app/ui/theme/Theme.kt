@@ -20,6 +20,8 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.TextUnit
 import com.scamshield.app.i18n.AppLang
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.scamshield.app.R
@@ -225,3 +227,11 @@ fun ScamShieldTheme(largeText: Boolean = false, content: @Composable () -> Unit)
         MaterialTheme(colorScheme = scheme, typography = type, content = content)
     }
 }
+
+/**
+ * QA8B-P2-07: Nastaliq headlines that start with ک or ل swing their first stroke about 8 dp (at 1.0) past the start edge. In
+ * Urdu, big headings get that much extra room, times the font scale, on the start side so the flourish stays inside the gutter.
+ */
+@Composable
+fun androidx.compose.ui.Modifier.headlineInset(): androidx.compose.ui.Modifier =
+    if (AppLang.rtl) this.then(androidx.compose.ui.Modifier.padding(start = 8.dp * LocalDensity.current.fontScale)) else this
