@@ -165,7 +165,7 @@ export function canAskCloudAboutDomain(domain: string): boolean {
 export function linkReasonText(r: { id: LinkReason; detail?: string }): string {
   const d = r.detail ?? "";
   switch (r.id) {
-    case "shortener": return "It's a short link, so you can't see where it really goes.";
+    case "shortener": return "It’s a short link, so you can’t see where it really goes.";
     case "odd_tld": return `The address ends in “${d}”, an ending often seen in scam links.`;
     case "ip_host": return "The address is a string of numbers, not a website name.";
     case "punycode": return "It uses look-alike letters that can imitate a real website.";
@@ -178,14 +178,14 @@ export function linkReasonText(r: { id: LinkReason; detail?: string }): string {
     case "app_download": return "It downloads an app file. Only install apps from the Play Store.";
     case "many_subdomains": return "The address has many parts, which can hide the real website.";
     case "odd_port": return "The address uses an unusual port number.";
-    case "no_https": return "The link isn't secure (it starts with http, not https).";
-    case "bad_url": return "This isn't a normal web address.";
+    case "no_https": return "The link isn’t secure (it starts with http, not https).";
+    case "bad_url": return "This isn’t a normal web address.";
   }
 }
 
 /** Card title and next step per risk. */
 export const LINK_CARD: Record<LinkRisk, { title: string; next: string }> = {
-  high: { title: "This link looks dangerous", next: "Don't open it. If it claims to be your bank or wallet, open their app yourself." },
+  high: { title: "This link looks dangerous", next: "Don’t open it. If it claims to be your bank or wallet, open their app yourself." },
   check: { title: "Check this link first", next: "Only open it if you were expecting it from someone you know." },
-  low: { title: "No warning signs in this address", next: "That doesn't prove it's safe. Only open links you were expecting." },
+  low: { title: "No warning signs in this address", next: "That doesn’t prove it’s safe. Only open links you were expecting." },
 };

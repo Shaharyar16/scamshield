@@ -38,6 +38,9 @@ interface Rule {
 const AMOUNT = String.raw`(?:rs\.?\s?\d|pkr|rupees?|\d{1,3}(?:,\d{3})+|\d+\s?(?:k|hazar|hazaar|lakh)\b)`;
 const PAY_VERB = String.raw`(?:send|transfer|pay|deposit|bhej(?:o|ein|dein|en|do|dain|diye)?|jama kar(?:ao|wa|wayein|wa dein)|kar dein|(?:jazzcash|easypaisa) kar(?:ein|o|dein|do|en))`;
 
+/** A phone- or account-shaped number (not an amount), or "this number / is account". */
+const NUMBER_TARGET = String.raw`(?<![\d,.])(?:\+92[\s-]?\d{2,3}[\s-]?\d{3}[\s-]?\d{4}|0\d{2,3}[\s-]?\d{6,8}|\d{4}[\s-]\d{4}[\s-]\d{4}(?:[\s-]\d{1,4})?|\d{10,})(?![\d,])|\b(?:this|is|yeh|ye) (?:number|account|wallet)\b`;
+
 const RULES: Rule[] = [
   { id: "credential_ask", weight: 0.35, re: /\b(otp|pin|password|passcode|verification code|6[- ]?digit code|4[- ]?digit|cvv|code (we )?(just )?sent|code you (receive|get)|login code)\b/i, ur: /پن کوڈ|(?<!\p{L})پن(?!\p{L})|پاس ورڈ|او ٹی پی|(?<!\p{L})کوڈ(?!\p{L})/u },
   { id: "cnic_ask", weight: 0.3, re: /\b(cnic|id card|shanakhti)\b/i, ur: /شناختی کارڈ/u },
@@ -46,13 +49,17 @@ const RULES: Rule[] = [
   { id: "urgency", weight: 0.2, re: /\b(urgent(ly)?|immediately|right now|within \d+ ?(hours?|minutes?|hrs?)|in \d+ ?(hours?|minutes?)|today before|before \d+ ?(pm|am)|abhi|jaldi|foran|fori|aaj \d+ baje|warna)\b/i, ur: /فوری|فوراً|فورا|ابھی|جلدی|گھنٹے میں|آج ہی/u },
   { id: "money_request", weight: 0.25, re: new RegExp(String.raw`\b${PAY_VERB}\b[^.!?\n]{0,40}${AMOUNT}|${AMOUNT}[^.!?\n]{0,40}\b${PAY_VERB}\b`, "i"), ur: /(بھیج|جمع کر|ٹرانسفر)[^۔.!?\n]{0,40}(روپے|\d)|روپے[^۔.!?\n]{0,40}(بھیج|جمع کر|ٹرانسفر)/u },
   // Short, bare money asks: "send 5000 to this number", "is number par 3000 bhej do"
-  { id: "money_to_number", weight: 0.3, re: new RegExp(String.raw`\b${PAY_VERB}\b[^.!?\n]{0,30}\b(\d{3,}|this (number|account)|is (number|account))\b|\b(\d{3,}|this (number|account)|is (number|account))\b[^.!?\n]{0,30}\b${PAY_VERB}\b`, "i"), ur: /اس (نمبر|اکاؤنٹ)[^۔.!?\n]{0,30}بھیج/u },
+  // Bare money asks to a number or account: "send 5000 to this number", "JazzCash karein 0312 0000473".
+  // The number must be phone- or account-shaped (never an amount like "Rs 1,450"), or "this/is number/account".
+  { id: "money_to_number", weight: 0.3, re: new RegExp(String.raw`\b${PAY_VERB}\b[^.!?\n]{0,30}(?:${NUMBER_TARGET})|(?:${NUMBER_TARGET})[^.!?\n]{0,30}\b${PAY_VERB}\b`, "i"), ur: /اس (نمبر|اکاؤنٹ)[^۔.!?\n]{0,30}بھیج/u },
+  // Asks for bank / card / account details or a CNIC copy: "send me your bank details so I can pay"
+  { id: "details_ask", weight: 0.3, re: /\b(send|share|give|provide|confirm|tell|bhej(o|ein|dein|do)?|bata(o|dein|do| do)?|de do)\b[^.!?\n]{0,30}\b(bank|account|card|atm|wallet|jazzcash|easypaisa)\s+(details?|number|info(rmation)?|tafseel)\b|\b(bank|account|card|atm|jazzcash|easypaisa) (details?|info|number)\b[^.!?\n]{0,25}\b(send|share|bhej(o|ein|dein|do)?|batao|bata do|de do)\b|\bcnic (copy|picture|photo|pic|front|back)\b|\b(picture|photo|copy) of (your )?(cnic|id card)\b/i, ur: /(بینک|اکاؤنٹ|کارڈ)[^۔.!?\n]{0,15}(تفصیل|نمبر)[^۔.!?\n]{0,20}(بھیج|بتائیں|دیں)|شناختی کارڈ کی (کاپی|تصویر)/u },
   { id: "money_need", weight: 0.2, re: /\b(need|chahiye|zaroorat)\b[^.!?\n]{0,25}(rs\.?\s?\d|pkr|rupees|\d{1,3}(,\d{3})+)|(rs\.?\s?\d[\d,]*|rupees)[^.!?\n]{0,15}\b(chahiye|chahiyen)\b/i },
   { id: "new_number", weight: 0.3, re: /\b(new number|naya number|mera number|phone (fell|broke|lost|is broken)|mine is broken|friend'?s phone|phone kho|lost my phone|purana kho|phone is broken)\b/i, ur: /نیا نمبر/u },
   { id: "dont_call", weight: 0.25, re: /\b(don'?t call|can'?t talk|call mat|call nahi kar|baat nahi kar sakta)\b/i, ur: /کال مت|فون مت|کال نہ کریں/u },
   { id: "fee_to_release", weight: 0.25, re: /\b(customs|parcel|package|courier|delivery|redelivery|deliver)\b[^.!?\n]{0,60}\b(fee|charges?|pay|held|ruka)\b|\b(redelivery|delivery) (fee|charges)\b/i },
   { id: "job_easy_money", weight: 0.25, re: /\b(work from home|earn rs|earn \d|daily earning|liking videos|videos like|part[- ]time job|online job|ghar baith(e)? kar|kamayein|kamaen|no experience needed)\b/i },
-  { id: "upfront_fee", weight: 0.2, re: /\b(registration fee|joining fee|processing fee|file charges|sirf [^.!?\n]{0,15}fee|fee only|tax [^.!?\n]{0,20}bhej)\b/i },
+  { id: "upfront_fee", weight: 0.2, re: /\b(registration fee|joining fee|processing fee|file charges|sirf [^.!?\n]{0,15}fee|fee only|tax [^.!?\n]{0,20}bhej|pay advance|advance (payment|bhej\w*|jama\w*)|rs\.? ?[\d,]+ advance)\b/i, ur: /ایڈوانس/u },
   { id: "fake_payment", weight: 0.25, re: /\b(check the screenshot|payment screenshot|screenshot dekh|i have sent you rs|sent you rs|i have transferred|hand over|driver|zyada chale gaye|wapis bhej)\b/i, ur: /اسکرین شاٹ|غلطی سے[^۔]{0,30}زیادہ/u },
   // "Your loan is approved, pay a file/processing fee first"
   { id: "loan_offer", weight: 0.3, re: /\b(instant loan|loan (of [^.!?\n]{0,20})?(is |has been )?(approved|manzoor|sanctioned)|loan [^.!?\n]{0,25}manzoor)\b/i, ur: /قرض[^۔.!?\n]{0,30}منظور/u },
@@ -70,7 +77,7 @@ const RULES: Rule[] = [
   { id: "payment_claim", weight: 0.2, re: /\b(i have (sent|transferred|paid)|maine [^.!?\n]{0,30}bhej diye|payment will (show|reflect)|will (show|reflect) in your account|zyada (chale|bhej) (gaye|diye))\b/i },
   { id: "too_good", weight: 0.2, re: /\b(business opportunity|change your life|easy money|risk[- ]free|koi risk nahi)\b/i },
   { id: "investment", weight: 0.25, re: /\b(double your money|guaranteed (profit|return)|guaranteed|crypto|forex|investment plan|\d+% (daily|weekly) (profit|return)|\d+% profit|double pao|investment club)\b/i, ur: /منافع|سرمایہ کاری|ڈبل/u },
-  { id: "scarcity", weight: 0.15, re: /\b(limited (seats|slots|offer|time)|only \d+ (slots|seats|spots) left|\d+ slots left|last chance|offer ends)\b/i },
+  { id: "scarcity", weight: 0.15, re: /\b(limited (seats|slots|offer|time)|only \d+ (slots|seats|spots) left|\d+ slots left|last chance|offer ends|seats (khatam|left)|seats are filling)\b/i, ur: /سیٹیں ختم/u },
   { id: "impersonate_official", weight: 0.15, re: /\b(bisp|ehsaas|fbr|nadra|pta|state bank|sbp|bank manager|customer care|helpline|bank se bol raha|bank ki taraf se|calling from (your |the )?bank|our officer)\b/i, ur: /بی آئی ایس پی|احساس|نادرا|ایف بی آر|جاز کیش|ایزی پیسہ/u },
   { id: "verify_update", weight: 0.15, re: /\b(verify|verification|update (now|your)|kyc|biometric|unlock|reactivate|details confirm|confirm (your )?(details|account))\b/i, ur: /تصدیق|دوبارہ چالو/u },
   { id: "unknown_contact", weight: 0.15, re: /\b(got your number|saw your profile|wrong number|who is this)\b/i, ur: /رابطہ کریں/u },
@@ -158,7 +165,7 @@ export function analyzeHeuristics(text: string, extraKeywords: string[] = []): H
   // "Paid you back", "No payment is due", "card was used for Rs …", "جمع ہو گئے": the message reports money
   // that already moved, and asks for nothing. Only when there is no link, no ask and no code request.
   // Weight 0: it doesn't change the score; calibration uses it to stop a model calling such messages scams.
-  const NO_REASSURE = ["money_request", "money_to_number", "money_need", "credential_ask", "cnic_ask", "fake_payment", "payment_claim", "upfront_fee", "fee_to_release"];
+  const NO_REASSURE = ["details_ask", "money_request", "money_to_number", "money_need", "credential_ask", "cnic_ask", "fake_payment", "payment_claim", "upfront_fee", "fee_to_release"];
   if ((REASSURANCE.test(text) || REASSURANCE_UR.test(text)) && !links.length && !signals.some((s) => NO_REASSURE.includes(s))) {
     signals.push("reassurance");
   }
@@ -202,6 +209,7 @@ const CATEGORY_BY_SIGNAL: [string, ScamCategory][] = [
   ["investment", "investment"],
   ["fee_to_release", "courier_fee"],
   ["threat_block", "account_blocked"],
+  ["details_ask", "phishing_link"],
   ["loan_offer", "other"],
   ["suspicious_domain", "phishing_link"],
   ["short_link", "phishing_link"],

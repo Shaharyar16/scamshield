@@ -118,7 +118,7 @@ test("scoring: summary lines, headings, best score", () => {
   const scam = PRACTICE_BANK.find((i) => i.kind === "scam")!;
   const safe = PRACTICE_BANK.find((i) => i.kind === "safe")!;
   const answers = (right: number) => Array.from({ length: 10 }, (_, i) => ({ item: scam as PracticeItem, answer: i < right ? "scam" as const : "safe" as const }));
-  eq(summarizeRound(answers(9)).encouragement, "Well done. You're hard to fool.", "9");
+  eq(summarizeRound(answers(9)).encouragement, "Well done. You’re hard to fool.", "9");
   eq(summarizeRound(answers(7)).encouragement, "Good work. Look again at the ones you missed.", "7");
   eq(summarizeRound(answers(5)).encouragement, "Scammers are clever. Practising again really helps.", "5");
   const s8 = summarizeRound(answers(8));

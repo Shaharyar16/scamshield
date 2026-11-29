@@ -275,3 +275,57 @@ test("sanitize: a short code is not kept just because its digits appear inside a
   eq(stripUnverifiedContacts("Call the helpline 0009 now.", msg), "now.", "0009 is inside 03210000917 but is not that number (lead-in removed too)");
   eq(stripUnverifiedContacts("Block 0321-0000917 today.", msg), "Block 0321-0000917 today.", "the same number with other separators stays");
 });
+
+// ---- QA2-P1-02: a stuck Nano session must not hang the check ----
+import { OnDeviceTimeout, withTimeout } from "../src/router.ts";
+import { ScreenshotUnavailable } from "../src/screenshot.ts";
+
+function hanging() {
+  const calls = { onDevice: 0, hybrid: 0, cloud: 0, image: 0 };
+  const never = <T,>() => new Promise<T>(() => {});
+  const models: ModelAdapters = {
+    isOnDeviceAvailable: async () => true,
+    runOnDevice: () => { calls.onDevice++; return never(); },
+    runHybrid: async (p) => { calls.hybrid++; assert(!p.includes("0321 0000917"), "hybrid only after masking"); return { text: JSON.stringify(verdict()), ranOnDevice: false }; },
+    runCloud: async () => { calls.cloud++; throw new Error("no cloud"); },
+    runOnDeviceImage: () => { calls.image++; return never(); },
+  };
+  return { models, calls };
+}
+
+test("timeout: a never-answering Nano gives the rules-only verdict (model_timeout), no retry, nothing sent", async () => {
+  const { models, calls } = hanging();
+  const f = fixture("s04");
+  const t0 = Date.now();
+  const out = await checkMessage(f.text, models, { onDeviceTimeoutMs: 30 });
+  assert(Date.now() - t0 < 2000, "returned promptly");
+  eq(out.result.source, "rules", "rules-only"); eq(out.result.reason, "model_timeout", "reason");
+  eq(out.result.verdict, "scam", "rules still catch s04");
+  assert(out.result.redFlags.length > 0 && out.result.redFlags.every((r) => f.text.includes(r.quote)), "flags from stage-0 matches");
+  eq(calls.onDevice, 1, "a timeout is not retried"); eq(calls.hybrid + calls.cloud, 0, "nothing went to the cloud");
+  eq(out.result.sentToCloud, undefined, "nothing sent");
+});
+
+test("timeout: cloudAfterTimeout lets the app opt into the masked hybrid verdict (still gated)", async () => {
+  const { models, calls } = hanging();
+  const out = await checkMessage(fixture("s04").text, models, { onDeviceTimeoutMs: 30, cloudAfterTimeout: true });
+  eq(calls.hybrid, 1, "masked hybrid ran"); eq(out.result.source, "cloud", "labelled cloud");
+  const gated = hanging();
+  const g = await checkMessage(fixture("s04").text, gated.models, { onDeviceTimeoutMs: 30, cloudAfterTimeout: true, askBeforeCloud: true });
+  eq(g.result.reason, "model_timeout", "ask-before-cloud still blocks the cloud; the reason stays the timeout"); eq(gated.calls.hybrid, 0, "no hybrid");
+});
+
+test("timeout: checkScreenshot rejects with ScreenshotUnavailable('timeout')", async () => {
+  const { models, calls } = hanging();
+  let err: unknown;
+  try { await checkScreenshot({ mimeType: "image/png", base64: "x" }, models, { onDeviceTimeoutMs: 30 }); } catch (e) { err = e; }
+  assert(err instanceof ScreenshotUnavailable && err.reason === "timeout", `got ${String(err)}`);
+  eq(calls.cloud + calls.hybrid, 0, "never the cloud");
+});
+
+test("withTimeout: resolves normally, rejects with OnDeviceTimeout, and 0/NaN means no timeout", async () => {
+  eq(await withTimeout(Promise.resolve(5), 50), 5, "resolves");
+  let e: unknown; try { await withTimeout(new Promise(() => {}), 10); } catch (x) { e = x; }
+  assert(e instanceof OnDeviceTimeout, "timeout error");
+  eq(await withTimeout(Promise.resolve(1), 0), 1, "0 disables");
+});

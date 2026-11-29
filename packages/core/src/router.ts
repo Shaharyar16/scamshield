@@ -4,7 +4,7 @@ import type { Calibration, CheckOptions, CheckResult, ModelAdapters, RedFlag, Ru
 import { analyzeHeuristics, rulesVerdict, RULE_THRESHOLDS } from "./heuristics.ts";
 import { maskText, unmask, containsPii } from "./redact.ts";
 import { detectNames, mergeNames } from "./names.ts";
-import { signalLabel } from "./labels.ts";
+import { signalLabel, nextStepFor } from "./labels.ts";
 import { stripUnverifiedContacts, stripUnverifiedList, GENERIC_REPORT_TO } from "./sanitize.ts";
 import { verdictPrompt, secondOpinionPrompt } from "./prompts.ts";
 import { verdictSchema, secondOpinionSchema, CATEGORIES } from "./schema.ts";
@@ -64,7 +64,7 @@ export function normalizeVerdict(raw: RawVerdict, message: string, map?: Record<
     confidence: clamp01(raw.confidence),
     category,
     redFlags: cleanFlags(raw.redFlags, message, map),
-    advice: stripUnverifiedContacts(map ? unmask(raw.advice ?? "", map) : raw.advice ?? "", message) || (verdict === "safe" ? "No action needed." : "Don't reply or share any codes until you've checked another way."),
+    advice: stripUnverifiedContacts(map ? unmask(raw.advice ?? "", map) : raw.advice ?? "", message) || (verdict === "safe" ? "No action needed." : "Don’t reply or share any codes until you’ve checked another way."),
     names: Array.isArray(raw.names) ? raw.names.filter((n) => typeof n === "string") : [],
     language,
   };
@@ -108,27 +108,32 @@ export async function checkMessage(message: string, models: ModelAdapters, opts:
   const rulesOnly = (reason: RulesReason): CheckOutput =>
     ({ names: detected, result: { ...rulesOnlyVerdict(h, Math.round(now() - t0)), reason } });
 
+  let timedOut = false;
   if (available) {
     // Raw text only ever goes to the ONLY_ON_DEVICE adapter, which cannot reach the cloud.
     // One retry after a short pause: a fresh Nano session sometimes fails right after another prompt.
     // Still ONLY_ON_DEVICE, so the retry can't reach the cloud. Never more than one retry.
     const prompt = verdictPrompt(message, h.signals);
-    for (let attempt = 0; attempt < 2 && text === undefined; attempt++) {
+    // Each attempt races a timeout: a stuck session must not hang the check. A timeout is NOT retried.
+    for (let attempt = 0; attempt < 2 && text === undefined && !timedOut; attempt++) {
       if (attempt > 0) await sleep(opts.onDeviceRetryDelayMs ?? 300);
       try {
-        text = (await models.runOnDevice(prompt, verdictSchema)).text;
+        text = (await withTimeout(models.runOnDevice(prompt, verdictSchema), opts.onDeviceTimeoutMs ?? DEFAULT_ON_DEVICE_TIMEOUT_MS)).text;
         ranOnDevice = true;
-      } catch {
+      } catch (e) {
         text = undefined; // failed twice: fall through to the masked hybrid path
+        timedOut = e instanceof OnDeviceTimeout;
       }
     }
+    // After a timeout we don't silently go to the cloud: rules-only, unless the app opted in.
+    if (timedOut && !opts.cloudAfterTimeout) return rulesOnly("model_timeout");
   }
 
   if (text === undefined) {
     const gate = cloudGate(opts);
     if (gate !== "ok") {
       // Can't check privately and the cloud isn't allowed: rules-only verdict.
-      return rulesOnly(available ? "model_error" : gate === "disabled" ? "on_device_unavailable" : "cloud_not_allowed");
+      return rulesOnly(available ? (timedOut ? "model_timeout" : "model_error") : gate === "disabled" ? "on_device_unavailable" : "cloud_not_allowed");
     }
     // PREFER_ON_DEVICE may run in the cloud: mask first (privacy invariant).
     // Nano isn't there to find names, so the local detector supplies them.
@@ -211,7 +216,7 @@ export async function secondOpinion(message: string, first: CheckResult, names: 
     category: v.category,
     // Unmask on the client, then drop phone numbers / short codes / URLs / emails the model added
     // that weren't in the user's message: we can't verify them.
-    title: stripUnverifiedContacts(unmask(raw.title ?? "", r.map), message) || "Here's what we found.",
+    title: stripUnverifiedContacts(unmask(raw.title ?? "", r.map), message) || "Here’s what we found.",
     explanation: stripUnverifiedContacts(unmask(raw.explanation ?? "", r.map), message),
     steps: stripUnverifiedList(strings(raw.steps).map((s) => unmask(s, r.map)), message).slice(0, 5),
     reportTo: reportToOrGeneric(stripUnverifiedList(strings(raw.reportTo).map((s) => unmask(s, r.map)), message).slice(0, 3), strings(raw.reportTo).length),
@@ -222,7 +227,7 @@ export async function secondOpinion(message: string, first: CheckResult, names: 
 }
 
 /** Stage-0 signals that count as real evidence of a scam (money, codes, links, pressure, impersonation of family). */
-export const STRONG_SIGNALS: readonly string[] = ["credential_ask", "cnic_ask", "money_request", "money_to_number", "money_need",
+export const STRONG_SIGNALS: readonly string[] = ["credential_ask", "cnic_ask", "details_ask", "money_request", "money_to_number", "money_need",
   "has_link", "short_link", "suspicious_domain", "lookalike_domain", "urgency", "new_number", "dont_call", "fake_payment",
   "payment_claim", "prize", "threat_block", "fee_to_release", "upfront_fee", "investment", "job_easy_money", "loan_offer"];
 /** Below this model confidence, a verdict without any rule evidence is calibrated down one step. */
@@ -282,9 +287,25 @@ const NOTICE_WORDS: readonly string[] = ["credential_ask", "verify_update", "urg
  * Stage-0 signals that show the message actually ASKS for something risky. A model "scam" without one of these
  * is capped at "suspicious". Every scam fixture has at least one; only suspicious fixtures lack them.
  */
-export const HARD_EVIDENCE: readonly string[] = ["credential_ask", "cnic_ask", "money_request", "money_to_number", "money_need",
+export const HARD_EVIDENCE: readonly string[] = ["credential_ask", "cnic_ask", "details_ask", "money_request", "money_to_number", "money_need",
   "has_link", "short_link", "suspicious_domain", "lookalike_domain", "fee_to_release", "upfront_fee", "fake_payment",
   "payment_claim", "new_number", "dont_call", "investment", "job_easy_money", "loan_offer"];
+
+export const DEFAULT_ON_DEVICE_TIMEOUT_MS = 60_000;
+
+/** An on-device call took longer than onDeviceTimeoutMs. */
+export class OnDeviceTimeout extends Error {
+  constructor(ms: number) { super(`On-device model didn't answer within ${ms} ms.`); this.name = "OnDeviceTimeout"; }
+}
+
+/** Race a promise against a timeout (the losing promise keeps running; its result is ignored). */
+export function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
+  if (!(ms > 0) || !Number.isFinite(ms)) return p;
+  return new Promise<T>((resolve, reject) => {
+    const t = setTimeout(() => reject(new OnDeviceTimeout(ms)), ms);
+    p.then((v) => { clearTimeout(t); resolve(v); }, (e) => { clearTimeout(t); reject(e); });
+  });
+}
 
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, Math.max(0, ms)));
 
@@ -311,7 +332,8 @@ export function rulesOnlyVerdict(h: ReturnType<typeof analyzeHeuristics>, latenc
   const redFlags: RedFlag[] = verdict === "safe" ? [] : h.matches.map((m) => ({ quote: m.quote, reason: signalLabel(m.signal) }));
   return {
     verdict, confidence, category,
-    redFlags, advice: verdict === "safe" ? "No obvious warning signs." : "Be careful: don't share codes or send money until you've checked another way.",
+    // One plain next step that matches the kind of scam (same copy as the web's "What to do" box).
+    redFlags, advice: nextStepFor({ verdict, category }) ?? "No obvious warning signs.",
     language: h.language, source: "rules", latencyMs, signals: h.signals, stage: 0,
   };
 }

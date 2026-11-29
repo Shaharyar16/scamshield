@@ -48,6 +48,7 @@ export interface CheckResult {
    * - cloud_not_allowed: Nano not ready and the user asked to be asked before any cloud call
    *   (re-run with `userConfirmed: true` after they agree)
    * - model_error: the model failed or returned unusable output
+   * - model_timeout: Gemini Nano didn't answer within onDeviceTimeoutMs (a stuck session); nothing was sent to the cloud
    */
   reason?: RulesReason;
   /** Set when core moved the model's verdict down one step because stage 0 found no evidence (Under the hood shows it). */
@@ -56,7 +57,7 @@ export interface CheckResult {
 
 export interface Calibration { from: Verdict; to: Verdict; reason: "no_rule_evidence" | "safety_notice" | "reassurance" | "weak_evidence" }
 
-export type RulesReason = "ordinary" | "on_device_unavailable" | "cloud_not_allowed" | "model_error";
+export type RulesReason = "ordinary" | "on_device_unavailable" | "cloud_not_allowed" | "model_error" | "model_timeout";
 
 export interface SecondOpinion {
   /** The cloud's own verdict; may correct the on-device one. */
@@ -159,6 +160,13 @@ export interface CheckOptions {
   extraNames?: string[];
   /** Pause before the single on-device retry (default 300 ms). Tests pass 0. */
   onDeviceRetryDelayMs?: number;
+  /** Give up on an on-device call after this long (default 60000). A stuck Nano session otherwise waits forever. */
+  onDeviceTimeoutMs?: number;
+  /**
+   * After an on-device timeout, go on to the masked hybrid/cloud verdict (still subject to cloudGate). Default false:
+   * the check returns the rules-only verdict with reason "model_timeout". Apps decide.
+   */
+  cloudAfterTimeout?: boolean;
   /** Clock injection for tests. */
   now?: () => number;
 }

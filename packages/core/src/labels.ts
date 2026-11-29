@@ -54,6 +54,27 @@ export const DEFAULT_NEXT_STEP: Record<Verdict, string | undefined> = {
   safe: undefined,
 };
 
+/**
+ * QA1-P1-08: the "What to do" step matches the kind of scam (mirrors apps/web/src/lib/verdictLabels.ts).
+ * No invented facts.
+ */
+export const NEXT_STEP_BY_CATEGORY: Partial<Record<ScamCategory, string>> = {
+  family_emergency: "Call them on the number you already have. Ask something only they would know.",
+  fake_prize: "Delete it. A real prize or payment never asks you for a fee, a code or your CNIC by message.",
+  account_blocked: "Delete it. If you’re worried, open your wallet or bank app yourself, or call the helpline printed on your card.",
+  courier_fee: "Delete it. Track the parcel yourself on the courier’s own app or website.",
+  fake_job: "Don’t pay any fee. Real employers don’t charge you to start work.",
+  fake_payment: "Open your own wallet or bank app and check your balance. A screenshot is never proof of payment.",
+  investment: "Don’t send money. A promise of guaranteed profit is a classic scam sign.",
+  phishing_link: "Don’t open the link. If you need the website, type its address yourself.",
+};
+
+/** The one plain next step for a verdict: by kind of scam, else the generic line. None for safe. */
+export function nextStepFor(r: { verdict: Verdict; category: ScamCategory }): string | undefined {
+  if (r.verdict === "safe") return undefined;
+  return NEXT_STEP_BY_CATEGORY[r.category] ?? DEFAULT_NEXT_STEP[r.verdict];
+}
+
 // ---------------------------------------------------------------------------------------------
 // Additions from the feature specs (check-message, report-flow, community-board, screenshot-check).
 
@@ -61,6 +82,7 @@ export const DEFAULT_NEXT_STEP: Record<Verdict, string | undefined> = {
 export const SIGNAL_LABEL: Record<string, string> = {
   credential_ask: "Asks for a code, PIN or password.",
   cnic_ask: "Asks for your CNIC or ID card number.",
+  details_ask: "Asks for your bank, card or account details.",
   prize: "Says you won a prize or were approved for money.",
   threat_block: "Threatens to block or close your account.",
   urgency: "Rushes you to act right now.",
@@ -165,7 +187,7 @@ export const COMMUNITY_LABEL: Record<Exclude<ScamCategory, "none">, { title: str
   fake_payment: { title: "Fake payment proof", subtitle: "A screenshot instead of money" },
   investment: { title: "Too-good investment", subtitle: "Promises guaranteed profit" },
   phishing_link: { title: "Fake login link", subtitle: "Steals passwords and card details" },
-  other: { title: "Other scams", subtitle: "Doesn't fit a known pattern" },
+  other: { title: "Other scams", subtitle: "Doesn’t fit a known pattern" },
 };
 
 /** Pin-rail labels for screenshot findings without a box. */
@@ -176,6 +198,6 @@ export const SCREENSHOT_AREA_LABEL: Record<ScreenshotArea, string> = {
 
 /** A screenshot is never proof of payment: always the amber "Check first" stamp. */
 export function screenshotStamp(r: Pick<ScreenshotResult, "editSignal">): { tone: "amber"; big: "Check first"; small: string } {
-  const small = r.editSignal === "looks_edited" ? "Looks edited" : r.editSignal === "cant_confirm" ? "Can't confirm" : "No edits found";
+  const small = r.editSignal === "looks_edited" ? "Looks edited" : r.editSignal === "cant_confirm" ? "Can’t confirm" : "No edits found";
   return { tone: "amber", big: "Check first", small };
 }

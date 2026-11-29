@@ -4,19 +4,21 @@
 import type { CheckOptions, ImageInput, ModelAdapters, ScreenshotArea, ScreenshotFinding, ScreenshotResult, Verdict } from "./types.ts";
 import { screenshotPrompt } from "./prompts.ts";
 import { screenshotSchema } from "./schema.ts";
-import { parseJson } from "./router.ts";
+import { parseJson, withTimeout, OnDeviceTimeout, DEFAULT_ON_DEVICE_TIMEOUT_MS } from "./router.ts";
 
 /** Thrown when this device can't check images privately. The UI offers "Type it instead". */
 export class ScreenshotUnavailable extends Error {
-  readonly reason = "on_device_unavailable" as const;
-  constructor(message = "This laptop can't check screenshots privately.") {
-    super(message);
+  /** on_device_unavailable: images can't run on this device; timeout: Nano didn't answer in time. */
+  readonly reason: "on_device_unavailable" | "timeout";
+  constructor(reason: "on_device_unavailable" | "timeout" = "on_device_unavailable") {
+    super(reason === "timeout" ? "Gemini Nano took too long to check this screenshot." : "This laptop can’t check screenshots privately.");
     this.name = "ScreenshotUnavailable";
+    this.reason = reason;
   }
 }
 
 const AREAS: readonly ScreenshotArea[] = ["amount", "time", "date", "name", "reference", "status_bar", "logo", "layout", "other"];
-export const SCREENSHOT_FALLBACK_ADVICE = "Don't hand anything over until the money shows in your own account.";
+export const SCREENSHOT_FALLBACK_ADVICE = "Don’t hand anything over until the money shows in your own account.";
 
 /**
  * Valid box → [x, y, w, h] in percent. Accepts an array or {x,y,w,h}; boxes given in 0..1 are scaled to percent.
@@ -65,12 +67,18 @@ export async function screenshotSupported(models: ModelAdapters): Promise<boolea
  * Check a payment screenshot on this device. Throws ScreenshotUnavailable if images can't run on-device,
  * and a parse error if the model's JSON is unusable. Never touches the cloud.
  */
-export async function checkScreenshot(image: ImageInput, models: ModelAdapters, opts: Pick<CheckOptions, "now"> = {}): Promise<ScreenshotResult> {
+export async function checkScreenshot(image: ImageInput, models: ModelAdapters, opts: Pick<CheckOptions, "now" | "onDeviceTimeoutMs"> = {}): Promise<ScreenshotResult> {
   const now = opts.now ?? (() => performance.now());
   const t0 = now();
   if (image.mimeType !== "image/png" && image.mimeType !== "image/jpeg") throw new TypeError("Only PNG or JPEG screenshots can be checked.");
   if (!(await screenshotSupported(models)) || !models.runOnDeviceImage) throw new ScreenshotUnavailable();
-  const res = await models.runOnDeviceImage(screenshotPrompt(), image, screenshotSchema);
+  let res: { text: string };
+  try {
+    res = await withTimeout(models.runOnDeviceImage(screenshotPrompt(), image, screenshotSchema), opts.onDeviceTimeoutMs ?? DEFAULT_ON_DEVICE_TIMEOUT_MS);
+  } catch (e) {
+    if (e instanceof OnDeviceTimeout) throw new ScreenshotUnavailable("timeout");
+    throw e;
+  }
   const out = normalizeScreenshot(parseJson<RawScreenshot>(res.text));
   return { ...out, latencyMs: Math.round(now() - t0) };
 }

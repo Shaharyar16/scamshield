@@ -23,7 +23,7 @@ The detection engine. Pure TypeScript: it decides what runs where. The apps supp
 | `src/router.ts` | `checkMessage`, `secondOpinion`, `shouldEscalate`, `cloudGate`, `rulesOnlyVerdict`, `normalizeVerdict`, `calibrateVerdict`, `reconcileLanguage`, `STRONG_SIGNALS`, `HARD_EVIDENCE`, `parseJson`, `PrivacyViolation`, `CloudDisabled`, `CheckOutput` |
 | `test/harness.ts` | Dual-mode `test()` (Vitest global `it` or a Node queue), `assert`/`eq`, `fixtures`, `leaks()`, `messageBlock()`, mock `recorder()` adapters |
 | `test/eval.ts` | `evaluateStage0` (confusion matrix, precision/recall), `evaluateMasking` (PII recall without the model) |
-| `test/*.test.ts` | 14 files (one per module + `privacy`, `accuracy`, `fixes`): 120 tests |
+| `test/*.test.ts` | 15 files (one per module + `privacy`, `accuracy`, `fixes`, `qa2`): 129 tests |
 | `test/run-node.ts` | Imports every test file and runs the queue under plain Node |
 | `test/fixtures/messages.json` | 120 invented, labelled messages |
 | `scripts/accuracy.ts` | Prints the confusion matrix, precision/recall and PII masking recall. Exits 1 below 90% or on any leak |
@@ -43,7 +43,7 @@ type Verdict = "safe" | "suspicious" | "scam";
 type ScamCategory = "fake_prize"|"account_blocked"|"family_emergency"|"courier_fee"|"fake_job"|"fake_payment"|"investment"|"phishing_link"|"other"|"none";
 type Language = "en" | "roman_urdu" | "urdu" | "other";
 type Source = "rules" | "on-device" | "cloud";
-type RulesReason = "ordinary" | "on_device_unavailable" | "cloud_not_allowed" | "model_error";
+type RulesReason = "ordinary" | "on_device_unavailable" | "cloud_not_allowed" | "model_error" | "model_timeout";
 interface RedFlag { quote: string /* exact substring of the ORIGINAL message */; reason: string }
 interface CheckResult { verdict; confidence /*0..1*/; category; redFlags: RedFlag[] /*≤4*/; advice /*one next step*/;
   language; source: Source; latencyMs; signals: string[] /*stage-0 ids*/; stage: 0|1|2;
@@ -53,7 +53,7 @@ interface SecondOpinion { verdict; confidence; category /*the cloud's own judgem
   steps: string[] /*≤5*/; reportTo: string[] /*≤3*/; maskedPayload /*the MASKED text sent*/; stage: 2; latencyMs }
 interface CheckOptions { escalationThreshold?; cloudEscalationEnabled?; extraKeywords?: string[]; askBeforeCloud?;
   userConfirmed? /*user agreed to THIS cloud call; overrides askBeforeCloud, never cloudEscalationEnabled===false*/;
-  onDeviceRetryDelayMs? /*default 300*/; extraNames?: string[] /*words the user chose to hide; always masked on cloud-capable paths*/;
+  onDeviceRetryDelayMs? /*default 300*/; onDeviceTimeoutMs? /*default 60000*/; cloudAfterTimeout? /*default false*/; extraNames?: string[] /*words the user chose to hide; always masked on cloud-capable paths*/;
   now?: () => number }
 interface CheckOutput { result: CheckResult; names: string[] /*client-only, for masking later*/ }
 class PrivacyViolation extends Error {}                      // masking guard failed. Never retry unmasked
@@ -61,9 +61,9 @@ class CloudDisabled extends Error { reason: "disabled" | "needs_confirmation" }
 interface ImageInput { mimeType: "image/png" | "image/jpeg"; base64: string }
 interface ScreenshotResult { verdict; editSignal: "looks_edited"|"cant_confirm"|"no_edits_found"; stamp: "check_first";
   confidence; findings: { finding; why; area: ScreenshotArea; box?: [x, y, w, h] /*% 0..100*/ }[] /*≤4*/; advice; source: "on-device"; latencyMs; stage: 1 }
-class ScreenshotUnavailable extends Error { reason: "on_device_unavailable" }
+class ScreenshotUnavailable extends Error { reason: "on_device_unavailable" | "timeout" }
 ```
-`reason` values: `ordinary` (plain chat, no model needed); `on_device_unavailable` (Nano not ready and Remote Config has the cloud off); `cloud_not_allowed` (Nano not ready and the user wants to be asked: offer "Check in the cloud (masked)" and re-run with `userConfirmed: true`); `model_error` (Nano or hybrid failed, or returned unusable JSON).
+`reason` values: `ordinary` (plain chat, no model needed); `on_device_unavailable` (Nano not ready and Remote Config has the cloud off); `cloud_not_allowed` (Nano not ready and the user wants to be asked: offer "Check in the cloud (masked)" and re-run with `userConfirmed: true`); `model_error` (Nano or hybrid failed, or returned unusable JSON); `model_timeout` (Nano didn't answer within `onDeviceTimeoutMs`; nothing was sent).
 
 ## ModelAdapters (implemented in `apps/*/src/lib/firebase.ts`)
 | Method | SDK mode | May receive raw text? | Notes |
@@ -80,7 +80,7 @@ class ScreenshotUnavailable extends Error { reason: "on_device_unavailable" }
 ## Pipeline, stage by stage (`router.ts`)
 **`checkMessage(message, models, opts)`**
 1. `analyzeHeuristics(message, opts.extraKeywords)`. If `!needsModel`, return `safe`, confidence 0.9, `source:"rules"`, `stage:0`, `reason:"ordinary"`, language from heuristics.
-2. `detected = detectNames(message)`. If `await isOnDeviceAvailable()`: `runOnDevice(verdictPrompt(raw, signals), verdictSchema)`. If it throws, wait `onDeviceRetryDelayMs` (300 ms) and retry **once** (still ONLY_ON_DEVICE); if that fails too, fall through.
+2. `detected = detectNames(message)`. If `await isOnDeviceAvailable()`: `runOnDevice(verdictPrompt(raw, signals), verdictSchema)`. If it throws, wait `onDeviceRetryDelayMs` (300 ms) and retry **once** (still ONLY_ON_DEVICE); if that fails too, fall through. Each attempt races `onDeviceTimeoutMs` (60 s): a timeout is **not** retried and returns rules-only `model_timeout` (with stage-0 red flags) unless `cloudAfterTimeout: true`, in which case the masked path below runs (still gated). `checkScreenshot` throws `ScreenshotUnavailable("timeout")`.
 3. No on-device text yet: `cloudGate(opts)`.
    - Gate closed → `rulesOnlyVerdict` with `reason`: `model_error` if Nano was available but failed, else `on_device_unavailable` (Remote Config off) or `cloud_not_allowed` (askBeforeCloud without userConfirmed).
    - Gate open → `maskText(message, detected)` → `containsPii` guard (throws `PrivacyViolation`) → `runHybrid(verdictPrompt(masked))`. If it throws → rules-only, `model_error`. `source` = `ranOnDevice ? "on-device" : "cloud"`. `sentToCloud = masked` only if it ran in the cloud.
@@ -113,14 +113,17 @@ Each rule fires once (English/Roman Urdu regex **or** its Urdu-script twin) and 
 | urgency | .20 | money_need | .20 | upfront_fee | .20 |
 | payment_claim ("I have transferred") | .20 | too_good | .20 | scarcity | .15 |
 | impersonate_official | .15 | verify_update | .15 | unknown_contact | .15 |
-| loan_offer ("loan approved", قرض منظور) | .30 | stranger_friendly ("hi dear") | .10 | account_alert ("unusual activity") | .10 |
+| details_ask ("send me your bank details", CNIC copy, اکاؤنٹ کی تفصیل) | .30 | loan_offer ("loan approved", قرض منظور) | .30 | stranger_friendly ("hi dear") | .10 |
+| account_alert ("unusual activity") | .10 | | | | |
 - Links: `has_link` +.1; per link `short_link` +.2, `suspicious_domain` +.25 (TLD list), `lookalike_domain` +.2. Emails are not links. Remote Config keywords: `keyword:<k>` +.15 each.
 - `safety_notice` −.35: "never share / never ask" (also "kisi ko na batayein", "کسی کو مت بتائیں", "…نہیں مانگتا") with no link and no money ask (genuine OTP and wallet notices).
+- `money_to_number` needs a phone- or account-shaped number (0xxx xxxxxxx, +92…, 4-4-4 groups, 10+ digits) or "this/is number/account"; amounts ("Rs 1,450") and years never count. Advance payments ("pay advance", "Rs 50,000 advance", ایڈوانس) are an `upfront_fee`.
 - Wallet transfers count as a pay verb ("JazzCash karein 0312…"); Urdu-script twins exist for investment (منافع، سرمایہ کاری), fake payment (اسکرین شاٹ) and "آج ہی" urgency.
 - `language`: `urdu` if Urdu script dominates, `roman_urdu` if ≥2 Roman Urdu function words, else `en`. `script`: `latin`/`arabic`/`mixed`.
 - `needsModel`: longer non-Latin text always goes to a model. Otherwise false when there are no risk signals and the text is under 40 characters or starts with an ordinary phrase.
 - `matches`: first match per signal as an exact substring of the message (ordered by position, overlaps dropped, max 4; never `safety_notice`/`reassurance`). `rulesOnlyVerdict` turns them into `redFlags` with `signalLabel` reasons (none for a safe verdict), so rules-only results underline and number warning signs like model verdicts.
-- `rulesVerdict`: score ≥0.6 scam, ≥0.2 suspicious, else safe; confidence `min(0.85, 0.4+score/2)`; category from `guessCategory(signals)`.
+- `rulesVerdict`: score ≥0.6 scam, ≥0.2 suspicious, else safe; confidence `min(0.85, 0.4+score/2)`; category from `guessCategory(signals)`. `rulesOnlyVerdict` advice = `nextStepFor({ verdict, category })` (the category's one next step, same copy as the web's "What to do"), never a generic line.
+- The stage-0 "ordinary" result happens only when no warning signal fired (`safety_notice` / `reassurance` are not warning signals); a test checks every fixture.
 
 ## Redaction (`redact.ts`, `names.ts`)
 - Placeholders: `[KIND_n]`, numbered per kind. Kinds: `PERSON, PHONE, CNIC, ACCOUNT, CARD, EMAIL, IBAN`. The same value reuses one placeholder.
@@ -151,7 +154,7 @@ Each rule fires once (English/Roman Urdu regex **or** its Urdu-script twin) and 
 - **Family** (`family-circle.md`): `buildFamilyAlert(message, result, names, { site, deviceLabel })` → the six core alert fields, or null unless `scam`; the app adds `uid`, `caughtAt`, `createdAt` (`ALERT_DOC_KEYS`). Throws `PrivacyViolation` (snippet) / `TypeError` (label, site). `alertHeadline(label, category, action, alertTimePhrase(caughtAt, now, tzOffset))`. Join codes: `generateJoinCode`, `normalizeJoinCode`, `formatJoinCode` (rules alphabet).
 - **Reports** (`report-flow.md`): `buildReport(text, names, result)` → `ReportDraft` (preview; `hasLongNumber` disables Share) → `toReportFields(draft, site)` → fields or a typed refusal. `validateReportDoc(doc, { extraKeys, forbidden })` for the seed script.
 - **Community** (`community-board.md`): map docs with `reportLiteFrom(doc.data(), doc.get("createdAt")?.toMillis())` (tolerates `seed`/`uid`, drops malformed docs), then `aggregateReports(reports, now, tzOffsetMinutes)` → rows (this/last week, trend words, `daily[7]`, example), sites (percents sum to 100), totals. `tzOffsetMinutes` = minutes ahead of UTC (PKT 300).
-- **Labels**: `CATEGORY_LABEL`, `stampFor`, `confidenceLabel`, `formatLatency`, `DEFAULT_NEXT_STEP` (web copy, identical), `SIGNAL_LABEL`/`signalLabel`, `placeholderLabel`/`splitMasked`/`PLACEHOLDER_ARIA`, `orderFlags`, `COMMUNITY_LABEL`, `SITE_LABEL`, `LANGUAGE_LABEL`, `SCREENSHOT_AREA_LABEL`.
+- **Labels**: `CATEGORY_LABEL`, `NEXT_STEP_BY_CATEGORY`, `nextStepFor` (mirror the web), `stampFor`, `confidenceLabel`, `formatLatency`, `DEFAULT_NEXT_STEP` (web copy, identical), `SIGNAL_LABEL`/`signalLabel`, `placeholderLabel`/`splitMasked`/`PLACEHOLDER_ARIA`, `orderFlags`, `COMMUNITY_LABEL`, `SITE_LABEL`, `LANGUAGE_LABEL`, `SCREENSHOT_AREA_LABEL`.
 
 ## What apps must do
 - Pass `{ ...opts, userConfirmed: true }` to `secondOpinion` (and to a re-run of `checkMessage`) after the user confirms a cloud call. Catch `CloudDisabled` (`reason` `disabled` → hide the button; `needs_confirmation` → ask).
@@ -197,11 +200,12 @@ Stage 0 = rules alone (`stage0Verdict`). "Right direction" = scam/suspicious fla
 |---|---|---|---|---|---|---|
 | 2026-11-29 | 79 | 77/79 = 97.5% | 75/79 = 94.9% | 100% / 95.9% | 49/49 = 100% | Misses: u03, u05 (suspicious → safe). 0 safe → scam |
 | 2026-11-29 (6a) | 120 | 120/120 = 100% | 111/120 = 92.5% | 100% / 100% | 60/60 = 100% | 41 new fixtures; rules retuned for them (loan, SIM/PTA, Urdu investment, bank-caller, stranger openers). 9 scams read as suspicious. 0 safe → scam |
+| 2026-11-29 (QA2) | 120 | 120/120 = 100% | 113/120 = 94.2% | 100% / 100% | 60/60 = 100% | `money_to_number` no longer matches amounts/years; `details_ask`, advance-fee and seat-scarcity rules added. 7 scams read as suspicious |
 
-Confusion matrix, 2026-11-29 (6a, 120 fixtures; rows are the real label, columns the stage-0 verdict):
+Confusion matrix, 2026-11-29 (QA2, 120 fixtures; rows are the real label, columns the stage-0 verdict):
 | | scam | suspicious | safe |
 |---|---|---|---|
-| scam | 45 | 9 | 0 |
+| scam | 47 | 7 | 0 |
 | suspicious | 0 | 15 | 0 |
 | safe | 0 | 0 | 51 |
 
