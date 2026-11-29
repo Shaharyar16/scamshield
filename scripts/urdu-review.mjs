@@ -131,6 +131,57 @@ async function loadSource(src) {
 
 const cell = (s) => String(s ?? "").replace(/\\/g, "\\\\").replace(/\|/g, "\\|").replace(/\r?\n/g, " ").trim();
 
+// PRIORITY: the strings people actually see in the main flow and the demo video, reviewed first.
+// Each entry picks keys from one source file by pattern; `max` caps a group.
+const CORE = "packages/core/src/i18n.ts";
+const SPOKEN = "packages/core/src/spoken.ts";
+const WEB = "apps/web/src/i18n/strings.ts";
+const EXT = "apps/extension/src/i18n/strings.ts";
+const AND = "apps/android/app/src/main/kotlin/com/scamshield/app/i18n/Strings.kt";
+const PRIORITY = [
+  { screen: "Verdict stamp and its small line (all three apps)", file: CORE, match: /^(VERDICT_STAMP|STAMP_SMALL|CONFIDENCE)\./ },
+  { screen: "Kind of scam, under the stamp (all three apps)", file: CORE, match: /^CATEGORY_LABEL\./ },
+  { screen: "The one next step (all three apps)", file: CORE, match: /^(DEFAULT_NEXT_STEP|NEXT_STEP_BY_CATEGORY|NEXT_STEP)\./ },
+  { screen: "Warning signs, numbered under the message (all three apps)", file: CORE, match: /^SIGNAL_LABEL\./ },
+  { screen: "Read this to me: what is spoken", file: SPOKEN, match: /./, max: 12 },
+  { screen: "Web: Check a message (buttons, tags, result)", file: WEB, match: /^(check\.(h1|submit|askCloud|another)|result\.(explain|isScam|notScam)|read\.(button|stop|noUrdu|inEnglish)|source\.(onDevice|cloud|rules)|slip\.(warningSigns|whatToDo)|quick\.(scam|suspicious|safe))$/ },
+  { screen: "Web: Send a masked copy? (consent) and the privacy promise", file: WEB, match: /^(confirm\.(title|body|wouldBeSent|send|dontSend)|pcol\.(stayTitle|askTitle|neverTitle)|explain\.(stayed|sent))$/ },
+  { screen: "Web: landing page first screen", file: WEB, match: /^landing\.(h1|lede|ctaExtension|androidButton)$/ },
+  { screen: "Chrome extension: warning card in WhatsApp Web / Gmail", file: EXT, match: /^card\.(line\.|why\.|notScamBtn\.|tag\.(local|cloud|rules)|ask\.yes|read$|read\.stop|flagsHeading)/ },
+  { screen: "Chrome extension: popup", file: EXT, match: /^popup\./, max: 8 },
+  { screen: "Android: scam warning notifications", file: AND, match: /^(warn\.(publicTitle|tap|[a-z_]+\.(scam|text)|default\.(scam|scamText))$|sample\.(titlePrefix|label|button))/ },
+  { screen: "Android: Check screen and consent", file: AND, match: /^(consent\.|stamp\.|tag\.)/, max: 12 },
+];
+
+function renderPriority(loaded) {
+  const byFile = new Map(loaded.map((l) => [l.src.file, l]));
+  const out = [
+    "## PRIORITY — review these first",
+    "",
+    "These are the strings people see in the main flow and in the demo video: the verdict stamp and its small line, the kind of scam, the one next step, the warning signs, the main buttons (Check, Explain in detail, Read this to me), the consent and privacy one-liners, the Android notifications, and the extension popup and chat card.",
+    "",
+    "- **Please prefer everyday spoken Urdu** over formal or bookish words, e.g. \"میسج\" where people say that rather than \"پیغام\".",
+    "- **Keep the words people already say in English:** WhatsApp, link, OTP, CNIC, JazzCash, SMS, PIN, app.",
+    "- Write corrections in the notes column, or as `key: better Urdu` at the end of the file.",
+    "",
+  ];
+  let n = 0;
+  for (const g of PRIORITY) {
+    const l = byFile.get(g.file);
+    if (!l) continue;
+    let rows = l.rows.filter((r) => g.match.test(r.key));
+    if (g.max) rows = rows.slice(0, g.max);
+    if (!rows.length) continue;
+    n += rows.length;
+    out.push(`### ${g.screen}`, "", `Source: \`${g.file}\``, "", "| English | اردو | screen | key | notes |", "|---|---|---|---|---|");
+    for (const r of rows) out.push(`| ${cell(r.en)} | ${r.ur ? cell(r.ur) : "**MISSING**"} | ${cell(g.screen.replace(/s*(.*)$/, "").split(", ")[0])} | \`${cell(r.key)}\` | ${cell(r.note)} |`);
+    out.push("");
+  }
+  out.splice(2, 0, `**${n} priority strings.** Everything after this section is secondary.`, "");
+  out.push("---", "", "# Secondary (everything else)", "");
+  return { lines: out, count: n };
+}
+
 function render(loaded, missing) {
   const total = loaded.reduce((n, l) => n + l.rows.length, 0);
   const lines = [
@@ -153,6 +204,7 @@ function render(loaded, missing) {
     `**${total} Urdu strings** across ${loaded.length} file${loaded.length === 1 ? "" : "s"}.`,
     "",
   ];
+  lines.push(...renderPriority(loaded).lines);
   let surface = "";
   for (const l of loaded) {
     if (l.src.surface !== surface) {
