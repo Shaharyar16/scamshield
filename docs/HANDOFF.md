@@ -7,6 +7,9 @@ _Rewrite this whole file at the end of every session. Written for a FRESH sessio
 ## Current run (human's brief, 2026-11-29)
 Goal: Grand Prize ("strong consideration" for multi-platform). Track A = Android app (Phase 7), Track B = speed pass (Phase 8). Usage policy: Opus agents for building and privacy-sensitive work, Sonnet `helper` for chores, **max 2 subagents in parallel, 1 while the emulator runs**, no Fable. Free tier only, never enable anything paid; stub the cloud in tests; real cloud calls only to verify a feature (running count in PROGRESS.md "Cloud quota policy"); on a 429 switch to stubs.
 
+**DON'T DEPLOY THE WEB before v1.0.9 is released:** 766d87f switched the hosted practice chat (try/chat.html) to the new WhatsApp DOM, which released extension 1.0.8 can't read. Deploy together with the v1.0.9 release.
+- Done since: core rules fix 0f69f27 (TS), extension WhatsApp P0 766d87f (incoming detection, unread-on-open, background notifications, popup diagnostic). Android rules port + lite flavor IN PROGRESS.
+
 ## REAL-WORLD FINDINGS (human, 2026-11-29 ~23:00) — before any other Phase 9 work
 1. P0 extension checks nothing on real WhatsApp Web (new DOM: bare data-id, tail-in/tail-out icons, no ticks) → extension-builder fixing incoming detection (legacy prefix → tail icons → inherit → geometry), unread-on-open, background chrome.notifications, popup diagnostic, new-DOM mock + e2e. IN PROGRESS.
 2. P0 catch scams without the chat open: chat-list row markers (2a) WAIT for the human's chat-list probe result (snippet given in chat); 2b/2c in the item-1 brief; 2e video line added.
