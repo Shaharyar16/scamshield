@@ -324,7 +324,7 @@ fun HistoryDetail(r: CheckRecord, nano: NanoStatus, actions: CheckActions, commu
                 Text("Saved only on this phone. Names and numbers were hidden before it was saved.", style = SsType.meta, color = c.ink2)
             }
             // Report a past scam: its masked copy (History never kept the raw message). Hidden while the board is off.
-            if (communityEnabled && r.verdictValue != Verdict.SAFE && r.maskedText.isNotEmpty() && !unchecked) {
+            if (communityEnabled && r.verdictValue != Verdict.SAFE && r.maskedText.isNotEmpty() && !unchecked && r.originValue != CheckOrigin.SAMPLE) {
                 GhostButton(com.scamshield.app.community.ReportCopy.BUTTON, onClick = { actions.onReportRecord(r.id) }, modifier = Modifier.fillMaxWidth())
             }
             GhostButton("Delete this check", onClick = { actions.onDeleteRecord(r.id) }, modifier = Modifier.fillMaxWidth())

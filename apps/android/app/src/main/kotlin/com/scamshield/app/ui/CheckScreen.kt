@@ -1,5 +1,7 @@
 package com.scamshield.app.ui
 
+import com.scamshield.app.history.CheckOrigin
+import com.scamshield.app.sample.SampleCopy
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -107,6 +109,8 @@ fun CheckScreen(s: CheckUiState, actions: CheckActions, sms: SmsSettingUi = SmsS
         ) {
             if (s.fakeCloudNote != null) Text(s.fakeCloudNote, style = SsType.meta, color = c.ink2)
             if (s.notice != null) Notice(s.notice, tone = NoticeTone.PLAIN)
+            // 7g2: an opened sample is never mistaken for a real text.
+            if (s.origin == CheckOrigin.SAMPLE && s.phase != Phase.EDITING) SampleBanner()
             if (s.fromScreenshot) ScreenshotWords(thumbnail, editing = s.phase == Phase.EDITING)
             when (s.phase) {
                 Phase.EDITING -> Editing(s, actions)
@@ -184,9 +188,27 @@ private fun Editing(s: CheckUiState, actions: CheckActions) {
         if (s.text.isBlank()) Text(Copy.PASTE_FIRST, style = SsType.meta, color = c.ink2)
         if (!s.fromScreenshot) {
             GhostButton(Copy.SHOT_PICK, icon = SsIcons.Image, onClick = actions::onPickScreenshot, modifier = Modifier.fillMaxWidth())
+            // 7g2: quiet, under the main actions, so it never competes with "Check this message".
+            if (s.text.isBlank()) SampleLink(actions::onTrySample)
         }
     }
     if (!s.fromScreenshot) EmptySlip(s)
+}
+
+/** "Try it with a sample scam" + its helper line (Check, Under the hood, onboarding). */
+@Composable
+fun SampleLink(onClick: () -> Unit) {
+    val c = LocalScamShieldColors.current
+    Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
+        QuietButton(SampleCopy.BUTTON, onClick = onClick, color = c.ink)
+        Text(SampleCopy.HELPER, style = SsType.meta, color = c.ink2, modifier = Modifier.padding(horizontal = 8.dp))
+    }
+}
+
+/** "Sample message — not a real text", on the opened check and the explain screen. */
+@Composable
+fun SampleBanner() {
+    Notice(SampleCopy.BANNER, tone = NoticeTone.AMBER, body = SampleCopy.BANNER_BODY)
 }
 
 @Composable
@@ -346,7 +368,7 @@ private fun Result(s: CheckUiState, actions: CheckActions) {
                 )
             }
             // "Report this scam": scam / check-first text results only; hidden when Remote Config turns the board off.
-            if (r.verdict != Verdict.SAFE && !unchecked && s.communityEnabled) {
+            if (r.verdict != Verdict.SAFE && !unchecked && s.communityEnabled && s.origin != CheckOrigin.SAMPLE) {
                 GhostButton(com.scamshield.app.community.ReportCopy.BUTTON, onClick = actions::onReportCurrent, modifier = Modifier.fillMaxWidth())
             }
             GhostButton(Copy.CHECK_ANOTHER, onClick = actions::onCheckAnother, modifier = Modifier.fillMaxWidth())

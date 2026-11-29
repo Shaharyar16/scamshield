@@ -170,6 +170,8 @@ class ReportFlow(
     /** "Report this scam". Nothing is written until "Share this report". */
     fun open(src: ReportSource) {
         if (!communityEnabled()) return
+        // A sample message (7g2) is invented: it must never reach the community board.
+        if (src.origin == CheckOrigin.SAMPLE) return
         source = src
         if (!shareReports()) return _ui.update { ReportUi(stage = ReportStage.SHARING_OFF) }
         val site = reportSiteFor(src.origin)
@@ -230,6 +232,7 @@ class ReportFlow(
     fun confirm() {
         val s = _ui.value
         if (s.stage != ReportStage.PREVIEW || s.sending) return
+        if (source?.origin == CheckOrigin.SAMPLE) return close()
         if (!shareReports() || !communityEnabled()) return _ui.update { it.copy(stage = ReportStage.SHARING_OFF) }
         if (!online()) return _ui.update { it.copy(online = false, error = ReportWriteError.OFFLINE) }
         val site = s.site ?: return

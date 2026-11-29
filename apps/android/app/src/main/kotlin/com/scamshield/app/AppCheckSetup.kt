@@ -20,9 +20,10 @@ import com.google.firebase.appcheck.debug.DebugAppCheckProviderFactory
  *   3. SharedPreferences "com.google.firebase.appcheck.debug.store.<FirebaseApp.persistenceKey>",
  *      key "com.google.firebase.appcheck.debug.DEBUG_SECRET";
  *   4. a random UUID, saved to (3) and printed to logcat for manual registration.
- * The debug build sets (2) with resValue from the gitignored appcheck-debug.properties. As a fallback for SDK
- * versions without (2), the same token is also pre-seeded into (3) before the factory is installed.
- * With no token configured, nothing is seeded and the SDK falls back to (4).
+ * The debug build sets (2) with resValue from the gitignored appcheck-debug.properties. The same token is also
+ * pre-seeded into (3) before the factory is installed. (3) is read whether or not the app is debuggable, so the
+ * non-debuggable "judge" sideload build (7i) gets its registered token this way. Plain release builds have an empty
+ * token: nothing is seeded and the SDK falls back to (4).
  */
 object AppCheckSetup {
     private const val TAG = "AppCheckSetup"
@@ -32,7 +33,7 @@ object AppCheckSetup {
     fun install(context: Context, app: FirebaseApp) {
         val debuggable = (context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
         val token = BuildConfig.APPCHECK_DEBUG_TOKEN
-        if (debuggable && token.isNotEmpty()) {
+        if (token.isNotEmpty()) {
             val prefs = context.getSharedPreferences(PREFS_TEMPLATE.format(app.persistenceKey), Context.MODE_PRIVATE)
             if (prefs.getString(DEBUG_SECRET_KEY, null) != token) prefs.edit().putString(DEBUG_SECRET_KEY, token).apply()
             Log.i(TAG, "App Check: using the registered debug token from the build") // never log the token itself

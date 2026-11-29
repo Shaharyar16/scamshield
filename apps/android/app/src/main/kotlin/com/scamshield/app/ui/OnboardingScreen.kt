@@ -1,5 +1,6 @@
 package com.scamshield.app.ui
 
+import com.scamshield.app.sample.SampleCopy
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -100,7 +101,7 @@ fun OnboardingScreen(
                 OnbStep.NANO -> NanoStep(s, prefs.download, actions)
                 OnbStep.SMS -> SmsStep(smsState, actions)
                 OnbStep.NOTIF -> NotifStep(notifState, partOf = if (sms.available) 2 else null, actions)
-                OnbStep.DONE -> DoneStep(s, sms, notif)
+                OnbStep.DONE -> DoneStep(s, sms, notif, actions)
             }
         }
         Divider()
@@ -313,7 +314,7 @@ private fun NotifStep(state: NotifPermState, partOf: Int?, actions: CheckActions
 // ---- Step 4: done ----
 
 @Composable
-private fun DoneStep(s: CheckUiState, sms: SmsSettingUi, notif: NotifSettingUi) {
+private fun DoneStep(s: CheckUiState, sms: SmsSettingUi, notif: NotifSettingUi, actions: CheckActions) {
     val c = LocalScamShieldColors.current
     StepHeading(OnbCopy.DONE_TITLE)
     Text(OnbCopy.DONE_BODY, style = SsType.body, color = c.ink2)
@@ -336,6 +337,9 @@ private fun DoneStep(s: CheckUiState, sms: SmsSettingUi, notif: NotifSettingUi) 
         SummaryRow("Message notification checks", if (notif.on) OnbCopy.ON else OnbCopy.OFF)
     }
     Text(OnbCopy.DONE_LATER, style = SsType.body, color = c.ink)
+    // 7g2: the secondary choice (the primary "Check a message" stays in the bottom row).
+    GhostButton(SampleCopy.BUTTON, onClick = actions::onOnbTrySample, modifier = Modifier.fillMaxWidth())
+    Text(SampleCopy.HELPER, style = SsType.meta, color = c.ink2)
 }
 
 @Composable

@@ -1,5 +1,6 @@
 // ScamShield for Android. AGP 9 has Kotlin built in (no org.jetbrains.kotlin.android plugin).
 import java.util.Properties
+import com.android.build.api.artifact.SingleArtifact
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -18,6 +19,12 @@ val appCheckToken: String = rootProject.file("appcheck-debug.properties").let { 
 }
 require(appCheckToken.matches(Regex("[A-Za-z0-9-]*"))) { "APPCHECK_DEBUG_TOKEN has unexpected characters" }
 
+// The "judge" build (7i): the APK judges sideload. Signed with the standard Android debug keystore (public values:
+// alias androiddebugkey, password android), for sideloading only; never a Play Store key. Same location Gradle uses
+// for debug signing: %ANDROID_USER_HOME%\debug.keystore when set, else ~/.android/debug.keystore.
+val sideloadKeystore: File = providers.environmentVariable("ANDROID_USER_HOME").orNull
+    ?.let { File(it, "debug.keystore") } ?: File(System.getProperty("user.home"), ".android/debug.keystore")
+
 android {
     namespace = "com.scamshield.app"
     compileSdk = 37
@@ -27,9 +34,19 @@ android {
         // firebase-ai-ondevice (ML Kit Prompt API) needs API 26.
         minSdk = 26
         targetSdk = 37
-        versionCode = 1
-        versionName = "0.1.0"
+        // Matches the GitHub release v1.0.7.
+        versionCode = 7
+        versionName = "1.0.7"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    signingConfigs {
+        create("sideload") {
+            storeFile = sideloadKeystore
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
     }
 
     buildTypes {
@@ -44,6 +61,24 @@ android {
             buildConfigField("String", "APPCHECK_DEBUG_TOKEN", "\"\"")
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
+        // The sideloaded judge APK: release-like (not debuggable, R8 on, real cloud, no debug tools: it uses the
+        // release source set's no-op DebugTools), but App Check uses the debug provider seeded with the REGISTERED
+        // sideload token from the gitignored appcheck-debug.properties (Play Integrity needs a Play install).
+        // `gradlew judgeApk` fails when the token file is missing. Revoke the token after judging.
+        create("judge") {
+            initWith(getByName("release"))
+            isDebuggable = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+            signingConfig = signingConfigs.getByName("sideload")
+            matchingFallbacks += listOf("release")
+            buildConfigField("String", "APPCHECK_DEBUG_TOKEN", "\"$appCheckToken\"")
+        }
+    }
+
+    sourceSets {
+        // No fake cloud, no debug intents: the same no-op DebugTools as release.
+        getByName("judge") { kotlin.directories.add("src/release/kotlin") }
     }
 
     compileOptions {
@@ -139,4 +174,28 @@ tasks.withType<Test>().configureEach {
     }
     maxHeapSize = "1536m"
     testLogging { events("failed"); exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL }
+}
+
+// `gradlew :app:judgeApk` builds the judge variant and writes apps/android/release/scamshield-android.apk (gitignored).
+val judgeTokenPresent = appCheckToken.isNotEmpty()
+val judgeOut = rootProject.layout.projectDirectory.dir("release")
+tasks.matching { it.name == "preJudgeBuild" }.configureEach {
+    val ok = judgeTokenPresent
+    doFirst {
+        if (!ok) throw GradleException(
+            "The judge build needs the registered App Check debug token: create apps/android/appcheck-debug.properties " +
+                "with APPCHECK_DEBUG_TOKEN=<token> (see docs/modules/android.md, App Check). It is gitignored; never commit it.",
+        )
+    }
+}
+androidComponents {
+    onVariants(selector().withBuildType("judge")) { v ->
+        val apkDir = v.artifacts.get(SingleArtifact.APK)
+        tasks.register<Copy>("judgeApk") {
+            group = "build"
+            description = "Builds the sideload judge APK into apps/android/release/scamshield-android.apk."
+            from(apkDir) { include("*.apk"); rename { "scamshield-android.apk" } }
+            into(judgeOut)
+        }
+    }
 }

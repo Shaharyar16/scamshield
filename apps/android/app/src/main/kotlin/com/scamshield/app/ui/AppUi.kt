@@ -174,6 +174,9 @@ interface CheckActions {
     fun onOnbNotifAllow() {}
     fun onOpenOnboarding() {}
     fun onRefreshNano() {}
+    // "Try it with a sample scam" (7g2): from Check, Under the hood, and onboarding's last step (which also finishes it)
+    fun onTrySample() {}
+    fun onOnbTrySample() {}
 }
 
 /** Fixed "now" for screenshot tests (elapsed seconds); null = the real clock. */

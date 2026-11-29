@@ -33,6 +33,10 @@ import com.scamshield.app.history.HistoryFilter
 import com.scamshield.app.ui.theme.ScamShieldTheme
 import com.scamshield.app.community.BoardFilter
 import com.scamshield.core.ReportSite
+import com.scamshield.app.sample.PrefsSampleIndexStore
+import com.scamshield.app.sample.SampleCopy
+import com.scamshield.app.sample.SampleRotation
+import com.scamshield.app.sample.SampleSender
 
 class MainActivity : ComponentActivity() {
     private val vm: CheckViewModel by viewModels()
@@ -48,6 +52,41 @@ class MainActivity : ComponentActivity() {
     private val notifPostPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
         if (!NotifSettings.hasAccess(this)) openNotifAccess()
         vm.refreshNotif()
+    }
+
+    /**
+     * "Try it with a sample scam" (7g2): the invented message goes through the SMS pipeline (SmsProtection.sendSample).
+     * Without POST_NOTIFICATIONS (Android 13+) it asks once, with a one-line reason; refused or blocked = the check
+     * opens directly (still labelled as a sample).
+     */
+    private val sampleSender: SampleSender by lazy {
+        SampleSender(
+            rotation = SampleRotation(PrefsSampleIndexStore(this)),
+            needsPermission = { NotifSettings.needsPostPermission(this) },
+            canNotify = { SmsProtection.canShowWarnings(this) },
+            askPermission = { samplePermission.launch(Manifest.permission.POST_NOTIFICATIONS) },
+            post = { SmsProtection.sendSample(this, it) },
+            openDirectly = { text ->
+                vm.goCheck()
+                vm.screenshot.close()
+                vm.controller.checkShared(text, CheckOrigin.SAMPLE)
+            },
+            onPosted = {
+                vm.goCheck()
+                vm.screenshot.close()
+                vm.controller.checkAnother()
+                vm.controller.showNotice(SampleCopy.SENT)
+            },
+            onAsking = {
+                vm.goCheck()
+                vm.controller.showNotice(SampleCopy.PERMISSION_REASON)
+            },
+        )
+    }
+
+    private val samplePermission: androidx.activity.result.ActivityResultLauncher<String> = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) SmsProtection.ensureChannel(this)
+        sampleSender.permissionResult(granted)
     }
 
     private fun openNotifAccess() {
@@ -124,7 +163,11 @@ class MainActivity : ComponentActivity() {
             // The warning carries only an id; the text comes from the app's own store (and is removed from it).
             val smsId = intent.getStringExtra(SmsProtection.EXTRA_SMS_ID)
             val text = PendingSmsStore.get(this).take(smsId)
-            val origin = if (intent.getStringExtra(SmsProtection.EXTRA_ORIGIN) == SmsProtection.ORIGIN_NOTIFICATION) CheckOrigin.NOTIFICATION else CheckOrigin.SMS
+            val origin = when (intent.getStringExtra(SmsProtection.EXTRA_ORIGIN)) {
+                SmsProtection.ORIGIN_NOTIFICATION -> CheckOrigin.NOTIFICATION
+                SmsProtection.ORIGIN_SAMPLE -> CheckOrigin.SAMPLE
+                else -> CheckOrigin.SMS
+            }
             vm.goCheck()
             vm.screenshot.close()
             if (text != null) vm.controller.checkShared(text, origin, recordId = smsId)
@@ -240,5 +283,10 @@ class MainActivity : ComponentActivity() {
         override fun onOnbNotifAllow() = onNotifContinue()
         override fun onOpenOnboarding() = vm.onboarding.openFromMore()
         override fun onRefreshNano() = c.refreshNano()
+        override fun onTrySample() = sampleSender.tap()
+        override fun onOnbTrySample() {
+            vm.finishOnboarding()
+            sampleSender.tap()
+        }
     }
 }

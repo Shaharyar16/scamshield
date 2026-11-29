@@ -181,6 +181,8 @@ class CheckController(
         if (!s.canCheck || s.phase != Phase.EDITING) return
         // A new check gets a new History row (or updates the background warning's row it was opened from).
         recordId = presetRecordId
+        // An opened warning updates its background row: give it the time it was opened (was 0 = "1 Jan 1970").
+        if (presetRecordId != null) recordCreatedAt = clock()
         presetRecordId = null
         run(s.text.trim(), confirmed = false)
     }
@@ -299,8 +301,10 @@ class CheckController(
         val s = _state.value
         val r = s.result ?: return
         if (r.verdict != com.scamshield.core.Verdict.SCAM) return
+        // A sample message (7g2) is invented: never a family alert.
+        if (s.origin == CheckOrigin.SAMPLE) return
         try {
-            hook(ScamCaught(s.text, r.verdict, r.category, r.source, s.names, alertSiteFor(s.origin)))
+            hook(ScamCaught(s.text, r.verdict, r.category, r.source, s.names, alertSiteFor(s.origin), s.origin))
         } catch (e: Exception) {
             ErrorLog.w(TAG, "Family alert hook failed", e)
         }

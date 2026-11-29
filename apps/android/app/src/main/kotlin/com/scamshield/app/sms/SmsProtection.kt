@@ -19,6 +19,8 @@ import com.scamshield.app.family.ScamCaught
 import com.scamshield.app.family.alertSiteFor
 import com.scamshield.core.Source
 import com.scamshield.app.R
+import com.scamshield.app.sample.SampleCopy
+import com.scamshield.app.sample.SampleResult
 import com.scamshield.app.notif.RecentMessages
 import com.scamshield.core.Verdict
 
@@ -58,7 +60,10 @@ object SmsProtection {
     const val EXTRA_ORIGIN = "com.scamshield.app.extra.ORIGIN"
     const val ORIGIN_SMS = "sms"
     const val ORIGIN_NOTIFICATION = "notification"
+    /** "Try it with a sample scam" (7g2): labelled "Sample message"; never a family alert or a report. */
+    const val ORIGIN_SAMPLE = "sample"
     private const val NOTIFICATION_TAG = "sms"
+    const val SAMPLE_TAG = "sample"
     /** Same cap as text shared into the app. */
     private const val MAX_CHARS = 8_000
 
@@ -80,16 +85,42 @@ object SmsProtection {
     }
 
     /**
+     * "Try it with a sample scam": the invented [text] goes through the same steps as a real text: the same stage-0
+     * [triageSms], then [postWarning] (pending store, masked History row, the real "Scam warnings" notification).
+     * Works with "Check incoming text messages" off and without RECEIVE_SMS (nothing is read from the phone).
+     * Differences, on purpose: labelled "Sample message" in both notification versions; not counted as a text
+     * message; no SMS/notification dedupe (no other source sees it); never a family alert ([backgroundScamCaught]).
+     */
+    fun sendSample(context: Context, text: String): SampleResult {
+        val warning = triageSms(text.take(MAX_CHARS)) ?: return SampleResult.NOT_WARNED
+        if (!canShowWarnings(context)) return SampleResult.BLOCKED
+        return if (postWarning(context, text.take(MAX_CHARS), warning, SampleCopy.LABEL, SAMPLE_TAG, ORIGIN_SAMPLE)) SampleResult.POSTED else SampleResult.BLOCKED
+    }
+
+    /** Notifications allowed for the app and the "Scam warnings" channel not switched off. */
+    fun canShowWarnings(context: Context): Boolean {
+        val nm = NotificationManagerCompat.from(context)
+        if (!nm.areNotificationsEnabled()) return false
+        ensureChannel(context)
+        val ch = context.getSystemService(NotificationManager::class.java)?.getNotificationChannel(CHANNEL_ID) ?: return true
+        return ch.importance != NotificationManager.IMPORTANCE_NONE
+    }
+
+    /**
      * A scam caught in the background (stage 0): the family circle gets a MASKED alert (built by core on the phone;
      * paused or not linked = nothing). A WhatsApp notification is site "whatsapp"; anything else "web" (see alertSiteFor).
      */
     private fun familyAlert(context: Context, text: String, warning: SmsWarning, subText: String?, origin: String) {
-        if (warning.verdict != Verdict.SCAM) return
+        val caught = backgroundScamCaught(text, warning, subText, origin) ?: return
         val app = context.applicationContext as? ScamShieldApp ?: return
+        runCatching { app.familyAlerts.onScam(caught) }.onFailure { Log.w("SmsProtection", "Family alert failed", it) }
+    }
+
+    /** What a background warning hands to the family circle: scams only, and never for a sample message. */
+    fun backgroundScamCaught(text: String, warning: SmsWarning, subText: String?, origin: String): ScamCaught? {
+        if (warning.verdict != Verdict.SCAM || origin == ORIGIN_SAMPLE) return null
         val o = if (origin == ORIGIN_NOTIFICATION) CheckOrigin.NOTIFICATION else CheckOrigin.SMS
-        runCatching {
-            app.familyAlerts.onScam(ScamCaught(text, warning.verdict, warning.category, Source.RULES, emptyList(), alertSiteFor(o, subText?.removePrefix("From "))))
-        }.onFailure { Log.w("SmsProtection", "Family alert failed", it) }
+        return ScamCaught(text, warning.verdict, warning.category, Source.RULES, emptyList(), alertSiteFor(o, subText?.removePrefix("From ")), o)
     }
 
     fun ensureChannel(context: Context) {
@@ -116,18 +147,21 @@ object SmsProtection {
     /** The warning: category words only. On the lock screen only "ScamShield found a message to check". */
     fun build(context: Context, id: String, warning: SmsWarning, senderLabel: String?, origin: String = ORIGIN_SMS): Notification {
         val color = context.getColor(if (warning.verdict == Verdict.SCAM) R.color.stamp_red else R.color.amber_ink)
+        // A sample is labelled in both versions: title prefix + "Sample message" sub-text (the lock screen too).
+        val sample = origin == ORIGIN_SAMPLE
         val public = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_shield)
             .setColor(color)
-            .setContentTitle(SMS_PUBLIC_TITLE)
+            .setContentTitle(if (sample) SampleCopy.TITLE_PREFIX + SMS_PUBLIC_TITLE else SMS_PUBLIC_TITLE)
+            .apply { if (sample) setSubText(SampleCopy.LABEL) }
             .build()
         return NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_shield)
             .setColor(color)
-            .setContentTitle(warning.title)
+            .setContentTitle(if (sample) SampleCopy.TITLE_PREFIX + warning.title else warning.title)
             .setContentText(warning.text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(warning.text))
-            .apply { if (senderLabel != null) setSubText(senderLabel) }
+            .apply { if (sample) setSubText(SampleCopy.LABEL) else if (senderLabel != null) setSubText(senderLabel) }
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setCategory(NotificationCompat.CATEGORY_RECOMMENDATION)
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)

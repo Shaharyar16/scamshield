@@ -131,6 +131,7 @@ fun HoodScreen(records: List<CheckRecord>, s: CheckUiState, prefs: PrefsUi, acti
             }
             if (s.fakeCloudNote != null) item { Text(s.fakeCloudNote, style = SsType.meta, color = c.ink2) }
             item { Legend() }
+            item { SampleLink(actions::onTrySample) }
             item { StatusCard(s, prefs, remote) }
             item { RemoteCard(remote) }
             item { SplitCard(records) }

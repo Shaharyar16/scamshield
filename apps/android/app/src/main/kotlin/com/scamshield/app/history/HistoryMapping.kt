@@ -39,7 +39,9 @@ enum class CheckOrigin(val wire: String, val label: String) {
     SHARED("shared", "Shared"),
     SMS("sms", "Text message"),
     NOTIFICATION("notification", "Notification"),
-    SCREENSHOT("screenshot", "Screenshot");
+    SCREENSHOT("screenshot", "Screenshot"),
+    /** "Try it with a sample scam" (7g2): an invented message, never a family alert or a community report. */
+    SAMPLE("sample", "Sample");
 
     companion object { fun of(s: String?): CheckOrigin = entries.firstOrNull { it.wire == s } ?: TYPED }
 }

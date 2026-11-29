@@ -93,9 +93,11 @@ data class ScamCaught(
     val source: Source,
     val names: List<String>,
     val site: AlertSite,
+    /** Where it came from; a sample message (7g2) never becomes an alert. */
+    val origin: CheckOrigin? = null,
 )
 
-enum class AlertOutcome { NOT_LINKED, PAUSED, NOT_SCAM, REFUSED, THROTTLED, SENT }
+enum class AlertOutcome { NOT_LINKED, PAUSED, NOT_SCAM, SAMPLE, REFUSED, THROTTLED, SENT }
 
 /**
  * Builds and throttles the masked alert, then hands it to [backend]. Paused or not linked = nothing is built, sent
@@ -113,6 +115,8 @@ class FamilyAlertSender(
         val family = store.state() ?: return AlertOutcome.NOT_LINKED
         if (!family.alertsEnabled) return AlertOutcome.PAUSED
         if (c.verdict != Verdict.SCAM) return AlertOutcome.NOT_SCAM
+        // "Try it with a sample scam": an invented message must never alarm the family.
+        if (c.origin == CheckOrigin.SAMPLE) return AlertOutcome.SAMPLE
         val alert = try {
             buildFamilyAlert(c.text, c.verdict, c.category, c.source, c.names, c.site, family.deviceLabel, ANDROID_ALERT_ACTION)
         } catch (e: PrivacyViolation) {
