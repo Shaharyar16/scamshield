@@ -42,6 +42,11 @@ const controller = new WhatsAppController({
   reportPreview: (id) => send({ type: "report:preview", id: `${SITE}:${id}` }),
   reportHide: (id, word) => send({ type: "report:hide", id: `${SITE}:${id}`, word }),
   reportSubmit: (id) => send({ type: "report:submit", id: `${SITE}:${id}` }),
+  // whatsapp-warning.md 2c: the verdict and whether this page is hidden; the service worker decides and shows
+  // a fixed-text notification only when this tab is in the background.
+  onAlert: (verdict) => void send({ type: "bg-alert", site: SITE, verdict, hidden: document.hidden }).catch(() => undefined),
+  // The popup's "WhatsApp Web: chat found · N incoming seen · last check hh:mm" line (counts and a time only).
+  onDiag: (d) => void send({ type: "site-diag", site: SITE, ...d }).catch(() => undefined),
 });
 
 const links = new LinkWatcher({

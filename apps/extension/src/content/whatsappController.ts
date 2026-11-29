@@ -10,7 +10,17 @@ import { clearUnderline, underline } from "./highlights.ts";
 import { disableLinks, restoreLinks, setDisabledLinkLang } from "./links.ts";
 import { PendingLinkGuard, quickScam } from "./quickLook.ts";
 import { linksToDisable, withoutLowRiskLinkFlags, withQuickFlags } from "./verdictLinks.ts";
-import { dataIdOf, findPanel, isIncoming, linksIn, messageElements, messageId, messageText, textElement } from "./whatsappSelectors.ts";
+import { classify, dataIdOf, findPanel, hasPrePlainText, initialPicks, linksIn, messageElements, messageId, messageText, textElement, type Classified } from "./whatsappSelectors.ts";
+
+/** Structure-only health of the WhatsApp watcher, for the popup's diagnostic line. Counts and a time, never text. */
+export interface WaDiag {
+  /** An open chat panel was found. */
+  chat: boolean;
+  /** Distinct incoming text messages seen since the page loaded. */
+  incoming: number;
+  /** When the last check answered (ms epoch), or null. */
+  lastCheck: number | null;
+}
 
 export interface ControllerDeps extends Partial<ReportDeps> {
   doc: Document;
@@ -28,8 +38,16 @@ export interface ControllerDeps extends Partial<ReportDeps> {
   openUrl?(href: string): void;
   /** Show "checking" only if a check takes longer than this. */
   checkingDelayMs?: number;
-  /** When a chat opens, check only this many of its latest incoming messages. */
+  /** When a chat opens with an unread divider, check at most this many of the unread incoming messages. */
   initialLimit?: number;
+  /** With no unread divider: check those of the last N incoming messages that are under 10 minutes old. */
+  recentCount?: number;
+  /** Clock (tests). */
+  now?: () => number;
+  /** A message got a scam / check-first verdict (once per message): the background-alert hook. Verdict only. */
+  onAlert?(verdict: "scam" | "suspicious"): void;
+  /** The structure-only diagnostics changed. */
+  onDiag?(d: WaDiag): void;
   /** Max queued checks; the oldest are dropped. */
   queueCap?: number;
   debounceMs?: number;
@@ -60,6 +78,8 @@ interface Entry {
   /** Timed out, but Gemini Nano is still working on it: the card upgrades when it answers (QA3-P0-01). */
   late?: boolean;
   linkCount?: number;
+  /** The background alert hook already fired for this message. */
+  alerted?: boolean;
 }
 
 export class WhatsAppController {
@@ -78,6 +98,13 @@ export class WhatsAppController {
 
   private large = false;
   private lang: UiLang = "en";
+  /** Incoming text messages (classified, with data-pre-plain-text) as of the last flush. */
+  private incomingNow = new Set<Element>();
+  /** data-ids of incoming text messages seen this page load (memory only; for the popup count). */
+  private seenIncoming = new Set<string>();
+  private lastCheck: number | null = null;
+  private lastDiag = "";
+  private warnedUnclassified = false;
 
   private linkGuard: PendingLinkGuard;
 
@@ -139,17 +166,29 @@ export class WhatsAppController {
   async flush(): Promise<void> {
     if (!this.enabled) return;
     const panel = findPanel(this.deps.doc);
-    if (!panel) return;
+    if (!panel) {
+      this.reportDiag(false);
+      return;
+    }
     const all = messageElements(panel);
+    const sides = classify(all, panel, this.deps.doc);
+    this.warnIfUnclassified(sides);
+    this.incomingNow = new Set(sides.filter((c) => c.side === "in" && hasPrePlainText(c.el)).map((c) => c.el));
+    const sideOf = new Map(sides.map((c) => [c.el, c.side]));
     const fresh: HTMLElement[] = [];
 
     if (panel !== this.panel) {
-      // A chat was opened (or re-rendered): look at only its latest incoming messages.
+      // A chat was opened (or re-rendered). Its messages may render a moment after the panel: wait for them.
+      if (all.length === 0) {
+        this.reportDiag(true);
+        return;
+      }
       this.panel = panel;
-      const incoming = all.filter(isIncoming);
-      const recent = new Set(incoming.slice(-(this.deps.initialLimit ?? 10)));
+      // Check only its unread incoming messages (after WhatsApp's divider), or the last few from the past 10 minutes.
+      const incoming = all.filter((el) => this.incomingNow.has(el));
+      const picks = new Set(initialPicks(incoming, panel, this.now(), { limit: this.deps.initialLimit ?? 10, recentCount: this.deps.recentCount ?? 3 }));
       for (const el of all) {
-        if (recent.has(el) && !this.seenDataIds.has(dataIdOf(el))) fresh.push(el);
+        if (picks.has(el) && !this.seenDataIds.has(dataIdOf(el))) fresh.push(el);
         this.seenDataIds.add(dataIdOf(el));
       }
     } else {
@@ -162,10 +201,19 @@ export class WhatsAppController {
       all.forEach((el, i) => {
         const d = dataIdOf(el);
         if (this.seenDataIds.has(d)) return;
+        if (i < lastSeen) {
+          this.seenDataIds.add(d); // older history
+          return;
+        }
+        // Not sorted onto a side yet, or its text hasn't rendered: look again on the next mutation.
+        const side = sideOf.get(el);
+        if (!side || (side === "in" && !this.incomingNow.has(el))) return;
         this.seenDataIds.add(d);
-        if (i > lastSeen && isIncoming(el)) fresh.push(el);
+        if (side === "in") fresh.push(el);
       });
     }
+    for (const el of this.incomingNow) this.seenIncoming.add(dataIdOf(el));
+    this.reportDiag(true);
 
     for (const el of fresh) {
       const text = messageText(el);
@@ -182,10 +230,39 @@ export class WhatsAppController {
     await this.drain();
   }
 
+  private now(): number {
+    return (this.deps.now ?? Date.now)();
+  }
+
+  /** ONE console.warn per page load when the chat has messages but none could be put on a side. Counts only. */
+  private warnIfUnclassified(sides: Classified[]) {
+    if (this.warnedUnclassified || sides.length === 0 || sides.some((c) => c.side)) return;
+    this.warnedUnclassified = true;
+    const withText = sides.filter((c) => hasPrePlainText(c.el)).length;
+    console.warn(`[ScamShield] WhatsApp: ${sides.length} messages in the open chat (${withText} with text), but none could be sorted into incoming or outgoing. The page layout may have changed.`);
+  }
+
+  private reportDiag(chat: boolean) {
+    const d: WaDiag = { chat, incoming: this.seenIncoming.size, lastCheck: this.lastCheck };
+    const key = JSON.stringify(d);
+    if (key === this.lastDiag) return;
+    this.lastDiag = key;
+    try {
+      this.deps.onDiag?.(d);
+    } catch {
+      /* diagnostics never break checking */
+    }
+  }
+
+  /** For tests. */
+  diag(): WaDiag {
+    return { chat: !!this.panel, incoming: this.seenIncoming.size, lastCheck: this.lastCheck };
+  }
+
   /** WhatsApp re-renders rows: point entries at the new elements and put cards back without a second check. */
   private async reattach(all: HTMLElement[]) {
     for (const el of all) {
-      if (!isIncoming(el)) continue;
+      if (!this.incomingNow.has(el)) continue;
       const known = this.idOf.get(el);
       const text = known ? "" : messageText(el);
       if (!known && !text) continue;
@@ -251,6 +328,10 @@ export class WhatsAppController {
       res = { ok: false, error: String(err) };
     }
     clearTimeout(pending);
+    if (res.ok) {
+      this.lastCheck = this.now();
+      this.reportDiag(!!this.panel);
+    }
     const late = res.ok && !!res.late && !!this.deps.checkLate;
     this.apply(e, res, late);
     if (late) void this.awaitLate(e);
@@ -290,8 +371,10 @@ export class WhatsAppController {
     const prev = e.view?.kind === "verdict" ? e.view : null;
     if (!res.ok) {
       // Errors never block the page. A quick card stays as the answer; otherwise no card (the popup counts errors).
-      if (e.quick && prev) this.show(e, { ...prev, pending: false });
-      else this.removeCard(e);
+      if (e.quick && prev) {
+        this.show(e, { ...prev, pending: false });
+        this.alertOnce(e, "scam");
+      } else this.removeCard(e);
       return;
     }
     const timedOut = "timedOut" in res && !!res.timedOut;
@@ -314,6 +397,18 @@ export class WhatsAppController {
     const keep = prev && !late ? { ...(prev.report ? { report: prev.report } : {}) } : {};
     this.show(e, { ...this.verdictView(e, { expanded: prev?.expanded ?? false, opinion: prev && prev.opinion.status !== "idle" ? prev.opinion : { status: "idle" } }), ...keep });
     if (res.result.verdict === "scam" && !e.quick && !prev) this.announce(tl(this.lang, "card.announce"));
+    this.alertOnce(e, res.result.verdict);
+  }
+
+  /** Background alert (whatsapp-warning.md 2c): once per message, the verdict only. The service worker decides. */
+  private alertOnce(e: Entry, verdict: "scam" | "suspicious") {
+    if (e.alerted || !this.deps.onAlert) return;
+    e.alerted = true;
+    try {
+      this.deps.onAlert(verdict);
+    } catch {
+      /* never break the card */
+    }
   }
 
   /**

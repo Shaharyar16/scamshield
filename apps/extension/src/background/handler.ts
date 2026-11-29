@@ -11,6 +11,7 @@ import {
 } from "../lib/messages.ts";
 import { addBusy, addError, addNotScam, lateUpgrade, addResult, removeNotScam, SETTINGS_KEY, settingsFrom, shiftToCloud, type KV, type SiteToggles, type StatsStore } from "../lib/stats.ts";
 import { ALERT_LOG_KEY, ALERT_QUEUE_KEY, FAMILY_KEY, familyFrom, mayAlert, pruneLog, pruneQueue, type AlertLogEntry, type FamilyState, type QueuedAlert } from "../lib/family.ts";
+import { DIAG_KEY, diagFrom, handleBgAlert, type AlertText, type TabInfo } from "./alerts.ts";
 
 export interface HandlerDeps {
   /** Ensures the offscreen document exists, then sends it the request. */
@@ -24,12 +25,21 @@ export interface HandlerDeps {
   /** chrome.storage.local (family state, alert log/queue, Remote Config snapshot). */
   local: KV;
   now?: () => number;
+  /** chrome.notifications.create (background alert, fixed text only). Absent = no notifications. */
+  notify?(id: string, text: AlertText): Promise<void>;
+  /** chrome.storage.session (the popup's diagnostic line). Absent = not recorded. */
+  session?: KV;
+}
+
+/** Who sent the request (the service worker passes chrome.runtime.MessageSender.tab). */
+export interface RequestContext {
+  tab?: TabInfo;
 }
 
 /** Where a request came from. Web pages (content scripts) may only check, explain, give feedback and check links. */
 export type SenderKind = "content" | "extension-page" | "offscreen";
 const CONTENT_ALLOWED: ReadonlySet<Request["type"]> = new Set([
-  "check", "check-late", "explain", "feedback", "link-model-check", "link-cloud-check", "report:preview", "report:hide", "report:submit",
+  "bg-alert", "site-diag", "check", "check-late", "explain", "feedback", "link-model-check", "link-cloud-check", "report:preview", "report:hide", "report:submit",
 ]);
 const OFFSCREEN_ONLY: ReadonlySet<Request["type"]> = new Set(["cloud-used", "rc:snapshot"]);
 
@@ -51,9 +61,9 @@ async function reportGate(deps: HandlerDeps): Promise<"sharing_off" | "community
   return null;
 }
 
-export async function handleRequest<R extends Request>(req: R, deps: HandlerDeps): Promise<ResponseFor[R["type"]]> {
+export async function handleRequest<R extends Request>(req: R, deps: HandlerDeps, ctx: RequestContext = {}): Promise<ResponseFor[R["type"]]> {
   try {
-    return (await route(req, deps)) as ResponseFor[R["type"]];
+    return (await route(req, deps, ctx)) as ResponseFor[R["type"]];
   } catch (e) {
     return { ok: false, error: errorMessage(e) } as ResponseFor[R["type"]];
   }
@@ -82,8 +92,22 @@ async function deliverAlert(deps: HandlerDeps, family: FamilyState, msgId: strin
   return left.includes(item) ? "queued" : "sent";
 }
 
-async function route(req: Request, deps: HandlerDeps): Promise<ResponseFor[Request["type"]]> {
+async function route(req: Request, deps: HandlerDeps, ctx: RequestContext): Promise<ResponseFor[Request["type"]]> {
   switch (req.type) {
+    case "bg-alert": {
+      const notify = deps.notify;
+      if (!notify) return { ok: true, shown: false };
+      return handleBgAlert(req, ctx.tab, {
+        alertSettings: async () => {
+          const s = settingsFrom((await deps.local.get(SETTINGS_KEY))[SETTINGS_KEY]);
+          return { bgAlerts: s.bgAlerts, uiLang: s.uiLang };
+        },
+        notify,
+      });
+    }
+    case "site-diag":
+      await deps.session?.set({ [DIAG_KEY]: diagFrom(req, (deps.now ?? Date.now)()) });
+      return { ok: true };
     case "check": {
       if (!(await deps.sites())[req.site]) return { ok: false, error: "site_disabled" };
       if (!req.text.trim()) return { ok: false, error: "empty_message" };

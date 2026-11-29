@@ -15,6 +15,7 @@ import { applyTextSize, setSettings } from "../lib/settings.ts";
 import { CLOUD_BUILD } from "../lib/build.ts";
 import { PRACTICE_CHAT_URL, WEB_CHECK_URL, WELCOME_PATH } from "../lib/urls.ts";
 import { emptyLines, modelFooter, popupState, splitWidths, type PopupState } from "./state.ts";
+import { DIAG_KEY, diagLine, siteDiagFrom, type SiteDiag } from "../background/alerts.ts";
 
 const DEV = import.meta.env.MODE === "development";
 const DISMISS_KEY = "popupSetupDismissed";
@@ -37,6 +38,8 @@ interface Model {
   /** Live progress from a download started in this popup (0..1), or undefined when unknown. */
   liveProgress?: number;
   downloading: boolean;
+  /** WhatsApp watcher health from the content script (chrome.storage.session): counts and a time only. */
+  diag: SiteDiag | null;
 }
 
 const root = document.getElementById("root") as HTMLElement;
@@ -47,17 +50,18 @@ let settingsOpen = false;
 // ---------- data ----------
 
 async function load(): Promise<Model> {
-  const [status, local, sync, onSupportedSite] = await Promise.all([
+  const [status, local, sync, onSupportedSite, session] = await Promise.all([
     send({ type: "status" }).catch((e: unknown): StatusResponse => ({ ok: false, error: String(e) })),
     chrome.storage.local.get([STATS_KEY, DISMISS_KEY, SETTINGS_KEY, FAMILY_KEY]),
     chrome.storage.sync.get(SITES_KEY),
     activeTabSupported(),
+    chrome.storage.session.get(DIAG_KEY).catch(() => ({} as Record<string, unknown>)),
   ]);
   return {
     status, stats: currentStats(local[STATS_KEY], dayKey()), sites: siteToggles(sync[SITES_KEY]), online: navigator.onLine,
     setupDismissed: local[DISMISS_KEY] === true, askBeforeCloud: settingsFrom(local[SETTINGS_KEY]).askBeforeCloud !== false,
     settings: settingsFrom(local[SETTINGS_KEY]), family: familyFrom(local[FAMILY_KEY]),
-    onSupportedSite, downloading: false,
+    onSupportedSite, downloading: false, diag: siteDiagFrom(session[DIAG_KEY]),
   };
 }
 
@@ -157,13 +161,17 @@ function sitesList(x: Model): string {
     return `<div class="site" data-site="${disabled ? "" : site}"><div id="site-${site}">${name}<span>${sub}</span></div>
       <button class="toggle" role="switch" aria-checked="${on}" aria-labelledby="site-${site}" data-switch="${site}"${disabled ? " disabled" : ""}></button></div>`;
   };
-  const setting = (key: "linkCheck" | "largeText" | "shareReports", name: string, sub: string) =>
+  const setting = (key: "linkCheck" | "largeText" | "shareReports" | "bgAlerts", name: string, sub: string) =>
     `<div class="site setting" data-setting-row="${key}"><div id="set-${key}">${name}<span>${sub}</span></div>
       <button class="toggle" role="switch" aria-checked="${x.settings[key]}" aria-labelledby="set-${key}" data-setting="${key}"></button></div>`;
   // QA1-P1-13: settings live in one compact, collapsible section so the popup stays within Chrome's 600px.
+  // Structure-only health line (whatsapp-warning.md): shows at a glance whether the watcher sees the chat.
+  const diag = x.sites.whatsapp ? `<p class="diag" data-diag>${escHtml(diagLine(x.diag, langOf(x)))}</p>` : "";
   return `<div class="sites">${row("whatsapp", "WhatsApp Web", t("common.site.whatsapp.on"))}${row("gmail", "Gmail", t("common.site.gmail.on"))}${langRow(x)}</div>
+    ${diag}
     <details class="settings"${settingsOpen ? " open" : ""}><summary>${t("popup.settings")}</summary>
     ${askRow(x)}
+    ${setting("bgAlerts", t("popup.set.bgAlerts"), t("popup.set.bgAlerts.sub"))}
     ${setting("linkCheck", t("popup.set.linkCheck"), t("popup.set.linkCheck.sub"))}
     ${setting("largeText", t("common.largeText"), t("popup.set.largeText.sub"))}
     ${setting("shareReports", t("popup.set.share"), t("popup.set.share.sub"))}
@@ -293,7 +301,7 @@ root.addEventListener("click", async (e) => {
     return;
   }
   const setting = (t.closest<HTMLElement>("[data-setting]") ?? t.closest<HTMLElement>("[data-setting-row]"))?.dataset;
-  const key = (setting?.setting ?? setting?.settingRow) as "linkCheck" | "largeText" | "shareReports" | undefined;
+  const key = (setting?.setting ?? setting?.settingRow) as "linkCheck" | "largeText" | "shareReports" | "bgAlerts" | undefined;
   if (key && m) {
     await setSettings({ [key]: !m.settings[key] });
     return; // storage.onChanged re-renders
@@ -351,7 +359,7 @@ async function refresh() {
 }
 
 chrome.storage.onChanged.addListener((changes) => {
-  if (STATS_KEY in changes || SITES_KEY in changes || DISMISS_KEY in changes || SETTINGS_KEY in changes || FAMILY_KEY in changes) void refresh();
+  if (DIAG_KEY in changes || STATS_KEY in changes || SITES_KEY in changes || DISMISS_KEY in changes || SETTINGS_KEY in changes || FAMILY_KEY in changes) void refresh();
 });
 addEventListener("online", () => void refresh());
 addEventListener("offline", () => void refresh());

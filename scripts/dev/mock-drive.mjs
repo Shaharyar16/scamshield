@@ -1,9 +1,13 @@
 // Drives the WhatsApp mock in the dev Chrome via CDP.
-// node mock-drive.mjs <outDir> <scenario>
+// node mock-drive.mjs <outDir> <scenario> [extId]
+// The mock renders WhatsApp Web's NEW DOM by default (bare data-id, tail-in/tail-out icons); DOM=legacy env uses
+// ?dom=legacy (the old "false_/true_" data-id prefix). Scenarios: main, toggle, suspicious, safe, newdom.
 import { writeFileSync } from 'node:fs';
 const base = 'http://127.0.0.1:9222';
-const [outDir, scenario = 'main'] = process.argv.slice(2);
-const URL_ = 'http://localhost:5199/whatsapp-mock.html?clean';
+const [outDir, scenario = 'main', extArg] = process.argv.slice(2);
+const URL_ = `http://localhost:5199/whatsapp-mock.html?clean${process.env.DOM === 'legacy' ? '&dom=legacy' : ''}`;
+/** Incoming message containers in either format (the mock's own row-in class; the extension never reads it). */
+const INCOMING = `#main .row-in > [data-id]`;
 
 const tab = await (await fetch(`${base}/json/new?about:blank`, { method: 'PUT' })).json();
 const ws = new WebSocket(tab.webSocketDebuggerUrl);
@@ -133,7 +137,7 @@ try {
     await sleep(600);
     console.log('links after undo', await ev(`JSON.stringify([...document.querySelectorAll('a[href]')].map(a => a.getAttribute('aria-disabled')))`));
 
-    const which = `JSON.stringify([...document.querySelectorAll('#main [data-id^="false_"]')].map(m => [m.textContent.slice(0, 18), m.nextElementSibling?.tagName ?? null]))`;
+    const which = `JSON.stringify([...document.querySelectorAll('${INCOMING}')].map(m => [m.textContent.slice(0, 18), m.nextElementSibling?.tagName ?? null]))`;
     console.log('before rerender', await ev(which));
     await ev(`rerender()`);
     await sleep(1500);
@@ -160,7 +164,7 @@ try {
     await ev(`addIncoming('n04')`);
     await ev(`addIncoming('n02')`);
     for (let i = 0; i < 120 && checked() < n0 + 2; i++) await sleep(1000);
-    console.log('safe: checked delta', checked() - n0, 'cards after n04/n02', await ev(`JSON.stringify([...document.querySelectorAll('#main [data-id^="false_"]')].slice(-2).map(m => m.nextElementSibling?.tagName ?? null))`));
+    console.log('safe: checked delta', checked() - n0, 'cards after n04/n02', await ev(`JSON.stringify([...document.querySelectorAll('${INCOMING}')].slice(-2).map(m => m.nextElementSibling?.tagName ?? null))`));
     await ev(`document.getElementById('scroller').scrollTop = 1e6`);
     await sleep(300);
     await shot('ext-whatsapp-safe.png');
@@ -177,6 +181,61 @@ try {
     await ev(`addIncoming('s12')`);
     for (let i = 0; i < 120 && checked() < n0 + 1; i++) await sleep(1000);
     console.log('after on: checked delta', checked() - n0);
+  }
+  if (scenario === 'newdom') {
+    // P0 2026-11-29: WhatsApp's new DOM (no false_/true_ prefix). A scam must get a card, the popup counter must
+    // move, the diagnostic line must show, and a scam in a background tab must raise the fixed-text notification.
+    const { execSync } = await import('node:child_process');
+    const EXT = extArg;
+    const root = 'D:/Downloads/scamshield-starter/scamshield';
+    const swEval = (expr) => execSync(`node ${root}/scripts/dev/ext-eval.mjs ${EXT} "${expr}"`, { encoding: 'utf8' }).trim();
+    const stats = () => JSON.parse(JSON.parse(swEval("chrome.storage.local.get('stats').then(s=>JSON.stringify(s.stats ?? {}))")));
+    const diag = () => swEval("chrome.storage.session.get('siteDiag').then(s=>JSON.stringify(s.siteDiag ?? null))");
+    console.log('dom format', await ev(`document.documentElement.getAttribute('data-mock-dom')`));
+    console.log('ids', await ev(`JSON.stringify([...document.querySelectorAll('#main [data-id]')].map(m => [m.getAttribute('data-id'), m.querySelector('[data-icon]')?.getAttribute('data-icon') ?? null]))`));
+    await sleep(1500);
+    const n0 = stats().checkedToday ?? 0;
+    console.log('cards on open (old messages, none expected)', await ev(cardCount), 'checked before', n0);
+    await ev(`addIncoming('s02')`); // a follow-on bubble: no tail icon
+    await ev(`addOutgoing('Kaun?')`);
+    await waitFor(`(() => { const m = [...document.querySelectorAll('#main [data-id]')].find(m => m.textContent.includes('Mubarak')); const c = m?.nextElementSibling; return c?.tagName === 'SCAMSHIELD-CARD' && c.getBoundingClientRect().height > 60; })()`, 180000);
+    console.log('s02 tail icon', await ev(`[...document.querySelectorAll('#main [data-id]')].find(m => m.textContent.includes('Mubarak')).querySelector('[data-icon]')?.getAttribute('data-icon') ?? 'none'`));
+    console.log('card after outgoing?', await ev(`[...document.querySelectorAll('#main [data-id]')].find(m => m.textContent.includes('Kaun?')).nextElementSibling?.tagName ?? 'none'`));
+    // Let Gemini Nano's own verdict replace the instant quick-check card before the screenshot.
+    for (let i = 0; i < 90 && ((await cardTexts()).at(-1) ?? '').includes('still checking'); i++) await sleep(1000);
+    await ev(`document.getElementById('scroller').scrollTop = 1e6`);
+    await sleep(500);
+    await shot('ext-wa-newdom-card.png');
+    console.log('scam card', JSON.stringify((await cardTexts()).slice(-1)));
+    for (let i = 0; i < 60 && (stats().checkedToday ?? 0) <= n0; i++) await sleep(1000);
+    console.log('popup counter: checkedToday', n0, '->', stats().checkedToday, 'scamsToday', stats().scamsToday);
+    console.log('diag (session)', diag());
+    const popupLine = execSync(`node ${root}/scripts/dev/ext-eval.mjs ${EXT} --page src/popup/index.html "new Promise(r=>setTimeout(r,1500)).then(()=>document.querySelector('[data-diag]')?.textContent ?? 'no diag line')"`, { encoding: 'utf8' }).trim();
+    console.log('popup diag line', popupLine);
+
+    // Open a chat with "2 unread messages": both unread scams get a card (they are 30 minutes old).
+    await ev(`openChatWithUnread(['s12', 's04'])`);
+    await waitFor(`[...document.querySelectorAll('scamshield-card')].filter(c => c.getBoundingClientRect().height > 60).length >= 2`, 180000).catch((e) => console.log('unread', e.message));
+    console.log('unread chat cards', await ev(`JSON.stringify([...document.querySelectorAll('#main [data-id]')].map(m => [m.textContent.slice(0, 20), m.nextElementSibling?.tagName ?? null]))`));
+
+    console.log('notifications while the tab is in front (expect {})', JSON.parse(swEval("new Promise(r=>chrome.notifications.getAll(n=>r(JSON.stringify(n))))")));
+    // Background alert: another tab in front, then a scam arrives in the (now background) mock tab.
+    const other = await (await fetch(`${base}/json/new?about:blank`, { method: 'PUT' })).json();
+    await fetch(`${base}/json/activate/${other.id}`);
+    await sleep(800);
+    console.log('mock tab hidden?', await ev(`document.hidden`), 'visibility', await ev(`document.visibilityState`));
+    await ev(`addIncoming('s12')`);
+    await sleep(500);
+    await ev(`addIncoming('wallet blocked: share your 4-digit PIN now on 0345 0000611')`);
+    let notes = '{}';
+    for (let i = 0; i < 60 && notes === '{}'; i++) {
+      notes = JSON.parse(swEval("new Promise(r=>chrome.notifications.getAll(n=>r(JSON.stringify(n))))"));
+      if (notes === '{}') await sleep(1000);
+    }
+    console.log('notifications', notes);
+    await fetch(`${base}/json/activate/${tab.id}`);
+    await fetch(`${base}/json/close/${other.id}`);
+    swEval("new Promise(r=>chrome.notifications.getAll(n=>{Object.keys(n).forEach(id=>chrome.notifications.clear(id)); r(1)}))");
   }
   if (scenario === 'suspicious') {
     await sleep(2000);

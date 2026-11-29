@@ -39,8 +39,10 @@ export interface Settings {
   shareReports: boolean;
   /** UI language of the card, popup and welcome tab (Phase 9.1). English by default; never sent anywhere. */
   uiLang: UiLang;
+  /** A Chrome notification (fixed text, no message content) when a scam arrives in a background WhatsApp tab. */
+  bgAlerts: boolean;
 }
-export const DEFAULT_SETTINGS: Settings = { askBeforeCloud: null, cloudWhileDownloading: true, largeText: false, linkCheck: true, shareReports: true, uiLang: "en" };
+export const DEFAULT_SETTINGS: Settings = { askBeforeCloud: null, cloudWhileDownloading: true, largeText: false, linkCheck: true, shareReports: true, uiLang: "en", bgAlerts: true };
 export const SETTINGS_KEY = "settings";
 export function settingsFrom(stored: unknown): Settings {
   const t = typeof stored === "object" && stored !== null ? (stored as Partial<Settings>) : {};
@@ -52,6 +54,7 @@ export function settingsFrom(stored: unknown): Settings {
     linkCheck: bool(t.linkCheck, DEFAULT_SETTINGS.linkCheck),
     shareReports: bool(t.shareReports, DEFAULT_SETTINGS.shareReports),
     uiLang: isUiLang(t.uiLang) ? t.uiLang : DEFAULT_SETTINGS.uiLang,
+    bgAlerts: bool(t.bgAlerts, DEFAULT_SETTINGS.bgAlerts),
   };
 }
 

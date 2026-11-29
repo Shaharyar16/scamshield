@@ -48,6 +48,7 @@ export default function PrivacyPage() {
           <h2 id="choices-title">{t("privacy.choices")}</h2>
           <p>{t("privacy.choicesBody")}</p>
           <p className="set-note">{t("privacy.extNote")}</p>
+          <p className="set-note">{t("privacy.extNotify")}</p>
           {!storageOk && (
             <p className="set-warn" role="alert">
               {t("privacy.storageWarn")}

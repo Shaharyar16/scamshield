@@ -5,9 +5,12 @@
 import { errorMessage, parseRequest, type OffscreenRequest, type OffscreenResponseFor } from "../lib/messages.ts";
 import { DEFAULT_SITES, DOWNLOAD_KEY, SETTINGS_KEY, settingsFrom, SITES_KEY, siteToggles, StatsStore, type KV } from "../lib/stats.ts";
 import { allowed, handleRequest, type HandlerDeps, type SenderKind } from "./handler.ts";
+import { ALERT_ID_PREFIX, parseAlertId } from "./alerts.ts";
 
 const OFFSCREEN_PATH = "src/offscreen/offscreen.html";
 const WELCOME_PATH = "src/welcome/index.html";
+/** public/notify-icon.png, copied to the extension root by Vite. */
+const NOTIFY_ICON = "notify-icon.png";
 
 // ---------- offscreen document (exactly one) ----------
 
@@ -77,7 +80,30 @@ const deps: HandlerDeps = {
     const d = (await chrome.storage.local.get(DOWNLOAD_KEY))[DOWNLOAD_KEY] as { progress?: number } | undefined;
     return typeof d?.progress === "number" ? d.progress : undefined;
   },
+  // Background alert: fixed text, no message content (alerts.ts). Same id per tab, so a newer one replaces the older.
+  notify: async (id, text) => {
+    await new Promise<void>((resolve) => {
+      chrome.notifications.create(id, { type: "basic", iconUrl: chrome.runtime.getURL(NOTIFY_ICON), title: text.title, message: text.message, priority: 1 }, () => {
+        if (chrome.runtime.lastError) console.warn("[ScamShield] notification not shown", chrome.runtime.lastError.message);
+        resolve();
+      });
+    });
+  },
+  session: {
+    get: (k) => chrome.storage.session.get(k),
+    set: (items) => chrome.storage.session.set(items),
+  },
 };
+
+// Clicking the alert brings the WhatsApp tab (and its window) to the front.
+chrome.notifications.onClicked.addListener((id) => {
+  if (!id.startsWith(ALERT_ID_PREFIX)) return;
+  const at = parseAlertId(id);
+  chrome.notifications.clear(id);
+  if (!at) return;
+  void chrome.tabs.update(at.tabId, { active: true }).catch(() => undefined);
+  void chrome.windows.update(at.windowId, { focused: true }).catch(() => undefined);
+});
 
 // ---------- events ----------
 
@@ -95,7 +121,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     sendResponse({ ok: false, error: "not_allowed" });
     return false;
   }
-  handleRequest(req, deps).then(sendResponse);
+  handleRequest(req, deps, { tab: sender.tab }).then(sendResponse);
   return true; // async response
 });
 

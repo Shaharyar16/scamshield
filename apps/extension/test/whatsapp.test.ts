@@ -10,6 +10,8 @@ import type { CheckResponse } from "../src/lib/messages.ts";
 
 import FIXTURE from "./fixtures/whatsapp-mock.html?raw";
 const SENDER = "+92 311 0000482";
+/** The fixture chat's messages are from 10:41-10:42 on 29/11/2026: "now" is a few minutes later. */
+const FIXTURE_NOW = () => new Date(2026, 10, 29, 10, 45).getTime();
 const S02 = "Mubarak ho! Aap ka number BISP qurandazi mein Rs 50,000 jeet gaya hai. Inaam lene ke liye apna CNIC number aur abhi bheja gaya 6-digit code reply karein. Aaj 6 baje tak. bisp-inaam.site/claim";
 const S04 = "Ammi, it's me Bilal. My phone fell in water, this is my new number 0321 0000917. I'm at the hospital, please send Rs 35,000 to 0110 0000 4455 urgently. Don't call, I can't talk right now.";
 const S12 = "Aap ka Easypaisa account band ho jayega. Apni verification ke liye 4-digit PIN aur CNIC number is number par bhejein: 0345 0000611";
@@ -180,7 +182,7 @@ describe("controller", () => {
     const check = vi.fn(async (_id: string, text: string): Promise<CheckResponse> => ({ ok: true, result: result(verdictFor(text)) }));
     const explain = vi.fn(async () => ({ ok: true as const, opinion }));
     const feedback = vi.fn(async () => ({ ok: true as const }));
-    const c = new WhatsAppController({ doc: document, check, explain, feedback, askBeforeCloud: () => false, debounceMs: 1, checkingDelayMs: 0 });
+    const c = new WhatsAppController({ doc: document, check, explain, feedback, askBeforeCloud: () => false, debounceMs: 1, checkingDelayMs: 0, now: FIXTURE_NOW });
     return { c, check, explain, feedback };
   }
   const shadowOf = (c: WhatsAppController, msg: HTMLElement) => {
@@ -278,7 +280,7 @@ describe("controller", () => {
       if (text === S04) await gate;
       return { ok: true, result: result(text === S04 ? "scam" : "safe") };
     });
-    const c = new WhatsAppController({ doc: document, check, explain: vi.fn(), feedback: vi.fn(), askBeforeCloud: () => false, debounceMs: 1, checkingDelayMs: 0 });
+    const c = new WhatsAppController({ doc: document, check, explain: vi.fn(), feedback: vi.fn(), askBeforeCloud: () => false, debounceMs: 1, checkingDelayMs: 0, now: FIXTURE_NOW });
     c.start();
     await settle();
     const msg = addRow(S04);

@@ -9,8 +9,10 @@
 <link rel="stylesheet" href="/try/try.css">
 <!--
   Practice page for the ScamShield extension (QA2-P1-06). It copies the DOM ATTRIBUTES the extension reads on
-  WhatsApp Web (#main panel, role="application" list, role="row" rows, [data-id="false_…"] incoming messages,
-  [data-pre-plain-text] text containers with a [dir] span, a[href] links). Not WhatsApp, and not its look.
+  WhatsApp Web (#main panel, role="application" list, role="row" rows, [data-id] messages, [data-pre-plain-text]
+  text containers with a [dir] span, a[href] links). Not WhatsApp, and not its look. Two formats: the current one
+  by default (bare data-id, [data-icon="tail-in"/"tail-out"] on the first bubble of each group only), and the
+  older one with ?dom=legacy ([data-id="false_…"] incoming / "true_…" outgoing). try.js converts the markup below.
   Every message, name and number is invented. Scripts and styles are files (the site CSP allows 'self' only).
 -->
 </head>

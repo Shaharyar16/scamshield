@@ -140,6 +140,7 @@ export function step3(st: WelcomeState): string {
   return `<h2 tabindex="-1" id="step-heading">${s("welcome.where")}</h2>
     <div class="sites">${row("whatsapp")}${row("gmail")}${large}</div>
     <p class="hint">${s("welcome.reload")}</p>
+    <p class="hint" data-notify-note>${s("welcome.notify")}</p>
     <div class="nav"><button class="btn ghost" data-act="back">${s("common.back")}</button><button class="btn" data-act="finish">${s("welcome.finish")}</button></div>`;
 }
 

@@ -38,6 +38,7 @@ html[data-text="large"] body, html[data-text="large"] .pop { width: 460px; }
 .site[data-site="whatsapp"], .site[data-site="gmail"] { cursor: pointer; }
 .site span { font-size: 0.8125rem; color: var(--ink-2); display: block; }
 .info { font-size: 0.8125rem; color: var(--ink-2); padding: 0 1.25rem 0.75rem; }
+.diag { font-size: 0.75rem; color: var(--ink-2); margin: 0.5rem 0 0; overflow-wrap: anywhere; }
 .pf { padding: 0.875rem 1.25rem; background: var(--paper); display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; font-size: 0.8438rem; color: var(--ink-2); }
 .banner { background: var(--amber-wash); border-bottom: 1px solid #F1DDA8; padding: 0.875rem 1.25rem; font-size: 0.875rem; color: #5E4700; }
 .banner b { display: block; font-weight: 600; margin-bottom: 0.125rem; color: #4A3800; }

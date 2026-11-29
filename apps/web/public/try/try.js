@@ -26,6 +26,25 @@
     const list = () => document.querySelector('#main [role="application"]');
     const scroller = document.getElementById("scroller");
     let seq = 0x100;
+    // DOM format: WhatsApp Web's current one by default (bare data-id; a [data-icon="tail-in"/"tail-out"] on the
+    // first bubble of each group only), or the older "false_/true_" data-id prefix with ?dom=legacy.
+    const MODE = new URLSearchParams(location.search).get("dom") === "legacy" ? "legacy" : "new";
+    document.documentElement.setAttribute("data-chat-dom", MODE);
+    const TAIL = (side) => `<span data-icon="tail-${side}" class="tail" aria-hidden="true"><svg viewBox="0 0 8 13" width="8" height="13"><path d="M5.2 1H8v11.2L1.5 3.4C.9 2.6 1.4 1 2.6 1z" fill="currentColor"/></svg></span>`;
+    const sideOfRow = (r) => (r && r.getAttribute("role") === "row" && r.querySelector("[data-id]") ? (r.classList.contains("row-out") ? "out" : "in") : null);
+    /** Puts a row into the current format (row-in/row-out are for try.css only; the extension never reads classes). */
+    const format = (row) => {
+      const msg = row.querySelector("[data-id]");
+      if (!msg) return;
+      const id = msg.getAttribute("data-id");
+      const side = row.classList.contains("row-out") ? "out" : row.classList.contains("row-in") ? "in" : id.startsWith("true_") ? "out" : "in";
+      row.classList.add(side === "out" ? "row-out" : "row-in");
+      if (MODE === "legacy") return;
+      msg.setAttribute("data-id", id.replace(/^(?:true|false)_[^_]*_/, ""));
+      // A tail only on the first bubble of a group: the row before is not a message on the same side.
+      if (sideOfRow(row.previousElementSibling) !== side && !msg.querySelector("[data-icon]")) msg.insertAdjacentHTML("afterbegin", TAIL(side));
+    };
+    list().querySelectorAll('[role="row"]').forEach(format);
     // Chat apps turn web addresses into links. All domains here are invented.
     const linkify = (s) => esc(s).replace(/\b((?:https?:\/\/)?[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:site|top|com|pk|info|click)(?:\/[^\s]*)?)/gi,
       (m) => `<a href="${m.startsWith("http") ? m : "http://" + m}" target="_blank" rel="noopener noreferrer" title="${m}">${m}</a>`);
@@ -39,12 +58,14 @@
       if (Date.now() < followUntil) requestAnimationFrame(toBottom);
     }).observe(list(), { childList: true, subtree: true });
     const add = (text) => {
-      const id = `false_923110000482@c.us_3EB0PRAC${(seq++).toString(16).toUpperCase().padStart(4, "0")}`;
+      const id = `${MODE === "legacy" ? "false_923110000482@c.us_" : ""}3EB0PRAC${(seq++).toString(16).toUpperCase().padStart(4, "0")}`;
       const t = tick();
       const row = document.createElement("div");
       row.setAttribute("role", "row");
+      row.className = "row-in";
       row.innerHTML = `<div tabindex="-1" data-id="${id}"><div class="bubble"><div class="copyable-text" data-pre-plain-text="[${t}, 29/11/2026] +92 311 0000482: "><div><span dir="ltr" class="selectable-text copyable-text"><span>${linkify(text)}</span></span></div></div><span class="meta" dir="auto">${t}</span></div></div>`;
       list().appendChild(row);
+      format(row);
       if (chatRow) {
         const time = chatRow.querySelector("small");
         if (time) time.textContent = t;

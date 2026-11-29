@@ -23,7 +23,7 @@ web.whatsapp.com / mail.google.com
 ## Files
 | Path | Status | Responsibility |
 |---|---|---|
-| `manifest.json` | exists | MV3, `minimum_chrome_version: "139"`, permissions `storage`, `offscreen`; hosts WhatsApp + Gmail; SW module; popup; 2 content scripts (`document_idle`); `web_accessible_resources: assets/*` for both hosts |
+| `manifest.json` | exists | MV3, `minimum_chrome_version: "139"`, permissions `storage`, `offscreen`, `notifications`; hosts WhatsApp + Gmail; SW module; popup; 2 content scripts (`document_idle`); `web_accessible_resources: assets/*` for both hosts |
 | `vite.config.ts` | exists | `crx({ manifest })` + extra inputs `offscreen`, `welcome` |
 | `package.json` | exists | deps: core, firebase, fontsource. **No React.** Scripts `build` (= `tsc && vite build`), `dev`, `typecheck`, `test` |
 | `tsconfig.json` | exists | `types: ["chrome", "vite/client"]` |
@@ -53,6 +53,9 @@ Storage keys (proposed): `stats:<YYYY-MM-DD>` `{checked, scams, onDevice, cloud,
 
 ## Content scripts
 - Select by `role`, `aria-label`, `data-*` attributes. **Never obfuscated class names.** WhatsApp candidates to verify on a live page: conversation panel `#main`, rows `[role="row"]`, message ids `[data-id]` (incoming ids start with `false_`, outgoing with `true_`), text containers with `[data-pre-plain-text]` (holds time and sender). Gmail candidates: `[role="main"]`, `[data-message-id]` / `[data-legacy-message-id]`.
+- **WhatsApp incoming detection (P0 fix 2026-11-29; real WhatsApp Web now uses bare data-ids with no `false_/true_` prefix and no `.message-in/out`).** `classify()` in `whatsappSelectors.ts`, in order: (a) the legacy prefix if present; (b) `[data-icon="tail-in"]` / `"tail-out"` inside the message (only the FIRST bubble of a group has one); (c) no tail = the side of the nearest previous message with (a)/(b); (d) geometry, the `[data-pre-plain-text]` box vs `#main`'s centre (mirrored for `dir="rtl"`). Only messages with `[data-pre-plain-text]` are checked. On chat open: unread messages after the "N unread messages" divider (`findUnreadDivider`, by text/aria-label, en/ur/ar), else the last 3 incoming under 10 minutes old (`sentAt` parses the time in data-pre-plain-text). One `console.warn` per page load when nothing can be sorted (counts only).
+- **Background alert + diagnostics:** `bg-alert` (verdict + `document.hidden` only) → `src/background/alerts.ts` decides (switch `settings.bgAlerts`, hidden or tab not active) and shows a fixed-text `chrome.notifications` (permission `notifications`; icon `public/notify-icon.png`); click focuses the tab. `site-diag` (chat found, incoming count, last check time) → `chrome.storage.session["siteDiag"]` → popup line under the site toggles.
+- **Mocks:** `test/fixtures/whatsapp-mock.html` and the practice chat render the NEW DOM by default; `?dom=legacy` for the old prefix. The static markup of the mock stays legacy (jsdom tests use it as-is; the page script converts it).
 - MutationObserver on the conversation container. Debounce. Dedupe by message id (or a hash of text+time). Ignore outgoing messages, and skip history already on the page when a chat first opens (or check only the last N).
 - Card: a host element inserted after the message bubble, with `attachShadow({ mode: "open" })` so the page CSS can't break it. Markup follows `.guard` in `docs/design/04-chat.html`: mini stamp, title = category name, one-line reason, buttons "Why is this a scam?" / "Report" / "It's not a scam", meta row "ScamShield" + source tag.
 - Scam messages: disable links (remove `href` or set `pointer-events:none`, add strike-through, `aria-disabled`) and say so in the card ("We've disabled the link.").

@@ -114,7 +114,26 @@ export interface ReportSubmitRequest {
   type: "report:submit";
   id: string;
 }
+/**
+ * Content script -> SW (whatsapp-warning.md 2c): a message on this tab got a scam / check-first verdict. Only the
+ * verdict and whether the page is hidden; the SW shows a fixed-text notification if the tab is in the background.
+ */
+export interface BgAlertRequest {
+  type: "bg-alert";
+  site: Site;
+  verdict: "scam" | "suspicious";
+  hidden: boolean;
+}
+/** Content script -> SW: structure-only watcher health for the popup's diagnostic line (counts and a time). */
+export interface SiteDiagRequest {
+  type: "site-diag";
+  site: "whatsapp";
+  chat: boolean;
+  incoming: number;
+  lastCheck: number | null;
+}
 export type Request =
+  | BgAlertRequest | SiteDiagRequest
   | CheckRequest | CheckLateRequest | ExplainRequest | FeedbackRequest | StatusRequest | RestartRequest | CloudUsedEvent
   | LinkModelCheckRequest | LinkCloudCheckRequest | RcGetRequest | RcRefreshRequest | RcSnapshotEvent
   | FamilyLookupRequest | FamilyJoinRequest | FamilyLeaveRequest
@@ -210,6 +229,8 @@ export type ReportPreviewResponse = ({ ok: true } & ReportPreview) | Failure;
 export type ReportSubmitResponse = { ok: true; already: boolean } | Failure;
 
 export interface ResponseFor {
+  "bg-alert": { ok: true; shown: boolean } | Failure;
+  "site-diag": FeedbackResponse;
   check: CheckResponse;
   "check-late": CheckLateResponse;
   explain: ExplainResponse;
@@ -289,6 +310,15 @@ export function parseRequest(m: unknown): Request | null {
         : null;
     case "check-late":
       return isStr(m.id) && m.id.length <= 200 ? { type: "check-late", id: m.id } : null;
+    case "bg-alert":
+      return (SITES as readonly unknown[]).includes(m.site) && (m.verdict === "scam" || m.verdict === "suspicious")
+        ? { type: "bg-alert", site: m.site as Site, verdict: m.verdict, hidden: m.hidden === true }
+        : null;
+    case "site-diag": {
+      const n = typeof m.incoming === "number" && Number.isFinite(m.incoming) ? Math.max(0, Math.min(1e6, Math.floor(m.incoming))) : 0;
+      const at = typeof m.lastCheck === "number" && Number.isFinite(m.lastCheck) ? m.lastCheck : null;
+      return m.site === "whatsapp" ? { type: "site-diag", site: "whatsapp", chat: m.chat === true, incoming: n, lastCheck: at } : null;
+    }
     case "explain":
       return isStr(m.id) ? { type: "explain", id: m.id, ...(m.userAsked === true ? { userAsked: true } : {}) } : null;
     case "feedback":
