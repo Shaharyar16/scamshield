@@ -1115,7 +1115,7 @@ Console: the Nano tabs had **0** errors or warnings. The no-Nano tab shows only 
   - **Fix:**
     - Say "in the same tab" in A6.
     - Or keep the masked log in localStorage or IndexedDB, like History. It already holds masked previews only.
-- [ ] **QA5-P2-06 (core): the on-device BISP result underlines "Congratulations" for "Says you won a prize".**
+- [x] **QA5-P2-06 (core): the on-device BISP result underlines "Congratulations" for "Says you won a prize".**
   - The prize claim itself ("has won Rs 50,000 in the BISP lucky draw") is left plain (`qa5-check-bisp-nano-1280.png`).
   - **Fix:** take the `prize` quote from the win phrase, as was done for the courier fee quote in QA4-P2-04.
   - **File:** `packages/core/src/heuristics.ts`.

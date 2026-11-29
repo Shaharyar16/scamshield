@@ -160,3 +160,19 @@ test("QA4-P2-04: the courier fee underlines the payment, not 'parcel is held'", 
   const plain = analyzeHeuristics("Your parcel is held, a customs fee is due.");
   assert(plain.matches.some((m) => m.signal === "fee_to_release"), JSON.stringify(plain.matches));
 });
+
+// QA round 5 -------------------------------------------------------------------------------------------
+
+test("QA5: the prize sign underlines the claim, not 'Congratulations'", () => {
+  const q = (id: string) => analyzeHeuristics(fixture(id).text).matches.find((m) => m.signal === "prize")?.quote;
+  eq(q("s01"), "won Rs 50,000 in the BISP lucky draw", "s01 (tour example)");
+  eq(q("s02"), "qurandazi mein Rs 50,000 jeet gaya", "s02 Roman Urdu");
+  eq(q("s10"), "lucky winner of an iPhone 16", "s10");
+  eq(q("s28"), "won the Google Annual Lottery", "s28");
+  eq(q("s33"), "Rs 1 lakh ka inaam nikla", "s33");
+  eq(q("s16"), "قرعہ اندازی میں 25,000 روپے کا انعام جیت گیا", "s16 Urdu");
+  eq(q("s15"), "Rs 25,000 has been approved", "approved amount unchanged");
+  // s01 still shows its other signs
+  const s01 = analyzeHeuristics(fixture("s01").text).matches.map((m) => m.signal);
+  for (const s of ["cnic_ask", "credential_ask"]) assert(s01.includes(s), `s01 ${s}: ${s01}`);
+});

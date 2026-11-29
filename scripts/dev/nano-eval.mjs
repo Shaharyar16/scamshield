@@ -75,7 +75,8 @@ const SETUP = `(async () => {
   const core = await import(${JSON.stringify(CORE)});
   const fb = await import("/src/lib/firebase.ts");
   const status = await fb.onDeviceStatus();
-  const blocked = (name) => async () => { throw new Error(name + " blocked by nano-eval (on-device only)"); };
+  window.__cloudAttempts = window.__cloudAttempts || 0;
+  const blocked = (name) => async () => { window.__cloudAttempts++; throw new Error(name + " blocked by nano-eval (on-device only)"); };
   const adapters = { ...fb.adapters, runHybrid: blocked("runHybrid"), runCloud: blocked("runCloud") };
   window.__nanoEval = async (text) => {
     const t0 = performance.now();
@@ -84,7 +85,7 @@ const SETUP = `(async () => {
       const r = out.result;
       return { verdict: r.verdict, category: r.category, confidence: r.confidence, source: r.source, stage: r.stage,
         reason: r.reason ?? null, calibrated: r.calibrated ?? null, language: r.language, redFlags: r.redFlags.length,
-        signals: r.signals, latencyMs: r.latencyMs, wallMs: Math.round(performance.now() - t0) };
+        signals: r.signals, latencyMs: r.latencyMs, wallMs: Math.round(performance.now() - t0), cloudAttempts: window.__cloudAttempts };
     } catch (e) { return { error: String(e && e.message || e), wallMs: Math.round(performance.now() - t0) }; }
   };
   return { status, promptVersion: core.PROMPT_VERSION };
@@ -99,6 +100,7 @@ const save = () => writeFileSync(outPath, JSON.stringify({ date, promptVersion: 
 function summarize() {
   const L = ["scam", "suspicious", "safe"];
   const matrix = Object.fromEntries(L.map((a) => [a, Object.fromEntries(L.map((p) => [p, 0]))]));
+  const cloudAttempts = results.reduce((m, r) => Math.max(m, r.cloudAttempts ?? 0), 0);
   let dir = 0, exact = 0, catTotal = 0, catOk = 0, errors = 0, calibrated = 0, safeToScam = 0;
   const lat = [];
   const bySource = {};
@@ -118,7 +120,7 @@ function summarize() {
   const pct = (a, b) => (b ? Math.round((a / b) * 1000) / 10 : 0);
   return {
     evaluated: n, errors, matrix, directionCorrect: dir, directionPct: pct(dir, n), exact, exactPct: pct(exact, n),
-    safeToScam, categoryCorrect: catOk, categoryTotal: catTotal, categoryPct: pct(catOk, catTotal), calibrated, bySource,
+    safeToScam, cloudAttempts, categoryCorrect: catOk, categoryTotal: catTotal, categoryPct: pct(catOk, catTotal), calibrated, bySource,
     medianOnDeviceMs: lat.length ? lat[Math.floor(lat.length / 2)] : null, p90OnDeviceMs: lat.length ? lat[Math.floor(lat.length * 0.9)] : null,
   };
 }
@@ -150,6 +152,7 @@ console.log("".padEnd(12) + L.map((l) => l.padEnd(12)).join(""));
 for (const a of L) console.log(a.padEnd(12) + L.map((p) => String(s.matrix[a][p]).padEnd(12)).join(""));
 console.log(`Right direction: ${s.directionCorrect}/${s.evaluated} = ${s.directionPct}%   Exact: ${s.exact}/${s.evaluated} = ${s.exactPct}%   safe→scam: ${s.safeToScam}`);
 console.log(`Category (non-"other" scam/suspicious flagged not-safe): ${s.categoryCorrect}/${s.categoryTotal} = ${s.categoryPct}%`);
+console.log(`Blocked cloud adapter attempts: ${s.cloudAttempts} (should be 0: a failed on-device call becomes rules-only, not cloud)`);
 console.log(`Calibrated: ${s.calibrated}   Sources: ${JSON.stringify(s.bySource)}   Median on-device latency: ${s.medianOnDeviceMs} ms (p90 ${s.p90OnDeviceMs} ms)`);
 console.log(`Saved ${outPath}`);
 

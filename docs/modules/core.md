@@ -207,6 +207,7 @@ Stage 0 = rules alone (`stage0Verdict`). "Right direction" = scam/suspicious fla
 | 2026-11-29 (QA2) | 120 | 120/120 = 100% | 113/120 = 94.2% | 100% / 100% | 60/60 = 100% | `money_to_number` no longer matches amounts/years; `details_ask`, advance-fee and seat-scarcity rules added. 7 scams read as suspicious |
 | 2026-11-29 (QA3) | 120 | 120/120 = 100% | 113/120 = 94.2% | 100% / 100% | 60/60 = 100% | Unchanged: match priority, link folding and the floor don't change stage-0 scores. Duplicate `loan_offer` / `stranger_friendly` / `account_alert` rules removed (they were counted twice): only u03, u05, u15 scores dropped, no verdict changed. Prompt v6 not yet run on real Nano |
 | 2026-11-29 (QA4) | 120 | 120/120 = 100% | 113/120 = 94.2% | 100% / 100% | 60/60 = 100% | Unchanged (no score or verdict moved): wider floor, flag reconciliation, low-risk links, money/fee folding. Prompt unchanged (v6) |
+| 2026-11-29 (QA5) | 120 | 120/120 = 100% | 113/120 = 94.2% | 100% / 100% | 60/60 = 100% | Unchanged: the prize sign now underlines the claim ("won Rs 50,000 in the BISP lucky draw") instead of "Congratulations"; no score moved |
 
 Confusion matrix, 2026-11-29 (QA2, 120 fixtures; rows are the real label, columns the stage-0 verdict):
 | | scam | suspicious | safe |
@@ -218,14 +219,26 @@ Confusion matrix, 2026-11-29 (QA2, 120 fixtures; rows are the real label, column
 The 100% is optimistic: the new fixtures were added and the rules retuned in the same session.
 
 ## Accuracy with Gemini Nano on a CPU-only laptop
-Real pipeline (`checkMessage` + web Firebase AI Logic adapters, `ONLY_ON_DEVICE`, prompt v3, core calibration on) via `scripts/dev/nano-eval.mjs`; cloud paths blocked, so a failed on-device call would show as a rules-only `model_error`. Results JSON in `docs/eval/`. Short ordinary chats are answered by the rules (no model call). Same fixtures the rules were tuned on, so treat these as optimistic.
+Real pipeline (`checkMessage` + web Firebase AI Logic adapters, `ONLY_ON_DEVICE`, core calibration on) via `scripts/dev/nano-eval.mjs`; cloud paths blocked (adapters throw and count attempts, Gemini endpoints blocked at the network level), so a failed on-device call would show as a rules-only `model_error`. Results JSON in `docs/eval/`. Short ordinary chats are answered by the rules (no model call). Same fixtures the rules were tuned on, so treat these as optimistic.
 | Date | Set | Evaluated | Right direction | Exact | safe → scam | Category (not-safe, non-"other") | Median / p90 on-device latency |
 |---|---|---|---|---|---|---|---|
 | 2026-11-29 | stratified sample 30 (label × language) | 28 (2 lost to page reloads) | 26/28 = 92.9% | 20/28 = 71.4% | 1 (n33) | 10/12 = 83.3% | 16.4 s / 27.9 s |
 | 2026-11-29 | all 120 fixtures (after the `safety_notice` cap) | 120 (110 on-device, 10 rules) | 114/120 = 95.0% | 93/120 = 77.5% | 5 | 44/54 = 81.5% | 16.6 s / 41.7 s |
 | 2026-11-29 | targeted re-run: the 26 fixtures the full run got wrong (calibration A–D) | 26 | 25/26 = 96.2% (was 21/26) | 14/26 = 53.8% (was 0/26) | 0 (was 5) | 3/4 | 15.7 s / 37.4 s |
+| 2026-11-29 (**v7**, after QA3–QA5) | **all 120 fixtures** (stratified 40 + the other 80, back to back; `nano-eval-2026-11-29-v7-full120.json`) | 120 (110 on-device, 10 rules), 0 errors, 0 timeouts, **0 cloud attempts** | **120/120 = 100%** | **110/120 = 91.7%** | **0** | 45/54 = 83.3% | **13.3 s / 25.5 s** (max 38.5 s) |
 
-Full-run confusion matrix (rows: real label; columns: verdict after calibration; 5 verdicts were calibrated):
+v7 full-run confusion matrix (rows: real label; columns: verdict after calibration; 16 verdicts were calibrated):
+| | scam | suspicious | safe |
+|---|---|---|---|
+| scam | 54 | 0 | 0 |
+| suspicious | 7 | 8 | 0 |
+| safe | 0 | 3 | 48 |
+
+v7 vs the first full run (prompt v3): right direction 114 → 120/120, exact 93 → 110/120, safe→scam 5 → 0, median 16.6 → 13.3 s, p90 41.7 → 25.5 s. The 10 misses: 7 "suspicious" fixtures called scam (u02, u04, u06, u09, u10, u11, u12; each has hard evidence in stage 0: a short link (u02), a fake-payment claim (u04), a CNIC ask (u06), an easy-money job pitch (u09) or money to a number (u10, u11, u12), so "Scam" is defensible) and 3 genuine code notices kept at "Check first" by calibration B (n31, n32, n33). Nano is not deterministic: expect a few points of run-to-run variance. The sample-40 half alone: 40/40, 35/40, median 14.5 s / p90 26.0 s.
+
+Notes on the earlier prompt-v3 runs (first three rows):
+
+v3 full-run confusion matrix (rows: real label; columns: verdict after calibration; 5 verdicts were calibrated):
 | | scam | suspicious | safe |
 |---|---|---|---|
 | scam | 53 | 1 | 0 |
