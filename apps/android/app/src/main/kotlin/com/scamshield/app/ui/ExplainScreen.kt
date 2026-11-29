@@ -194,6 +194,8 @@ private fun Ready(s: CheckUiState, op: SecondOpinion, redaction: Redaction, link
         Text(tr(key, "first" to L.verdictStamp(first.verdict)), style = SsType.body, color = c.ink)
     }
     Text(curly(op.title), style = SsType.h2.forContent(op.title), color = c.ink, modifier = Modifier.semantics { heading(); liveRegion = LiveRegionMode.Polite })
+    // Gemini's words are read as shown (already unmasked on the phone; masked again if the only voice is online).
+    ReadAloud("explain@${System.identityHashCode(op)}", s.names + s.hidden) { opinionSpeech(op) }
     if (op.explanation.isNotBlank()) Text(curly(op.explanation), style = SsType.body.forContent(op.explanation), color = c.ink2)
     if (op.steps.isNotEmpty()) {
         Text(Copy.STEPS_HEADING.getValue(op.verdict), style = SsType.h3, color = c.ink, modifier = Modifier.semantics { heading() })

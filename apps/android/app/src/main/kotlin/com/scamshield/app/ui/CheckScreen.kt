@@ -346,6 +346,8 @@ private fun Result(s: CheckUiState, actions: CheckActions) {
             headline, style = SsType.h2.forContent(headline), color = c.ink,
             modifier = Modifier.semantics { heading(); liveRegion = LiveRegionMode.Polite },
         )
+        // Phase 9.2: not on a "Not checked yet" slip (it has no verdict to read).
+        if (!unchecked) ReadAloud("check@${System.identityHashCode(r)}", s.names + s.hidden) { l -> checkSpeech(s, r, flags, l) }
         if (quickOnly) {
             Notice(Copy.QUICK_ONLY_TITLE, body = reasonCopy(s.quickReason!!)) {
                 if (canAskCloud) {

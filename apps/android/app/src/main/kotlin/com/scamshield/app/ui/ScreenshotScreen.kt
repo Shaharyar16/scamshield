@@ -156,6 +156,7 @@ private fun ShotResult(r: ScreenshotResult, actions: CheckActions) {
         curly(if (r.verdict == Verdict.SAFE) Copy.SHOT_SAFE_HEADING else if (r.advice == SCREENSHOT_FALLBACK_ADVICE) Copy.SHOT_FALLBACK_ADVICE else r.advice), style = SsType.h2.forContent(if (r.verdict == Verdict.SAFE) Copy.SHOT_SAFE_HEADING else if (r.advice == SCREENSHOT_FALLBACK_ADVICE) Copy.SHOT_FALLBACK_ADVICE else r.advice), color = c.ink,
         modifier = Modifier.semantics { heading(); liveRegion = LiveRegionMode.Polite },
     )
+    ReadAloud("shot@${System.identityHashCode(r)}", emptyList()) { l -> screenshotSpeech(r, l) }
     if (r.findings.isNotEmpty()) {
         Column {
             Divider()

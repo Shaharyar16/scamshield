@@ -1,5 +1,10 @@
 package com.scamshield.app
 
+import androidx.compose.runtime.CompositionLocalProvider
+import com.scamshield.app.read.AndroidSpeechEngine
+import com.scamshield.app.read.ReadAloudController
+import com.scamshield.app.ui.LocalReadAloud
+
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -40,6 +45,16 @@ import com.scamshield.app.sample.SampleSender
 
 class MainActivity : ComponentActivity() {
     private val vm: CheckViewModel by viewModels()
+
+    /** "Read this to me" (Phase 9.2): TextToSpeech binds on the first tap only; released in onDestroy. */
+    private val readAloudDelegate = lazy {
+        ReadAloudController(
+            AndroidSpeechEngine(this),
+            log = { if (BuildConfig.DEBUG) android.util.Log.d("ScamShield.Read", it) },
+            openSettings = { AndroidSpeechEngine.openSpeechSettings(this) },
+        )
+    }
+    private val readAloud by readAloudDelegate
 
     /** RECEIVE_SMS (+ POST_NOTIFICATIONS on Android 13+), asked for only when the user turns the switch on. */
     private val smsPermissions = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
@@ -131,10 +146,12 @@ class MainActivity : ComponentActivity() {
             val remote by vm.remote.collectAsState()
             val onboarding by vm.onboarding.ui.collectAsState()
             ScamShieldTheme(largeText = prefs.largeText) {
-                CheckApp(
-                    state, actions, sms = sms, notif = notif, shot = shot, thumbnail = thumb, nav = nav, history = history, prefs = prefs,
-                    board = board, report = report, family = family, remote = remote, onboarding = onboarding,
-                )
+                CompositionLocalProvider(LocalReadAloud provides readAloud) {
+                    CheckApp(
+                        state, actions, sms = sms, notif = notif, shot = shot, thumbnail = thumb, nav = nav, history = history, prefs = prefs,
+                        board = board, report = report, family = family, remote = remote, onboarding = onboarding,
+                    )
+                }
             }
         }
         // A fresh launch from the share sheet or a warning; not again after a rotation (the ViewModel already has it).
@@ -149,6 +166,11 @@ class MainActivity : ComponentActivity() {
         if (isCheckIntent(intent)) vm.onboarding.bypass()
         else if (DebugTools.resetOnboarding(intent)) vm.onboarding.reset()
         handleIntent(intent)
+    }
+
+    override fun onDestroy() {
+        if (readAloudDelegate.isInitialized()) readAloud.release()
+        super.onDestroy()
     }
 
     override fun onResume() {

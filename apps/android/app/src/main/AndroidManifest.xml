@@ -10,6 +10,13 @@
     <!-- Tablets without a SIM can still install the app; the switch is hidden there. -->
     <uses-feature android:name="android.hardware.telephony" android:required="false" />
 
+    <!-- "Read this to me" (Phase 9.2): see the phone's text-to-speech engine (package visibility, Android 11+). -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+    </queries>
+
     <application
         android:name=".ScamShieldApp"
         android:allowBackup="false"

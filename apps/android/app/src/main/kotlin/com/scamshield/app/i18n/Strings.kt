@@ -719,6 +719,14 @@ object Strings {
         // ---- shotText
         "shotText.time" to "The time {time} doesn’t exist on a real clock. Edited receipts often get this wrong.",
         "shotText.date" to "The date {date} doesn’t exist on a real calendar.",
+        // ---- read (Phase 9.2: "Read this to me")
+        "read.button" to "Read this to me",
+        "read.stop" to "Stop reading",
+        "read.online" to "Uses your phone’s online voice. Names and numbers are hidden first.",
+        "read.noUrdu" to "No Urdu voice is installed on this phone. You can add one in your phone’s settings.",
+        "read.noVoice" to "No reading voice is installed on this phone. You can add one in your phone’s settings.",
+        "read.inEnglish" to "Read in English instead",
+        "read.openSettings" to "Open speech settings",
     )
 
     val UR: Map<String, String> = linkedMapOf(
@@ -1423,6 +1431,14 @@ object Strings {
         // ---- shotText
         "shotText.time" to "وقت {time} کسی اصلی گھڑی میں نہیں ہوتا۔ ایڈٹ کی ہوئی رسیدوں میں اکثر یہ غلطی ہوتی ہے۔",
         "shotText.date" to "تاریخ {date} کسی اصلی کیلنڈر میں نہیں ہوتی۔",
+        // ---- read (Phase 9.2: "Read this to me")
+        "read.button" to "یہ مجھے پڑھ کر سنائیں",
+        "read.stop" to "سنانا بند کریں",
+        "read.online" to "یہ آپ کے فون کی آن لائن آواز ہے۔ نام اور نمبر پہلے چھپا دیے جاتے ہیں۔",
+        "read.noUrdu" to "اس فون پر اردو کی کوئی آواز انسٹال نہیں ہے۔ آپ اپنے فون کی سیٹنگز میں جا کر اردو کی آواز شامل کر سکتے ہیں۔",
+        "read.noVoice" to "اس فون پر پڑھ کر سنانے والی کوئی آواز انسٹال نہیں ہے۔ آپ اپنے فون کی سیٹنگز میں جا کر آواز شامل کر سکتے ہیں۔",
+        "read.inEnglish" to "اس کے بجائے انگریزی میں سنائیں",
+        "read.openSettings" to "آواز کی سیٹنگز کھولیں",
     )
 
     /** Translator notes for docs/URDU_REVIEW.md, keyed like EN / UR. */
@@ -1438,5 +1454,8 @@ object Strings {
         "lang.hint" to "Model answers (Gemini’s reasons and explanations) are not translated; this line says so.",
         "family.exampleTime" to "The {time} part of the example family alert headline (core alertHeadline puts it after the label).",
         "when.yesterday" to "کل means both yesterday and tomorrow; here it is always the past.",
+        "read.button" to "Button on every verdict. Speaks the stamp, the next step and the warning signs (same words as the web app).",
+        "read.online" to "Shown only when the phone has no on-device voice for the language and uses an online one (names and numbers are masked first).",
+        "read.openSettings" to "Opens the phone’s text-to-speech settings (Android “Text-to-speech output”), where an Urdu voice can be added.",
     )
 }

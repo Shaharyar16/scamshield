@@ -46,6 +46,10 @@ object SsIcons {
     val Never = lineIcon("never", "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z", "M6 6l12 12", stroke = 2.2f)
     val Chevron = lineIcon("chevron", "M9 6l6 6-6 6", mirror = true)
     val Gears = lineIcon("gears", "M4 7h10", "M18 7h2", "M16 5v4", "M4 17h4", "M12 17h8", "M10 15v4")
+    /** "Read this to me" (web SpeakerIcon). */
+    val Speaker = lineIcon("speaker", "M4 9.5h3.5L12 6v12l-4.5-3.5H4z", "M15.5 9.5a3.5 3.5 0 0 1 0 5", "M18 7a7 7 0 0 1 0 10")
+    /** "Stop reading" (web StopIcon). */
+    val Stop = lineIcon("stop", "M8.5 7h7a1.5 1.5 0 0 1 1.5 1.5v7a1.5 1.5 0 0 1-1.5 1.5h-7A1.5 1.5 0 0 1 7 15.5v-7A1.5 1.5 0 0 1 8.5 7z")
     val Image = lineIcon("image", "M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z", "M4 16l5-5 4 4 2.5-2.5L20 17", "M15 7.5a1.5 1.5 0 1 0 0 3a1.5 1.5 0 1 0 0-3z")
 }
 

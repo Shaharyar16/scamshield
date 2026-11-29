@@ -1,6 +1,7 @@
 package com.scamshield.app.check
 
 import com.scamshield.app.i18n.tr
+import com.scamshield.app.i18n.trIn
 import com.scamshield.app.i18n.AppLang
 import com.scamshield.app.i18n.L
 import com.scamshield.core.CheckResult
@@ -189,21 +190,22 @@ private val LINK_SIGNALS = setOf("has_link", "low_risk_link", "short_link", "sus
  * whatever stage answered. A details request with no link is filed under "fake website" by the rules, where
  * "don't open the link" would be wrong. Safe results keep their own short line.
  */
-fun headlineFor(r: CheckResult): String {
-    if (r.verdict == Verdict.SAFE) return safeAdvice(r.advice)
+fun headlineFor(r: CheckResult, lang: UiLang = AppLang.current): String {
+    if (r.verdict == Verdict.SAFE) return safeAdvice(r.advice, lang)
     val hasLink = r.signals.any { it in LINK_SIGNALS }
-    if (r.category == ScamCategory.PHISHING_LINK && !hasLink) return L.defaultNextStep(r.verdict) ?: r.advice
-    return L.nextStepFor(r.verdict, r.category) ?: r.advice
+    val labels = com.scamshield.core.labelsFor(lang)
+    if (r.category == ScamCategory.PHISHING_LINK && !hasLink) return labels.defaultNextStep(r.verdict) ?: r.advice
+    return labels.nextStepFor(r.verdict, r.category) ?: r.advice
 }
 
 /**
  * Core's own fixed "safe" sentences (router.ts / Router.kt), shown in the UI language. A model's own advice is shown as
  * it came back (model output is never translated).
  */
-fun safeAdvice(advice: String): String = when (advice) {
-    "Looks like a normal message." -> tr("check.safe.normal")
-    "No action needed." -> tr("check.safe.noAction")
-    "No obvious warning signs." -> tr("check.safe.noSigns")
+fun safeAdvice(advice: String, lang: UiLang = AppLang.current): String = when (advice) {
+    "Looks like a normal message." -> trIn(lang, "check.safe.normal")
+    "No action needed." -> trIn(lang, "check.safe.noAction")
+    "No obvious warning signs." -> trIn(lang, "check.safe.noSigns")
     else -> advice
 }
 
