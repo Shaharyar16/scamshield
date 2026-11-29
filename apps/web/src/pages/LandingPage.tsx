@@ -76,7 +76,7 @@ export default function LandingPage() {
           <p className="lede">{t("landing.lede")}</p>
           <div className="ctas">
             <Button to="/check">{t("nav.check")}</Button>
-            <Button to="/#install" variant="ghost" icon={<ChromeIcon />}>
+            <Button to="/#install" variant="ghost" className="ur-tall" icon={<ChromeIcon />}>
               {t("landing.ctaExtension")}
             </Button>
           </div>
@@ -231,7 +231,7 @@ export default function LandingPage() {
         </ol>
         <div className="install-acts">
           {EXTENSION_ZIP_URL ? (
-            <Button href={EXTENSION_ZIP_URL} icon={<DownloadIcon />}>
+            <Button href={EXTENSION_ZIP_URL} className="ur-tall" icon={<DownloadIcon />}>
               {t("landing.download")}
             </Button>
           ) : (

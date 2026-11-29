@@ -14,7 +14,7 @@ Every Urdu text ScamShield shows is below, next to the English it translates, gr
 - Right-to-left layout and the Urdu font are handled separately in each app; this file is only about the words. Tables here may show the Urdu column left-aligned; that is normal.
 - Model prompts and the AI's own answers are not translated, so they are not listed.
 
-**1320 Urdu strings** across 3 files.
+**1488 Urdu strings** across 4 files.
 
 ## Shared (core): verdicts, advice, warning signs
 
@@ -255,6 +255,318 @@ Every Urdu text ScamShield shows is below, next to the English it translates, gr
 |---|---|---|---|
 | `ALERT_TEMPLATE.headline` | {label} {action} {phrase} {time} | {label}: {time} {phrase} {action} | Passive on purpose: the device label is typed by the user and may be English, so “X نے …” would often break grammar. Example: “Ammi’s laptop: 10:42 بجے ایک جعلی انعام کا پیغام روک دیا گیا”. {time} is passed in by the app (e.g. “10:42 بجے”). |
 
+## Shared (core): Spot the scam practice messages
+
+### `packages/core/src/practice.ur.ts`
+
+#### bank-01
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `bank-01.sender` | +92 311 0000482 | +92 311 0000482 |  |
+| `bank-01.text` | Mubarak ho! Your number won Rs 25,000 in the lucky draw. Send your CNIC and the 6-digit code to claim it today. | مبارک ہو! آپ کا نمبر لکی ڈرا میں 25,000 روپے جیت گیا ہے۔ انعام لینے کے لیے آج ہی اپنا CNIC اور 6 ہندسوں والا کوڈ بھیجیں۔ | Practice message (fake_prize). Should read like a real scam message in Urdu. Each "signN" must stay word for word inside the message. |
+| `bank-01.sign1` | Your number won Rs 25,000 | آپ کا نمبر لکی ڈرا میں 25,000 روپے جیت گیا ہے |  |
+| `bank-01.sign1Why` | You can’t win a draw you never entered. | جس قرعہ اندازی میں آپ نے حصہ ہی نہیں لیا، اس میں آپ جیت نہیں سکتے۔ |  |
+| `bank-01.sign2` | Send your CNIC and the 6-digit code | اپنا CNIC اور 6 ہندسوں والا کوڈ بھیجیں |  |
+| `bank-01.sign2Why` | Real prizes never need your CNIC or a code. | اصلی انعام کے لیے کبھی CNIC یا کوڈ نہیں مانگا جاتا۔ |  |
+| `bank-01.tip` | Don’t reply. Delete the message and never share a code with anyone. | جواب نہ دیں۔ میسج ڈیلیٹ کر دیں اور کبھی کسی کو کوڈ نہ بتائیں۔ |  |
+
+#### bank-02
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `bank-02.sender` | Support payment cell | امدادی رقم سیل |  |
+| `bank-02.text` | Your family is approved for a Rs 12,000 support payment. Pay a Rs 500 processing fee to 0300 0000318 to receive it. | آپ کے خاندان کے لیے 12,000 روپے کی امدادی رقم منظور ہو گئی ہے۔ رقم وصول کرنے کے لیے 500 روپے پراسیسنگ فیس 0300-0000318 پر بھیجیں۔ | Practice message (fake_prize). Should read like a real scam message in Urdu. Each "signN" must stay word for word inside the message. |
+| `bank-02.sign1` | approved for a Rs 12,000 support payment | 12,000 روپے کی امدادی رقم منظور ہو گئی ہے |  |
+| `bank-02.sign1Why` | You didn’t apply, so this approval is a trick. | آپ نے درخواست ہی نہیں دی، اس لیے یہ منظوری ایک دھوکا ہے۔ |  |
+| `bank-02.sign2` | Pay a Rs 500 processing fee | 500 روپے پراسیسنگ فیس |  |
+| `bank-02.sign2Why` | Real government payments never ask you to pay first. | اصلی سرکاری رقم کے لیے کبھی پہلے پیسے نہیں مانگے جاتے۔ |  |
+| `bank-02.tip` | Don’t pay anything. Real support payments never ask for a fee. | کچھ بھی ادا نہ کریں۔ اصلی امدادی رقم کے لیے کبھی فیس نہیں مانگی جاتی۔ |  |
+
+#### bank-03
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `bank-03.sender` | Wallet support | والٹ سپورٹ |  |
+| `bank-03.text` | Your wallet account will be blocked in 2 hours. Reply with your 4-digit PIN to keep it active. | آپ کا والٹ اکاؤنٹ 2 گھنٹے میں بلاک ہو جائے گا۔ اسے چالو رکھنے کے لیے جواب میں اپنا 4 ہندسوں والا PIN بھیجیں۔ | Practice message (account_blocked). Should read like a real scam message in Urdu. Each "signN" must stay word for word inside the message. |
+| `bank-03.sign1` | will be blocked in 2 hours | 2 گھنٹے میں بلاک ہو جائے گا |  |
+| `bank-03.sign1Why` | Scammers rush you so you don’t stop to think. | فراڈ کرنے والے جلدی ڈالتے ہیں تاکہ آپ رک کر سوچ نہ سکیں۔ |  |
+| `bank-03.sign2` | Reply with your 4-digit PIN | اپنا 4 ہندسوں والا PIN بھیجیں |  |
+| `bank-03.sign2Why` | No real company ever asks for your PIN. | کوئی اصلی کمپنی کبھی آپ کا PIN نہیں مانگتی۔ |  |
+| `bank-03.tip` | Never share your PIN. Open your wallet app yourself if you’re worried. | اپنا PIN کبھی کسی کو نہ بتائیں۔ فکر ہو تو اپنی والٹ ایپ خود کھولیں۔ |  |
+
+#### bank-04
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `bank-04.sender` | +92 345 0000219 | +92 345 0000219 |  |
+| `bank-04.text` | Aap ka bank account band ho jayega. Verification ke liye apna ATM PIN aur CNIC is number par bhejein. | آپ کا بینک اکاؤنٹ بند ہو جائے گا۔ تصدیق کے لیے اپنا ATM PIN اور CNIC اس نمبر پر بھیجیں۔ | Practice message (account_blocked). Should read like a real scam message in Urdu. Each "signN" must stay word for word inside the message. |
+| `bank-04.sign1` | account band ho jayega | بینک اکاؤنٹ بند ہو جائے گا |  |
+| `bank-04.sign1Why` | Threats about closing your account are a common trick. | اکاؤنٹ بند کرنے کی دھمکی ایک عام چال ہے۔ |  |
+| `bank-04.sign2` | apna ATM PIN aur CNIC | اپنا ATM PIN اور CNIC |  |
+| `bank-04.sign2Why` | Your bank will never ask for your PIN. | آپ کا بینک کبھی آپ کا PIN نہیں مانگے گا۔ |  |
+| `bank-04.tip` | Call your bank on the number printed on your card. | اپنے بینک کو اُس نمبر پر فون کریں جو آپ کے کارڈ پر لکھا ہے۔ |  |
+
+#### bank-05
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `bank-05.sender` | +92 321 0000917 | +92 321 0000917 |  |
+| `bank-05.text` | Ammi it’s me, my phone fell in water. This is my new number. Please send Rs 30,000 urgently, don’t call, I can’t talk. | امی میں ہوں، میرا فون پانی میں گر گیا۔ یہ میرا نیا نمبر ہے۔ فوراً 30,000 روپے بھیج دیں، فون مت کریں، میں بات نہیں کر سکتا۔ | Practice message (family_emergency). Should read like a real scam message in Urdu. Each "signN" must stay word for word inside the message. |
+| `bank-05.sign1` | This is my new number | یہ میرا نیا نمبر ہے |  |
+| `bank-05.sign1Why` | Scammers pretend to be family on a new number. | فراڈ کرنے والے نئے نمبر سے گھر والے بن کر بات کرتے ہیں۔ |  |
+| `bank-05.sign2` | send Rs 30,000 urgently | فوراً 30,000 روپے بھیج دیں |  |
+| `bank-05.sign2Why` | Urgent money requests are the main sign of this scam. | فوراً پیسوں کا تقاضا اس فراڈ کی سب سے بڑی نشانی ہے۔ |  |
+| `bank-05.sign3` | don’t call | فون مت کریں |  |
+| `bank-05.sign3Why` | They don’t want you to check with your real child. | وہ نہیں چاہتے کہ آپ اپنے اصلی بچے سے تصدیق کریں۔ |  |
+| `bank-05.tip` | Call your child on their old number before sending anything. | کچھ بھی بھیجنے سے پہلے اپنے بچے کو اس کے پرانے نمبر پر فون کریں۔ |  |
+
+#### bank-06
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `bank-06.sender` | +92 300 0000771 | +92 300 0000771 |  |
+| `bank-06.text` | Abbu main hoon, naya number hai. Accident ho gaya, foran Rs 20,000 bhej dein. Call mat karna abhi. | ابو میں ہوں، یہ نیا نمبر ہے۔ ایکسیڈنٹ ہو گیا ہے، فوراً 20,000 روپے بھیج دیں۔ ابھی کال مت کرنا۔ | Practice message (family_emergency). Should read like a real scam message in Urdu. Each "signN" must stay word for word inside the message. |
+| `bank-06.sign1` | naya number hai | نیا نمبر ہے |  |
+| `bank-06.sign1Why` | A new number asking for money is a warning sign. | نئے نمبر سے پیسوں کا تقاضا خطرے کی نشانی ہے۔ |  |
+| `bank-06.sign2` | foran Rs 20,000 bhej dein | فوراً 20,000 روپے بھیج دیں |  |
+| `bank-06.sign2Why` | They rush you to send money at once. | وہ آپ پر فوراً پیسے بھیجنے کی جلدی ڈالتے ہیں۔ |  |
+| `bank-06.sign3` | Call mat karna | کال مت کرنا |  |
+| `bank-06.sign3Why` | They stop you from checking with your real son. | وہ آپ کو اپنے اصلی بیٹے سے تصدیق کرنے سے روکتے ہیں۔ |  |
+| `bank-06.tip` | Call your son on his old number first. | پہلے اپنے بیٹے کو اس کے پرانے نمبر پر فون کریں۔ |  |
+
+#### bank-07
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `bank-07.sender` | Courier service | کوریئر سروس |  |
+| `bank-07.text` | Your parcel is held at customs. Pay Rs 1,200 within 24 hours at parcel-release-pk.online or it will be returned. | آپ کا پارسل کسٹمز پر روکا گیا ہے۔ 24 گھنٹے میں 1,200 روپے ادا کریں ورنہ پارسل واپس چلا جائے گا۔ ادائیگی کے لیے parcel-release-pk.online کھولیں۔ | Practice message (courier_fee). Should read like a real scam message in Urdu. Each "signN" must stay word for word inside the message. |
+| `bank-07.sign1` | Pay Rs 1,200 within 24 hours | 24 گھنٹے میں 1,200 روپے ادا کریں |  |
+| `bank-07.sign1Why` | A deadline to pay a fee is a common trick. | فیس کے لیے وقت کی حد دینا ایک عام چال ہے۔ |  |
+| `bank-07.sign2` | parcel-release-pk.online | parcel-release-pk.online |  |
+| `bank-07.sign2Why` | This is not a real courier website. | یہ کسی اصلی کوریئر کی ویب سائٹ نہیں ہے۔ |  |
+| `bank-07.tip` | Don’t open the link. Ask the courier company yourself, using its own app. | لنک نہ کھولیں۔ کوریئر کمپنی سے خود، اُس کی اپنی ایپ پر پوچھیں۔ |  |
+
+#### bank-08
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `bank-08.sender` | Delivery desk | ڈیلیوری ڈیسک |  |
+| `bank-08.text` | Aap ka parcel address ki wajah se ruka hua hai. Rs 350 delivery charges jama karwayein warna parcel wapas chala jayega. | آپ کا پارسل ایڈریس کی وجہ سے رکا ہوا ہے۔ 350 روپے ڈیلیوری چارجز جمع کروائیں ورنہ پارسل واپس چلا جائے گا۔ | Practice message (courier_fee). Should read like a real scam message in Urdu. Each "signN" must stay word for word inside the message. |
+| `bank-08.sign1` | Rs 350 delivery charges jama karwayein | 350 روپے ڈیلیوری چارجز جمع کروائیں |  |
+| `bank-08.sign1Why` | Couriers don’t ask for surprise fees by message. | کوریئر والے میسج پر اچانک فیس نہیں مانگتے۔ |  |
+| `bank-08.sign2` | warna parcel wapas chala jayega | ورنہ پارسل واپس چلا جائے گا |  |
+| `bank-08.sign2Why` | A threat to make you pay without thinking. | یہ دھمکی اس لیے ہے کہ آپ بغیر سوچے پیسے دے دیں۔ |  |
+| `bank-08.tip` | If you expect a parcel, call the shop you ordered from. | اگر آپ کا کوئی پارسل آنا ہے تو اُس دکان کو فون کریں جہاں سے منگوایا تھا۔ |  |
+
+#### bank-09
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `bank-09.sender` | Hiring team | بھرتی ٹیم |  |
+| `bank-09.text` | Work from home and earn Rs 3,000 daily by liking videos! Pay Rs 500 registration fee to start today. | گھر بیٹھے ویڈیوز لائک کر کے روزانہ 3,000 روپے کمائیں! آج ہی کام شروع کرنے کے لیے 500 روپے رجسٹریشن فیس جمع کروائیں۔ | Practice message (fake_job). Should read like a real scam message in Urdu. Each "signN" must stay word for word inside the message. |
+| `bank-09.sign1` | earn Rs 3,000 daily by liking videos | ویڈیوز لائک کر کے روزانہ 3,000 روپے کمائیں |  |
+| `bank-09.sign1Why` | Nobody pays this much for liking videos. | ویڈیوز لائک کرنے کے اتنے پیسے کوئی نہیں دیتا۔ |  |
+| `bank-09.sign2` | Pay Rs 500 registration fee | 500 روپے رجسٹریشن فیس |  |
+| `bank-09.sign2Why` | Real jobs never ask you to pay to join. | اصلی نوکری میں شامل ہونے کے لیے کبھی پیسے نہیں دینے پڑتے۔ |  |
+| `bank-09.tip` | Never pay to get a job. Ignore and delete it. | نوکری کے لیے کبھی پیسے نہ دیں۔ اسے نظر انداز کریں اور ڈیلیٹ کر دیں۔ |  |
+
+#### bank-10
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `bank-10.sender` | +92 346 0000127 | +92 346 0000127 |  |
+| `bank-10.text` | Online job mil gayi hai! Ghar baith kar Rs 2,000 roz kamayein. Pehle sirf Rs 700 joining fee bhejein. | آپ کو آن لائن نوکری مل گئی ہے! گھر بیٹھ کر روز 2,000 روپے کمائیں۔ پہلے صرف 700 روپے جوائننگ فیس بھیجیں۔ | Practice message (fake_job). Should read like a real scam message in Urdu. Each "signN" must stay word for word inside the message. |
+| `bank-10.sign1` | Rs 2,000 roz kamayein | روز 2,000 روپے کمائیں |  |
+| `bank-10.sign1Why` | Easy money for nothing is too good to be true. | بغیر کچھ کیے اتنی آسان کمائی سچ نہیں ہو سکتی۔ |  |
+| `bank-10.sign2` | Pehle sirf Rs 700 joining fee bhejein | پہلے صرف 700 روپے جوائننگ فیس بھیجیں |  |
+| `bank-10.sign2Why` | Paying a fee first is how this scam works. | پہلے فیس لینا ہی اس فراڈ کا طریقہ ہے۔ |  |
+| `bank-10.tip` | Don’t send the fee. Real employers pay you, not the other way round. | فیس نہ بھیجیں۔ اصلی نوکری دینے والے آپ کو پیسے دیتے ہیں، آپ سے لیتے نہیں۔ |  |
+
+#### bank-11
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `bank-11.sender` | Buyer | خریدار |  |
+| `bank-11.text` | I have sent Rs 45,000 for the phone, check the screenshot. Please give the phone to my driver now, the money will show tomorrow. | میں نے فون کے 45,000 روپے بھیج دیے ہیں، اسکرین شاٹ دیکھ لیں۔ فون ابھی میرے ڈرائیور کو دے دیں، پیسے کل تک نظر آ جائیں گے۔ | Practice message (fake_payment). Should read like a real scam message in Urdu. Each "signN" must stay word for word inside the message. |
+| `bank-11.sign1` | check the screenshot | اسکرین شاٹ دیکھ لیں |  |
+| `bank-11.sign1Why` | A screenshot can be edited and is not proof of payment. | اسکرین شاٹ ایڈٹ ہو سکتا ہے، یہ ادائیگی کا ثبوت نہیں۔ |  |
+| `bank-11.sign2` | the money will show tomorrow | پیسے کل تک نظر آ جائیں گے |  |
+| `bank-11.sign2Why` | Real transfers show up in your account straight away. | اصلی ٹرانسفر فوراً آپ کے اکاؤنٹ میں نظر آ جاتا ہے۔ |  |
+| `bank-11.sign3` | give the phone to my driver now | فون ابھی میرے ڈرائیور کو دے دیں |  |
+| `bank-11.sign3Why` | They want the phone before you can check. | وہ چاہتے ہیں کہ آپ تصدیق سے پہلے فون دے دیں۔ |  |
+| `bank-11.tip` | Open your own wallet or bank app and check the balance first. | پہلے اپنی والٹ یا بینک ایپ خود کھول کر بیلنس دیکھیں۔ |  |
+
+#### bank-12
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `bank-12.sender` | +92 333 0000654 | +92 333 0000654 |  |
+| `bank-12.text` | Bhai maine galti se Rs 5,000 zyada bhej diye, screenshot dekh lo. Please wapis bhej do jaldi. | بھائی میں نے غلطی سے 5,000 روپے زیادہ بھیج دیے، اسکرین شاٹ دیکھ لو۔ پلیز جلدی واپس بھیج دو۔ | Practice message (fake_payment). Should read like a real scam message in Urdu. Each "signN" must stay word for word inside the message. |
+| `bank-12.sign1` | galti se Rs 5,000 zyada bhej diye | غلطی سے 5,000 روپے زیادہ بھیج دیے |  |
+| `bank-12.sign1Why` | The 'extra money by mistake' story is a known trick. | “غلطی سے زیادہ پیسے چلے گئے” والی کہانی ایک جانی پہچانی چال ہے۔ |  |
+| `bank-12.sign2` | screenshot dekh lo | اسکرین شاٹ دیکھ لو |  |
+| `bank-12.sign2Why` | A screenshot is not proof that money arrived. | اسکرین شاٹ اس بات کا ثبوت نہیں کہ پیسے آ گئے ہیں۔ |  |
+| `bank-12.sign3` | wapis bhej do jaldi | جلدی واپس بھیج دو |  |
+| `bank-12.sign3Why` | They rush you to send real money back. | وہ آپ پر اصلی پیسے واپس بھیجنے کی جلدی ڈالتے ہیں۔ |  |
+| `bank-12.tip` | Check your own balance. If nothing arrived, send nothing. | اپنا بیلنس خود دیکھیں۔ اگر کچھ نہیں آیا تو کچھ نہ بھیجیں۔ |  |
+
+#### bank-13
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `bank-13.sender` | Profit club | پرافٹ کلب |  |
+| `bank-13.text` | Invest Rs 10,000 today and get guaranteed profit of 5% daily. Only 3 slots left, join now! | آج ہی 10,000 روپے لگائیں اور روزانہ 5 فیصد پکا منافع پائیں۔ صرف 3 جگہیں باقی ہیں، ابھی شامل ہوں! | Practice message (investment). Should read like a real scam message in Urdu. Each "signN" must stay word for word inside the message. |
+| `bank-13.sign1` | guaranteed profit of 5% daily | روزانہ 5 فیصد پکا منافع |  |
+| `bank-13.sign1Why` | No real investment can promise profit like this. | کوئی اصلی سرمایہ کاری ایسے منافع کا وعدہ نہیں کر سکتی۔ |  |
+| `bank-13.sign2` | Only 3 slots left | صرف 3 جگہیں باقی ہیں |  |
+| `bank-13.sign2Why` | Fake limits push you to decide fast. | جھوٹی کمی دکھا کر جلدی فیصلہ کروایا جاتا ہے۔ |  |
+| `bank-13.tip` | Don’t invest through messages. Ask someone you trust first. | میسج کے ذریعے سرمایہ کاری نہ کریں۔ پہلے کسی بھروسے والے سے پوچھیں۔ |  |
+
+#### bank-14
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `bank-14.sender` | Crypto group | کرپٹو گروپ |  |
+| `bank-14.text` | Sirf Rs 5,000 lagayein aur har hafte 30% profit kamayein. Koi risk nahi, guaranteed return! | صرف 5,000 روپے لگائیں اور ہر ہفتے 30 فیصد منافع کمائیں۔ کوئی خطرہ نہیں، پکا منافع! | Practice message (investment). Should read like a real scam message in Urdu. Each "signN" must stay word for word inside the message. |
+| `bank-14.sign1` | har hafte 30% profit | ہر ہفتے 30 فیصد منافع |  |
+| `bank-14.sign1Why` | Such high weekly profit is not real. | ہر ہفتے اتنا زیادہ منافع حقیقت نہیں۔ |  |
+| `bank-14.sign2` | Koi risk nahi, guaranteed return | کوئی خطرہ نہیں، پکا منافع |  |
+| `bank-14.sign2Why` | Every real investment has some risk. | ہر اصلی سرمایہ کاری میں کچھ نہ کچھ خطرہ ہوتا ہے۔ |  |
+| `bank-14.tip` | Leave the group and don’t send money. | گروپ چھوڑ دیں اور پیسے نہ بھیجیں۔ |  |
+
+#### bank-15
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `bank-15.sender` | Bank alert | بینک الرٹ |  |
+| `bank-15.text` | Your debit card is locked due to suspicious activity. Unlock it now at card-secure-login.xyz to avoid a permanent block. | مشکوک سرگرمی کی وجہ سے آپ کا ڈیبٹ کارڈ لاک کر دیا گیا ہے۔ ہمیشہ کے لیے بند ہونے سے بچنے کے لیے ابھی card-secure-login.xyz پر جا کر اسے کھولیں۔ | Practice message (phishing_link). Should read like a real scam message in Urdu. Each "signN" must stay word for word inside the message. |
+| `bank-15.sign1` | Unlock it now at card-secure-login.xyz | ابھی card-secure-login.xyz پر جا کر اسے کھولیں |  |
+| `bank-15.sign1Why` | This link copies a bank page to steal your details. | یہ لنک آپ کی تفصیلات چرانے کے لیے بینک کے صفحے کی نقل ہے۔ |  |
+| `bank-15.sign2` | avoid a permanent block | ہمیشہ کے لیے بند ہونے سے بچنے کے لیے |  |
+| `bank-15.sign2Why` | A scary threat to make you click. | کلک کروانے کے لیے ڈرانے والی دھمکی۔ |  |
+| `bank-15.tip` | Don’t click. Open your bank’s own app or call the number on your card. | کلک نہ کریں۔ اپنے بینک کی اپنی ایپ کھولیں یا کارڈ پر لکھے نمبر پر فون کریں۔ |  |
+
+#### bank-16
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `bank-16.sender` | +92 312 0000839 | +92 312 0000839 |  |
+| `bank-16.text` | Your WhatsApp will stop working today. Verify your account at chat-verify.site and enter the code you receive. | آپ کا WhatsApp آج بند ہو جائے گا۔ chat-verify.site پر اپنے اکاؤنٹ کی تصدیق کریں اور جو کوڈ آئے وہ وہاں لکھیں۔ | Practice message (phishing_link). Should read like a real scam message in Urdu. Each "signN" must stay word for word inside the message. |
+| `bank-16.sign1` | Verify your account at chat-verify.site | chat-verify.site پر اپنے اکاؤنٹ کی تصدیق کریں |  |
+| `bank-16.sign1Why` | This is not the real app’s website. | یہ اصلی ایپ کی ویب سائٹ نہیں ہے۔ |  |
+| `bank-16.sign2` | enter the code you receive | جو کوڈ آئے وہ وہاں لکھیں |  |
+| `bank-16.sign2Why` | Anyone who gets that code can take over your account. | جس کے پاس یہ کوڈ پہنچ جائے وہ آپ کا اکاؤنٹ اپنے قبضے میں لے سکتا ہے۔ |  |
+| `bank-16.tip` | Never type a login code into a website from a message. | میسج میں آئی کسی ویب سائٹ پر کبھی لاگ اِن کوڈ نہ لکھیں۔ |  |
+
+#### bank-17
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `bank-17.sender` | Ammi | امی |  |
+| `bank-17.text` | Beta, on your way home please bring milk and bread. And call your khala, she was asking about you. | بیٹا، گھر آتے ہوئے دودھ اور انڈے لیتے آنا۔ اور اپنی خالہ کو فون کر لینا، وہ تمہارا پوچھ رہی تھیں۔ | Practice message (normal). Should read like a real everyday message in Urdu. |
+| `bank-17.whyFine1` | It’s a normal family request with no money, codes or links. | یہ گھر کی ایک عام فرمائش ہے، اس میں نہ پیسے ہیں، نہ کوڈ، نہ لنک۔ |  |
+| `bank-17.tip` | Normal messages are fine. If one ever asks for money or a code, check with the person first. | عام پیغام میں کوئی حرج نہیں۔ اگر کبھی کوئی پیسے یا کوڈ مانگے تو پہلے اُس شخص سے خود پوچھ لیں۔ |  |
+
+#### bank-18
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `bank-18.sender` | Class group | کلاس گروپ |  |
+| `bank-18.text` | Reminder: the quiz is moved to Thursday. Please bring your calculators and lab manuals. | یاد دہانی: کوئز اب جمعرات کو ہو گا۔ اپنے کیلکولیٹر اور لیب مینوئل ساتھ لائیں۔ | Practice message (normal). Should read like a real everyday message in Urdu. |
+| `bank-18.whyFine1` | It’s a class notice that doesn’t ask for money or personal details. | یہ کلاس کی اطلاع ہے، اس میں نہ پیسے مانگے گئے ہیں نہ ذاتی تفصیلات۔ |  |
+| `bank-18.tip` | Normal messages are fine. If one ever asks for money or a code, check with the person first. | عام پیغام میں کوئی حرج نہیں۔ اگر کبھی کوئی پیسے یا کوڈ مانگے تو پہلے اُس شخص سے خود پوچھ لیں۔ |  |
+
+#### bank-19
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `bank-19.sender` | Courier service | کوریئر سروس |  |
+| `bank-19.text` | Your parcel is out for delivery today between 2 and 6 PM. No payment is due. The rider will call when he arrives. | آپ کا پارسل آج 2 سے 6 بجے کے درمیان پہنچا دیا جائے گا۔ کوئی ادائیگی باقی نہیں۔ رائیڈر پہنچ کر آپ کو فون کرے گا۔ | Practice message (normal). Should read like a real everyday message in Urdu. |
+| `bank-19.whyFine1` | It doesn’t ask for any fee, code or link. | اس میں نہ کوئی فیس مانگی گئی ہے، نہ کوڈ، نہ لنک۔ |  |
+| `bank-19.tip` | Real delivery updates don’t ask you to pay through a link. | اصلی ڈیلیوری کی اطلاع میں لنک کے ذریعے پیسے نہیں مانگے جاتے۔ |  |
+
+#### bank-20
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `bank-20.sender` | Sana | ثنا |  |
+| `bank-20.text` | Are we still on for dinner at Nani’s on Saturday? Let me know if you need a ride. | ہفتے کو نانی کے گھر کھانے کا پروگرام پکا ہے نا؟ اگر تمہیں لینے آنا ہو تو بتا دینا۔ | Practice message (normal). Should read like a real everyday message in Urdu. |
+| `bank-20.whyFine1` | A friend making plans. Nothing is asked of you except a reply. | ایک دوست پروگرام بنا رہی ہے۔ جواب دینے کے سوا آپ سے کچھ نہیں مانگا گیا۔ |  |
+| `bank-20.tip` | Normal messages are fine. If one ever asks for money or a code, check with the person first. | عام پیغام میں کوئی حرج نہیں۔ اگر کبھی کوئی پیسے یا کوڈ مانگے تو پہلے اُس شخص سے خود پوچھ لیں۔ |  |
+
+#### bank-21
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `bank-21.sender` | Wallet notice | والٹ کی اطلاع |  |
+| `bank-21.text` | Your login code is 000482. Never share this code with anyone, not even our staff. | آپ کا لاگ اِن کوڈ 000482 ہے۔ یہ کوڈ کبھی کسی کو نہ بتائیں، ہمارے عملے کو بھی نہیں۔ | Practice message (normal). Should read like a real everyday message in Urdu. |
+| `bank-21.whyFine1` | It warns you never to share the code, and doesn’t ask you to send it anywhere. | یہ آپ کو کوڈ کسی کو نہ بتانے کی ہدایت دیتا ہے، اور کہیں بھیجنے کو نہیں کہتا۔ |  |
+| `bank-21.tip` | If you didn’t try to log in, ignore it and never share the code. | اگر آپ نے لاگ اِن کی کوشش نہیں کی تو اسے نظر انداز کریں اور کوڈ کبھی کسی کو نہ بتائیں۔ |  |
+
+#### bank-22
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `bank-22.sender` | Abbu | ابو |  |
+| `bank-22.text` | Main theek hoon, bas thora late ho jaunga. Khana mere liye rakh dena. | میں ٹھیک ہوں، بس تھوڑی دیر ہو جائے گی۔ کھانا میرے لیے رکھ دینا۔ | Practice message (normal). Should read like a real everyday message in Urdu. |
+| `bank-22.whyFine1` | A family member saying they’ll be late. No money or codes. | گھر کا ایک فرد بتا رہا ہے کہ اسے دیر ہو جائے گی۔ نہ پیسے، نہ کوڈ۔ |  |
+| `bank-22.tip` | Normal messages are fine. If one ever asks for money or a code, check with the person first. | عام پیغام میں کوئی حرج نہیں۔ اگر کبھی کوئی پیسے یا کوڈ مانگے تو پہلے اُس شخص سے خود پوچھ لیں۔ |  |
+
+#### bank-23
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `bank-23.sender` | Office group | آفس گروپ |  |
+| `bank-23.text` | Meeting moved to 3 PM in room 204. Please bring the sprint report. | میٹنگ اب 3 بجے کمرہ نمبر 204 میں ہو گی۔ اسپرنٹ رپورٹ ساتھ لے آئیں۔ | Practice message (normal). Should read like a real everyday message in Urdu. |
+| `bank-23.whyFine1` | A normal work update with nothing to pay or share. | دفتر کی ایک عام اطلاع ہے، اس میں نہ کچھ ادا کرنا ہے نہ کچھ بتانا۔ |  |
+| `bank-23.tip` | Normal messages are fine. If one ever asks for money or a code, check with the person first. | عام پیغام میں کوئی حرج نہیں۔ اگر کبھی کوئی پیسے یا کوڈ مانگے تو پہلے اُس شخص سے خود پوچھ لیں۔ |  |
+
+#### bank-24
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `bank-24.sender` | Bank statement | بینک اسٹیٹمنٹ |  |
+| `bank-24.text` | Your monthly e-statement for October is ready. You can view it in your banking app. | اکتوبر کی آپ کی ماہانہ ای اسٹیٹمنٹ تیار ہے۔ آپ اسے اپنی بینکنگ ایپ میں دیکھ سکتے ہیں۔ | Practice message (normal). Should read like a real everyday message in Urdu. |
+| `bank-24.whyFine1` | There’s no link and nothing to send. It points you to your own app. | اس میں نہ کوئی لنک ہے نہ کچھ بھیجنا ہے۔ یہ آپ کو آپ کی اپنی ایپ کی طرف بھیجتا ہے۔ |  |
+| `bank-24.tip` | Open statements in your own banking app, not from links. | اسٹیٹمنٹ اپنی بینکنگ ایپ میں کھولیں، لنک سے نہیں۔ |  |
+
+#### bank-25
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `bank-25.sender` | Khala | خالہ |  |
+| `bank-25.text` | Kal shaam ko ghar aa jana, sab log khana saath khayenge. Bachon ko bhi le aana. | کل شام کو گھر آ جانا، سب مل کر کھانا کھائیں گے۔ بچوں کو بھی ساتھ لے آنا۔ | Practice message (normal). Should read like a real everyday message in Urdu. |
+| `bank-25.whyFine1` | A family dinner invitation. Nothing is asked except to come. | گھر پر کھانے کی دعوت ہے۔ آنے کے سوا کچھ نہیں مانگا گیا۔ |  |
+| `bank-25.tip` | Normal messages are fine. If one ever asks for money or a code, check with the person first. | عام پیغام میں کوئی حرج نہیں۔ اگر کبھی کوئی پیسے یا کوڈ مانگے تو پہلے اُس شخص سے خود پوچھ لیں۔ |  |
+
+#### bank-26
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `bank-26.sender` | Electricity company | بجلی کمپنی |  |
+| `bank-26.text` | Your bill of Rs 4,350 is due on 15 December. Pay through your banking app or at any bank branch. | آپ کا 4,350 روپے کا بل 15 دسمبر تک ادا کرنا ہے۔ اپنی بینکنگ ایپ سے یا کسی بھی بینک برانچ میں ادا کریں۔ | Practice message (normal). Should read like a real everyday message in Urdu. |
+| `bank-26.whyFine1` | It doesn’t ask you to pay through a link or send money to a person. | اس میں نہ لنک کے ذریعے پیسے مانگے گئے ہیں، نہ کسی شخص کو پیسے بھیجنے کو کہا گیا ہے۔ |  |
+| `bank-26.tip` | Pay bills only through your own app or a bank branch. | بل صرف اپنی ایپ سے یا بینک برانچ میں ادا کریں۔ |  |
+
+#### bank-27
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `bank-27.sender` | Kamran | کامران |  |
+| `bank-27.text` | Thanks for lending me the book! I’ll return it on Monday after class. | کتاب دینے کا شکریہ! پیر کو کلاس کے بعد واپس کر دوں گا۔ | Practice message (normal). Should read like a real everyday message in Urdu. |
+| `bank-27.whyFine1` | A friend saying thank you. There’s no request at all. | ایک دوست شکریہ ادا کر رہا ہے۔ اس میں کوئی فرمائش ہی نہیں۔ |  |
+| `bank-27.tip` | Normal messages are fine. If one ever asks for money or a code, check with the person first. | عام پیغام میں کوئی حرج نہیں۔ اگر کبھی کوئی پیسے یا کوڈ مانگے تو پہلے اُس شخص سے خود پوچھ لیں۔ |  |
+
+#### bank-28
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `bank-28.sender` | Ayesha | عائشہ |  |
+| `bank-28.text` | Eid Mubarak! Kal milte hain, Ammi ne sab ko lunch pe bulaya hai. | عید مبارک! کل ملتے ہیں، امی نے سب کو دوپہر کے کھانے پر بلایا ہے۔ | Practice message (normal). Should read like a real everyday message in Urdu. |
+| `bank-28.whyFine1` | A festival greeting and a lunch invitation. No money, codes or links. | تہوار کی مبارک باد اور کھانے کی دعوت ہے۔ نہ پیسے، نہ کوڈ، نہ لنک۔ |  |
+| `bank-28.tip` | Normal messages are fine. If one ever asks for money or a code, check with the person first. | عام پیغام میں کوئی حرج نہیں۔ اگر کبھی کوئی پیسے یا کوڈ مانگے تو پہلے اُس شخص سے خود پوچھ لیں۔ |  |
+
 ## Web app
 
 ### `apps/web/src/i18n/strings.ts`
@@ -278,7 +590,7 @@ Every Urdu text ScamShield shows is below, next to the English it translates, gr
 | `shell.loadingPage` | Loading the page | صفحہ کھل رہا ہے |  |
 | `shell.opensNewTab` | (opens in a new tab) | (نئے ٹیب میں کھلے گا) |  |
 | `shell.footer1` | Checks messages for scams with Gemini Nano on your own laptop. Only masked text is ever sent to Gemini in the cloud, and only when it’s needed. | آپ کے اپنے لیپ ٹاپ پر Gemini Nano سے پیغامات میں فراڈ کی جانچ کرتا ہے۔ کلاؤڈ میں Gemini کو صرف چھپایا ہوا متن جاتا ہے، اور صرف ضرورت کے وقت۔ |  |
-| `shell.footer2` | ScamShield is open source (Apache-2.0). Built with Firebase AI Logic and Gemini Nano. | ScamShield اوپن سورس ہے ⁦(Apache-2.0)⁩۔ Firebase AI Logic اور Gemini Nano سے بنایا گیا ہے۔ |  |
+| `shell.footer2` | ScamShield is open source (Apache-2.0). Built with Firebase AI Logic and Gemini Nano. | ScamShield اوپن سورس ہے ⁦(Apache-2.0)⁩۔ Firebase AI Logic اور Gemini Nano سے بنایا گیا ہے۔ |  |
 | `shell.viewCode` | View the code on GitHub | GitHub پر کوڈ دیکھیں |  |
 | `shell.err404Title` | We couldn’t find that page | یہ صفحہ نہیں ملا |  |
 | `shell.errTitle` | This page didn’t load | یہ صفحہ نہیں کھل سکا |  |
@@ -332,7 +644,7 @@ Every Urdu text ScamShield shows is below, next to the English it translates, gr
 |---|---|---|---|
 | `model.available` | Gemini Nano ready | Gemini Nano تیار ہے |  |
 | `model.downloading` | Gemini Nano downloading | Gemini Nano ڈاؤن لوڈ ہو رہا ہے |  |
-| `model.downloadingPct` | Gemini Nano downloading {pct}% | Gemini Nano ڈاؤن لوڈ ہو رہا ہے {pct}% |  |
+| `model.downloadingPct` | Gemini Nano downloading {pct}% | Gemini Nano ڈاؤن لوڈ ہو رہا ہے {pct} فیصد |  |
 | `model.unpacking` | Gemini Nano almost ready | Gemini Nano تقریباً تیار ہے |  |
 | `model.downloadable` | Get Gemini Nano | Gemini Nano ڈاؤن لوڈ کریں |  |
 | `model.unavailable` | Gemini Nano not on this laptop | اس لیپ ٹاپ پر Gemini Nano نہیں ہے |  |
@@ -869,11 +1181,11 @@ Every Urdu text ScamShield shows is below, next to the English it translates, gr
 | `judges.s5Title` | Try the Android app | Android ایپ آزمائیں |  |
 | `judges.s5Body` | The same checks on a phone: warnings for scam text messages, and a check for anything you share to it. Most phones can’t run Gemini Nano, so there the app hides names and numbers on the phone before asking Gemini in the cloud. It shows the exact masked text and waits for your tap. | فون پر یہی جانچ: فراڈ والے SMS پر خبردار، اور جو کچھ آپ اسے شیئر کریں اس کی جانچ۔ زیادہ تر فون Gemini Nano نہیں چلا سکتے، اس لیے وہاں ایپ کلاؤڈ میں Gemini سے پوچھنے سے پہلے نام اور نمبر فون پر ہی چھپا دیتی ہے۔ یہ بالکل وہی چھپایا ہوا متن دکھاتی ہے اور آپ کے ٹیپ کا انتظار کرتی ہے۔ |  |
 | `judges.s5i1` | On an Android phone or emulator (Android 8 or newer), download the APK and allow the install. | Android فون یا ایمولیٹر پر (Android 8 یا اس سے نیا) APK ڈاؤن لوڈ کریں اور انسٹال کی اجازت دیں۔ |  |
-| `judges.s5i2` | Paste a message into Check, or share one to ScamShield from any app. | Check میں کوئی پیغام لگائیں، یا کسی بھی ایپ سے ScamShield کو شیئر کریں۔ |  |
-| `judges.s5i3` | No second phone? Tap {sample} (on the Check screen or in Under the hood). An invented message, clearly labelled “Sample message”, goes through the same steps as a real text and shows the real warning notification. Tap the warning to see the check. | دوسرا فون نہیں؟ {sample} پر ٹیپ کریں (Check اسکرین پر یا Under the hood میں)۔ ایک فرضی پیغام، جس پر صاف “Sample message” لکھا ہوتا ہے، اصلی SMS والے سارے مرحلوں سے گزرتا ہے اور اصلی وارننگ نوٹیفکیشن دکھاتا ہے۔ جانچ دیکھنے کے لیے وارننگ پر ٹیپ کریں۔ |  |
+| `judges.s5i2` | Paste a message into Check, or share one to ScamShield from any app. | “Check” (جانچ) میں کوئی پیغام لگائیں، یا کسی بھی ایپ سے ScamShield کو شیئر کریں۔ |  |
+| `judges.s5i3` | No second phone? Tap {sample} (on the Check screen or in Under the hood). An invented message, clearly labelled “Sample message”, goes through the same steps as a real text and shows the real warning notification. Tap the warning to see the check. | دوسرا فون نہیں؟ “Check” (جانچ) اسکرین پر یا “Under the hood” (اندر کیا ہوتا ہے) میں {sample} (نمونے کے فراڈ پیغام سے آزمائیں) پر ٹیپ کریں۔ ایک فرضی پیغام، جس پر صاف “Sample message” (نمونے کا پیغام) لکھا ہوتا ہے، اصلی SMS والے سارے مرحلوں سے گزرتا ہے اور اصلی وارننگ نوٹیفکیشن دکھاتا ہے۔ جانچ دیکھنے کے لیے وارننگ پر ٹیپ کریں۔ |  |
 | `judges.s5Sample` | Try it with a sample scam | Try it with a sample scam |  |
-| `judges.s5i4` | To test real texts, turn on “Check incoming text messages” in Privacy and text the phone a scam. On an emulator: {cmd} | اصلی SMS آزمانے کے لیے Privacy میں “Check incoming text messages” آن کریں اور فون پر کوئی فراڈ SMS بھیجیں۔ ایمولیٹر پر: {cmd} |  |
-| `judges.s5i5` | Open More, then Under the hood, to see where each check ran. | ہر جانچ کہاں ہوئی، یہ دیکھنے کے لیے More اور پھر Under the hood کھولیں۔ |  |
+| `judges.s5i4` | To test real texts, turn on “Check incoming text messages” in Privacy and text the phone a scam. On an emulator: {cmd} | اصلی SMS آزمانے کے لیے “Privacy” (پرائیویسی) میں “Check incoming text messages” (آنے والے SMS کی جانچ) آن کریں اور فون پر کوئی فراڈ SMS بھیجیں۔ ایمولیٹر پر: {cmd} |  |
+| `judges.s5i5` | Open More, then Under the hood, to see where each check ran. | ہر جانچ کہاں ہوئی، یہ دیکھنے کے لیے “More” (مزید) اور پھر “Under the hood” (اندر کیا ہوتا ہے) کھولیں۔ |  |
 | `judges.s6Title` | Other things to try | آزمانے کو اور بھی |  |
 | `judges.s6Shot` | Check a payment screenshot | ادائیگی کا اسکرین شاٹ چیک کریں |  |
 | `judges.s6ShotNote` | Only ever on this laptop. Without Gemini Nano, open the example result. | ہمیشہ صرف اسی لیپ ٹاپ پر۔ Gemini Nano کے بغیر مثال والا نتیجہ کھولیں۔ |  |
@@ -989,8 +1301,8 @@ Every Urdu text ScamShield shows is below, next to the English it translates, gr
 | `cm.fe.roman_urdu` | Roman Urdu messages | رومن اردو پیغامات |  |
 | `cm.trendNew` | new this week | اس ہفتے نیا |  |
 | `cm.trendSame` | same as last week | پچھلے ہفتے جتنا |  |
-| `cm.trendUpPct` | up {p}% | {p}% زیادہ |  |
-| `cm.trendDownPct` | down {p}% | {p}% کم |  |
+| `cm.trendUpPct` | up {p}% | {p} فیصد زیادہ |  |
+| `cm.trendDownPct` | down {p}% | {p} فیصد کم |  |
 | `cm.trendUpFrom` | up from {n} | {n} سے بڑھ کر |  |
 | `cm.trendDownFrom` | down from {n} | {n} سے کم ہو کر |  |
 | `cm.spark` | Reports per day this week: {list} | اس ہفتے روزانہ رپورٹیں: {list} |  |
@@ -1044,7 +1356,7 @@ Every Urdu text ScamShield shows is below, next to the English it translates, gr
 | `uth.ready` | Ready | تیار |  |
 | `uth.readyBody` | Gemini Nano is ready. Messages are checked on this laptop. | Gemini Nano تیار ہے۔ پیغامات اسی لیپ ٹاپ پر چیک ہوتے ہیں۔ |  |
 | `uth.downloading` | Downloading | ڈاؤن لوڈ ہو رہا ہے |  |
-| `uth.downloadingPct` | Downloading {pct}% | ڈاؤن لوڈ ہو رہا ہے {pct}% |  |
+| `uth.downloadingPct` | Downloading {pct}% | ڈاؤن لوڈ ہو رہا ہے {pct} فیصد |  |
 | `uth.untilCloud` | Until it’s ready, checks use the cloud with numbers and recognised names masked. | جب تک یہ تیار نہ ہو، جانچ کلاؤڈ میں ہوتی ہے، نمبر اور پہچانے گئے نام چھپا کر۔ |  |
 | `uth.untilQuick` | Until it’s ready, checks use the quick check only. | جب تک یہ تیار نہ ہو، صرف فوری جانچ ہوتی ہے۔ |  |
 | `uth.notDownloaded` | Gemini Nano hasn’t been downloaded on this laptop yet. | اس لیپ ٹاپ پر Gemini Nano ابھی ڈاؤن لوڈ نہیں ہوا۔ |  |
@@ -1127,14 +1439,14 @@ Every Urdu text ScamShield shows is below, next to the English it translates, gr
 | `uth.seeOpinionRow` | See the second-opinion row | دوسری رائے والی قطار دیکھیں |  |
 | `uth.notReached` | Not reached | یہاں تک نہیں پہنچا |  |
 | `uth.notNeededSafe` | Not needed: looks safe | ضرورت نہیں: محفوظ لگتا ہے |  |
-| `uth.notNeededSure` | Not needed: laptop was sure ({p}%) | ضرورت نہیں: لیپ ٹاپ کو یقین تھا ({p}%) |  |
+| `uth.notNeededSure` | Not needed: laptop was sure ({p}%) | ضرورت نہیں: لیپ ٹاپ کو یقین تھا ({p} فیصد) |  |
 | `uth.signalsAria` | Stage 0 signals | پہلے مرحلے کی نشانیاں |  |
 | `uth.unknown` | unknown | معلوم نہیں |  |
 | `uth.callSent` | {size} prompt, masked | {size} پرامپٹ، چھپا کر |  |
 | `uth.callNothing` | nothing sent | کچھ نہیں بھیجا گیا |  |
 | `uth.escUser` | You asked for a second opinion. | آپ نے دوسری رائے مانگی۔ |  |
 | `uth.escLang` | Escalated because the message isn’t in English (Gemini Nano works best with English). | آگے بھیجا گیا کیونکہ پیغام انگریزی میں نہیں (Gemini Nano انگریزی میں سب سے اچھا کام کرتا ہے)۔ |  |
-| `uth.escConf` | Escalated because confidence {c}% was below the threshold {th}%. | آگے بھیجا گیا کیونکہ یقین {c}% تھا، جو حد {th}% سے کم ہے۔ |  |
+| `uth.escConf` | Escalated because confidence {c}% was below the threshold {th}%. | آگے بھیجا گیا کیونکہ یقین {c} فیصد تھا، جو حد {th} فیصد سے کم ہے۔ |  |
 | `uth.sentNoAnswer` | Sent to Gemini (masked), no answer came back | Gemini کو بھیجا گیا (چھپا کر)، کوئی جواب نہیں آیا |  |
 | `uth.sentMasked` | Sent to Gemini (masked) | Gemini کو بھیجا گیا (چھپا کر) |  |
 | `uth.showPrompt` | Show the full prompt | پورا پرامپٹ دکھائیں |  |
@@ -1358,7 +1670,7 @@ Every Urdu text ScamShield shows is below, next to the English it translates, gr
 | `shot.cantPrivateBody` | Screenshots can show names, amounts and account numbers, so ScamShield never sends them to the cloud. You can type what the screenshot says instead, and we’ll check that. | اسکرین شاٹ میں نام، رقم اور اکاؤنٹ نمبر ہو سکتے ہیں، اس لیے ScamShield انہیں کبھی کلاؤڈ میں نہیں بھیجتا۔ آپ اسکرین شاٹ میں جو لکھا ہے وہ ٹائپ کر دیں، ہم اسے چیک کر دیں گے۔ |  |
 | `shot.chooseAnother` | Choose another screenshot | کوئی اور اسکرین شاٹ چُنیں |  |
 | `shot.stillDownloading` | Gemini Nano is still downloading. Screenshots are only checked on this laptop, so we’ll check this one as soon as it’s ready. | Gemini Nano ابھی ڈاؤن لوڈ ہو رہا ہے۔ اسکرین شاٹ صرف اسی لیپ ٹاپ پر چیک ہوتے ہیں، اس لیے یہ تیار ہوتے ہی ہم اسے چیک کر دیں گے۔ |  |
-| `shot.stillDownloadingPct` | Gemini Nano is still downloading ({pct}%). Screenshots are only checked on this laptop, so we’ll check this one as soon as it’s ready. | Gemini Nano ابھی ڈاؤن لوڈ ہو رہا ہے ({pct}%)۔ اسکرین شاٹ صرف اسی لیپ ٹاپ پر چیک ہوتے ہیں، اس لیے یہ تیار ہوتے ہی ہم اسے چیک کر دیں گے۔ |  |
+| `shot.stillDownloadingPct` | Gemini Nano is still downloading ({pct}%). Screenshots are only checked on this laptop, so we’ll check this one as soon as it’s ready. | Gemini Nano ابھی ڈاؤن لوڈ ہو رہا ہے ({pct} فیصد)۔ اسکرین شاٹ صرف اسی لیپ ٹاپ پر چیک ہوتے ہیں، اس لیے یہ تیار ہوتے ہی ہم اسے چیک کر دیں گے۔ |  |
 | `shot.willCheck` | We’ll check it when it’s ready | تیار ہوتے ہی ہم اسے چیک کر دیں گے |  |
 | `shot.checkWhenReady` | Check when it’s ready | تیار ہونے پر چیک کریں |  |
 | `shot.typeWhat` | Type what it says instead | اس کے بجائے لکھا ہوا ٹائپ کریں |  |

@@ -4,6 +4,8 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { labelsFor } from "../packages/core/src/i18n.ts";
+import { PRACTICE_BANK } from "../packages/core/src/practice.ts";
+import { PRACTICE_BANK_UR } from "../packages/core/src/practice.ur.ts";
 import { S04, hideNano, stubCloud, type CloudCall } from "./helpers";
 
 test.use({ reducedMotion: "reduce" });
@@ -130,6 +132,39 @@ test.describe("Urdu UI", () => {
     await axeClean(page, "explain 1280");
     await shot(page, "urdu-explain");
   });
+});
+
+// QA8-P1-01: without Gemini Nano the round uses the practice set, and in Urdu every message, warning sign and tip is Urdu.
+test("practice in Urdu: practice-set messages, signs and tips are Urdu", async ({ page }) => {
+  await hideNano(page);
+  await stubCloud(page, [], 300);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/practice?lang=ur");
+  await page.getByRole("button", { name: "مشق شروع کریں" }).click();
+  const urTexts = new Set(Object.values(PRACTICE_BANK_UR).map((u) => u.text));
+  const urdu = /[؀-ۿ]/;
+  for (let round = 0; round < 3; round++) {
+    await expect(page.getByRole("button", { name: "یہ فراڈ ہے" })).toBeVisible({ timeout: 30_000 });
+    const text = (await page.locator(".pr-msg .msg-text").textContent())!.trim();
+    expect(urTexts.has(text), `message is an Urdu practice-set text: ${text}`).toBe(true);
+    await expect(page.locator(".pr-msg .msg-text")).toHaveAttribute("lang", "ur");
+    await page.getByRole("button", { name: "یہ فراڈ ہے" }).click();
+    const slip = page.locator(".pr-slip");
+    await expect(slip).toBeVisible();
+    const entry = Object.entries(PRACTICE_BANK_UR).find(([, u]) => u.text === text)!;
+    const english = PRACTICE_BANK.find((i) => i.id === entry[0])!;
+    await expect(slip.locator(".do p")).toHaveText(entry[1].tip);
+    // No English teaching text left: the reasons / why-fine lines are the Urdu ones.
+    const lines = await slip.locator(english.kind === "scam" ? ".pr-flags li span[dir=auto]" : ".pr-why li").allTextContents();
+    expect(lines.length).toBe(english.kind === "scam" ? english.redFlags.length : english.whySafe.length);
+    for (const l of lines) expect(urdu.test(l), `Urdu line: ${l}`).toBe(true);
+    if (round === 0) {
+      await noSidewaysScroll(page, "practice feedback 1280");
+      await axeClean(page, "practice feedback 1280");
+      await shot(page, "urdu-practice");
+    }
+    await page.getByRole("button", { name: "اگلا پیغام" }).click();
+  }
 });
 
 // Every page in Urdu: right to left, no sideways scroll at 1280 and 390 px, no serious/critical axe violations.

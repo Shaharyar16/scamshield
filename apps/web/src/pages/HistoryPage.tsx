@@ -85,7 +85,7 @@ function RowsSkeleton() {
 
 export default function HistoryPage() {
   const [params, setParams] = useSearchParams();
-  const { t, L } = useI18n();
+  const { t, L, dir } = useI18n();
   const [status, setStatus] = useState<Status>("loading");
   const [records, setRecords] = useState<HistoryRecord[]>([]);
   const [openId, setOpenId] = useState<string | null>(null);
@@ -253,7 +253,8 @@ export default function HistoryPage() {
               ref={searchRef}
               id="hist-q"
               type="search"
-              dir="auto"
+              // Empty: follow the page, so the Urdu placeholder sits on the right. Typed text: its own direction (QA8-P2-01).
+              dir={q ? "auto" : dir}
               placeholder={t("hist.searchPlaceholder")}
               autoComplete="off"
               value={q}

@@ -31,6 +31,12 @@ const SOURCES = [
     kind: "ts",
     load: (m) => ({ en: m.CORE_STRINGS.en, ur: m.CORE_STRINGS.ur, notes: m.UR_NOTES }),
   },
+  {
+    surface: "Shared (core): Spot the scam practice messages",
+    file: "packages/core/src/practice.ur.ts",
+    kind: "ts",
+    load: (m) => m.practiceUrduReview(),
+  },
   // Examples for the other surfaces (uncomment / adjust the path when the file exists):
 { surface: "Web app", file: "apps/web/src/i18n/strings.ts", kind: "ts", load: (m) => ({ en: m.STRINGS.en, ur: m.STRINGS.ur, notes: m.UR_NOTES }) },
   { surface: "Chrome extension", file: "apps/extension/src/i18n/strings.ts", kind: "ts", load: (m) => ({ en: m.STRINGS.en, ur: m.STRINGS.ur, notes: m.UR_NOTES }) },

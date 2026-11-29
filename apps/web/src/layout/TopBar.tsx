@@ -71,14 +71,14 @@ export function TopBar() {
               <Link to="/check" className="end-link install">
                 {t("nav.check")}
               </Link>
-              <Button to={INSTALL_PATH} size="sm" className="install">
+              <Button to={INSTALL_PATH} size="sm" className="install ur-tall">
                 {t("shell.getExtension")}
               </Button>
             </>
           ) : (
             <>
               <ModelStatusChip />
-              <Button to={INSTALL_PATH} variant="ghost" size="sm" className="install" icon={<ChromeIcon />}>
+              <Button to={INSTALL_PATH} variant="ghost" size="sm" className="install ur-tall" icon={<ChromeIcon />}>
                 {t("shell.getExtension")}
               </Button>
             </>
@@ -123,7 +123,7 @@ export function TopBar() {
             <ModelStatusChip />
           </div>
         )}
-        <Button to={INSTALL_PATH} variant={landing ? "primary" : "ghost"} className="install-full" icon={<ChromeIcon />}>
+        <Button to={INSTALL_PATH} variant={landing ? "primary" : "ghost"} className="install-full ur-tall" icon={<ChromeIcon />}>
           {t("shell.getExtension")}
         </Button>
       </div>

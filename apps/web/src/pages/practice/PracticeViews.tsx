@@ -1,5 +1,5 @@
 import { forwardRef, useMemo, type ReactNode, type Ref } from "react";
-import { isCorrect, type PracticeItem, type PracticeKind, type RoundSummary, type UiLang } from "@scamshield/core";
+import { isCorrect, practiceItemFor, type PracticeItem, type PracticeKind, type RoundSummary, type UiLang } from "@scamshield/core";
 import { translate, useI18n, type StringKey } from "../../i18n";
 import { localFlagReason } from "../../lib/verdictLabels";
 import { Button } from "../../components/Button";
@@ -91,11 +91,15 @@ export function Progress({ index, total, score }: { index: number; total: number
 }
 
 /** The practice message. Flags are underlined and numbered only after answering a scam. */
-export function PracticeMessage({ item, reveal }: { item: PracticeItem; reveal: boolean }) {
-  const { t } = useI18n();
+export function PracticeMessage({ item: original, reveal }: { item: PracticeItem; reveal: boolean }) {
+  const { t, lang } = useI18n();
+  // Practice-set messages have an Urdu copy (core practice.ur.ts); Gemini Nano's own messages stay as written.
+  const item = useMemo(() => practiceItemFor(original, lang), [original, lang]);
+  // First-strong isolate: "+92 311 0000482" keeps its order inside the Urdu "from" line.
+  const sender = `⁨${item.sender}⁩`;
   return (
     <div className="pr-msg">
-      <MessageWithFlags text={item.text} redFlags={reveal ? item.redFlags : []} from={t("pr.from", { sender: item.sender })} />
+      <MessageWithFlags text={item.text} redFlags={reveal ? item.redFlags : []} from={t("pr.from", { sender })} />
       {/* After answering, the slip carries the origin tag; showing it twice was noise (QA1-P2-21). */}
       {!reveal && (
         <div className="pr-msg-foot">
@@ -172,11 +176,12 @@ export interface FeedbackSlipProps {
 }
 
 /** The answer, as a verdict slip (02-scan): stamp, right/wrong heading, numbered signs, one next step. */
-export const FeedbackSlip = forwardRef<HTMLHeadingElement, FeedbackSlipProps>(function FeedbackSlip({ item, answer, action, animate }, ref) {
+export const FeedbackSlip = forwardRef<HTMLHeadingElement, FeedbackSlipProps>(function FeedbackSlip({ item: original, answer, action, animate }, ref) {
+  const { t, L, lang } = useI18n();
+  const item = useMemo(() => practiceItemFor(original, lang), [original, lang]);
   const scam = item.kind === "scam";
   const numbered = useMemo(() => numberFlags(item.text, item.redFlags), [item]);
   const right = isCorrect(item, answer);
-  const { t, L, lang } = useI18n();
   return (
     <section className={`slip pr-slip${scam ? "" : " green"}`} aria-labelledby={`pr-fb-${item.id}`}>
       <div className="slip-top">
@@ -251,16 +256,19 @@ export function SummaryView({
         <div className="pr-misses">
           <h3>{t("pr.missesTitle")}</h3>
           <ul>
-            {summary.misses.map((m, i) => (
-              <li key={m.id}>
-                <button type="button" onClick={() => onReview(i)}>
-                  <b>{L.categoryLabel(m.kind === "scam" ? m.category : "none")}</b>
-                  <span dir="auto">
-                    {m.text.length > 60 ? `${m.text.slice(0, 60).trimEnd()}…` : m.text}
-                  </span>
-                </button>
-              </li>
-            ))}
+            {summary.misses.map((miss, i) => {
+              const m = practiceItemFor(miss, lang);
+              return (
+                <li key={m.id}>
+                  <button type="button" onClick={() => onReview(i)}>
+                    <b>{L.categoryLabel(m.kind === "scam" ? m.category : "none")}</b>
+                    <span dir="auto">
+                      {m.text.length > 60 ? `${m.text.slice(0, 60).trimEnd()}…` : m.text}
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
           </ul>
         </div>
       )}

@@ -144,7 +144,7 @@ export default function JudgesPage() {
               </ol>
               <div className="tour-acts">
                 {EXTENSION_ZIP_URL ? (
-                  <Button href={EXTENSION_ZIP_URL} icon={<DownloadIcon />}>
+                  <Button href={EXTENSION_ZIP_URL} className="ur-tall" icon={<DownloadIcon />}>
                     {t("landing.download")}
                   </Button>
                 ) : (

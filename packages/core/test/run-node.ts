@@ -20,6 +20,7 @@ import "./qa3.test.ts";
 import "./qa4.test.ts";
 import "./speed.test.ts";
 import "./i18n.test.ts";
+import "./practice.ur.test.ts";
 
 const failed = await runQueued();
 if (failed) process.exitCode = 1;

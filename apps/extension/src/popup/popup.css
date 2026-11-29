@@ -1,10 +1,14 @@
 /* Popup layout from docs/design/05-popup.html. Fixed 380px; Chrome caps popup height at 600px. */
 html, body { background: var(--surface); overflow-x: hidden; }
 /* Fixed popup width in px (380, or 460 in large-text mode); Chrome caps popups at 800 x 600. */
-body { width: 380px; max-height: 600px; overflow-y: auto; }
-.pop { width: 380px; background: var(--surface); }
+/* QA8-P2-03: the page itself never scrolls. Header and footer stay put and only the middle (.pb) scrolls when the
+   content is taller than 600px (Urdu line height, open settings), so the footer never covers a row. */
+body { width: 380px; max-height: 600px; overflow: hidden; }
+.pop { width: 380px; background: var(--surface); display: flex; flex-direction: column; max-height: 600px; }
+.pop > * { flex: none; }
+.pop > .pb { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 html[data-text="large"] body, html[data-text="large"] .pop { width: 460px; }
-.pf { position: sticky; bottom: 0; }
+.pf { border-top: 1px solid var(--line); }
 .ph { display: flex; align-items: center; justify-content: space-between; padding: 1rem 1.25rem; border-bottom: 1px solid var(--line); }
 .ph .mark { font-size: 1.125rem; }
 .ph .mark .seal { width: 1.625rem; height: 1.625rem; }
@@ -61,7 +65,7 @@ html[data-text="large"] body, html[data-text="large"] .pop { width: 460px; }
 .settings[open] summary::after { transform: rotate(-135deg); margin-top: 0.375rem; }
 .settings summary:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .settings .site:last-child { border-bottom: 0; }
-.pb { padding-bottom: 1.5rem; }
+.pb { padding-bottom: 1rem; }
 
 /* QA2-P1-04: "Ask me before using the cloud" (three choices). */
 .ask-row { gap: 0.75rem; }
@@ -71,8 +75,15 @@ html[data-text="large"] body, html[data-text="large"] .pop { width: 460px; }
 
 /* Language row (Phase 9.1): always visible, under the site toggles. */
 .site.lang-row { cursor: default; gap: 0.75rem; }
-html[lang="ur"] .site, html[lang="ur"] .settings summary { line-height: 1.9; }
-html[lang="ur"] .site span, html[lang="ur"] .today div span:not(.big), html[lang="ur"] .split .key { line-height: 1.9; }
+/* QA8-P2-03: a little tighter in Urdu so the normal popup fits Chrome's 600px without scrolling. */
+html[lang="ur"] .site, html[lang="ur"] .settings summary { line-height: 1.75; }
+html[lang="ur"] .site { padding-block: 0.5rem; }
+html[lang="ur"] .site span, html[lang="ur"] .today div span:not(.big), html[lang="ur"] .split .key { line-height: 1.7; }
+html[lang="ur"] .pb { padding-top: 0.75rem; padding-bottom: 0.75rem; }
+html[lang="ur"] .ph { padding-block: 0.625rem; }
+html[lang="ur"] .sites { margin-top: 0.75rem; }
+html[lang="ur"] .info { padding-bottom: 0.5rem; }
+html[lang="ur"] .pf { padding-block: 0.625rem; }
 html[lang="ur"] .big { line-height: 1.1; }
 html[lang="ur"] .ask-row select { height: auto; min-height: 2.25rem; max-width: 10.5rem; }
 html[lang="ur"] .banner b { margin-bottom: 0; }
