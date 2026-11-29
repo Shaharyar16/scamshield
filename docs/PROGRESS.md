@@ -3,7 +3,7 @@
 Newest entries at the bottom. One line per finished task: `YYYY-MM-DD HH:MM — task — result (commit sha)`.
 
 ## Status
-- Phase: 5 done, v1.0.3 released; Phase 6 polish loop (QA rounds 3–5 fixed)
+- Phase: 5 done, v1.0.4 released; Phase 6 polish loop (QA rounds 3–5 + privacy re-audit fixed)
 - Firebase project: `scamshield-drgth` (Firestore `(default)` in asia-south1, web app `1:329928957735:web:92d92ebce9092237c7d302`)
 - Repo: https://github.com/Shaharyar16/scamshield (public, Apache-2.0 detected)
 - Hosted URL: **https://scamshield-drgth.web.app** (live; App Check reCAPTCHA Enterprise, AI Logic enforced)
@@ -24,6 +24,13 @@ Newest entries at the bottom. One line per finished task: `YYYY-MM-DD HH:MM — 
 - 2026-11-29 09:10 — QA round 4 (1 P0, 4 P1, 10 P2). P0 fixed + deployed (34a939c): production CSP blocked the SDK's data: fetch for screenshot images → connect-src allows data: blob:. Found next: on this CPU laptop the screenshot check takes >90 s through the SDK (raw Nano 41 s) and the prompt makes Nano parrot its examples ("31 Feb") → core shortening/validating; web showing a timeout as "can't check privately" → web fixing. History rows consistent (8a0d290). Remaining QA4 fixes in progress (core, web check side, extension).
 - 2026-11-29 09:50 — QA round 4 fixed and deployed (hosted 857e97d), GitHub Release **v1.0.2** (latest; SHA-256 26853d5f…), Remote Config prompt_version v7. Core: reconcileFlags (rule labels/quotes, no invented or duplicate flags), PIN/CNIC floor, low-risk links not signs, screenshot prompt v7 (warm 19–23 s raw, hosted 24.4 s end to end; invented findings filtered). Web: prod-CSP e2e (catches the data: regression), honest screenshot timeout, meter agrees with verdict, hand-written report list. Extension: always ask before the cloud, harmless links quiet. Dev Chrome restarted (Nano create() hung).
 - 2026-11-29 10:50 — QA round 5 (fresh-judge persona) fixed: README/SUBMISSION rewritten (/judges first, Nano and no-Nano steps with exact button names, all facts current, README screenshots re-shot), screenshot pins on the real rows, Under the hood balanced + log per browser (masked only), extension hint + popup empty state, prize underline. **Real Gemini Nano eval with shipped prompt v7, all 120 fixtures, 0 cloud attempts: 120/120 right direction, 110/120 exact, 0 safe→scam, p50 13.3 s / p90 25.5 s** (docs/eval/). Hosted at ad846bc; GitHub Release **v1.0.3** (latest). Hosted screenshot check on real Nano: 17.9 s (findings vary run to run; verdict always "Check first").
+- 2026-11-29 11:15 — Privacy/security re-audit of everything since v1.0.0: no unmasked text reaches the cloud on any branch; fixed H1 (scam verdict disables every link), M1 (hidden words now masked in the local log, history and the family alert in Firestore), L1–L4. Failing tests written first (privacyAudit.test.ts in web and extension). docs/SECURITY.md updated. Hosted at 14d876c; GitHub Release **v1.0.4** (latest; SHA-256 eaa00915…). Tests: core 168, web 134, extension 160, e2e 38.
+
+### Status block — 2026-11-29 11:15 PKT
+- **Done:** Tiers 1–3, Phase 5, Phase 6 items 6a–6h; QA rounds 1–5 fixed; privacy re-audit fixed; real-Nano eval v7 (120/120 right direction, 0 safe→scam); hosted demo current; extension v1.0.4.
+- **In progress:** Phase 6i loop (QA round 6: phone widths + screen reader deep pass).
+- **Next:** fix round 6, keep docs current, final pre-submission pass (README/SUBMISSION facts, links, screenshots).
+- **Risks:** Gemini free-tier quota during judging (Needs human: Blaze); Nano speed on CPU-only judge laptops (quick check + honest waiting state mitigate); demo video not yet recorded (Needs human).
 
 ## Decisions
 (Record every decision made without the human: what, why, alternatives.)
