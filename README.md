@@ -172,7 +172,7 @@ The models run in an **offscreen document**, because the Prompt API isn't availa
   - every screen, warning card and Android notification is translated;
   - the fixed verdicts, next steps and warning signs come from one shared set of texts, so the web app, the extension and the Android app say the same thing;
   - the model's own words are shown as returned.
-- **Read this to me:** every verdict in the web app and the extension can be read aloud in English or Urdu (Web Speech API).
+- **Read this to me:** every verdict in the web app, the extension and the Android app can be read aloud in English or Urdu (Web Speech API on the web, Android TextToSpeech on the phone).
   - It reads the verdict, the one next step and the numbered warning signs in plain sentences.
   - Names and numbers are never read out as placeholders.
   - When a browser only has an online voice, the text is masked first.

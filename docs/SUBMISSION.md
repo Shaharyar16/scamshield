@@ -53,7 +53,7 @@ ScamShield is a web app and a Chrome extension.
   - the SDK's reported `inferenceSource`;
   - latency, bytes sent and the exact masked payload;
   - live Remote Config values.
-- **In Urdu, and out loud:** every surface has an English | اردو switch, with a right-to-left layout and the Nastaliq font. In the web app and the extension, every verdict has **Read this to me**, in English or Urdu, for relatives who find reading hard.
+- **In Urdu, and out loud:** every surface has an English | اردو switch, with a right-to-left layout and the Nastaliq font. In the web app, the extension and the Android app, every verdict has **Read this to me**, in English or Urdu, for relatives who find reading hard.
 - **Also included:**
   - local-only History;
   - a community board, "Scams this week", built from masked reports people choose to share;
@@ -145,7 +145,7 @@ Firebase AI Logic (`firebase/ai`, hybrid inference), Gemini Nano (Chrome Prompt 
 **The story:** one Firebase project and one privacy rule, on three surfaces.
 - **Laptop, web app:** Gemini Nano checks the message on the laptop.
 - **Chrome extension on WhatsApp Web:** it warns as messages arrive.
-- **Android on a Galaxy A54:** a budget phone that can't run Gemini Nano. ScamShield hides names and numbers on the phone, then asks Gemini in the cloud, only after a tap.
+- **Android on a Galaxy J7 Prime (Android 8.1):** an older budget phone that can't run Gemini Nano. ScamShield hides names and numbers on the phone, then asks Gemini in the cloud, only after a tap.
 
 The same Firebase AI Logic hybrid API runs both paths. Total length is **2:50 at most**, with a 5-second end card.
 
@@ -154,15 +154,15 @@ The same Firebase AI Logic hybrid API runs both paths. Total length is **2:50 at
 **Setup before recording:**
 - **Laptop:** Gemini Nano already **available**. Warm it up with one check first; the verdict appears in about 6 s on a CPU-only laptop.
 - **Chrome:** the extension v1.0.9 loaded, and WhatsApp Web logged in.
-- **Galaxy A54:**
-  - the ScamShield APK from the latest GitHub release installed;
+- **Galaxy J7 Prime:**
+  - the **full** APK (`scamshield-android.apk`, latest release) installed with `adb install -r` over USB. The incoming-SMS warning needs the full build; the lite build has no SMS access;
   - onboarding finished, with "Warn me about scam text messages" allowed;
   - "Ask before sending to the cloud" on.
-- **Family circle:** linked before recording. On the laptop, sign in on `/family` and create the circle. On the A54, go to More, then Family circle, join with the code, label it "Ammi's phone", and switch alerts on.
+- **Family circle:** linked before recording. On the laptop, sign in on `/family` and create the circle. On the J7 Prime, go to More, then Family circle, join with the code, label it "Ammi's phone", and switch alerts on.
 - **A second phone** to send invented scam texts and WhatsApp messages. Use only `0000`-block numbers and made-up names.
 - **Clean state:**
   - old test families cleared from Firestore;
-  - the Under the hood logs cleared on both the laptop and the A54.
+  - the Under the hood logs cleared on both the laptop and the J7 Prime.
 - **Cloud quota:** no real cloud calls from Monday 12:00 PKT, so the free quota is fresh for recording.
 - **Waits:** cut any wait in editing. Show a caption "Sped up. Real time: N s" with the time measured on the recording; don't hide the real number.
 
@@ -174,11 +174,11 @@ The same Firebase AI Logic hybrid API runs both paths. Total length is **2:50 at
 | 0:23–0:45 | Laptop | `/check`: tap **BISP prize**. The quick look appears instantly, then the SCAM stamp lands as Nano streams its verdict, then the numbered signs fill in | "On this laptop, Gemini Nano reads the message right here. The verdict appears in seconds. Every warning sign is underlined and numbered, and it ends with one thing to do." | Zoom on **Checked on this laptop** and **0 bytes**. "Firebase AI Logic, ONLY_ON_DEVICE, streamed" |
 | 0:45–1:03 | Laptop | **Family emergency**, then **Explain in detail**. The dialog shows the masked copy; tap **Send it and explain**, then the side-by-side view | "For a deeper look it asks Gemini in the cloud, but first it shows exactly what it would send. Bilal becomes Person 1, the number becomes Phone 1. The real names go back in on the laptop." | Yellow "Stayed on your laptop" vs blue "Sent to Gemini". "ONLY_IN_CLOUD, masked text only" |
 | 1:03–1:30 | Extension | WhatsApp Web: the second phone sends the BISP message; the card appears under it; the link is switched off; **Why is this a scam?** shows the masked copy. Then "Khana kha liya?" arrives and gets no card | "Most people won't paste messages into a website, so the extension watches WhatsApp Web and Gmail. A scam gets a card and its link is switched off. Ordinary messages are left alone." | "Chrome extension. Gemini Nano in an offscreen document". Translation for "Khana kha liya?": "Have you eaten?" |
-| 1:30–2:05 | Android (A54) | The second phone texts the A54 a fake courier-fee SMS. The ScamShield warning appears ("This looks like a fake courier fee…"). Tap it: the quick check verdict first, then **Check with Gemini in the cloud (masked)**. The sheet "Send a masked copy to Gemini?" shows Person 1 / Phone 1 chips; tap **Send the masked copy**; the verdict says **Cloud, masked** | "Most phones in Pakistan can't run Gemini Nano. On this Galaxy A54, ScamShield warns about the text instantly, on the phone. For the full check it hides names and numbers on the phone first, shows you exactly what will be sent, and waits for your tap." | "Galaxy A54: no Gemini Nano. Masked on the phone, then PREFER_ON_DEVICE falls back to the cloud" |
-| 2:05–2:15 | Android (A54) | **[Verify on the A54 first. If it's unreliable, cut it and give these 10 s to the family alert.]** Share a payment screenshot from the gallery to ScamShield: "We read the words in your screenshot on this phone. The picture is never sent." The amber "Check first" stamp, with "14:72" underlined | "Fake payment screenshots too. The words are read on the phone, and the picture never leaves it." | "On-device text recognition" |
-| 2:15–2:30 | A54, then laptop | Family alert across devices: right after the A54 catches the courier-fee scam, cut to the laptop's `/family` dashboard. The alert from the phone has arrived: "Ammi's phone flagged a fake courier fee… at 10:42", with only the category and a masked snippet | "And if it's your mother's phone, you hear about it too. Only the kind of scam and a masked snippet. Never her messages." | "Family circle: masked alert, Firestore" |
-| 2:30–2:45 | Laptop + A54 | `/under-the-hood` on the laptop (`ONLY_ON_DEVICE`, `on_device`, 0 bytes; the status cards), cut to Android **Under the hood** (`runHybrid · PREFER_ON_DEVICE · ran IN_CLOUD`, masked payload) | "Under the hood shows every step on every surface: which mode ran, where the SDK says it ran, how long it took, and exactly what was sent." | "response.inferenceSource" · "App Check: reCAPTCHA Enterprise" · "Remote Config: thresholds and cloud models change without a release" |
-| 2:45–2:50 | All | End card (5 s): the SCAM card on WhatsApp Web, the A54 warning and the laptop stamp side by side. Logo and URL | "ScamShield. Know it's a scam before you reply." | scamshield-drgth.web.app · github.com/Shaharyar16/scamshield |
+| 1:30–2:05 | Android (J7 Prime) | The second phone texts the J7 Prime a fake courier-fee SMS. The ScamShield warning appears ("This looks like a fake courier fee…"). Tap it: the quick check verdict first, then **Check with Gemini in the cloud (masked)**. The sheet "Send a masked copy to Gemini?" shows Person 1 / Phone 1 chips; tap **Send the masked copy**; the verdict says **Cloud, masked** | "Most phones in Pakistan can't run Gemini Nano. On this Galaxy J7 Prime, an older budget phone, ScamShield warns about the text instantly, on the phone. For the full check it hides names and numbers on the phone first, shows you exactly what will be sent, and waits for your tap." | "Galaxy J7 Prime: no Gemini Nano. Masked on the phone, then PREFER_ON_DEVICE falls back to the cloud" |
+| 2:05–2:15 | Android (J7 Prime) | **[Verify on the J7 Prime first. If it's unreliable, cut it and give these 10 s to the family alert.]** Share a payment screenshot from the gallery to ScamShield: "We read the words in your screenshot on this phone. The picture is never sent." The amber "Check first" stamp, with "14:72" underlined | "Fake payment screenshots too. The words are read on the phone, and the picture never leaves it." | "On-device text recognition" |
+| 2:15–2:30 | J7 Prime, then laptop | Family alert across devices: right after the J7 Prime catches the courier-fee scam, cut to the laptop's `/family` dashboard. The alert from the phone has arrived: "Ammi's phone flagged a fake courier fee… at 10:42", with only the category and a masked snippet | "And if it's your mother's phone, you hear about it too. Only the kind of scam and a masked snippet. Never her messages." | "Family circle: masked alert, Firestore" |
+| 2:30–2:45 | Laptop + J7 Prime | `/under-the-hood` on the laptop (`ONLY_ON_DEVICE`, `on_device`, 0 bytes; the status cards), cut to Android **Under the hood** (`runHybrid · PREFER_ON_DEVICE · ran IN_CLOUD`, masked payload) | "Under the hood shows every step on every surface: which mode ran, where the SDK says it ran, how long it took, and exactly what was sent." | "response.inferenceSource" · "App Check: reCAPTCHA Enterprise" · "Remote Config: thresholds and cloud models change without a release" |
+| 2:45–2:50 | All | End card (5 s): the SCAM card on WhatsApp Web, the J7 Prime warning and the laptop stamp side by side. Logo and URL | "ScamShield. Know it's a scam before you reply." | scamshield-drgth.web.app · github.com/Shaharyar16/scamshield |
 
 **Note on the family alert:** the phone sends the action "flagged", because Android can't block a link inside another app. That's why the dashboard says "flagged" for the phone; laptop alerts say "blocked".
 
@@ -190,19 +190,19 @@ The same Firebase AI Logic hybrid API runs both paths. Total length is **2:50 at
 5. Laptop: Family emergency, the masked dialog, the explain side-by-side.
 6. Laptop: WhatsApp Web scam card, the disabled link, "Why is this a scam?", an ordinary message with no card.
 6b. Laptop: a message from an **unknown number** arrives while another chat is open. The chat row is marked red ("Looks like a scam — open to see why") before it is opened. Then open it and show the full card. If WhatsApp is in a background tab, the Chrome notification appears instead.
-7. A54: an SMS arrives and shows the ScamShield warning.
-8. A54: tap the warning, the quick check, "Check with Gemini in the cloud (masked)", the masked consent sheet, "Send the masked copy", the Cloud, masked verdict.
-9. A54: share a payment screenshot, the words read on the phone, the "Check first" stamp. **Verify on the A54 first**; cut if unreliable.
-10. Laptop: `/family` dashboard receiving the alert from the A54 (record the laptop screen while shot 7 happens, or right after).
-11. Laptop and A54: Under the hood on both (the Remote Config and App Check captions go here).
+7. J7 Prime: an SMS arrives and shows the ScamShield warning.
+8. J7 Prime: tap the warning, the quick check, "Check with Gemini in the cloud (masked)", the masked consent sheet, "Send the masked copy", the Cloud, masked verdict.
+9. J7 Prime: share a payment screenshot, the words read on the phone, the "Check first" stamp. **Verify on the J7 Prime first**; cut if unreliable.
+10. Laptop: `/family` dashboard receiving the alert from the J7 Prime (record the laptop screen while shot 7 happens, or right after).
+11. Laptop and J7 Prime: Under the hood on both (the Remote Config and App Check captions go here).
 12. End card (5 s).
 
 **Fallback shots:**
 - **No live WhatsApp Web:** use the practice chat (https://scamshield-drgth.web.app/try/chat.html) and caption it "Practice chat (invented messages, not WhatsApp)".
-- **No second phone for the A54:** tap **Try it with a sample scam** in the app. Its notification is labelled "Sample message"; caption it the same way. Sample messages never send family alerts, so the family shot then needs a real SMS.
+- **No second phone for the J7 Prime:** tap **Try it with a sample scam** in the app. Its notification is labelled "Sample message"; caption it the same way. Sample messages never send family alerts, so the family shot then needs a real SMS.
 
 **Recording tips:**
-- **A54 screen:** mirror and record it on the laptop with scrcpy over USB, for example `scrcpy --record a54.mp4`. It's sharper than filming the phone; keep one short real-hand shot for the opening.
+- **J7 Prime screen:** mirror and record it on the laptop with scrcpy over USB, for example `scrcpy --record j7.mp4`. It's sharper than filming the phone; keep one short real-hand shot for the opening.
 - **Editing:** Clipchamp (built into Windows). Use its auto-captions, then check every line against the script. Burn the captions in.
 - **Voiceover:** record it separately in a quiet room, read from this script, and lay it over the cut.
 - **Gemini Nano:** warm it up with one check before every laptop take, so the on-device shots show the real ~6 s.
