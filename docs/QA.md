@@ -988,7 +988,7 @@ Console: the Nano tabs had **0** errors or warnings. The no-Nano tab shows only 
 
 ### P0: blocks the submission
 
-- [ ] **QA5-P0-01: There is no demo video. The README says "Demo video: coming soon".** (docs, human)
+- [x] **QA5-P0-01: There is no demo video. The README says "Demo video: coming soon".** (docs, human)
   - Devpost requires a video, and the README's second line points at it. A judge reading the repo sees an unfinished submission.
   - **Fix:**
     - Record it using SUBMISSION.md section 2, then replace line 8 of README.md with the link.
@@ -997,7 +997,7 @@ Console: the Nano tabs had **0** errors or warnings. The no-Nano tab shows only 
 
 ### P1: visible to judges
 
-- [ ] **QA5-P1-01: The testing instructions never mention the `/judges` 2-minute tour, the best entry point for a judge.** (docs)
+- [x] **QA5-P1-01: The testing instructions never mention the `/judges` 2-minute tour, the best entry point for a judge.** (docs)
   - The landing page has "For judges: a 2-minute tour", and the footer has "For judges". But SUBMISSION.md section 3, the README "Try it" and the README feature list don't mention `/judges` anywhere (`grep judges` only finds "judges accept").
   - A judge with 10 minutes follows 13 dense steps instead of one guided page that already adapts to Nano or no Nano. Round 4 fixed the tour's own copy for both paths.
   - **Fix:**
@@ -1005,7 +1005,7 @@ Console: the Nano tabs had **0** errors or warnings. The no-Nano tab shows only 
     - Move the current A1–A7 under "Want to explore more?".
     - Add the same line near the top of the README, next to Hosted demo.
   - **Files:** `docs/SUBMISSION.md` §3, `README.md:7–9` and "Try it".
-- [ ] **QA5-P1-02: Step A4 (and README "Try it" step 4) names buttons that don't exist on the no-Nano path.** (docs)
+- [x] **QA5-P1-02: Step A4 (and README "Try it" step 4) names buttons that don't exist on the no-Nano path.** (docs)
   - **Repro:** in the no-Nano context, open /check, tap **Family emergency**, then look for **Explain in detail**.
   - **Actual:**
     1. The quick-check result offers **Check with Gemini in the cloud (masked)**, **Report this scam** and **It's not a scam** (`qa5-check-family-nonano-1280.png`).
@@ -1017,7 +1017,7 @@ Console: the Nano tabs had **0** errors or warnings. The no-Nano tab shows only 
     - "Without Nano: **Check with Gemini in the cloud (masked)**, then **Send the masked copy**. Then **Explain in detail**, then **Send it and explain**."
     - Or point to `/judges` step 2, which already handles both.
   - **Files:** `docs/SUBMISSION.md` §3 A4, `README.md:262`.
-- [ ] **QA5-P1-03: The three main README screenshots show an older build and contradict the README.** (docs)
+- [x] **QA5-P1-03: The three main README screenshots show an older build and contradict the README.** (docs)
   - **`docs/screenshots/check-result-scam.png` (the hero, the first image a judge sees):**
     - The header says "Install the extension" and has no "More" menu.
     - The flags are raw Nano text ("Claims a prize from BISP without providing legitimate verification").
@@ -1038,7 +1038,7 @@ Console: the Nano tabs had **0** errors or warnings. The no-Nano tab shows only 
     - Update the alt text: the hero alt says "19.2 s" and "four red flags".
     - This is the open SUBMISSION checklist item "Screenshots in the README re-shot on the final build (QA1-P2-27)".
   - **Files:** `docs/screenshots/{check-result-scam,explain-result,under-the-hood-1440,ext-whatsapp-card-scam}.png`, `README.md:11,166,170`.
-- [ ] **QA5-P1-04: Stale technical facts in the README, SUBMISSION and the diagram.** (docs)
+- [x] **QA5-P1-04: Stale technical facts in the README, SUBMISSION and the diagram.** (docs)
 
   | Claim | Where | Truth |
   |---|---|---|
@@ -1053,7 +1053,7 @@ Console: the Nano tabs had **0** errors or warnings. The no-Nano tab shows only 
 
   - **Why P1:** the judging criterion is technological implementation. A judge who opens Under the hood (prompt v7, 90 s) next to the README (v4, 60 s) sees docs that weren't kept up. Two of the rows understate the privacy behaviour, which is the core idea.
   - **Fix:** update the rows above. Then either re-run `nano-eval.mjs` on the 120 fixtures with v7 (see top-5 #4), or say plainly "measured with prompt v3; shipped v7".
-- [ ] **QA5-P1-05: The latency promise is too optimistic, so a judge may think it has hung.** (docs)
+- [x] **QA5-P1-05: The latency promise is too optimistic, so a judge may think it has hung.** (docs)
   - A3 says "On a laptop without a GPU, an on-device check can take 15 to 40 s". The README says "about 17 s warm, 35 s cold".
   - Measured today on the hosted site, Nano warm:
     - BISP 47.4 s;
