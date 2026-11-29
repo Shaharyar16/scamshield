@@ -1,15 +1,204 @@
-import { PeopleIcon } from "../components/Icons";
-import { PlaceholderPage } from "./PlaceholderPage";
+// /family: Family circle (docs/features/family-circle.md). Guardian signs in with Google and watches masked alerts;
+// a protected laptop joins with a code (stays anonymous) after a consent screen.
+import { Suspense, lazy, useEffect, useState } from "react";
+import { useSearchParams } from "react-router";
+import { Button } from "../components/Button";
+import { Skeleton } from "../components/States";
+import {
+  createFamily,
+  joinFamily,
+  leaveFamily,
+  lookupCode,
+  makeNewCode,
+  removeLaptop,
+  setAlertsEnabled,
+  signInWithGoogle,
+  signOutGoogle,
+} from "../lib/family";
+import { readLocalFamily } from "../lib/familyDocs";
+import { ConfirmDialog, CreateView, DeviceView, FamilyError, FamilyHeader, GuardianView, JoinFlow, SignedOutView } from "./family/FamilyViews";
+import { useFamily } from "./family/useFamily";
+import "./family/family.css";
 
-// Placeholder. Tier 3: family circle with masked alerts.
+// Dev only: every state with invented sample data (?preview=dashboard etc.). Not in the production bundle.
+const FamilyPreview = import.meta.env.DEV ? lazy(() => import("./family/FamilyPreview").then((m) => ({ default: m.FamilyPreview }))) : null;
+
 export default function FamilyPage() {
+  const [params] = useSearchParams();
+  const preview = import.meta.env.DEV ? params.get("preview") : null;
+  if (preview && FamilyPreview)
+    return (
+      <Suspense fallback={null}>
+        <FamilyPreview kind={preview} />
+      </Suspense>
+    );
+  return <FamilyLive />;
+}
+
+function FamilyLive() {
+  const f = useFamily();
+  const [joining, setJoining] = useState(false);
+  const [justJoined, setJustJoined] = useState(false);
+  const [signing, setSigning] = useState(false);
+  const [signFailed, setSignFailed] = useState(false);
+  const [creating, setCreating] = useState(false);
+  const [createError, setCreateError] = useState<string | null>(null);
+  const [code, setCode] = useState<{ code: string; expiresAtMs: number } | null>(null);
+  const [codeBusy, setCodeBusy] = useState(false);
+  const [removing, setRemoving] = useState<{ uid: string; label: string } | null>(null);
+  const [leaving, setLeaving] = useState(false);
+  const [alertsOn, setAlertsOn] = useState(() => readLocalFamily()?.alertsEnabled !== false);
+  const [now, setNow] = useState(() => Date.now());
+
+  // Keep "at 10:42" / "yesterday" fresh.
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 60_000);
+    return () => clearInterval(t);
+  }, []);
+
+  // The join code is only known to the browser that made it (it can't be listed).
+  useEffect(() => {
+    const local = readLocalFamily();
+    if (f.familyId && local?.familyId === f.familyId && local.code && local.codeExpiresAt) setCode({ code: local.code, expiresAtMs: local.codeExpiresAt });
+  }, [f.familyId]);
+
+  async function signIn() {
+    setSigning(true);
+    setSignFailed(false);
+    const r = await signInWithGoogle();
+    setSigning(false);
+    if (!r.ok) setSignFailed(true);
+  }
+
+  async function create(name: string) {
+    setCreating(true);
+    setCreateError(null);
+    try {
+      const r = await createFamily(name);
+      setCode({ code: r.code, expiresAtMs: r.expiresAtMs });
+    } catch (e) {
+      console.warn("Family: create failed", (e as { code?: string }).code ?? e);
+      setCreateError("We couldn’t create your family circle. Check your connection and try again.");
+    } finally {
+      setCreating(false);
+    }
+  }
+
+  async function newCode() {
+    if (!f.familyId || !f.family) return;
+    setCodeBusy(true);
+    try {
+      setCode(await makeNewCode(f.familyId, f.family.name, code?.code));
+    } catch (e) {
+      console.warn("Family: new code failed", (e as { code?: string }).code ?? e);
+    } finally {
+      setCodeBusy(false);
+    }
+  }
+
+  const email = f.user?.email;
+  const signedInLine = f.view === "guardian" || f.view === "create" ? (
+    <p className="fam-who">
+      Signed in{email ? ` as ${email}` : " with Google"}.{" "}
+      <Button variant="text" size="sm" onClick={() => void signOutGoogle()}>
+        Sign out
+      </Button>
+    </p>
+  ) : null;
+
+  let body;
+  if (f.view === "loading") {
+    body = (
+      <div className="fam-intro" aria-busy="true">
+        <div className="fam-card">
+          <Skeleton width="50%" height={22} />
+          <Skeleton width="90%" />
+          <Skeleton width="80%" />
+          <Skeleton shape="block" width={200} height={44} />
+        </div>
+      </div>
+    );
+  } else if (f.view === "error") {
+    body = <FamilyError onBack={f.retry} />;
+  } else if (f.view === "signed-out") {
+    body = joining ? (
+      <div className="fam-intro">
+        <JoinFlow
+          api={{ lookup: lookupCode, join: joinFamily }}
+          onCancel={() => setJoining(false)}
+          onJoined={() => {
+            setJoining(false);
+            setJustJoined(true);
+            setAlertsOn(true);
+          }}
+        />
+      </div>
+    ) : (
+      <SignedOutView busy={signing} failed={signFailed} onSignIn={() => void signIn()} onHaveCode={() => setJoining(true)} />
+    );
+  } else if (f.view === "create") {
+    body = <CreateView busy={creating} error={createError} onCreate={(n) => void create(n)} />;
+  } else if (f.view === "guardian" && f.family) {
+    body = (
+      <GuardianView
+        family={f.family}
+        alerts={f.alerts}
+        alertsLoaded={f.alertsLoaded}
+        freshIds={f.freshIds}
+        offline={f.offline}
+        now={now}
+        code={code?.code ?? null}
+        codeExpiresAt={code?.expiresAtMs ?? null}
+        codeBusy={codeBusy}
+        onNewCode={() => void newCode()}
+        onRemove={(uid, label) => setRemoving({ uid, label })}
+      />
+    );
+  } else if (f.view === "device" && f.family && f.user) {
+    body = (
+      <DeviceView
+        familyName={f.family.name}
+        label={f.family.labels[f.user.uid] ?? "This laptop"}
+        alertsEnabled={alertsOn}
+        justJoined={justJoined}
+        onToggle={(on) => {
+          setAlertsOn(on);
+          setAlertsEnabled(on);
+        }}
+        onLeave={() => setLeaving(true)}
+      />
+    );
+  }
+
   return (
-    <PlaceholderPage
-      title="Family circle"
-      sub="Link a parent’s laptop to yours. When ScamShield stops a scam there, you get a short alert here."
-      icon={<PeopleIcon />}
-      emptyTitle="No family members linked yet"
-      emptyBody="Alerts show only the kind of scam, the time and a masked snippet. Never the chat itself."
-    />
+    <div className="page fam">
+      <FamilyHeader>{signedInLine}</FamilyHeader>
+      {body}
+      <ConfirmDialog
+        open={!!removing}
+        title={`Remove ${removing?.label ?? "this laptop"}?`}
+        body="It will stop sending alerts to this family circle."
+        confirmLabel="Remove laptop"
+        cancelLabel="Keep it"
+        onCancel={() => setRemoving(null)}
+        onConfirm={() => {
+          const r = removing;
+          setRemoving(null);
+          if (r && f.familyId) void removeLaptop(f.familyId, r.uid).catch((e) => console.warn("Family: remove failed", e));
+        }}
+      />
+      <ConfirmDialog
+        open={leaving}
+        title={`Leave ${f.family?.name ?? "the family circle"}?`}
+        body="Your family will stop getting alerts from this laptop."
+        confirmLabel="Leave"
+        cancelLabel="Stay"
+        onCancel={() => setLeaving(false)}
+        onConfirm={() => {
+          setLeaving(false);
+          if (f.familyId) void leaveFamily(f.familyId).catch((e) => console.warn("Family: leave failed", e));
+        }}
+      />
+    </div>
   );
 }

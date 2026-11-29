@@ -1,0 +1,101 @@
+/* /family: composed from 05-popup (first-run checklist, site rows, amber banner), 08-privacy (columns, cards) and base.css. */
+.page.fam{padding-top:40px}
+.fam-head h1{font-size:40px;font-weight:800}
+.fam-head .sub{color:var(--ink-2);margin-top:8px;font-size:16.5px;max-width:680px}
+.fam-who{margin-top:12px;font-size:14.5px;color:var(--ink-2);display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+.fam-who .btn{height:auto;font-size:14.5px}
+
+.fam-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:26px 28px}
+.fam-card h2{font-size:22px}
+.fam-card h2:focus{outline:none}
+.fam-card > p{font-size:15.5px;color:var(--ink-2);margin-top:8px}
+.fam-muted{font-size:15px;color:var(--ink-2);margin-top:8px}
+.fam-acts{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:22px}
+.fam-acts .btn svg{width:18px;height:18px}
+.fam-error{margin-top:14px;font-size:15px;color:var(--red);font-weight:500}
+
+/* intro / signed out / create / join / device: card + "what they see" */
+.fam-intro{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:40px;align-items:start;margin-top:30px;max-width:1160px}
+.fam-howto{list-style:none;margin-top:16px;display:flex;flex-direction:column;gap:12px}
+.fam-howto li{display:grid;grid-template-columns:32px 1fr;gap:12px;align-items:start;font-size:16px}
+.fam-howto .n{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--ink);display:grid;place-items:center;font-family:var(--serif);font-weight:700;font-size:14px}
+.fam-shared h2{font-size:19px}
+.fam-checks{list-style:none;margin-top:12px;display:flex;flex-direction:column;gap:9px}
+.fam-checks li{display:grid;grid-template-columns:22px 1fr;gap:8px;align-items:start;font-size:15.5px}
+.fam-checks svg{width:18px;height:18px;color:var(--green);margin-top:3px}
+.fam-shared > p{margin-top:14px;font-size:15px;color:var(--ink)}
+
+.fam-field{display:block;font-size:15px;font-weight:500;margin-top:18px}
+.fam-input{display:block;width:100%;max-width:420px;height:46px;margin-top:8px;border:1px solid var(--line-2);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;font-size:16.5px;padding:0 14px}
+.fam-input::placeholder{color:var(--ink-3)}
+.fam-input:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+.fam-code-input{font-family:var(--serif);font-weight:700;font-size:24px;letter-spacing:.12em;text-transform:uppercase;max-width:240px;height:54px}
+.fam-join{max-width:640px}
+.fam-consent{max-width:560px}
+.fam-consent .fam-checks{margin-bottom:6px}
+.fam-example{margin-top:16px;border:1px dashed var(--line-2);border-radius:12px;padding:14px 16px}
+.fam-example .fam-alert-head{font-size:16px}
+
+/* dashboard */
+.fam-dash{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:40px;align-items:start;margin-top:30px}
+.fam-main{min-width:0}
+.fam-section-h{font-size:22px;margin-bottom:14px}
+.fam-aside{display:flex;flex-direction:column;gap:16px}
+.fam-banner{background:var(--amber-wash);border:1px solid #F1DDA8;color:#5E4700;border-radius:10px;padding:10px 14px;font-size:14.5px;margin-bottom:16px}
+.fam-loading{color:var(--ink-2)}
+.fam-alerts{list-style:none;display:flex;flex-direction:column;gap:12px}
+.fam-alert{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+.fam-alert.fresh{animation:fam-fresh 1s ease-out}
+@keyframes fam-fresh{from{background:var(--red-wash)}to{background:var(--surface)}}
+.fam-alert-top{display:flex;align-items:center;gap:14px}
+.fam-alert.newest .fam-alert-top{align-items:center}
+.fam-alert-top .stamp{flex:none;margin:4px 2px}
+.fam-alert-top .tag{flex:none}
+.fam-alert-head{font-family:var(--serif);font-weight:700;font-size:18px;line-height:1.35}
+.fam-snippet{margin-top:12px;background:var(--sunk);border-radius:10px;padding:10px 14px;font-size:15px;line-height:1.6;color:var(--ink);overflow-wrap:anywhere}
+.fam-snippet .mask{white-space:nowrap}
+.fam-alert-meta{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;margin-top:12px;font-size:14px;color:var(--ink-2)}
+.fam-todo{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:15px;color:var(--ink)}
+
+.fam-laptops{list-style:none;margin-top:10px}
+.fam-laptops li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.fam-laptops li:last-child{border-bottom:0}
+.fam-laptop-name{display:inline-flex;align-items:center;gap:8px;font-weight:500;font-size:15.5px}
+.fam-laptop-name svg{width:16px;height:16px;color:var(--green)}
+.fam-steps{list-style:none;margin-top:12px;display:flex;flex-direction:column;gap:6px;font-size:15px;color:var(--ink-2)}
+.fam-card .fam-code-value{color:var(--ink);font-family:var(--serif);font-weight:800;font-size:40px;letter-spacing:.12em;margin-top:10px;line-height:1.1}
+.fam-card .fam-code-note{font-size:14px;color:var(--ink-2);margin-top:6px}
+.fam-card.fam-code.prominent .fam-code-value{font-size:48px}
+
+.fam-device h2{font-size:24px}
+.fam-toggle{margin-top:18px;border-top:1px solid var(--line)}
+.fam-errbox{margin-top:30px;max-width:640px}
+
+/* dialog */
+.fam-dialog{margin:auto;max-width:480px;width:calc(100% - 32px);border:1px solid var(--line);border-radius:14px;padding:26px 28px;background:var(--surface);color:var(--ink)}
+.fam-dialog::backdrop{background:rgba(27,42,53,.45)}
+.fam-dialog h2{font-size:24px}
+.fam-dialog p{font-size:15px;color:var(--ink-2);margin-top:8px}
+.fam-dialog-acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.fam-dialog .btn.danger{color:var(--red);border-color:var(--red-line)}
+
+@media (max-width:1100px){
+  .fam-intro,.fam-dash{grid-template-columns:minmax(0,1fr)}
+  /* Phones and tablets: linked laptops and the code come first. */
+  .fam-aside{order:-1}
+}
+@media (max-width:760px){
+  .fam-head h1{font-size:30px}
+  .fam-head .sub{font-size:16px}
+  .fam-card{padding:20px 18px}
+  .fam-acts .btn{width:100%;justify-content:center}
+  .fam-acts .btn.text{width:auto}
+  .fam-alert{padding:16px}
+  .fam-alert-head{font-size:16.5px}
+  .fam-card .fam-code-value,.fam-card.fam-code.prominent .fam-code-value{font-size:36px}
+  .fam-input{max-width:none}
+  .fam-dialog{padding:20px 18px}
+}
+@media (prefers-reduced-motion:reduce){
+  .fam-alert.fresh{animation:none}
+}
