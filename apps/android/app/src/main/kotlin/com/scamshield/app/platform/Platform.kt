@@ -23,15 +23,36 @@ import kotlinx.coroutines.flow.map
 
 private val Context.settingsDataStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
 
-/** User settings in DataStore. Only switches; no message text is ever stored. */
-class DataStoreSettings(context: Context) : SettingsStore {
-    private val store = context.applicationContext.settingsDataStore
+/**
+ * User settings in DataStore. Only switches; no message text is ever stored.
+ * "Check incoming text messages" and "Check message notifications" stay in SharedPreferences (SmsSettings,
+ * NotifSettings): the SMS receiver and the notification listener read them synchronously.
+ */
+class DataStoreSettings(private val store: DataStore<Preferences>) : SettingsStore {
+    constructor(context: Context) : this(context.applicationContext.settingsDataStore)
+
     private val askKey = booleanPreferencesKey("ask_before_cloud")
+    private val largeTextKey = booleanPreferencesKey("large_text")
+    private val shareReportsKey = booleanPreferencesKey("share_reports")
 
     override val askBeforeCloud: Flow<Boolean?> = store.data.map { it[askKey] }
 
+    /** "Larger text": the app's type at 1.2x on top of the phone's own font size. Default off. */
+    val largeText: Flow<Boolean> = store.data.map { it[largeTextKey] ?: false }
+
+    /** "Share masked scam reports with the community" (used by the report flow). Default on. */
+    val shareReports: Flow<Boolean> = store.data.map { it[shareReportsKey] ?: true }
+
     override suspend fun setAskBeforeCloud(value: Boolean) {
         store.edit { it[askKey] = value }
+    }
+
+    suspend fun setLargeText(value: Boolean) {
+        store.edit { it[largeTextKey] = value }
+    }
+
+    suspend fun setShareReports(value: Boolean) {
+        store.edit { it[shareReportsKey] = value }
     }
 }
 

@@ -67,6 +67,8 @@ object Copy {
     const val CONSENT_RESIDUAL = "These words might be names. Tap one to hide it too:"
 
     // Settings row
+    const val CONSENT_SETTING_LINE = "You can turn this question off on the Privacy tab."
+    const val CHANGE_SETTINGS = "Change this in Privacy"
     const val ASK_SETTING = "Ask before sending to the cloud"
     const val ASK_SETTING_HINT = "We show you the masked copy first. Nothing goes to the cloud until you tap Send."
 

@@ -52,6 +52,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.isImeVisible
+import androidx.compose.foundation.layout.navigationBars
+import com.scamshield.app.history.HistoryFilter
 import com.scamshield.app.check.CheckUiState
 import com.scamshield.app.check.ConsentPurpose
 import com.scamshield.app.check.ConsentRequest
@@ -118,6 +123,21 @@ interface CheckActions {
     fun onShotRetry() {}
     fun onShotReadWords() {}
     fun onShotClose() {}
+    // Navigation, History, Privacy, Under the hood (7f)
+    fun onTab(tab: Tab) {}
+    fun onOpenRecord(id: String) {}
+    fun onCloseRecord() {}
+    fun onDeleteRecord(id: String) {}
+    fun onAskDeleteAll() {}
+    fun onConfirmDeleteAll() {}
+    fun onCancelDeleteAll() {}
+    fun onHistoryFilter(filter: HistoryFilter) {}
+    fun onToggleFilters() {}
+    fun onOpenHood() {}
+    fun onCloseHood() {}
+    fun onLargeText(value: Boolean) {}
+    fun onShareReports(value: Boolean) {}
+    fun onDownloadNano() {}
 }
 
 /** Fixed "now" for screenshot tests (elapsed seconds); null = the real clock. */
@@ -135,6 +155,7 @@ fun elapsedSeconds(startMs: Long, running: Boolean): Int {
     return ((now - startMs) / 1000).toInt().coerceAtLeast(0)
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun CheckApp(
     state: CheckUiState,
@@ -144,24 +165,45 @@ fun CheckApp(
     notif: NotifSettingUi = NotifSettingUi(),
     shot: ScreenshotUiState = ScreenshotUiState(),
     thumbnail: ImageBitmap? = null,
+    nav: NavState = NavState(),
+    history: HistoryUi = HistoryUi(),
+    prefs: PrefsUi = PrefsUi(),
 ) {
     val c = LocalScamShieldColors.current
     CompositionLocalProvider(LocalFixedNow provides fixedNow) {
         val sheetOpen = state.consent != null
         val shotOpen = shot.phase != ShotPhase.IDLE
+        val onCheck = nav.tab == Tab.CHECK
+        val dialogOpen = nav.confirmDeleteAll
         BackHandler(enabled = sheetOpen) { actions.onDeclineConsent() }
-        BackHandler(enabled = !sheetOpen && shotOpen) { actions.onShotClose() }
-        BackHandler(enabled = !sheetOpen && !shotOpen && state.screen == Screen.EXPLAIN) { actions.onBack() }
+        BackHandler(enabled = !sheetOpen && onCheck && shotOpen) { actions.onShotClose() }
+        BackHandler(enabled = !sheetOpen && onCheck && !shotOpen && state.screen == Screen.EXPLAIN) { actions.onBack() }
+        BackHandler(enabled = !sheetOpen && nav.tab == Tab.HISTORY && nav.recordId != null) { actions.onCloseRecord() }
+        BackHandler(enabled = !sheetOpen && nav.tab == Tab.MORE && nav.hood) { actions.onCloseHood() }
+        BackHandler(enabled = !sheetOpen && !onCheck && nav.recordId == null && !nav.hood) { actions.onTab(Tab.CHECK) }
         Box(Modifier.fillMaxSize().background(c.paper)) {
             // While the sheet is open, TalkBack only sees the sheet.
-            Box(Modifier.fillMaxSize().then(if (sheetOpen) Modifier.clearAndSetSemantics {} else Modifier)) {
-                when {
-                    shotOpen -> ScreenshotScreen(shot, state.nano, thumbnail, actions)
-                    state.screen == Screen.CHECK -> CheckScreen(state, actions, sms, thumbnail, notif)
-                    else -> ExplainScreen(state, actions)
+            Column(Modifier.fillMaxSize().then(if (sheetOpen || dialogOpen) Modifier.clearAndSetSemantics {} else Modifier)) {
+                val showBar = !WindowInsets.isImeVisible
+                Box(Modifier.weight(1f).fillMaxWidth().then(if (showBar) Modifier.consumeWindowInsets(WindowInsets.navigationBars) else Modifier)) {
+                    when (nav.tab) {
+                        Tab.CHECK -> when {
+                            shotOpen -> ScreenshotScreen(shot, state.nano, thumbnail, actions)
+                            state.screen == Screen.CHECK -> CheckScreen(state, actions, sms, thumbnail, notif)
+                            else -> ExplainScreen(state, actions)
+                        }
+                        Tab.HISTORY -> {
+                            val open = nav.recordId?.let { id -> history.records.firstOrNull { it.id == id } }
+                            if (open != null) HistoryDetail(open, state.nano, actions) else HistoryScreen(history, state.nano, actions)
+                        }
+                        Tab.PRIVACY -> PrivacyScreen(state, sms, notif, prefs, history.records.size, actions)
+                        Tab.MORE -> if (nav.hood) HoodScreen(history.records, state, prefs, actions) else MoreScreen(state.nano, prefs, actions)
+                    }
                 }
+                if (showBar) BottomBar(nav.tab, actions::onTab)
             }
             state.consent?.let { ConsentSheet(it, state.hidden, actions) }
+            if (dialogOpen) DeleteAllDialog(history.records.size, actions)
         }
     }
 }
@@ -285,14 +327,19 @@ fun ConsentSheet(req: ConsentRequest, hidden: List<String>, actions: CheckAction
                 modifier = Modifier.fillMaxWidth(),
             )
             GhostButton(Copy.CONSENT_DONT, onClick = actions::onDeclineConsent, modifier = Modifier.fillMaxWidth())
-            Text("You can turn this question off under the message box.", style = SsType.meta, color = c.ink2)
+            Text(Copy.CONSENT_SETTING_LINE, style = SsType.meta, color = c.ink2)
         }
     }
 }
 
 /** "Ask before sending to the cloud" switch row (persisted in DataStore). The whole row is the 48 dp target. */
 @Composable
-fun AskSettingRow(checked: Boolean, onChange: (Boolean) -> Unit, modifier: Modifier = Modifier) {
+fun AskSettingRow(checked: Boolean, onChange: (Boolean) -> Unit, modifier: Modifier = Modifier) =
+    SettingSwitchRow(Copy.ASK_SETTING, Copy.ASK_SETTING_HINT, checked, onChange, modifier)
+
+/** A labelled switch. The whole row toggles (role Switch), so TalkBack reads the label, the hint and the state. */
+@Composable
+fun SettingSwitchRow(title: String, hint: String, checked: Boolean, onChange: (Boolean) -> Unit, modifier: Modifier = Modifier) {
     val c = LocalScamShieldColors.current
     Row(
         modifier
@@ -304,8 +351,8 @@ fun AskSettingRow(checked: Boolean, onChange: (Boolean) -> Unit, modifier: Modif
         horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(Copy.ASK_SETTING, style = SsType.bodyMedium, color = c.ink)
-            Text(Copy.ASK_SETTING_HINT, style = SsType.meta, color = c.ink2)
+            Text(title, style = SsType.bodyMedium, color = c.ink)
+            Text(hint, style = SsType.meta, color = c.ink2)
         }
         Switch(
             checked = checked,

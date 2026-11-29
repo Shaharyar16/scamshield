@@ -114,15 +114,27 @@ fun CheckScreen(s: CheckUiState, actions: CheckActions, sms: SmsSettingUi = SmsS
                 Phase.RESULT -> Result(s, actions)
                 Phase.ERROR -> ErrorState(s, actions)
             }
-            Divider()
-            AskSettingRow(s.askBeforeCloud, actions::onAskBeforeCloud)
-            if (sms.available) {
-                Divider()
-                SmsSettingRow(sms, actions)
-            }
-            Divider()
-            NotifSettingRow(notif, actions)
+            // The switches (ask before the cloud, text messages, notifications) live on the Privacy tab (7f).
+            if (s.phase == Phase.EDITING && !s.fromScreenshot) SettingsPointer(s, sms, notif, actions)
         }
+    }
+}
+
+/** One quiet line under the empty slip: what is switched on, and where to change it. */
+@Composable
+private fun SettingsPointer(s: CheckUiState, sms: SmsSettingUi, notif: NotifSettingUi, actions: CheckActions) {
+    val c = LocalScamShieldColors.current
+    val on = buildList {
+        if (sms.available && sms.on) add("text messages")
+        if (notif.on) add("message notifications")
+    }
+    val line = buildString {
+        append(if (s.askBeforeCloud) "We ask you before anything goes to the cloud." else "Masked copies go to the cloud without asking.")
+        if (on.isNotEmpty()) append(" ScamShield also checks your ${on.joinToString(" and ")}.")
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(line, style = SsType.meta, color = c.ink2)
+        QuietButton(Copy.CHANGE_SETTINGS, onClick = { actions.onTab(Tab.PRIVACY) }, icon = SsIcons.Lock)
     }
 }
 
@@ -390,7 +402,7 @@ private fun OpinionLine(s: CheckUiState) {
 }
 
 @Composable
-private fun Slip(accent: Color, content: @Composable () -> Unit) {
+internal fun Slip(accent: Color, content: @Composable () -> Unit) {
     val c = LocalScamShieldColors.current
     val shape = RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp, bottomStart = 12.dp, bottomEnd = 12.dp)
     Column(Modifier.fillMaxWidth().clip(shape).background(c.surface).border(1.dp, c.line, shape)) {

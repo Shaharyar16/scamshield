@@ -8,7 +8,9 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -84,8 +86,14 @@ object SsType {
 
 val LocalScamShieldColors = staticCompositionLocalOf { ScamShieldColors() }
 
+/** "Larger text" multiplies the phone's own font scale by this (so it stacks with the system setting). */
+const val LARGE_TEXT_FACTOR = 1.2f
+
+/** The font scale the app uses: the system's, times [LARGE_TEXT_FACTOR] when "Larger text" is on. */
+fun appFontScale(systemFontScale: Float, largeText: Boolean): Float = if (largeText) systemFontScale * LARGE_TEXT_FACTOR else systemFontScale
+
 @Composable
-fun ScamShieldTheme(content: @Composable () -> Unit) {
+fun ScamShieldTheme(largeText: Boolean = false, content: @Composable () -> Unit) {
     val c = ScamShieldColors()
     val scheme = lightColorScheme(
         primary = c.ink, onPrimary = c.surface,
@@ -105,7 +113,11 @@ fun ScamShieldTheme(content: @Composable () -> Unit) {
         bodyLarge = SsType.body, bodyMedium = SsType.body, bodySmall = SsType.meta,
         labelLarge = SsType.button, labelMedium = SsType.label, labelSmall = SsType.meta,
     )
-    CompositionLocalProvider(LocalScamShieldColors provides c) {
+    val d = LocalDensity.current
+    // Every size in SsType is in sp, so scaling the font scale scales all text (and the 48 dp targets grow with it
+    // wherever they are sized by their text). Lines, borders and icons stay in dp.
+    val density = Density(d.density, appFontScale(d.fontScale, largeText))
+    CompositionLocalProvider(LocalScamShieldColors provides c, LocalDensity provides density) {
         MaterialTheme(colorScheme = scheme, typography = type, content = content)
     }
 }

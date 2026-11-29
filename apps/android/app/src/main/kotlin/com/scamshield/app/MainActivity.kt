@@ -26,6 +26,9 @@ import com.scamshield.app.sms.SmsProtection
 import com.scamshield.app.sms.SmsSettings
 import com.scamshield.app.ui.CheckActions
 import com.scamshield.app.ui.CheckApp
+import com.scamshield.app.ui.Tab
+import com.scamshield.app.history.CheckOrigin
+import com.scamshield.app.history.HistoryFilter
 import com.scamshield.app.ui.theme.ScamShieldTheme
 
 class MainActivity : ComponentActivity() {
@@ -71,7 +74,12 @@ class MainActivity : ComponentActivity() {
             val thumb by vm.thumbnail.collectAsState()
             val sms by vm.sms.collectAsState()
             val notif by vm.notif.collectAsState()
-            ScamShieldTheme { CheckApp(state, actions, sms = sms, notif = notif, shot = shot, thumbnail = thumb) }
+            val nav by vm.nav.collectAsState()
+            val history by vm.history.collectAsState()
+            val prefs by vm.prefs.collectAsState()
+            ScamShieldTheme(largeText = prefs.largeText) {
+                CheckApp(state, actions, sms = sms, notif = notif, shot = shot, thumbnail = thumb, nav = nav, history = history, prefs = prefs)
+            }
         }
         // A fresh launch from the share sheet or a warning; not again after a rotation (the ViewModel already has it).
         if (savedInstanceState == null) handleIntent(intent)
@@ -89,18 +97,24 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         vm.refreshSms() // the user may have changed the permissions in the phone's settings
         vm.refreshNotif() // ... or notification access
+        vm.controller.refreshNano() // ... or Gemini Nano finished downloading
     }
 
     private fun handleIntent(intent: Intent?) {
         if (intent?.action == SmsProtection.ACTION_CHECK_SMS) {
             // The warning carries only an id; the text comes from the app's own store (and is removed from it).
-            val text = PendingSmsStore.get(this).take(intent.getStringExtra(SmsProtection.EXTRA_SMS_ID))
+            val smsId = intent.getStringExtra(SmsProtection.EXTRA_SMS_ID)
+            val text = PendingSmsStore.get(this).take(smsId)
+            val origin = if (intent.getStringExtra(SmsProtection.EXTRA_ORIGIN) == SmsProtection.ORIGIN_NOTIFICATION) CheckOrigin.NOTIFICATION else CheckOrigin.SMS
+            vm.goCheck()
             vm.screenshot.close()
-            if (text != null) vm.controller.checkShared(text)
+            if (text != null) vm.controller.checkShared(text, origin, recordId = smsId)
             else { vm.controller.checkAnother(); vm.controller.showNotice(Copy.SMS_GONE) }
             return
         }
-        when (val share = ShareInput.from(intent)) {
+        val share = ShareInput.from(intent)
+        if (share != null) vm.goCheck()
+        when (share) {
             is ShareInput.Text -> { vm.screenshot.close(); vm.controller.checkShared(share.text) }
             is ShareInput.Image -> vm.openImage(share.uri)
             ShareInput.Unsupported -> { vm.screenshot.close(); vm.controller.checkAnother(); vm.controller.showNotice(Copy.SHARE_UNSUPPORTED) }
@@ -151,5 +165,20 @@ class MainActivity : ComponentActivity() {
             vm.screenshot.close()
             c.checkAnother()
         }
+
+        override fun onTab(tab: Tab) = vm.selectTab(tab)
+        override fun onOpenRecord(id: String) = vm.openRecord(id)
+        override fun onCloseRecord() = vm.closeRecord()
+        override fun onDeleteRecord(id: String) = vm.deleteRecord(id)
+        override fun onAskDeleteAll() = vm.askDeleteAll()
+        override fun onConfirmDeleteAll() = vm.confirmDeleteAll()
+        override fun onCancelDeleteAll() = vm.cancelDeleteAll()
+        override fun onHistoryFilter(filter: HistoryFilter) = vm.setHistoryFilter(filter)
+        override fun onToggleFilters() = vm.toggleFilters()
+        override fun onOpenHood() = vm.openHood()
+        override fun onCloseHood() = vm.closeHood()
+        override fun onLargeText(value: Boolean) = vm.setLargeText(value)
+        override fun onShareReports(value: Boolean) = vm.setShareReports(value)
+        override fun onDownloadNano() = vm.downloadNano()
     }
 }

@@ -17,6 +17,25 @@ import com.scamshield.app.notif.NotifSettingUi
 import com.scamshield.app.notif.NotifSettings
 import com.scamshield.app.sms.SmsSettingUi
 import com.scamshield.app.sms.SmsSettings
+import com.google.firebase.ai.DownloadStatus
+import com.scamshield.app.BuildConfig
+import com.scamshield.app.ai.FirebaseModels
+import com.scamshield.app.history.HistoryFilter
+import com.scamshield.app.history.buildScreenshotRecord
+import com.scamshield.app.ui.HistoryUi
+import com.scamshield.app.ui.NanoDownloadUi
+import com.scamshield.app.ui.NavState
+import com.scamshield.app.ui.PrefsUi
+import com.scamshield.app.ui.Tab
+import com.scamshield.core.PROMPT_VERSION
+import com.scamshield.core.screenshotStamp
+import java.util.UUID
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -27,8 +46,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * Hosts the pure [CheckController] and [ScreenshotController] for the activity. Checks live in memory only;
- * nothing is written to disk (the screenshot is a Bitmap in memory, dropped when the user moves on).
+ * Hosts the pure [CheckController] and [ScreenshotController] for the activity, the tabs, History, and the Privacy
+ * switches. A check's raw text lives in memory only; History keeps a masked copy (see buildRecord). The screenshot is
+ * a Bitmap in memory, dropped when the user moves on, and never kept.
  */
 class CheckViewModel(app: Application) : AndroidViewModel(app) {
     private val ss = app as ScamShieldApp
@@ -39,6 +59,8 @@ class CheckViewModel(app: Application) : AndroidViewModel(app) {
         settings = ss.settings,
         scope = viewModelScope,
         fakeCloudNote = DebugTools.fakeCloudNote(app),
+        history = ss.history,
+        cloudModel = FirebaseModels.CLOUD_MODEL,
     )
 
     private val reader = MlKitTextReader()
@@ -55,9 +77,111 @@ class CheckViewModel(app: Application) : AndroidViewModel(app) {
     private val _notif = MutableStateFlow(NotifSettingUi())
     val notif: StateFlow<NotifSettingUi> = _notif.asStateFlow()
 
+    // ---- Navigation, History, Privacy (7f) ----
+
+    private val _nav = MutableStateFlow(NavState())
+    val nav: StateFlow<NavState> = _nav.asStateFlow()
+
+    /** Filters, the "Show filters" state and the "deleted" note: kept while the user moves between tabs. */
+    private val _historyView = MutableStateFlow(HistoryUi())
+
+    val history: StateFlow<HistoryUi> = combine(ss.history.records, _historyView) { rows, v -> v.copy(records = rows, loaded = true) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, HistoryUi(loaded = false))
+
+    private val _download = MutableStateFlow(NanoDownloadUi())
+    private var downloadJob: Job? = null
+
+    val prefs: StateFlow<PrefsUi> = combine(ss.settings.largeText, ss.settings.shareReports, _download) { large, share, d ->
+        PrefsUi(largeText = large, shareReports = share, download = d, appVersion = BuildConfig.VERSION_NAME)
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, PrefsUi(appVersion = BuildConfig.VERSION_NAME))
+
+    fun selectTab(tab: Tab) = _nav.update { NavState(tab = tab) }
+
+    /** Share, SMS and notification taps land on Check, whatever tab was open. */
+    fun goCheck() = selectTab(Tab.CHECK)
+
+    fun openRecord(id: String) = _nav.update { it.copy(tab = Tab.HISTORY, recordId = id) }
+    fun closeRecord() = _nav.update { it.copy(recordId = null) }
+    fun openHood() = _nav.update { it.copy(tab = Tab.MORE, hood = true) }
+    fun closeHood() = _nav.update { it.copy(hood = false) }
+
+    fun deleteRecord(id: String) {
+        ss.history.delete(id)
+        closeRecord()
+    }
+
+    fun askDeleteAll() {
+        if (history.value.records.isNotEmpty()) _nav.update { it.copy(confirmDeleteAll = true) }
+    }
+
+    fun cancelDeleteAll() = _nav.update { it.copy(confirmDeleteAll = false) }
+
+    fun confirmDeleteAll() {
+        ss.history.deleteAll()
+        _nav.update { it.copy(confirmDeleteAll = false, recordId = null) }
+        _historyView.update { HistoryUi(deleted = true) }
+    }
+
+    fun setHistoryFilter(f: HistoryFilter) = _historyView.update { it.copy(filter = f, deleted = false) }
+    fun toggleFilters() = _historyView.update { it.copy(filtersOpen = !it.filtersOpen) }
+
+    fun setLargeText(value: Boolean) { viewModelScope.launch { ss.settings.setLargeText(value) } }
+    fun setShareReports(value: Boolean) { viewModelScope.launch { ss.settings.setShareReports(value) } }
+
+    /**
+     * "Download Gemini Nano": only offered when AICore says DOWNLOADABLE. AICore owns the model (one per phone, shared
+     * by all apps); this only asks for it and shows the progress. No user data is involved.
+     */
+    fun downloadNano() {
+        if (_download.value.running) return
+        val flow = ss.models.downloadNano()
+        if (flow == null) {
+            _download.value = NanoDownloadUi(failed = true)
+            return
+        }
+        downloadJob = viewModelScope.launch {
+            _download.value = NanoDownloadUi(running = true)
+            try {
+                flow.collect { st ->
+                    when (st) {
+                        is DownloadStatus.DownloadStarted -> _download.update { it.copy(bytesTotal = st.bytesToDownload) }
+                        is DownloadStatus.DownloadInProgress -> _download.update { it.copy(bytesDone = st.totalBytesDownloaded) }
+                        is DownloadStatus.DownloadCompleted -> _download.value = NanoDownloadUi()
+                        is DownloadStatus.DownloadFailed -> {
+                            ErrorLog.w("ScamShield.Nano", "Gemini Nano download failed", st.exception)
+                            _download.value = NanoDownloadUi(failed = true)
+                        }
+                        else -> Unit
+                    }
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                ErrorLog.w("ScamShield.Nano", "Gemini Nano download failed", e)
+                _download.value = NanoDownloadUi(failed = true)
+            } finally {
+                _download.update { it.copy(running = false) }
+                controller.refreshNano()
+            }
+        }
+    }
+
     init {
         refreshSms()
         refreshNotif()
+        // A Gemini Nano screenshot check is a check too: keep its masked findings (never the picture) in History.
+        viewModelScope.launch {
+            screenshot.state.map { it.result }.distinctUntilChanged().collect { r ->
+                if (r == null) return@collect
+                val record = runCatching {
+                    buildScreenshotRecord(
+                        UUID.randomUUID().toString(), System.currentTimeMillis(), r, screenshotStamp(r.editSignal).small,
+                        controller.state.value.nano, FirebaseModels.CLOUD_MODEL, PROMPT_VERSION,
+                    )
+                }.onFailure { ErrorLog.w("ScamShield.History", "Screenshot row not built", it) }.getOrNull()
+                if (record != null) ss.history.save(record)
+            }
+        }
         // Drop the picture once neither the screenshot screen nor its words are on screen.
         viewModelScope.launch {
             combine(screenshot.state, controller.state) { shot, s -> shot.phase == ShotPhase.IDLE && !s.fromScreenshot }

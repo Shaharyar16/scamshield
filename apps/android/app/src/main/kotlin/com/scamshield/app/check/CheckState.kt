@@ -1,5 +1,6 @@
 package com.scamshield.app.check
 
+import com.scamshield.app.history.CheckOrigin
 import com.scamshield.core.CheckResult
 import com.scamshield.core.Redaction
 import com.scamshield.core.SecondOpinion
@@ -72,6 +73,8 @@ data class CheckUiState(
     val payment: PaymentShot? = null,
     /** One calm line above the message box (for example "we can't check that kind of file"). */
     val notice: String? = null,
+    /** Where the message came from (kept in History). */
+    val origin: CheckOrigin = CheckOrigin.TYPED,
 ) {
     val tooLong: Boolean get() = text.length > Copy.MAX_CHARS
     val canCheck: Boolean get() = text.isNotBlank() && !tooLong && phase != Phase.CHECKING

@@ -8,6 +8,8 @@ import com.scamshield.app.ai.FirebaseModels
 import com.scamshield.app.debugtools.DebugTools
 import com.scamshield.app.platform.AndroidEnvironment
 import com.scamshield.app.platform.DataStoreSettings
+import com.scamshield.app.history.HistoryDatabase
+import com.scamshield.app.history.HistoryRepository
 import com.scamshield.core.ModelAdapters
 
 class ScamShieldApp : Application() {
@@ -19,6 +21,9 @@ class ScamShieldApp : Application() {
 
     val environment: AndroidEnvironment by lazy { AndroidEnvironment(this, models) }
     val settings: DataStoreSettings by lazy { DataStoreSettings(this) }
+
+    /** Past checks, masked, on this phone only (Room). Opened on first use. */
+    val history: HistoryRepository by lazy { HistoryRepository(HistoryDatabase.open(this).dao()) }
 
     override fun onCreate() {
         super.onCreate()

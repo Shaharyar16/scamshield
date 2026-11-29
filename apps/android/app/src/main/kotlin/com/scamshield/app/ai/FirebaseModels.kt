@@ -5,7 +5,9 @@ import android.util.Log
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ProcessLifecycleOwner
 import com.google.firebase.Firebase
+import com.google.firebase.ai.DownloadStatus
 import com.google.firebase.ai.GenerativeModel
+import kotlinx.coroutines.flow.Flow
 import com.google.firebase.ai.InferenceMode
 import com.google.firebase.ai.InferenceSource
 import com.google.firebase.ai.OnDeviceConfig
@@ -101,7 +103,7 @@ class FirebaseModels(
 
     override suspend fun runHybrid(prompt: String, schema: SchemaRef): HybridText {
         val (text, source) = generate(hybridModel, schema, prompt)
-        return HybridText(text, ranOnDevice = source == InferenceSourceTag.ON_DEVICE)
+        return HybridText(text, ranOnDevice = source == InferenceSourceTag.ON_DEVICE, source = source)
     }
 
     override suspend fun runCloud(prompt: String, schema: SchemaRef): ModelText = ModelText(generate(cloudModel, schema, prompt).first)
@@ -118,6 +120,12 @@ class FirebaseModels(
         val text = result.getObject()?.let { json.encodeToString(ScreenshotOutput.serializer(), it) } ?: result.response.text ?: ""
         return OnDeviceText(text, source)
     }
+
+    /**
+     * Ask AICore to download Gemini Nano (only when checkStatus() is DOWNLOADABLE; the SDK never starts a download by
+     * itself). No user data. Null when there is no on-device SDK.
+     */
+    fun downloadNano(): Flow<DownloadStatus>? = onDeviceModel.onDeviceExtension?.download()
 
     /** Warm Nano up (cold start is slow). No user data. */
     suspend fun warmUp() {

@@ -38,6 +38,13 @@ object SsIcons {
     val Back = lineIcon("back", "M15 18l-6-6 6-6")
     val Paste = lineIcon("paste", "M9 4h6v3H9z", "M15 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2")
     val Check = lineIcon("check", "M5 12.5l4.5 4.5L19 7.5", stroke = 3.2f)
+    // Bottom bar and settings (7f)
+    val History = lineIcon("history", "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z", "M12 7.5V12l3 2")
+    val Lock = lineIcon("lock", "M6 11h12a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1z", "M8.5 11V8a3.5 3.5 0 0 1 7 0v3")
+    val More = lineIcon("more", "M5 11a1 1 0 1 0 0 2a1 1 0 1 0 0-2z", "M12 11a1 1 0 1 0 0 2a1 1 0 1 0 0-2z", "M19 11a1 1 0 1 0 0 2a1 1 0 1 0 0-2z", stroke = 2.4f)
+    val Never = lineIcon("never", "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z", "M6 6l12 12", stroke = 2.2f)
+    val Chevron = lineIcon("chevron", "M9 6l6 6-6 6")
+    val Gears = lineIcon("gears", "M4 7h10", "M18 7h2", "M16 5v4", "M4 17h4", "M12 17h8", "M10 15v4")
     val Image = lineIcon("image", "M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z", "M4 16l5-5 4 4 2.5-2.5L20 17", "M15 7.5a1.5 1.5 0 1 0 0 3a1.5 1.5 0 1 0 0-3z")
 }
 

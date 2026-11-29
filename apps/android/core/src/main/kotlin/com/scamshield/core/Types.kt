@@ -93,7 +93,12 @@ data class OnDeviceText(
     val source: InferenceSourceTag,
 )
 
-data class HybridText(val text: String, val ranOnDevice: Boolean = false)
+data class HybridText(
+    val text: String,
+    val ranOnDevice: Boolean = false,
+    /** Android addition (not in types.ts): the SDK's inferenceSource for this call, for "Under the hood". Null = not reported. */
+    val source: InferenceSourceTag? = null,
+)
 
 /**
  * Adapters are implemented by the app with Firebase AI Logic. Core never imports Firebase.

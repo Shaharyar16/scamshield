@@ -12,6 +12,8 @@ import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import com.scamshield.app.MainActivity
+import com.scamshield.app.ScamShieldApp
+import com.scamshield.app.history.backgroundRecord
 import com.scamshield.app.R
 import com.scamshield.app.notif.RecentMessages
 import com.scamshield.core.Verdict
@@ -49,6 +51,9 @@ object SmsProtection {
     const val CHANNEL_ID = "scam_warnings"
     const val ACTION_CHECK_SMS = "com.scamshield.app.action.CHECK_SMS"
     const val EXTRA_SMS_ID = "com.scamshield.app.extra.SMS_ID"
+    const val EXTRA_ORIGIN = "com.scamshield.app.extra.ORIGIN"
+    const val ORIGIN_SMS = "sms"
+    const val ORIGIN_NOTIFICATION = "notification"
     private const val NOTIFICATION_TAG = "sms"
     /** Same cap as text shared into the app. */
     private const val MAX_CHARS = 8_000
@@ -81,16 +86,18 @@ object SmsProtection {
     }
 
     /** Opens the Check screen with the message behind [id]. Explicit component, immutable, carries only the id. */
-    fun contentIntent(context: Context, id: String): PendingIntent {
+    fun contentIntent(context: Context, id: String, origin: String = ORIGIN_SMS): PendingIntent {
         val open = Intent(context, MainActivity::class.java)
             .setAction(ACTION_CHECK_SMS)
             .putExtra(EXTRA_SMS_ID, id)
+            // "sms" or "notification", for History. No message text, no number.
+            .putExtra(EXTRA_ORIGIN, origin)
             .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
         return PendingIntent.getActivity(context, id.hashCode(), open, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
     }
 
     /** The warning: category words only. On the lock screen only "ScamShield found a message to check". */
-    fun build(context: Context, id: String, warning: SmsWarning, senderLabel: String?): Notification {
+    fun build(context: Context, id: String, warning: SmsWarning, senderLabel: String?, origin: String = ORIGIN_SMS): Notification {
         val color = context.getColor(if (warning.verdict == Verdict.SCAM) R.color.stamp_red else R.color.amber_ink)
         val public = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_shield)
@@ -108,7 +115,7 @@ object SmsProtection {
             .setCategory(NotificationCompat.CATEGORY_RECOMMENDATION)
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
             .setPublicVersion(public)
-            .setContentIntent(contentIntent(context, id))
+            .setContentIntent(contentIntent(context, id, origin))
             .setAutoCancel(true)
             .setOnlyAlertOnce(true)
             .build()
@@ -118,13 +125,15 @@ object SmsProtection {
      * Keeps [text] in the app-private store (the warning carries only its id) and shows the warning. Shared by the
      * SMS receiver and the notification listener. False when notifications are blocked (nothing is kept then).
      */
-    fun postWarning(context: Context, text: String, warning: SmsWarning, subText: String?, tag: String): Boolean {
+    fun postWarning(context: Context, text: String, warning: SmsWarning, subText: String?, tag: String, origin: String = ORIGIN_SMS): Boolean {
         val nm = NotificationManagerCompat.from(context)
         if (!nm.areNotificationsEnabled()) return false
         ensureChannel(context)
         val id = PendingSmsStore.get(context).put(text)
         return try {
-            nm.notify(tag, id.hashCode(), build(context, id, warning, subText))
+            nm.notify(tag, id.hashCode(), build(context, id, warning, subText, origin))
+            // History: the warning's quick check, masked (the same row is updated when the user opens the warning).
+            (context.applicationContext as? ScamShieldApp)?.history?.save(backgroundRecord(id, text, origin, System.currentTimeMillis()))
             true
         } catch (e: SecurityException) {
             Log.w("SmsProtection", "POST_NOTIFICATIONS was revoked", e)

@@ -1,6 +1,13 @@
 package com.scamshield.app.check
 
+import com.scamshield.app.history.CheckOrigin
+import com.scamshield.app.history.HistoryInput
+import com.scamshield.app.history.HistorySink
+import com.scamshield.app.history.buildRecord
 import com.scamshield.core.CheckOptions
+import com.scamshield.core.PROMPT_VERSION
+import com.scamshield.core.screenshotStamp
+import java.util.UUID
 import com.scamshield.core.CheckResult
 import com.scamshield.core.CheckOutput
 import com.scamshield.core.CloudDisabled
@@ -69,13 +76,18 @@ class CheckController(
     private val clock: () -> Long = { System.currentTimeMillis() },
     private val config: CheckConfig = CheckConfig(),
     fakeCloudNote: String? = null,
+    /** History on this phone (masked rows only). Null = not kept (tests, previews). */
+    private val history: HistorySink? = null,
+    /** Cloud model name, shown in History / Under the hood. */
+    private val cloudModel: String = "gemini-3.5-flash-lite",
+    private val newId: () -> String = { UUID.randomUUID().toString() },
 ) {
     private val _state = MutableStateFlow(CheckUiState(fakeCloudNote = fakeCloudNote, cloudEnabled = config.cloudEnabled))
     val state: StateFlow<CheckUiState> = _state.asStateFlow()
 
-    private val tracked = TrackedAdapters(adapters) { stage ->
+    private val tracked = TrackedAdapters(adapters, onStage = { stage ->
         if (stage != Stage.SECOND_OPINION) _state.update { if (it.phase == Phase.CHECKING) it.copy(stage = stage) else it }
-    }
+    })
 
     private var storedAsk: Boolean? = null
     private var checkId = 0
@@ -84,15 +96,25 @@ class CheckController(
     private var opinionJob: Job? = null
     /** The masked text the user already agreed to send for this check (no second sheet for the same text). */
     private var approvedMasked: String? = null
+    /** The History row of the current check: a re-run after consent or a second opinion updates the same row. */
+    private var recordId: String? = null
+    private var recordCreatedAt = 0L
+    /** The row a background SMS / notification warning already wrote; the opened check updates it. */
+    private var presetRecordId: String? = null
 
     init {
+        refreshNano()
+        scope.launch { settings.askBeforeCloud.collect { storedAsk = it; recomputeAsk() } }
+        scope.launch { env.online.collect { o -> _state.update { it.copy(online = o) } } }
+    }
+
+    /** Ask the phone again (after a Gemini Nano download, or when the app comes back). */
+    fun refreshNano() {
         scope.launch {
             val s = env.nanoStatus()
             _state.update { it.copy(nano = s) }
             recomputeAsk()
         }
-        scope.launch { settings.askBeforeCloud.collect { storedAsk = it; recomputeAsk() } }
-        scope.launch { env.online.collect { o -> _state.update { it.copy(online = o) } } }
     }
 
     /** Default ON when Nano isn't available (every check would need the cloud); the user's choice wins once made. */
@@ -109,9 +131,11 @@ class CheckController(
     fun setText(text: String) =_state.update { if (it.phase == Phase.EDITING) it.copy(text = text) else it }
 
     /** Text shared into the app (ACTION_SEND), or a warned SMS opened from its notification: check it straight away. */
-    fun checkShared(text: String) {
+    fun checkShared(text: String, origin: CheckOrigin = CheckOrigin.SHARED, recordId: String? = null) {
         checkAnother()
         setText(text.take(Copy.MAX_CHARS * 2))
+        _state.update { it.copy(origin = origin) }
+        presetRecordId = recordId
         check()
     }
 
@@ -121,7 +145,7 @@ class CheckController(
      */
     fun useScreenshotText(text: String) {
         checkAnother()
-        _state.update { it.copy(text = text.take(Copy.MAX_CHARS * 2), fromScreenshot = true) }
+        _state.update { it.copy(text = text.take(Copy.MAX_CHARS * 2), fromScreenshot = true, origin = CheckOrigin.SCREENSHOT) }
     }
 
     /** A calm one-line note above the message box (for example a share we can't check). Cleared by the next check. */
@@ -134,6 +158,9 @@ class CheckController(
     fun check() {
         val s = _state.value
         if (!s.canCheck || s.phase != Phase.EDITING) return
+        // A new check gets a new History row (or updates the background warning's row it was opened from).
+        recordId = presetRecordId
+        presetRecordId = null
         run(s.text.trim(), confirmed = false)
     }
 
@@ -197,6 +224,7 @@ class CheckController(
         if (r.source != Source.RULES) {
             if (r.sentToCloud != null && opts.userConfirmed) approvedMasked = r.sentToCloud
             _state.update { it.copy(phase = Phase.RESULT, result = r, quickReason = null, names = names, stage = null, payment = payment) }
+            saveHistory()
             if (shouldEscalate(r, opts) && s.online) startOpinion(confirmed = false, auto = true)
             return
         }
@@ -215,6 +243,31 @@ class CheckController(
         // Ask first: open the sheet straight away with exactly what core would send (same maskText inputs).
         val consent = if (reason == QuickReason.ASK_FIRST && s.cloudEnabled) checkConsent(text, s.hidden) else null
         _state.update { it.copy(phase = Phase.RESULT, result = r, quickReason = reason, names = names, stage = null, consent = consent, payment = payment) }
+        saveHistory()
+    }
+
+    /**
+     * Keep this check in History (masked only; see buildRecord). Called for every finished answer: model result,
+     * quick check, "Stop waiting", "Show the quick check" and a second opinion. Never blocks or breaks the check.
+     */
+    private fun saveHistory() {
+        val sink = history ?: return
+        val s = _state.value
+        val r = s.result ?: return
+        val id = recordId ?: newId().also { recordId = it; recordCreatedAt = clock() }
+        val record = try {
+            buildRecord(
+                HistoryInput(
+                    id = id, createdAt = recordCreatedAt, origin = s.origin, text = s.text, result = r, names = s.names, hidden = s.hidden,
+                    quickReason = s.quickReason, calls = tracked.calls, opinion = (s.opinion as? OpinionUi.Ready)?.opinion, nano = s.nano,
+                    cloudModel = cloudModel, promptVersion = PROMPT_VERSION, stampSmall = s.payment?.let { screenshotStamp(it.edit).small },
+                ),
+            )
+        } catch (e: Exception) {
+            ErrorLog.w(TAG, "History row not built", e)
+            return
+        }
+        sink.save(record)
     }
 
     /** Preview for the stage-1 masked check: core calls maskText(message, detectNames(message), extraNames). */
@@ -274,6 +327,7 @@ class CheckController(
         checkId++
         checkJob?.cancel()
         _state.update { it.copy(phase = Phase.RESULT, result = it.quick, quickReason = QuickReason.STOPPED, stage = null, payment = it.quick?.let { q -> floor(it.text, q).second }) }
+        saveHistory()
     }
 
     fun retry() {
@@ -287,6 +341,7 @@ class CheckController(
         if (s.phase != Phase.ERROR) return
         val (r, payment) = floor(s.text, rulesOnlyVerdict(analyzeHeuristics(s.text, config.extraKeywords), 0))
         _state.update { it.copy(phase = Phase.RESULT, result = r, quickReason = QuickReason.STOPPED, error = null, payment = payment) }
+        saveHistory()
     }
 
     fun checkAnother() {
@@ -294,11 +349,12 @@ class CheckController(
         checkJob?.cancel()
         cancelOpinion()
         approvedMasked = null
+        recordId = null
         _state.update {
             it.copy(
                 text = "", phase = Phase.EDITING, quick = null, result = null, quickReason = null, names = emptyList(), hidden = emptyList(),
                 stage = null, error = null, consent = null, screen = Screen.CHECK, opinion = OpinionUi.Idle, autoOpinion = false,
-                fromScreenshot = false, payment = null, notice = null,
+                fromScreenshot = false, payment = null, notice = null, origin = CheckOrigin.TYPED,
             )
         }
     }
@@ -362,7 +418,10 @@ class CheckController(
                     preview,
                 )
             }
-            if (id == opinionId) _state.update { it.copy(opinion = next) }
+            if (id == opinionId) {
+                _state.update { it.copy(opinion = next) }
+                if (next is OpinionUi.Ready) saveHistory()
+            }
         }
     }
 }

@@ -80,7 +80,7 @@ object NotifProtection {
             isActive = { NotifSettings.isActive(app) },
             ownPackage = app.packageName,
             allowShell = BuildConfig.DEBUG,
-            warn = { text, warning, sub -> SmsProtection.postWarning(app, text, warning, sub, NOTIFICATION_TAG) },
+            warn = { text, warning, sub -> SmsProtection.postWarning(app, text, warning, sub, NOTIFICATION_TAG, SmsProtection.ORIGIN_NOTIFICATION) },
             record = { warned -> NotifSettings.record(app, warned) },
         )
     }
