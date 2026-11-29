@@ -105,6 +105,10 @@ describe("community board render", () => {
     expect(html).toContain("<b>59%</b>");
     expect(html).toContain("Scams reported in the last 7 days");
     expect(html).toContain('role="radiogroup"');
+    // Snippets are bidi-isolated; the Urdu-script seed is marked as Urdu, English ones are not (QA6-P1-05).
+    const recent = render({ mode: "recent", reports: [{ ...seeds[0], maskedText: "آپ کا اکاؤنٹ بند ہو جائے گا [PHONE_1]" }, seeds[1]] });
+    expect(recent).toContain('<bdi dir="auto" lang="ur" class="cm-quote">');
+    expect(recent).toContain('<bdi dir="auto" class="cm-quote">');
   });
 
   it("filter with no matches shows the filter-empty copy", () => {

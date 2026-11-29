@@ -9,6 +9,13 @@ import type { HistoryRecord } from "../../lib/history";
 import { HISTORY_SITE_LABEL, formatCheckTime, historyTitle } from "./format";
 import { shownVerdict } from "../../lib/verdictLabels";
 
+/** "ur" when Arabic-script letters are more than half the letters, so screen readers pick an Urdu voice (QA6-P1-05). */
+function urduLang(text: string): "ur" | undefined {
+  const letters = text.match(/\p{L}/gu)?.length ?? 0;
+  const arabic = text.match(/\p{Script=Arabic}/gu)?.length ?? 0;
+  return letters > 0 && arabic * 2 > letters ? "ur" : undefined;
+}
+
 export interface HistoryRowProps {
   record: HistoryRecord;
   now: number;
@@ -50,7 +57,7 @@ export function HistoryRow({ record: r, now, open, onToggle, onDelete }: History
           </span>
           {/* The name comes from the visible text (axe label-content-name-mismatch); the long preview is read as
               the description instead of being part of the name. */}
-          <span className="hrow-preview" id={previewId} dir="auto" aria-hidden="true">
+          <span className="hrow-preview" id={previewId} dir="auto" lang={urduLang(r.preview)} aria-hidden="true">
             <MaskedText text={r.preview} />
           </span>
         </span>

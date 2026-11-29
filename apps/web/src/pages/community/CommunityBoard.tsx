@@ -20,6 +20,13 @@ import { ChipGroup } from "../../components/ChipGroup";
 import { Sparkline } from "./Sparkline";
 import "./community.css";
 
+/** "ur" when Arabic-script letters are more than half the letters, so screen readers pick an Urdu voice (QA6-P1-05). */
+function urduLang(text: string): "ur" | undefined {
+  const letters = text.match(/\p{L}/gu)?.length ?? 0;
+  const arabic = text.match(/\p{Script=Arabic}/gu)?.length ?? 0;
+  return letters > 0 && arabic * 2 > letters ? "ur" : undefined;
+}
+
 export const COMMUNITY_COPY = {
   title: "Scams going around this week",
   titleRecent: "Scams people have reported",
@@ -101,7 +108,7 @@ function ReportCard() {
  * marks and placeholder chips land on the right sides in a left-to-right table (QA3-P2-11). */
 function Quote({ text }: { text: string }) {
   return (
-    <bdi dir="auto" className="cm-quote">
+    <bdi dir="auto" lang={urduLang(text)} className="cm-quote">
       &ldquo;
       <MaskedText text={example(text)} />
       &rdquo;

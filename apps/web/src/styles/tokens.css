@@ -65,3 +65,13 @@ mark.flag sup{font-family:var(--sans);font-weight:600;font-size:0.6875rem;color:
 .toggle{width:2.375rem;height:1.375rem;border-radius:0.6875rem;background:var(--line-2);position:relative;flex:none}
 .toggle::after{content:"";position:absolute;top:0.1875rem;left:0.1875rem;width:1rem;height:1rem;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2)}
 .toggle.on{background:var(--ink)} .toggle.on::after{left:1.1875rem}
+
+/* Windows high contrast (forced colors). Background-image underlines are stripped and the stamp's multiply blend +
+   grain mask turn it black on a black canvas, so use plain system colours here (QA6-P1-01, QA6-P1-02). */
+@media (forced-colors: active){
+  mark.flag{background:none;color:CanvasText;text-decoration:underline 2px;text-decoration-color:CanvasText;text-underline-offset:3px}
+  mark.flag sup{color:CanvasText}
+  .stamp{mix-blend-mode:normal;-webkit-mask-image:none;mask-image:none;color:CanvasText;border-color:CanvasText;outline-color:CanvasText}
+  .stamp .big,.stamp .small{-webkit-text-fill-color:CanvasText;color:CanvasText}
+  .mask{border:1px solid CanvasText}
+}

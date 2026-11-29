@@ -18,6 +18,13 @@ import {
   type JoinError,
 } from "../../lib/familyDocs";
 
+/** "ur" when Arabic-script letters are more than half the letters, so screen readers pick an Urdu voice (QA6-P1-05). */
+function urduLang(text: string): "ur" | undefined {
+  const letters = text.match(/\p{L}/gu)?.length ?? 0;
+  const arabic = text.match(/\p{Script=Arabic}/gu)?.length ?? 0;
+  return letters > 0 && arabic * 2 > letters ? "ur" : undefined;
+}
+
 export const FAMILY_COPY = {
   title: "Family circle",
   sub: "Get a gentle alert when ScamShield catches a scam on a family member’s laptop. You’ll see the type of scam and a masked snippet, never their chats.",
@@ -134,7 +141,7 @@ export function AlertRow({ alert, newest, fresh, now }: { alert: FamilyAlert; ne
         </p>
       </div>
       <span className="vh">Masked snippet: </span>
-      <div className="fam-snippet" dir="auto">
+      <div className="fam-snippet" dir="auto" lang={urduLang(alert.maskedSnippet)}>
         <MaskedText text={alert.maskedSnippet} />
       </div>
       <div className="fam-alert-meta">
