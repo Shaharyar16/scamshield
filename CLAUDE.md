@@ -159,7 +159,7 @@ The main session is the **orchestrator**: it plans, delegates, integrates, runs 
 | `qa-reviewer` | Sonnet (Opus for the final full pass: pass `model: opus`) | Independent review: screenshots vs design, requirements, a11y, privacy → `docs/QA.md` |
 | `deep-debugger` | Opus | **Only** for a hard blocker that survived two serious fix attempts. Fable only as a true last resort that threatens the submission, after Opus failed twice; log why in PROGRESS.md first. |
 
-**Usage budget (from 2026-11-29):** at most 2 subagents in parallel (1 while the Android emulator runs); short briefs that name the exact files to read; prefer doing small tasks directly; Sonnet `helper` for anything routine; few screenshots, one width; 20-message real-Nano sample while iterating, full 120 eval once at the end.
+**Usage budget (from 2026-11-29):** at most 2 subagents in parallel (1 while the Android emulator runs); every agent closes the tabs, browsers (MCP/Playwright Chrome, dev Chrome on 9222), dev servers and emulator it started as soon as it is done with them (RAM is tight); short briefs that name the exact files to read; prefer doing small tasks directly; Sonnet `helper` for anything routine; few screenshots, one width; 20-message real-Nano sample while iterating, full 120 eval once at the end.
 
 Rules:
 - Run agents in parallel only when their files don't overlap (e.g. one `web-builder` on `/history` + one `extension-builder` on the popup). Never two agents in the same app directory at once, unless they work on clearly separate files named in their briefs.
