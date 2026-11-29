@@ -1,7 +1,8 @@
 // The hybrid pipeline. Core decides WHAT runs WHERE; apps provide the Firebase adapters.
 
 import type { Calibration, CheckOptions, CheckResult, ModelAdapters, RedFlag, RulesReason, SecondOpinion, ScamCategory, Verdict, Language } from "./types.ts";
-import { analyzeHeuristics, rulesVerdict, guessCategory, RULE_THRESHOLDS, HARD_EVIDENCE, STRONG_SIGNALS } from "./heuristics.ts";
+import { analyzeHeuristics, rulesVerdict, guessCategory, findLinks, pickByPriority, RULE_THRESHOLDS, HARD_EVIDENCE, STRONG_SIGNALS, NOT_WARNING_SIGNALS } from "./heuristics.ts";
+import { analyzeLink } from "./links.ts";
 import { maskText, unmask, containsPii } from "./redact.ts";
 import { detectNames, mergeNames } from "./names.ts";
 import { signalLabel, nextStepFor } from "./labels.ts";
@@ -63,7 +64,8 @@ export function tidySentence(text: string): string {
 }
 
 /** Strong stage-0 signs a model result must never leave out (QA3-P1-03: Nano dropped "enter your 4-digit PIN"). */
-export const MUST_SHOW_SIGNALS: readonly string[] = ["credential_ask", "cnic_ask", "money_to_number"];
+export const MUST_SHOW_SIGNALS: readonly string[] = ["credential_ask", "cnic_ask", "money_to_number",
+  "fee_to_release", "upfront_fee", "suspicious_domain", "lookalike_domain", "short_link"];
 
 /**
  * Adds the strong stage-0 signs (MUST_SHOW_SIGNALS) the model left out, as extra red flags with the rules' exact
@@ -87,6 +89,45 @@ export function addMissingRuleFlags(flags: readonly RedFlag[], matches: readonly
     if (i >= 0) out[i] = flag;
   }
   return out.slice(0, max).map(({ quote, reason }) => ({ quote, reason }));
+}
+
+/**
+ * The red flags of a stage-1 result, reconciled with stage 0 (QA4-P1-02: Nano's flags were wrong, duplicated,
+ * mislabelled and fewer than the quick look's). Client-side only (quotes are raw text).
+ * - A model flag whose quote overlaps a rule match becomes that rule's sign: the rule's exact quote and plain
+ *   label (the most important rule when several overlap). Model wording is kept only where no rule matched.
+ * - A model flag on a harmless link (rated "low") is dropped; so is any quote not in the message.
+ * - Duplicates go: one flag per rule, no overlapping quotes.
+ * - The MUST_SHOW_SIGNALS the model missed are added, then the quick look's own picks fill the rest.
+ * - At most `max`, chosen by importance (hard evidence, strong signs, the model's own flags, the rest), then
+ *   ordered by position for numbering.
+ */
+export function reconcileFlags(flags: readonly RedFlag[], h: Pick<ReturnType<typeof analyzeHeuristics>, "matches" | "candidates">, message: string, max = 4): RedFlag[] {
+  const lower = message.toLowerCase();
+  const cands: NonNullable<typeof h.candidates> = h.candidates ?? h.matches.map((m) => ({ ...m, index: message.indexOf(m.quote) })).filter((m) => m.index >= 0);
+  const overlaps = (a: number, b: number, c: number, d: number) => a < d && c < b;
+  const lowLinks = findLinks(message).filter((l) => analyzeLink(l, undefined, () => 0).risk === "low")
+    .map((l) => [message.indexOf(l), message.indexOf(l) + l.length] as const).filter(([a]) => a >= 0);
+  type Item = { signal?: string; quote: string; reason: string; index: number };
+  const items: Item[] = [];
+  const add = (it: Item) => {
+    if (it.signal && items.some((x) => x.signal === it.signal)) return;
+    if (items.some((x) => x.index === it.index && x.quote.toLowerCase() === it.quote.toLowerCase())) return;
+    items.push(it);
+  };
+  const fromRule = (c: { signal: string; quote: string; index: number }): Item => ({ signal: c.signal, quote: c.quote, reason: signalLabel(c.signal), index: c.index });
+  for (const f of flags) {
+    const i = f.quote ? lower.indexOf(f.quote.toLowerCase()) : -1;
+    if (i < 0) continue;
+    const end = i + f.quote.length;
+    const hit = pickByPriority(cands.filter((c) => overlaps(i, end, c.index, c.index + c.quote.length) ||
+      (c.span !== undefined && overlaps(i, end, c.span[0], c.span[1]))), 1)[0];
+    if (hit) add(fromRule(hit));
+    else if (!lowLinks.some(([a, b]) => overlaps(i, end, a, b))) add({ quote: f.quote, reason: f.reason, index: i });
+  }
+  for (const c of cands) if (MUST_SHOW_SIGNALS.includes(c.signal)) add(fromRule(c));
+  for (const m of h.matches) { const c = cands.find((x) => x.signal === m.signal); if (c) add(fromRule(c)); }
+  return pickByPriority(items, max).map(({ quote, reason }) => ({ quote, reason }));
 }
 
 /** Names that really appear in the message (drops placeholders and anything the model made up). */
@@ -196,7 +237,7 @@ export async function checkMessage(message: string, models: ModelAdapters, opts:
   let raw: RawVerdict;
   try { raw = parseJson<RawVerdict>(text); } catch { return rulesOnly("model_error"); }
   const c = calibrateVerdict(normalizeVerdict(raw, message, map), h);
-  const v = c.verdict === "safe" ? c : { ...c, redFlags: addMissingRuleFlags(c.redFlags, h.matches, message) };
+  const v = c.verdict === "safe" ? c : { ...c, redFlags: reconcileFlags(c.redFlags, h, message) };
   // On the masked path the model never saw real names (only placeholders), so don't trust its list.
   const names = map ? detected : mergeNames(namesInMessage(v.names, message), detected);
 
@@ -286,19 +327,28 @@ export function calibrateVerdict<T extends { verdict: Verdict; confidence: numbe
   v: T, h: Pick<ReturnType<typeof analyzeHeuristics>, "score" | "signals" | "script">,
 ): T & { calibrated?: Calibration } {
   if (v.verdict === "safe") return v; // never upgrade a "safe"
-  const toSafe = (reason: Calibration["reason"]) => ({ ...v, verdict: "safe" as const, category: "none" as const, redFlags: [],
+  // A calibrated verdict never keeps a meter that contradicts it (QA4-P1-01: "Check first" + "Very sure"):
+  // a step down is at most "Fairly sure"; the floor's "scam" is at least as sure as the rules alone.
+  const lowered = Math.min(v.confidence, CALIBRATED_MAX_CONFIDENCE);
+  const toSafe = (reason: Calibration["reason"]) => ({ ...v, verdict: "safe" as const, category: "none" as const, redFlags: [], confidence: lowered,
     advice: "Looks like a normal message.", calibrated: { from: v.verdict, to: "safe" as const, reason } });
-  const toSuspicious = (reason: Calibration["reason"]) => ({ ...v, verdict: "suspicious" as const, calibrated: { from: v.verdict, to: "suspicious" as const, reason } });
-  const risky = h.signals.filter((s) => s !== "safety_notice" && s !== "reassurance");
+  const toSuspicious = (reason: Calibration["reason"]) => ({ ...v, verdict: "suspicious" as const, confidence: lowered, calibrated: { from: v.verdict, to: "suspicious" as const, reason } });
+  const risky = h.signals.filter((s) => !NOT_WARNING_SIGNALS.includes(s));
   const keyword = h.signals.some((s) => s.startsWith("keyword:"));
 
   // Floor. A fee / money demand AND a scam-looking link (".online", "-pk", "verify-") is a scam pattern on its
   // own. Nano turned the "parcel held at customs, pay here: parcel-delivery-pk.online/pay" email into "Check
-  // first", and the extension then switched the fake payment link back on (QA3-P1-01).
+  // first", and the extension then switched the fake payment link back on (QA3-P1-01). Same for a PIN / code /
+  // CNIC ask with a scam-looking link or a "your account will be blocked" threat (s03, QA4-P1-01).
   if (v.verdict === "suspicious" && hasRuleFloor(h.signals)) {
     const category = v.category === "none" || v.category === "other" ? guessCategory(h.signals) : v.category;
-    return { ...v, verdict: "scam" as const, category, calibrated: { from: "suspicious" as const, to: "scam" as const, reason: "rule_floor" as const } };
+    const confidence = Math.max(v.confidence, Math.min(0.85, 0.4 + h.score / 2)); // rulesVerdict's confidence
+    return { ...v, verdict: "scam" as const, category, confidence, calibrated: { from: "suspicious" as const, to: "scam" as const, reason: "rule_floor" as const } };
   }
+
+  // Harmless links only (every link rated "low" by the link check, e.g. google.com/maps) and no other warning
+  // sign: a link alone is not a reason to warn (QA4-P1-03, "A friend shares a link" got "Check first").
+  if (h.signals.includes("low_risk_link") && risky.length === 0 && !keyword) return toSafe("low_risk_link");
 
   // A. Reassurance ("paid you back", "No payment is due", "card was used for Rs …"): money already moved and
   //    nothing is asked. With no other warning sign it's safe; otherwise never more than "suspicious".
@@ -330,13 +380,25 @@ export function calibrateVerdict<T extends { verdict: Verdict; confidence: numbe
 }
 
 /** Stage-0 money demands that, together with a scam-looking link, make a "scam" whatever the model says. */
-export const FLOOR_MONEY_SIGNALS: readonly string[] = ["upfront_fee", "fee_to_release", "money_request"];
+export const FLOOR_MONEY_SIGNALS: readonly string[] = ["upfront_fee", "fee_to_release", "money_request", "money_to_number"];
 /** Link signs that count for the floor (a plain link doesn't). */
 export const FLOOR_LINK_SIGNALS: readonly string[] = ["suspicious_domain", "lookalike_domain"];
+/** Asks for a secret (PIN, code, password, CNIC): a scam with a scam-looking link or a blocking threat. */
+export const FLOOR_SECRET_SIGNALS: readonly string[] = ["credential_ask", "cnic_ask"];
+/** What makes a secret ask a scam for the floor. */
+export const FLOOR_SECRET_PARTNERS: readonly string[] = ["suspicious_domain", "lookalike_domain", "threat_block"];
+/** A step down from calibration is at most this sure ("Fairly sure"). */
+export const CALIBRATED_MAX_CONFIDENCE = 0.7;
 
-/** True when stage 0 alone has enough hard evidence that a model "suspicious" stays "scam". */
+/**
+ * True when stage 0 alone has enough hard evidence that a model "suspicious" stays "scam":
+ * a money demand + a scam-looking link, or a PIN/code/CNIC ask + a scam-looking link or a blocking threat.
+ * Never for a genuine "never share this code" notice.
+ */
 export function hasRuleFloor(signals: readonly string[]): boolean {
-  return signals.some((s) => FLOOR_MONEY_SIGNALS.includes(s)) && signals.some((s) => FLOOR_LINK_SIGNALS.includes(s));
+  const has = (list: readonly string[]) => signals.some((s) => list.includes(s));
+  if (has(FLOOR_MONEY_SIGNALS) && has(FLOOR_LINK_SIGNALS)) return true;
+  return has(FLOOR_SECRET_SIGNALS) && has(FLOOR_SECRET_PARTNERS) && !signals.includes("safety_notice");
 }
 
 /** Signals a genuine code notice always carries (asks nothing of you). */

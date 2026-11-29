@@ -20,12 +20,19 @@ export interface HeuristicResult {
    * (safety_notice / reassurance are not warning signs and never appear here.)
    */
   matches: { signal: string; quote: string }[];
+  /**
+   * Every warning sign that has a quote (first match per signal, `index` = start in the message), before the
+   * pick-4. Used to reconcile a model's red flags with the rules. `span` = [start, end) of the rule's whole match
+   * when the quote is a narrower phrase (a model quoting "parcel is held" still hits fee_to_release).
+   * Optional for backward compatibility.
+   */
+  candidates?: { signal: string; quote: string; index: number; span?: [number, number] }[];
 }
 
-/** Top-level domains often used by scam sites. Shared with links.ts. */
-export const SUSPICIOUS_TLDS: readonly string[] = [".top", ".xyz", ".site", ".click", ".info", ".live", ".buzz", ".online", ".shop", ".icu", ".cyou", ".rest", ".monster"];
-/** URL shorteners (hide the real destination). Shared with links.ts. */
-export const SHORTENERS: readonly string[] = ["bit.ly", "tinyurl.com", "t.ly", "cutt.ly", "is.gd", "rb.gy", "shorturl.at", "tiny.cc", "s.id"];
+import { SHORTENERS, SUSPICIOUS_TLDS } from "./linkLists.ts";
+import { analyzeLink } from "./links.ts";
+
+export { SHORTENERS, SUSPICIOUS_TLDS };
 
 interface Rule {
   id: string;
@@ -61,7 +68,8 @@ const RULES: Rule[] = [
   { id: "money_need", weight: 0.2, re: /\b(need|chahiye|zaroorat)\b[^.!?\n]{0,25}(rs\.?\s?\d|pkr|rupees|\d{1,3}(,\d{3})+)|(rs\.?\s?\d[\d,]*|rupees)[^.!?\n]{0,15}\b(chahiye|chahiyen)\b/i },
   { id: "new_number", weight: 0.3, quote: /\b(?:mera )?(?:new|naya) number\b/i, re: /\b(new number|naya number|mera number|phone (fell|broke|lost|is broken)|mine is broken|friend'?s phone|phone kho|lost my phone|purana kho|phone is broken)\b/i, ur: /نیا نمبر/u },
   { id: "dont_call", weight: 0.25, re: /\b(don'?t call|can'?t talk|call mat|call nahi kar|baat nahi kar sakta)\b/i, ur: /کال مت|فون مت|کال نہ کریں/u },
-  { id: "fee_to_release", weight: 0.25, re: /\b(customs|parcel|package|courier|delivery|redelivery|deliver)\b[^.!?\n]{0,60}\b(fee|charges?|pay|held|ruka)\b|\b(redelivery|delivery) (fee|charges)\b/i },
+  // Underline the payment ("Pay Rs 1,450", "Rs 350 delivery charges"), not "parcel is held" (QA4-P2-04).
+  { id: "fee_to_release", weight: 0.25, quote: new RegExp(String.raw`\b${PAY_VERB}\s+(?:me\s+|us\s+|the\s+)?${AMOUNT}[\d,]*|${AMOUNT}[\d,]*\s+(?:(?:delivery|customs|redelivery|release)\s+)?(?:fee|charges)\b|\b(?:customs|delivery|redelivery|release)\s+(?:fee|charges)\b`, "i"), re: /\b(customs|parcel|package|courier|delivery|redelivery|deliver)\b[^.!?\n]{0,60}\b(fee|charges?|pay|held|ruka)\b|\b(redelivery|delivery) (fee|charges)\b/i },
   { id: "job_easy_money", weight: 0.25, re: /\b(work from home|earn rs|earn \d|daily earning|liking videos|videos like|part[- ]time job|online job|ghar baith(e)? kar|kamayein|kamaen|no experience needed)\b/i },
   { id: "upfront_fee", weight: 0.2, re: /\b(registration fee|joining fee|processing fee|file charges|sirf [^.!?\n]{0,15}fee|fee only|tax [^.!?\n]{0,20}bhej|pay advance|advance (payment|bhej\w*|jama\w*)|rs\.? ?[\d,]+ advance)\b/i, ur: /ایڈوانس/u },
   { id: "fake_payment", weight: 0.25, re: /\b(check the screenshot|payment screenshot|screenshot dekh|i have sent you rs|sent you rs|i have transferred|hand over|driver|zyada chale gaye|wapis bhej)\b/i, ur: /اسکرین شاٹ|غلطی سے[^۔]{0,30}زیادہ/u },
@@ -126,43 +134,52 @@ export const STRONG_SIGNALS: readonly string[] = ["credential_ask", "cnic_ask", 
   "has_link", "short_link", "suspicious_domain", "lookalike_domain", "urgency", "new_number", "dont_call", "fake_payment",
   "payment_claim", "prize", "threat_block", "fee_to_release", "upfront_fee", "investment", "job_easy_money", "loan_offer"];
 
+/** Signals that are not warning signs (never underlined, never "risky"). */
+export const NOT_WARNING_SIGNALS: readonly string[] = ["safety_notice", "reassurance", "low_risk_link"];
+
 const LINK_WEIGHT: Record<string, number> = { has_link: 0.1, short_link: 0.2, suspicious_domain: 0.25, lookalike_domain: 0.2 };
 const weightOf = (signal: string): number =>
   signal.startsWith("keyword:") ? 0.15 : LINK_WEIGHT[signal] ?? RULES.find((r) => r.id === signal)?.weight ?? 0;
-const tierOf = (signal: string): number =>
-  HARD_EVIDENCE.includes(signal) ? 0 : STRONG_SIGNALS.includes(signal) || signal.startsWith("keyword:") ? 1 : 2;
+/** 0 hard evidence, 1 strong signal or Remote Config keyword, 2 a model's own flag (no signal), 3 the rest. */
+const tierOf = (signal: string | undefined): number =>
+  signal === undefined ? 2 : HARD_EVIDENCE.includes(signal) ? 0 : STRONG_SIGNALS.includes(signal) || signal.startsWith("keyword:") ? 1 : 3;
 
 /**
- * The (at most 4) warning signs to underline: the ones that matter most, not the first ones (QA3-P1-04).
- * First match per signal; chosen by priority (hard evidence, then strong signals, then the rest; heavier
- * first, then earlier), skipping any that overlap one already chosen; then ordered by position for numbering.
+ * Pick the (at most `max`) warning signs that matter most, not the first ones (QA3-P1-04): by priority (hard
+ * evidence, strong signals, a model's own flags, the rest; heavier first, then earlier), skipping any whose
+ * quote overlaps one already chosen; then ordered by position for numbering. `index` = start in the message.
  */
-function pickMatches(found: readonly { signal: string; quote: string; index: number }[]): HeuristicResult["matches"] {
-  const first = new Map<string, { signal: string; quote: string; index: number }>();
-  for (const f of [...found].sort((a, b) => a.index - b.index)) if (!first.has(f.signal)) first.set(f.signal, f);
-  const ranked = [...first.values()].sort((a, b) =>
-    tierOf(a.signal) - tierOf(b.signal) || weightOf(b.signal) - weightOf(a.signal) || a.index - b.index);
-  const chosen: typeof ranked = [];
+export function pickByPriority<T extends { signal?: string; quote: string; index: number }>(items: readonly T[], max = 4): T[] {
+  const ranked = [...items].sort((a, b) =>
+    tierOf(a.signal) - tierOf(b.signal) || (b.signal ? weightOf(b.signal) : 0) - (a.signal ? weightOf(a.signal) : 0) || a.index - b.index);
+  const chosen: T[] = [];
   for (const f of ranked) {
-    const overlaps = chosen.some((c) => f.index < c.index + c.quote.length && c.index < f.index + f.quote.length);
-    if (overlaps) continue;
+    if (chosen.some((c) => f.index < c.index + c.quote.length && c.index < f.index + f.quote.length)) continue;
     chosen.push(f);
-    if (chosen.length === 4) break;
+    if (chosen.length === max) break;
   }
-  return chosen.sort((a, b) => a.index - b.index).map(({ signal, quote }) => ({ signal, quote }));
+  return chosen.sort((a, b) => a.index - b.index);
+}
+
+/** First match per signal, in message order. */
+function firstPerSignal<T extends { signal: string; index: number }>(found: readonly T[]): T[] {
+  const first = new Map<string, T>();
+  for (const f of [...found].sort((a, b) => a.index - b.index)) if (!first.has(f.signal)) first.set(f.signal, f);
+  return [...first.values()];
 }
 
 export function analyzeHeuristics(text: string, extraKeywords: string[] = []): HeuristicResult {
   const signals: string[] = [];
   let score = 0;
 
-  const found: { signal: string; quote: string; index: number }[] = [];
-  const note = (signal: string, m: RegExpExecArray | null) => {
+  const found: { signal: string; quote: string; index: number; span?: [number, number] }[] = [];
+  const note = (signal: string, m: RegExpExecArray | null, whole?: RegExpExecArray) => {
     if (!m) return;
     const raw = m[0];
     const lead = raw.length - raw.trimStart().length;
     const quote = raw.trim();
-    if (quote) found.push({ signal, quote, index: m.index + lead });
+    const span: [number, number] | undefined = whole && whole !== m ? [whole.index, whole.index + whole[0].length] : undefined;
+    if (quote) found.push({ signal, quote, index: m.index + lead, ...(span ? { span } : {}) });
   };
 
   for (const r of RULES) {
@@ -170,7 +187,7 @@ export function analyzeHeuristics(text: string, extraKeywords: string[] = []): H
     if (m) {
       signals.push(r.id);
       score += r.weight;
-      note(r.id, (r.quote && r.quote.exec(text)) || m);
+      note(r.id, (r.quote && r.quote.exec(text)) || m, m);
     }
   }
 
@@ -189,9 +206,14 @@ export function analyzeHeuristics(text: string, extraKeywords: string[] = []): H
       if (own.length) signals.push(own[0]); // one link, one sign: the most specific (the score counts them all)
       if (own.length && !shown) shown = { signal: own[0], link: l };
     }
-    if (!shown) { signals.push("has_link"); shown = { signal: "has_link", link: links[0] }; }
-    const at = text.indexOf(shown.link);
-    if (at >= 0) found.push({ signal: shown.signal, quote: shown.link, index: at });
+    // Every link rated "low" by the link check (google.com/maps, a bank's own site): not a warning sign, no
+    // underline (QA4-P1-03). Marked low_risk_link so calibration can tell "harmless link" from "no link".
+    if (!shown && links.every((l) => analyzeLink(l, undefined, () => 0).risk === "low")) signals.push("low_risk_link");
+    else {
+      if (!shown) { signals.push("has_link"); shown = { signal: "has_link", link: links.find((l) => analyzeLink(l, undefined, () => 0).risk !== "low") ?? links[0] }; }
+      const where = text.indexOf(shown.link);
+      if (where >= 0) found.push({ signal: shown.signal, quote: shown.link, index: where });
+    }
   }
 
   const lower = text.toLowerCase();
@@ -222,14 +244,26 @@ export function analyzeHeuristics(text: string, extraKeywords: string[] = []): H
     ? "urdu" : romanHits >= 2 ? "roman_urdu" : "en";
 
   score = Math.max(0, Math.min(1, Number(score.toFixed(2))));
-  const risky = signals.filter((s) => s !== "safety_notice" && s !== "reassurance");
+  const risky = signals.filter((s) => !NOT_WARNING_SIGNALS.includes(s));
   const short = text.trim().length < 40;
   const ordinary = risky.length === 0 && (short || ORDINARY_HINTS.test(text.trim()));
   // Longer Urdu-script text is always sent to a model: our Urdu rules are thinner than the English ones.
   const needsModel = script !== "latin" && !short ? true : !ordinary && (risky.length > 0 || text.trim().length >= 40);
 
-  const matches = pickMatches(found);
-  return { score, signals: [...new Set(signals)], needsModel, script, language, matches };
+  // "Send money" is one sign (QA4-P2-03): the generic money_request is folded into money_to_number, and into a
+  // fee_to_release whose underline is the same payment phrase ("Pay Rs 1,450"). The score still counts it.
+  const at = (id: string) => found.find((f) => f.signal === id);
+  const money = at("money_request");
+  const fee = at("fee_to_release");
+  if (money && (signals.includes("money_to_number") ||
+      (fee && fee.index < money.index + money.quote.length && money.index < fee.index + fee.quote.length))) {
+    signals.splice(signals.indexOf("money_request"), 1);
+    found.splice(found.indexOf(money), 1);
+  }
+
+  const candidates = firstPerSignal(found);
+  const matches = pickByPriority(candidates).map(({ signal, quote }) => ({ signal, quote }));
+  return { score, signals: [...new Set(signals)], needsModel, script, language, matches, candidates };
 }
 
 /** Score thresholds for the rules-only verdict (used when no model may run, and for stage-0 accuracy). */

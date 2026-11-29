@@ -32,7 +32,8 @@ test("heuristics: short bare money requests still go to the model", () => {
 
 test("heuristics: Urdu-script rules fire", () => {
   const h = analyzeHeuristics(fixture("s16").text);
-  for (const s of ["prize", "cnic_ask", "credential_ask", "money_request"]) assert(h.signals.includes(s), `s16 missing ${s}: ${h.signals.join(",")}`);
+  // money_request is folded into money_to_number when both fire (QA4-P2-03)
+  for (const s of ["prize", "cnic_ask", "credential_ask", "money_to_number"]) assert(h.signals.includes(s), `s16 missing ${s}: ${h.signals.join(",")}`);
   const fam = analyzeHeuristics(fixture("s18").text);
   for (const s of ["new_number", "dont_call", "urgency"]) assert(fam.signals.includes(s), `s18 missing ${s}: ${fam.signals.join(",")}`);
 });

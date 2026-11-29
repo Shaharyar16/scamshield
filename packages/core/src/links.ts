@@ -2,7 +2,7 @@
 // Only the HOST is ever judged or put in a prompt; paths and queries (which can hold phone numbers,
 // CNICs and names) are looked at locally for ".apk" only and never returned.
 
-import { SHORTENERS, SUSPICIOUS_TLDS } from "./heuristics.ts";
+import { SHORTENERS, SUSPICIOUS_TLDS } from "./linkLists.ts";
 import { looksMaskedForUpload } from "./redact.ts";
 
 export type LinkRisk = "low" | "check" | "high";

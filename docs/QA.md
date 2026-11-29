@@ -756,7 +756,7 @@ None found in this part. The privacy invariant held everywhere I could observe:
 
 ### P1: visible to judges
 
-- [ ] **QA4-P1-01: The on-device web verdict can turn the classic "wallet BLOCKED + enter your 4-digit PIN + wallet-verify-pk.top" message into "Check first", after the quick look already said SCAM** (core)
+- [x] **QA4-P1-01: The on-device web verdict can turn the classic "wallet BLOCKED + enter your 4-digit PIN + wallet-verify-pk.top" message into "Check first", after the quick look already said SCAM** (core)
   - **Repro:**
     1. In a normal tab with Nano, open `/check`.
     2. Click the example **Account blocked** (s03). Repeat 3 times.
@@ -774,7 +774,7 @@ None found in this part. The privacy invariant held everywhere I could observe:
     2. For "Check first" results, label the meter by the verdict ("Some warning signs") rather than "Very sure", or hide it.
   - **Files:** `packages/core/src/router.ts` (`calibrateVerdict`, `FLOOR_*`), `apps/web/src/components/VerdictSlip.tsx` (meter label).
   - **Evidence:** `qa4-check-nano-s03-1280.png` (Check first) against `qa4-check-nano-s03-run2-1280.png` (SCAM).
-- [ ] **QA4-P1-02: On-device red flags are still raw Nano text: wrong, duplicated, mislabelled, and fewer than the quick look found** (core)
+- [x] **QA4-P1-02: On-device red flags are still raw Nano text: wrong, duplicated, mislabelled, and fewer than the quick look found** (core)
   - This is the reasons half of QA3-P1-03.
   - **Repro:** run s03, s04 and s06 on /check with Nano. Compare the numbered flags with the quick-look list shown seconds earlier.
   - **Actual, hosted:**
@@ -849,12 +849,12 @@ None found in this part. The privacy invariant held everywhere I could observe:
   - With the longer "Report this message" label, the third action wraps under the first two and sits indented and alone.
   - **Fix:** let the row wrap with `gap` and `justify-content: flex-start`, or put the text button at the end of the row.
   - **Evidence:** `qa4-check-nano-s03-1280.png`. File: `VerdictSlip.tsx` / components.css.
-- [ ] **QA4-P2-03 (core): the money sign is counted twice in the quick look.**
+- [x] **QA4-P2-03 (core): the money sign is counted twice in the quick look.**
   - s04 lists "Asks you to send money to a number or account." (numbered) **and** "Asks you to send money." (bullet), so it reports "5 warning signs".
   - The s04 pending list also has both "Asks you to send money." and "Asks you to send money to a number.".
   - **Fix:** fold `money_request` into `money_to_number` when both fire (like the link fold in QA3-P2-05).
   - **Evidence:** `qa4-judges-s1-nonano-quicklook-1280.png`, `qa4-judges-s1-nano-pending-1280.png`.
-- [ ] **QA4-P2-04 (core): courier quick-look quotes are attached to the wrong words.**
+- [x] **QA4-P2-04 (core): courier quick-look quotes are attached to the wrong words.**
   - Flag 1 "Asks for a fee to release a parcel." underlines "parcel is held".
   - Flag 2 "Asks you to send money." underlines "Pay Rs 1,450".
   - **Fix:** take the `fee_to_release` quote from the pay phrase ("Pay Rs 1,450 … to release it"). File: `packages/core/src/heuristics.ts`.

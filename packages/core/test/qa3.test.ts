@@ -63,14 +63,15 @@ test("QA3-P1-03: a PIN ask Nano left out is added as a numbered flag with the ru
   assert(pin, JSON.stringify(out.result.redFlags));
   eq(pin.reason, SIGNAL_LABEL.credential_ask, "plain rules reason");
   assert(s03.includes(pin.quote), "quote is an exact substring");
-  eq(out.result.redFlags.length, 2, "model flag kept, one added");
+  // QA4-P1-02: the model's flag on "BLOCKED in 2 hours" takes the rule's label; the quick look fills the rest
+  eq(out.result.redFlags.length, 4, "the quick look's 4 signs");
 });
 
 test("QA3-P1-03: a sign the model already flagged (overlapping quote) is not added twice", () => {
   const s03 = fixture("s03").text;
   const h = analyzeHeuristics(s03);
   const flags = addMissingRuleFlags([{ quote: "enter your 4-digit PIN", reason: "It asks for your PIN." }], h.matches, s03);
-  eq(flags.length, 1, "covered");
+  eq(flags.filter((f) => /PIN/.test(f.quote)).length, 1, "covered: no second PIN flag");
 });
 
 test("QA3-P1-03: CNIC and money-to-number asks are added too; a full list makes room; max 4", () => {
@@ -160,8 +161,8 @@ test("QA3-P2-05: one link is one warning sign", () => {
   const s03 = analyzeHeuristics(fixture("s03").text);
   eq(s03.signals.filter((s) => LINK.includes(s)).length, 1, `s03 link signs: ${s03.signals.join(",")}`);
   eq(s03.matches.filter((m) => LINK.includes(m.signal)).length, 1, "one underline for the link");
-  const plain = analyzeHeuristics("Photos from the wedding are here: example.com/album");
-  assert(plain.signals.includes("has_link"), "a plain link still counts once");
+  const plain = analyzeHeuristics("Photos from the wedding are here: jazzcash-help.com/login");
+  assert(plain.signals.includes("has_link"), `a plain (not low-risk) link still counts once: ${plain.signals}`);
   for (const f of fixtures) {
     const h = analyzeHeuristics(f.text);
     const link = h.signals.filter((s) => LINK.includes(s));
