@@ -2,19 +2,19 @@
 
 _Rewrite this whole file at the end of every session (and when context gets long). Keep it under 60 lines._
 
-**Last updated:** 2026-11-29 10:45 PKT by: orchestrator (Claude Code, Opus) — human asleep until "I'm here". Deadline: Mon Dec 1, 03:00 PKT (~41 h left).
+**Last updated:** 2026-11-29 10:55 PKT by: orchestrator (Claude Code, Opus) — human asleep until "I'm here". Deadline: Mon Dec 1, 03:00 PKT (~40 h left).
 
 ## Current task
-Phase 6 polish loop (PLAN 6i). QA round 5 (judge persona) fixes: docs rewritten (/judges first, both paths, facts current, README shots re-shot), screenshot pins on real rows, Under the hood balanced + log per browser, extension hint + popup empty state — all committed; web deployed (05c4cde). IN PROGRESS: core-engineer (prize underline + real-Nano eval with prompt v7 → docs/eval, core.md). NEXT: commit core, update README eval numbers, deploy, package + release extension v1.0.3, re-verify on hosted with Nano.
+Phase 6 polish loop (PLAN 6i). QA rounds 3–5 fixed, deployed (ad846bc), extension v1.0.3 released. Next: privacy/security re-audit of code changed in rounds 3–5 (reconcileFlags, checkLog localStorage, extension ask-first, CSP), then QA round 6 (mobile + screen reader deep pass).
 
-## State (all committed + pushed; hosted is current at 05c4cde)
+## State (all committed + pushed; hosted is current at ad846bc)
 - Hosted https://scamshield-drgth.web.app — App Check reCAPTCHA Enterprise (enforced on AI Logic), CSP, Remote Config live (prompt_version **v7**, cloud models flash-lite).
 - /judges 2-minute tour uses the family emergency example (masking visible in step 2). Verified on-device on hosted: SCAM, 52.6 s, 0 bytes (docs/screenshots/hosted-judges-ondevice.png).
-- Extension **v1.0.2** = GitHub Release latest (`releases/latest/download/scamshield-extension.zip`, 797,632 bytes, SHA-256 26853d5f…). Serialised Nano calls, 90 s budget from call start, late upgrade; high-risk links never re-enabled; low-risk links quiet; always asks before the cloud; honest popup counts.
+- Extension **v1.0.3** = GitHub Release latest (`releases/latest/download/scamshield-extension.zip`, 797,896 bytes, SHA-256 2dc39bfc…). Serialised Nano calls, 90 s budget, late upgrade; risky links stay off; harmless links quiet; always asks before the cloud; honest popup; practice-chat link in empty popup.
 - Hosted screenshot check verified on-device: 24.4 s, real findings (docs/screenshots/hosted-screenshot-ondevice.png). Prod-CSP e2e guards the CSP. Verified on hosted /try/chat.html and /try/email.html (all "Checked on this laptop").
 - Core: prompt v7; reconcileFlags; rule_floor (fee/money or PIN/CNIC + scam link) and low_risk_link calibration; strongest flags underlined first; missing strong signs appended; one link = one sign; default on-device timeout 90 s; duplicate rules removed. Accuracy 120/120 right direction, 113/120 exact, 0 safe→scam.
-- Tests: core 167, web 114, extension 150, e2e 37 (incl. prod-CSP spec on vite preview :4173) (`pnpm e2e` needs `pnpm dev:web` on 5173 — running in background).
-- QA: docs/QA.md rounds 1–4 (all P0/P1 fixed; round 4 P2-10 partly: SDK hybrid availability warning left on purpose).
+- Tests: core 168, web 125, extension 151, e2e 38 (incl. prod-CSP spec on vite preview :4173; `pnpm e2e` needs `pnpm dev:web` on 5173 — running in background).
+- QA: docs/QA.md rounds 1–5 (all P0/P1 fixed except QA5-P0-01 demo video = human). Real-Nano eval v7: 120/120 right direction, 0 safe→scam, p50 13.3 s (docs/eval/, README).
 - Repo About website = hosted URL.
 - Agents (idle, resumable): web-builder A (check/explain/judges/components), web-builder B (hood/community/practice/history/family/landing), extension-builder, core-engineer, docs agent.
 
