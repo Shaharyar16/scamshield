@@ -29,6 +29,10 @@ function isMoneyOrYear(text: string, start: number, match: string): boolean {
 export function stripUnverifiedContacts(text: string, originalMessage: string): string {
   const orig = norm(originalMessage);
   const inOriginal = (m: string) => norm(m).length > 0 && orig.includes(norm(m));
+  // Numbers must match a WHOLE number from the message: a short code like "0009" must not survive just because
+  // the message contains "0321 0000917".
+  const origNumbers = new Set([...asciiDigits(originalMessage).matchAll(NUMBER_RE)].map((m) => norm(m[0])));
+  const numberInOriginal = (m: string) => origNumbers.has(norm(m));
   let out = text;
   const cut = (re: RegExp, keep: (m: string, i: number, s: string) => boolean) => {
     let result = "";
@@ -43,7 +47,7 @@ export function stripUnverifiedContacts(text: string, originalMessage: string): 
   };
   cut(EMAIL_RE, (m) => inOriginal(m));
   cut(URL_RE, (m) => inOriginal(m));
-  cut(NUMBER_RE, (m, i, s) => inOriginal(m) || isMoneyOrYear(s, i, m.trim()));
+  cut(NUMBER_RE, (m, i, s) => numberInOriginal(m) || isMoneyOrYear(s, i, m.trim()));
   return out
     .replace(/\(\s*\)/g, "")
     .replace(/\s+([.,;:!?])/g, "$1")

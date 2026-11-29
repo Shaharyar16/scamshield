@@ -22,7 +22,7 @@ Auth contexts: `anon(uid)` = `{ firebase: { sign_in_provider: "anonymous" } }`, 
 | `card 4111 1111 1111 1111` | deny |
 | `hello\n03210000917` (number after newline) | deny |
 | Urdu/Arabic-Indic digits `۰۳۲۱۰۰۰۰۹۱۷` | deny |
-| `ali.khan@gmail.com`, `hi\nali@x.pk` | deny |
+| `ali.khan@example.com`, `hi\nali@x.pk` | deny |
 | empty text, 501 chars | deny |
 | extra key `name`, missing `language`, `language: "fr"`, `site: "telegram"`, `category: "none"` | deny |
 | client-set `createdAt`, `uid` of someone else, unauthenticated create | deny |

@@ -121,7 +121,7 @@ Storage (browser only, never Firestore): `localStorage["scamshield.practice.v1"]
 - Unit (`packages/core/test/practice.test.ts`):
   - Every `PRACTICE_BANK` item passes `validatePracticeItem` for its own kind/category.
   - `planRound` with 100 seeded rngs: always 10 slots, 5–7 scam, ≥ 5 distinct scam categories.
-  - Validator rejects: `"call 03111234567"` (7+ digits without 0000), a scam flag quote not in text, a safe item with flags, a 400-char text.
+  - Validator rejects: `"call 0123456789"` (7+ digits without 0000; deliberately not a valid Pakistani mobile), a scam flag quote not in text, a safe item with flags, a 400-char text.
   - `generatePracticeItem` with a mock `runOnDevice` returning invalid JSON twice returns a bank item with `origin: "bank"`.
   - **Privacy:** pass a mock adapters object whose `runHybrid` and `runCloud` throw `"must not be called"`; generate 20 items with on-device available and unavailable; neither is called.
 - Manual / DevTools MCP:

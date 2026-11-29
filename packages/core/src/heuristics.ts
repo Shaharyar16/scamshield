@@ -89,7 +89,7 @@ export function findLinks(text: string): string[] {
   while ((m = re.exec(text))) {
     const v = m[1];
     // skip things like "Rs.50" or decimals and plain emails
-    // part of an email address ("claims.office0000@gmail.com")?
+    // part of an email address ("claims.office0000@example.com")?
     const inEmail = text[m.index - 1] === "@" || /^[\w.%+-]*@/.test(text.slice(m.index + m[0].length));
     if (/^\d/.test(v) || inEmail || /^rs\.?$/i.test(v)) continue;
     out.push(v);

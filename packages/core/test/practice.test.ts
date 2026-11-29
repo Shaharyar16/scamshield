@@ -22,7 +22,7 @@ test("practice bank: >= 24 items, every one valid, all 8 scam categories, >= 10 
 test("practice validator rejects the spec's bad cases", () => {
   const ok = { sender: "+92 311 0000482", text: "Send your CNIC now to claim the Rs 5,000 prize today.", redFlags: [{ quote: "Send your CNIC", reason: "Never share it." }], whySafe: [], tip: "Delete it." };
   assert(validatePracticeItem(ok, "scam", "fake_prize") !== null, "baseline valid");
-  eq(validatePracticeItem({ ...ok, text: "call 03111234567 now to claim your big prize" }, "scam", "fake_prize"), null, "7+ digits without 0000");
+  eq(validatePracticeItem({ ...ok, text: "call 0123456789 now to claim your big prize" }, "scam", "fake_prize"), null, "7+ digits without 0000");
   eq(validatePracticeItem({ ...ok, redFlags: [{ quote: "not in text", reason: "x" }] }, "scam", "fake_prize"), null, "flag quote not in text");
   eq(validatePracticeItem({ ...ok, whySafe: ["fine"] }, "safe", "none"), null, "safe with flags");
   eq(validatePracticeItem({ ...ok, redFlags: [], whySafe: [] }, "safe", "none"), null, "safe without whySafe");
@@ -30,7 +30,7 @@ test("practice validator rejects the spec's bad cases", () => {
   eq(validatePracticeItem({ ...ok, text: "Claim at https://prize.example now, send your CNIC" }, "scam", "fake_prize"), null, "http link");
   eq(validatePracticeItem({ ...ok, text: "Send your CNIC to win@prize.example today please" }, "scam", "fake_prize"), null, "email");
   eq(validatePracticeItem({ ...ok, tip: "word ".repeat(26) }, "scam", "fake_prize"), null, "tip too long");
-  eq(validatePracticeItem({ ...ok, sender: "+92 311 1234567" }, "scam", "fake_prize"), null, "real-looking sender number");
+  eq(validatePracticeItem({ ...ok, sender: "+92 123 4567890" }, "scam", "fake_prize"), null, "real-looking sender number");
   eq(validatePracticeItem("junk", "scam", "fake_prize"), null, "not an object");
   const five = { ...ok, redFlags: Array.from({ length: 5 }, () => ({ quote: "CNIC", reason: "r" })) };
   eq(validatePracticeItem(five, "scam", "fake_prize")!.redFlags.length, 4, "max 4 flags");

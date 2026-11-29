@@ -125,8 +125,8 @@ Values from the gitignored `.env.local` files were compared without printing the
   - The reCAPTCHA Enterprise *site* key is in the web bundle and in `docs/PROGRESS.md:35`. Site keys are public.
   - The release extension build contains only the release debug token.
 - **Test data to tidy** (core-owned, not secrets):
-  - Real-looking numbers without a `0000` block: `packages/core/test/practice.test.ts:25` (`03111234567`), `:33` (`+92 311 1234567`), and `docs/features/practice.md:124`. These are deliberate "validator must reject" inputs, but they break the "0000 in every number" rule.
-  - Real-looking email at a real provider: `ali.khan@gmail.com` in `packages/core/test/redact.test.ts:27,30,31,78` and `scripts/rules-tests/README.md:25`.
+  - Real-looking numbers without a `0000` block: `packages/core/test/practice.test.ts:25` (a real-looking mobile number), `:33` (a real-looking +92 number), and `docs/features/practice.md:124`. These are deliberate "validator must reject" inputs, but they break the "0000 in every number" rule.
+  - Real-looking email at a real provider: a real-provider email address in `packages/core/test/redact.test.ts:27,30,31,78` and `scripts/rules-tests/README.md:25`.
   - Every other email in the repo is a placeholder (`.example`, `x.pk`, `0000`) or a public organisation address used as an example.
 
 ## How to report a security problem

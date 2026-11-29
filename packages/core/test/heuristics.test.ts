@@ -61,6 +61,6 @@ test("heuristics: rules verdict thresholds and categories", () => {
 });
 
 test("findLinks: ignores emails and amounts", () => {
-  eq(findLinks("mail claims.office0000@gmail.com now").length, 0, "email is not a link");
+  eq(findLinks("mail claims.office0000@example.com now").length, 0, "email is not a link");
   eq(findLinks("pay Rs.500 at pk-post.shop").join(","), "pk-post.shop", "amount skipped");
 });

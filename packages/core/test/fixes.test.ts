@@ -33,15 +33,15 @@ test("language: Urdu script is always 'urdu' and escalates; model can't make Lat
 // ---- 2. invented helplines ----
 test("sanitize: invented short codes, numbers, URLs and emails are removed; message numbers and money stay", () => {
   const msg = "Ammi it's me, send Rs 35,000 to 0321 0000917 now. Visit bisp-inaam.site";
-  eq(stripUnverifiedContacts("Report it to PTA by dialing 8866.", msg), "Report it to PTA.", "short code + lead-in");
-  eq(stripUnverifiedContacts("Call the FIA helpline 9911 or visit www.fia.gov.pk today.", msg), "Call the FIA or today.", "number and url");
-  eq(stripUnverifiedContacts("Email complaints@pta.gov.pk with the details.", msg), "with the details.", "email");
-  eq(stripUnverifiedContacts("Dial *786# to check.", msg), "to check.", "USSD code");
+  eq(stripUnverifiedContacts("Report it to PTA by dialing 0007.", msg), "Report it to PTA.", "short code + lead-in");
+  eq(stripUnverifiedContacts("Call the FIA helpline 0009 or visit www.fia.gov.pk today.", msg), "Call the FIA or today.", "number and url");
+  eq(stripUnverifiedContacts("Email complaints@example.com with the details.", msg), "with the details.", "email");
+  eq(stripUnverifiedContacts("Dial *000# to check.", msg), "to check.", "USSD code");
   eq(stripUnverifiedContacts("Block 0321 0000917 and don't send the Rs 35,000.", msg), "Block 0321 0000917 and don't send the Rs 35,000.", "numbers from the message stay");
   eq(stripUnverifiedContacts("Don't open bisp-inaam.site.", msg), "Don't open bisp-inaam.site.", "domain from the message stays");
   eq(stripUnverifiedContacts("Never pay Rs 1500 or 10% to anyone in 2026.", msg), "Never pay Rs 1500 or 10% to anyone in 2026.", "money, percent and year stay");
   eq(stripUnverifiedContacts("Call +92 51 0000 1234 now", msg), "now", "international number");
-  eq(stripUnverifiedList(["Report the number to PTA", "Dial 8866", "Call 1234"], msg).join("|"), "Report the number to PTA", "empty items dropped");
+  eq(stripUnverifiedList(["Report the number to PTA", "Dial 0007", "Call 0005"], msg).join("|"), "Report the number to PTA", "empty items dropped");
 });
 
 test("secondOpinion: unverifiable contacts are stripped from every field (after unmasking)", async () => {
@@ -50,27 +50,27 @@ test("secondOpinion: unverifiable contacts are stripped from every field (after 
     available: true,
     cloudReply: () => ({
       verdict: "scam", confidence: 0.95, category: "family_emergency",
-      title: "A fake call from [PERSON_1] (helpline 1234).",
-      explanation: "Scammers use [PHONE_1]. Check on pta.gov.pk or email help@pta.gov.pk.",
-      steps: ["Don't reply to [PHONE_1].", "Call 0800 0000 123 for help.", "Dial 8866"],
-      reportTo: ["PTA by dialing 8866"],
+      title: "A fake call from [PERSON_1] (helpline 0005).",
+      explanation: "Scammers use [PHONE_1]. Check on complaints-desk.example.com or email help@example.com.",
+      steps: ["Don't reply to [PHONE_1].", "Call 0800 0000 123 for help.", "Dial 0007"],
+      reportTo: ["PTA by dialing 0007"],
     }),
   });
   const first = (await checkMessage(f.text, rec.models)).result;
   const op = await secondOpinion(f.text, first, ["Bilal"], rec.models);
   const all = [op.title, op.explanation, ...op.steps, ...op.reportTo].join(" | ");
-  for (const bad of ["1234", "pta.gov.pk", "help@", "0800", "8866"]) assert(!all.includes(bad), `"${bad}" survived: ${all}`);
+  for (const bad of ["0005", "complaints-desk.example.com", "help@", "0800", "0007"]) assert(!all.includes(bad), `"${bad}" survived: ${all}`);
   assert(op.title.includes("Bilal"), "names still unmasked");
   assert(op.steps.some((s) => s.includes("0321 0000917")), "the scammer's number from the message stays");
   eq(op.steps.length, 1, "steps left meaningless ('for help.', '') are dropped");
-  eq(op.reportTo.join("|"), GENERIC_REPORT_TO.join("|"), "'PTA by dialing 8866' → too short once cleaned → generic wording");
-  const allBad = await secondOpinion(f.text, first, [], recorder({ available: true, cloudReply: () => ({ verdict: "scam", confidence: 0.9, category: "other", title: "x", explanation: "", steps: [], reportTo: ["Dial 8866", "Call 1234"] }) }).models);
+  eq(op.reportTo.join("|"), GENERIC_REPORT_TO.join("|"), "'PTA by dialing 0007' → too short once cleaned → generic wording");
+  const allBad = await secondOpinion(f.text, first, [], recorder({ available: true, cloudReply: () => ({ verdict: "scam", confidence: 0.9, category: "other", title: "x", explanation: "", steps: [], reportTo: ["Dial 0007", "Call 0005"] }) }).models);
   eq(allBad.reportTo.join("|"), GENERIC_REPORT_TO.join("|"), "falls back to generic places to report");
 });
 
 test("stage-1 advice is sanitised too", async () => {
-  const out = await checkMessage(fixture("s03").text, recorder({ available: true, reply: () => verdict({ advice: "Call your bank on 111 000 111 now." }) }).models);
-  assert(!out.result.advice.includes("111 000 111"), out.result.advice);
+  const out = await checkMessage(fixture("s03").text, recorder({ available: true, reply: () => verdict({ advice: "Call your bank on 111 0000 11 now." }) }).models);
+  assert(!out.result.advice.includes("111 0000 11"), out.result.advice);
 });
 
 // ---- 3. on-device retry ----
@@ -268,4 +268,10 @@ test("residualNameRisk / masking: unknown names next to kinship words, after fro
 test("index exports residualNameRisk (web couldn't see it)", () => {
   eq(typeof core.residualNameRisk, "function", "exported from index.ts");
   eq(typeof core.maskText, "function", "maskText");
+});
+
+test("sanitize: a short code is not kept just because its digits appear inside a longer number in the message", () => {
+  const msg = "My new number is 0321 0000917, send Rs 5,000.";
+  eq(stripUnverifiedContacts("Call the helpline 0009 now.", msg), "now.", "0009 is inside 03210000917 but is not that number (lead-in removed too)");
+  eq(stripUnverifiedContacts("Block 0321-0000917 today.", msg), "Block 0321-0000917 today.", "the same number with other separators stays");
 });

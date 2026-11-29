@@ -99,7 +99,7 @@ export function redact(text: string, names: string[] = []): Redaction {
     return ph;
   };
 
-  // Emails first (the link pattern would otherwise swallow "name.surname" of "name.surname@gmail.com").
+  // Emails first (the link pattern would otherwise swallow "name.surname" of "name.surname@example.com").
   let out = text.replace(EMAIL_RE, (m) => place("EMAIL", m.trim()));
 
   // Protect links so digits inside domains aren't treated as numbers; keep only the domain.
