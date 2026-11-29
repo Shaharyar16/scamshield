@@ -95,7 +95,7 @@ Anything that can reach the cloud is masked on the laptop and passes a `contains
 **Testing and measurement.**
 
 - **Fixtures:** 120 invented, labelled messages in English, Roman Urdu and Urdu script.
-- **Automated tests:** 444 unit tests (core 168, web 125, extension 151) and 38 Playwright end-to-end tests. The end-to-end tests walk the judge demo path and check every cloud request body for fixture PII, and axe accessibility tests cover every route. Five independent QA rounds checked the product against the designs, the privacy rule and the hackathon requirements.
+- **Automated tests:** 462 unit tests (core 168, web 134, extension 160) and 38 Playwright end-to-end tests. The end-to-end tests walk the judge demo path and check every cloud request body for fixture PII, and axe accessibility tests cover every route. Five independent QA rounds checked the product against the designs, the privacy rule and the hackathon requirements.
 - **Real Gemini Nano:** a harness drives real Chrome to run all 120 fixtures through Gemini Nano with the shipped prompt (v7), with every cloud endpoint blocked (0 cloud attempts).
   - On a CPU-only laptop, Nano plus calibration got the direction right on 120 of 120 messages, with 0 safe messages called a scam (the first run, with prompt v3, had 114/120 and 5).
   - Median 13.3 s, p90 25.5 s on-device. The rules were tuned on these fixtures, so real-world numbers will be lower.
@@ -199,7 +199,7 @@ Paste this into Devpost's "Testing instructions" field.
 ### Before submitting (checklist for the team)
 
 - [ ] **Human:** record the demo video (section 2), upload it, and put the link on Devpost. The README line already says "the link is on the Devpost page"; optionally add the direct link there too.
-- [x] Release **v1.0.3** published with the asset `scamshield-extension.zip`, built with its own revocable App Check debug token (see PROGRESS.md "Needs human"), so `releases/latest/download/scamshield-extension.zip` serves it. The README and the testing steps above use that link.
+- [x] Release **v1.0.4** published with the asset `scamshield-extension.zip`, built with its own revocable App Check debug token (see PROGRESS.md "Needs human"), so `releases/latest/download/scamshield-extension.zip` serves it. The README and the testing steps above use that link.
 - [x] `/try/chat.html` and `/try/email.html` are live, and the release manifest's content scripts match them.
 - [x] The on-device time limit (90 s) and quick-check fallback are wired in both the web app and the extension, as the README and the diagram describe.
 - [x] The repo's About section shows the website URL and the Apache-2.0 license.
