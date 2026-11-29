@@ -6,6 +6,113 @@ Owners: `web-check-side` (/check, /check/explain, report sheet, screenshot check
 
 ---
 
+## QA round 7 — Android app (2026-11-29)
+
+**Scope and method.** Debug build 1.0.7 on emulator `ss_pixel_api36` (1080x2400, 420 dpi, API 36), driven with `adb input`, `uiautomator dump` and `adb emu sms send`. Fake cloud on throughout: **zero real cloud calls**. Covered: onboarding (reset), Check with a scam, a check-first and a safe message, the consent sheet (Send and Don't send), Explain in detail, an SMS warning tapped through to a check, "Try it with a sample scam", share text, History (filters, open a row, delete one, delete-all dialog), Privacy (Larger text switch), More, Scams this week, Family circle (screen only), Under the hood, font scale 1.3 (with and without Larger text), and Back from every level. Screenshots are in `docs/screenshots/android/qa7-*.png`. Font scale was restored to 1.0, Larger text is off, and the app is on the empty Check screen. `logcat` shows no `FATAL` and no `ANR in com.scamshield` for the whole session. Touch targets: every clickable measured was 48 dp or more (chips 48, buttons 52, bottom-bar cells 102x66, switch rows 51 to 65). The Android app is close to the web product in quality; the items below are what a judge would notice on a second look.
+
+**Not verified here (emulator or tooling limits):** Gemini Nano states (the emulator is UNAVAILABLE), a real cloud answer, a real locked screen, TalkBack speech (only the semantics were read), the release (judge) build. Note: `adb input text` drops characters in long strings, so messages were typed in short chunks; that is a tooling quirk, not an app limit.
+
+### P0: broken, privacy, crash
+
+None found. No crash or ANR. Raw message text was not found in History rows, the History detail, Under the hood, or the ScamShield notifications (see "What works well").
+
+### P1: visible to judges
+
+- [ ] **QA7-P1-01: The Check screen keeps its old scroll position when the content changes**
+  - **Where:** Check tab, any result, then a new check or "Check another message".
+  - **What:** After scrolling a result and running another check, the new result opens already scrolled: the stamp and the start of the verdict are off screen and you land on "Warning signs found". "Check another message" does the same to the empty state: the heading and the top of the text box are cut off and you land on "Paste a message first" with the box half hidden.
+  - **Why it matters:** The stamp is the product's one loud moment, and a judge will miss it on every second check. An older relative will think the screen is broken.
+  - **Fix:** Reset the scroll state (key `rememberScrollState` on the result id / state class, or call `scrollState.scrollTo(0)` when `CheckState` changes class or the result id changes).
+  - **Screenshots:** `docs/screenshots/android/qa7-checkfirst.png`, `docs/screenshots/android/qa7-layout-glitch.png`
+
+- [ ] **QA7-P1-02: After "Explain in detail", the verdict card still says Gemini has not read the message**
+  - **Where:** Check tab, check-first (or scam) result after a second opinion, then Back to the verdict.
+  - **What:** The card still shows the amber box "This was a quick check only. We check with you before using the cloud. Gemini hasn't read this yet." with its "Check with Gemini in the cloud (masked)" button, and the tag still says "Quick check only", although the cloud has answered (Under the hood shows 1 cloud call).
+  - **Why it matters:** The card contradicts the provenance the app claims to show on every verdict. That is exactly the "where did it run" signal the judging criteria reward.
+  - **Fix:** When a second opinion exists for the current check, hide the quick-check-only box and show the "Cloud, masked" tag (or "Quick check, then Gemini second opinion"); also hide the redundant button.
+  - **Screenshot:** `docs/screenshots/android/qa7-stale-quickcheck.png`
+
+- [ ] **QA7-P1-03: A check-first result has two identical dark primary buttons that both go to the cloud, plus "Report this scam"**
+  - **Where:** Check tab, "Check first" verdict with Nano unavailable and Ask before cloud on.
+  - **What:** "Check with Gemini in the cloud (masked)" (inside the amber box) and "Explain in detail" are both full-width dark buttons and open the same consent sheet. Below them is "Report this scam" on a message that was only rated "Check first".
+  - **Why it matters:** Two primary actions with different names for one action confuse a worried parent, and the third button calls a doubtful message a scam.
+  - **Fix:** While the quick check is the only result, show one primary cloud button (hide "Explain in detail"). Show "Report this scam" only for the scam verdict, or call it "Report this message" for check first.
+  - **Screenshot:** `docs/screenshots/android/qa7-checkfirst.png`
+
+- [ ] **QA7-P1-04: Opening a warning, a shared message or a sample puts the cloud question in front of the verdict**
+  - **Where:** SMS warning tap, share text, "Try it with a sample scam" notification tap.
+  - **What:** The first thing the user sees is the bottom sheet "Send a masked copy to Gemini?" on top of a dimmed verdict. For the sample, the question is asked about an invented message. The verdict screen already has its own "Check with Gemini in the cloud (masked)" box, so the sheet could wait.
+  - **Why it matters:** A person who just tapped "This looks like a fake message" wants the answer first. A judge doing the sample flow sees a privacy prompt before the stamp.
+  - **Fix:** For entries from a warning, a share or a sample, show the quick verdict and let the user tap the cloud button; open the sheet only from that button. Keep the sheet for the typed flow if you prefer.
+  - **Screenshots:** `docs/screenshots/android/qa7-consent.png`, `docs/screenshots/android/qa7-sample-opened.png`
+
+- [ ] **QA7-P1-05: Switches in "off" are very low contrast and have no On/Off text**
+  - **Where:** Privacy tab, "Your choices" (Check message notifications, Larger text).
+  - **What:** The off state is a pale grey track with a near-white thumb on a pale background. It is hard to tell from the on state at a glance and fails the 3:1 non-text contrast rule. The onboarding summary shows "On"/"Off" text, but Privacy does not.
+  - **Why it matters:** The Privacy screen is where the app proves its promises. Older users cannot tell what is on.
+  - **Fix:** Use a darker off track (for example the `ink-3` colour with a visible outline) and add a small "On" / "Off" word next to each switch, as in onboarding.
+  - **Screenshot:** `docs/screenshots/android/qa7-privacy-switches.png`
+
+- [ ] **QA7-P1-06: Absolute privacy wording contradicts the consent sheet**
+  - **Where:** Privacy tab "Never sent: Names, Removed before anything leaves"; consent sheet "Check for any name it missed".
+  - **What:** Privacy promises names are never sent, while the consent sheet admits the detector can miss names (the web had the same gap, QA1-P0-01). The result footer's "names we recognise" is accurate; the Privacy list is not.
+  - **Why it matters:** The privacy claim is the idea being judged, and the screen next to it admits a limit.
+  - **Fix:** Reword the Never sent row to "Names and numbers we recognise" and keep "Check the preview" under Sent only when needed.
+  - **Screenshots:** `docs/screenshots/android/qa7-consent.png`
+
+### P2: polish
+
+- [ ] **QA7-P2-01: History rows each carry a full red or green stamp, with different widths**
+  - **Where:** History list. The headings start at different x positions because the stamps are different widths (SCAM vs LOOKS SAFE), and the list becomes the loudest screen in the app.
+  - **Fix:** Give the mini stamp a fixed-width cell, or use a small verdict word plus a coloured edge, and keep the real stamp for the result.
+  - **Screenshot:** `docs/screenshots/android/qa7-history.png`
+
+- [ ] **QA7-P2-02: At font scale 1.3 with "Larger text" on (effective 1.56), the top bar and buttons break**
+  - **Where:** Check tab. The "No Gemini Nano" tag wraps to two lines and presses against the wordmark; "Check this message" wraps and is taller than "Paste" (84 dp vs 53 dp) with left-aligned text. Font scale 1.3 alone was fine, and the consent sheet fit.
+  - **Fix:** Shorten the tag at large sizes (or show a status icon), centre button labels, give paired buttons equal heights (`IntrinsicSize.Min`).
+  - **Screenshot:** `docs/screenshots/android/qa7-fontscale-check.png`
+
+- [ ] **QA7-P2-03: "Delete this check" has no confirmation and no undo**
+  - **Where:** History detail. One tap deletes and returns to the list. Fix: a snackbar "Check deleted. Undo".
+
+- [ ] **QA7-P2-04: The History detail has numbered reasons but no matching marks in the masked message**
+  - **Where:** History detail. The web and the live result number the flags inside the message; here the numbers have no marks and there is no meter. Fix: reuse `FlaggedMessage` over the masked text where flag quotes survive masking.
+
+- [ ] **QA7-P2-05: Time format mismatch.** History and Under the hood show "Today, 18:23" (24-hour) while the phone shows 6:24 (12-hour). Fix: follow `DateFormat.is24HourFormat`.
+
+- [ ] **QA7-P2-06: Scam warning notifications are silent**
+  - **Where:** `dumpsys notification`: the `scam_warnings` notifications have importance 4 but flags `SILENT` and `ONLY_ALERT_ONCE`. The content itself is good (title "This looks like a fake “account blocked” message", "From a number ending in 18", `vis=PRIVATE` with a public version, no message words). Because the system Messages app is the loud one, a quiet warning may be missed. Fix: allow the default sound for the first warning of the day, or document the choice.
+  - **Screenshot:** `docs/screenshots/android/qa7-notification.png`
+
+- [ ] **QA7-P2-07: Onboarding step 3 (notification access) is a wall of text**
+  - **Where:** Onboarding, second permission page. Four paragraphs and a full app list before the button. Honest, but an older relative will not read it. Fix: one sentence plus three short lines (reads, stays, how to stop), or an expandable "Details".
+  - **Screenshot:** `docs/screenshots/android/qa7-onboarding-3b.png`
+
+- [ ] **QA7-P2-08: "Share masked scam reports" is on by default.** Reporting still needs a preview and a confirm, so this is not a leak, but an opt-out default sits oddly next to the other "ask first" defaults. Fix: default off, or say "Asks you each time" in the row text.
+
+- [ ] **QA7-P2-09: Under the hood and More details**
+  - "Try it with a sample scam" sits between the legend and "This phone" on Under the hood and is out of place for a judge reading the log. The "Second-opinion model" shows `gemini-3.5-flash-lite`, the same as the cloud model, while the web uses a larger model for the second opinion: check that this is intended. More has no app licence line (Apache-2.0) or source link, only the font licence.
+  - **Screenshots:** `docs/screenshots/android/qa7-hood.png`
+
+- [ ] **QA7-P2-10: Scams this week.** The big "9" and "9 reports, up 125%" say the same thing; the sparkline has no day labels; "Roman Urdu" is a language filter in the same "Show" row as the channel filters. Fix: drop the repeated number, add "Mon to Sun" end labels, put language in its own row.
+  - **Screenshot:** `docs/screenshots/android/qa7-community.png`
+
+- [ ] **QA7-P2-11: Privacy page first line.** "Your messages stay on your phone. Here's exactly what doesn't." reads oddly; "What stays on your phone, and what doesn't" says the same in plainer words.
+
+### What works well
+
+- Design system fidelity is high: paper background, Bitter headlines and Fira body, the rotated double-border stamp with ink grain is the one loud element, flat 1 px lines, no emoji, sentence-case labels, no arrows on buttons.
+- Every verdict shows where it ran ("Cloud, masked in 1.7 s", "Quick check instantly", "Checked instantly on this phone. Nothing was sent.", "0 bytes sent") and the headline is one plain next step ("Delete it. If you're worried, open your wallet or bank app yourself, or call the helpline printed on your card.").
+- Flags are numbered in the list and underlined with matching superscripts in the message.
+- The consent sheet is clear: placeholders rendered as chips ("Person 1", "CNIC 1", "Phone 1"), an exact preview, and "Send the masked copy" and "Don't send" of equal size.
+- Stored data stays masked: History shows "Dear Person 1, ... Phone 1", never the name or number; Under the hood shows only masked payloads and "Stayed on this phone. Nothing left this phone"; the SMS notification text carries no message content and is `vis=PRIVATE` with a public version.
+- Back works at every level (sheet, explain, detail, More sub-pages, Check, exit), and the delete-all dialog defaults to the safe choice ("Keep them").
+- Touch targets and labels: every measured target is 48 dp or larger; stamps and the confidence meter expose content descriptions ("Verdict: Scam. Very likely."), the sparkline reads "Reports per day this week: 1, 0, 1, 2, 1, 2, 2".
+- Under the hood is a strong judge page: a plain legend of the three modes, Remote Config values marked "(remote)", and a step-by-step log per check.
+- Larger text and the system font scale both work on the main screens and stack as documented.
+
+---
+
 ## QA round 1 (2026-11-29)
 
 **Scope and method.** Hosted https://scamshield-drgth.web.app (production build, App Check reCAPTCHA Enterprise) and dev http://localhost:5173 (current working tree, including uncommitted agent work). Chrome DevTools MCP at 1440x900 and 390x844 (DPR 2). Screenshots are in `docs/screenshots/qa/`. MCP tabs report Gemini Nano "unavailable" (a known tooling quirk), so every model check here took the **masked cloud path**. That is the worst case for privacy, and it is also what a judge without Nano sees. Real cloud calls used: **2** (one `gemini-3.5-flash-lite` verdict returned 200, one `gemini-3.5-flash` second opinion returned 429). I did not load the extension live because Nano was busy with the eval run. The extension review is based on its code and the existing `docs/screenshots/ext-*.png`.
