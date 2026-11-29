@@ -64,8 +64,14 @@ Newest entries at the bottom. One line per finished task: `YYYY-MM-DD HH:MM — 
   - App Check debug token generated locally (UUID) and stored only in the gitignored `.env.local` files as `VITE_APPCHECK_DEBUG_TOKEN`; human registered it in the console.
   - Dev Chrome for DevTools MCP is launched by `scripts/dev-chrome.ps1` (persistent profile `D:\dev\chrome-mcp-profile`, port 9222) and the MCP connects via `--browserUrl`, because Chrome launched by the MCP gets automation flags (`--disable-component-update`, `--disable-background-networking`) that can block the Gemini Nano download. Project-local MCP override; user-level config untouched.
 
+## Cloud quota policy (free tier, from 2026-11-29 12:40)
+- Automated tests and routine emulator checks stub the cloud. Real cloud calls only to verify a feature end to end (a handful per feature); on a 429, switch to stubs and carry on, never retry in a loop.
+- From Mon 2026-11-30 12:00 PKT: no real cloud calls except ones the human asks for (demo video day).
+- Every surface (web, extension, Android) must show a calm, honest message when the cloud limit is reached, and the quick check / on-device result must still work.
+- **Real cloud calls since 12:40 Nov 29: 0** (update this running count).
+
 ## Needs human
-- [ ] **TOP PRIORITY — Gemini quota for judging:** the Gemini Developer API free tier allows only ~20 requests/day for gemini-3.5-flash (hit on 2026-11-29 during testing; 429 RESOURCE_EXHAUSTED). Overnight fix: cloud models are Remote Config params (cloud_model_fast / cloud_model_deep, both default gemini-3.5-flash-lite) with automatic 429 fallback to the fast model and an honest busy message. Recommended before judging: upgrade the Firebase project to Blaze (pay-as-you-go) and set a budget alert, so judges never see a quota error; then optionally set cloud_model_deep=gemini-3.5-flash in Remote Config. I did not enable billing (autonomy rules).
+- [x] ~~Blaze billing~~ — decided 2026-11-29 12:40: stay on the free tier, never enable anything paid. SUBMISSION.md tells judges the cloud second opinion may be briefly unavailable at peak times; on-device and quick checks always work.
 (Anything that needs a console click, a login, a key, or a physical device. Keep it short and actionable.)
 - [x] Firebase console → AI Services → AI Logic → Get started (Gemini Developer API) — done 2026-11-29
 - [x] Register App Check debug token (shared by web dev + extension) — done 2026-11-29

@@ -194,7 +194,7 @@ Paste this into Devpost's "Testing instructions" field.
 > 3. Open the **practice chat** (invented messages, not WhatsApp): https://scamshield-drgth.web.app/try/chat.html. Make a message arrive; a scam gets a card under it. The **practice inbox** (https://scamshield-drgth.web.app/try/email.html) puts the card above the email.
 > 4. **Why is this a scam?** shows the masked copy and waits for **Send the masked copy**. The popup shows today's counts.
 >
-> On real Gmail, send test emails from a different address; ScamShield skips your own. All example messages, names and numbers are invented. The cloud uses the Gemini free tier; if its daily quota runs out, the page says so and on-device checks keep working.
+> On real Gmail, send test emails from a different address; ScamShield skips your own. All example messages, names and numbers are invented. **About the cloud:** cloud second opinions use the Gemini free tier, so they may be briefly unavailable at peak times. When that happens, ScamShield says so calmly, and the on-device check and the quick check always keep working.
 
 ### Before submitting (checklist for the team)
 
@@ -203,5 +203,5 @@ Paste this into Devpost's "Testing instructions" field.
 - [x] `/try/chat.html` and `/try/email.html` are live, and the release manifest's content scripts match them.
 - [x] The on-device time limit (90 s) and quick-check fallback are wired in both the web app and the extension, as the README and the diagram describe.
 - [x] The repo's About section shows the website URL and the Apache-2.0 license.
-- [ ] Gemini quota: consider Blaze plus a budget alert before judging (PROGRESS.md "Needs human").
+- [x] Gemini quota: the project stays on the free tier (team decision). The judge notes above say the cloud second opinion may be briefly unavailable at peak times, while on-device and quick checks always work.
 - [x] Screenshots in the README re-shot on the hosted build at 857e97d (`docs/screenshots/readme/`). Re-shoot again if the UI changes before submitting.
