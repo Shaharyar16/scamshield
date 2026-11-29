@@ -3,7 +3,7 @@
 import type { CheckOptions, CheckResult } from "@scamshield/core";
 import type { AppConfig } from "./config";
 import type { Settings } from "./settings";
-import type { ModelStatus } from "./firebase";
+import type { ModelStatus } from "./onDevice";
 
 export interface CheckContext {
   offline: boolean;

@@ -3,8 +3,18 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#EEF1EC" />
     <meta name="description" content="ScamShield checks your messages for scams on your own laptop with Gemini Nano. Your chats never leave your device." />
     <title>ScamShield: know it's a scam before you reply</title>
+    <script>
+      // Large text before first paint (no flash). Same key as src/lib/settings.ts.
+      try {
+        var s = JSON.parse(localStorage.getItem("scamshield.settings.v1") || "{}");
+        var p = new URLSearchParams(location.search).get("text");
+        if (p === "large" || (p !== "normal" && s.largeText === true)) document.documentElement.dataset.text = "large";
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

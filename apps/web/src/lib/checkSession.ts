@@ -34,6 +34,8 @@ export type OpinionError = "offline" | "disabled" | "needs_confirmation" | "priv
 export interface CheckSession {
   id: number;
   text: string;
+  /** Words the user chose to hide before a cloud call ("Hide it"). Treated as names everywhere. */
+  hidden?: string[];
   phase: CheckPhase;
   /** Date.now() when the check started (for the elapsed-seconds counter). */
   startedAt: number;
@@ -153,17 +155,20 @@ export function quickLook(text: string, extraKeywords: string[] = [], latencyMs 
  * Runs stage 0 + stage 1. Shows the quick look immediately, then the model verdict when it arrives.
  * `userConfirmed` = the user agreed to a masked cloud check for this message.
  */
-export async function startCheck(text: string, options: { userConfirmed?: boolean } = {}): Promise<void> {
+export async function startCheck(text: string, options: { userConfirmed?: boolean; extraNames?: readonly string[] } = {}): Promise<void> {
   const d = requireDeps();
   const now = d.now ?? (() => performance.now());
   const { opts: base, context } = d.getOptions();
-  const opts: CheckOptions = { ...base, ...(options.userConfirmed ? { userConfirmed: true } : {}) };
+  const hidden = [...(options.extraNames ?? [])];
+  // extraNames: core masks these like names (CheckOptions.extraNames); trackAdapters also hides them in cloud prompts.
+  const opts = { ...base, ...(options.userConfirmed ? { userConfirmed: true } : {}), ...(hidden.length ? { extraNames: hidden } : {}) } as CheckOptions;
   const id = nextId++;
   const t0 = now();
   opinionInFlight = null;
   set({
     id,
     text,
+    ...(hidden.length ? { hidden } : {}),
     phase: "checking",
     startedAt: Date.now(),
     quick: quickLook(text, opts.extraKeywords, 0),
@@ -179,7 +184,8 @@ export async function startCheck(text: string, options: { userConfirmed?: boolea
     const adapters = trackAdapters(await d.loadAdapters(), {
       now,
       cloudModels: d.cloudModels?.(),
-      guard: { text },
+      guard: { text, names: hidden },
+      hidden,
       onStart: (stage) => patch(id, { running: stage, attempted: [...(session?.id === id ? session.attempted : []), stage] }),
       onCall: (c) => calls.push(c),
     });
@@ -275,7 +281,7 @@ export function showQuickCheck() {
  * Stage 2: masked cloud second opinion for the current check. One in-flight call per check.
  * `userConfirmed` = the user agreed in the confirmation dialog (needed when "ask before cloud" is on).
  */
-export function startOpinion(options: { auto?: boolean; userConfirmed?: boolean } = {}): Promise<void> {
+export function startOpinion(options: { auto?: boolean; userConfirmed?: boolean; extraNames?: readonly string[] } = {}): Promise<void> {
   const s = session;
   if (!s || !s.output) return Promise.resolve();
   if (opinionInFlight && opinionInFlight.id === s.id) return opinionInFlight.promise;
@@ -289,6 +295,8 @@ export function startOpinion(options: { auto?: boolean; userConfirmed?: boolean 
     return Promise.resolve();
   }
   const opts: CheckOptions = { ...s.opts, ...(options.userConfirmed ? { userConfirmed: true } : {}) };
+  const hidden = [...new Set([...(s.hidden ?? []), ...(options.extraNames ?? [])])];
+  if (hidden.length) patch(id, { hidden });
   patch(id, { opinionState: "loading", opinionError: undefined, opinionStartedAt: Date.now(), opinionAuto: !!options.auto });
 
   const calls: CallRecord[] = [];
@@ -297,10 +305,11 @@ export function startOpinion(options: { auto?: boolean; userConfirmed?: boolean 
       const out = s.output!;
       const adapters = trackAdapters(
         await d.loadAdapters(),
-        { now, cloudModels: d.cloudModels?.(), guard: { text: s.text, names: out.names }, onCall: (c) => calls.push(c) },
+        { now, cloudModels: d.cloudModels?.(), guard: { text: s.text, names: [...out.names, ...hidden] }, hidden, onCall: (c) => calls.push(c) },
         "second-opinion",
       );
-      const op = await secondOpinion(s.text, out.result, out.names, adapters, opts);
+      // Hidden words are masked like names, so Gemini sees placeholders and the answer is swapped back locally.
+      const op = await secondOpinion(s.text, out.result, [...out.names, ...hidden], adapters, opts);
       logCheck({
         ...logMeta(s.text, out.names, s.opts, s.context),
         escalation: escalationOf(s, !!options.auto),
@@ -343,7 +352,7 @@ export function startOpinion(options: { auto?: boolean; userConfirmed?: boolean 
           confidence: 0,
           latencyMs: calls.reduce((sum, c) => sum + c.ms, 0),
           calls,
-          maskedPayload: attempted ? maskText(s.text, [...s.output!.names]).masked : undefined,
+          maskedPayload: attempted ? maskText(s.text, [...s.output!.names, ...hidden]).masked : undefined,
           failed: err,
           note:
             err === "privacy"

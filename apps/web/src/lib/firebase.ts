@@ -6,7 +6,8 @@
 //   generationConfig.responseJsonSchema (plain JSON Schema) + responseMimeType "application/json"
 // Docs: https://firebase.google.com/docs/ai-logic/hybrid/web/get-started
 
-import { initializeApp } from "firebase/app";
+import { app } from "./firebaseApp";
+import { onDeviceCreate, onDeviceImageCreate, onDeviceImageStatus, onDeviceStatus, type ModelStatus } from "./onDevice";
 import { initializeAppCheck, ReCaptchaEnterpriseProvider, CustomProvider } from "firebase/app-check";
 import { getAuth, signInAnonymously } from "firebase/auth";
 import { getAI, getGenerativeModel, GoogleAIBackend, InferenceMode, InferenceSource, type GenerativeModel } from "firebase/ai";
@@ -16,14 +17,7 @@ import { getConfig } from "./config";
 
 const env = import.meta.env;
 
-export const app = initializeApp({
-  apiKey: env.VITE_FIREBASE_API_KEY,
-  authDomain: env.VITE_FIREBASE_AUTH_DOMAIN,
-  projectId: env.VITE_FIREBASE_PROJECT_ID,
-  storageBucket: env.VITE_FIREBASE_STORAGE_BUCKET,
-  messagingSenderId: env.VITE_FIREBASE_MESSAGING_SENDER_ID,
-  appId: env.VITE_FIREBASE_APP_ID,
-});
+export { app };
 
 // App Check. Must be set up before any AI call.
 // - Dev / extension: debug provider (VITE_APPCHECK_DEBUG=true + registered VITE_APPCHECK_DEBUG_TOKEN).
@@ -70,19 +64,7 @@ export function cloudModelNames(): { fast: string; deep: string } {
 /** The model that answered the last cloud call (after any quota fallback), for the log. */
 export const lastCloudModel: { hybrid?: string; cloud?: string } = {};
 
-export const onDeviceCreate = {
-  expectedInputs: [{ type: "text" as const, languages: ["en"] }],
-  expectedOutputs: [{ type: "text" as const, languages: ["en"] }],
-};
-
-/**
- * Screenshot check: text + image in, on this laptop only (Prompt API multimodal input). Availability is checked
- * with exactly these options, so "available" here means images work, not just text.
- */
-export const onDeviceImageCreate = {
-  expectedInputs: [{ type: "text" as const, languages: ["en"] }, { type: "image" as const }],
-  expectedOutputs: [{ type: "text" as const, languages: ["en"] }],
-};
+export { onDeviceCreate, onDeviceImageCreate, onDeviceImageStatus, onDeviceStatus, type ModelStatus };
 
 const jsonCloud = (model: string, schema: object) => ({
   model,
@@ -144,30 +126,6 @@ const hybridModel = (schema: object, name: string) =>
 /** ONLY_IN_CLOUD: masked second opinions. */
 const cloudModel = (schema: object, name: string) =>
   model("cloud", schema, () => getGenerativeModel(ai, { mode: InferenceMode.ONLY_IN_CLOUD, inCloudParams: jsonCloud(name, schema) }), name);
-
-export type ModelStatus = "unavailable" | "downloadable" | "downloading" | "available";
-
-declare const LanguageModel: { availability(opts?: object): Promise<ModelStatus> } | undefined;
-
-/** Same options the SDK uses for its own availability check, so both agree. */
-export async function onDeviceStatus(): Promise<ModelStatus> {
-  try {
-    if (typeof LanguageModel === "undefined") return "unavailable";
-    return await LanguageModel.availability(onDeviceCreate);
-  } catch {
-    return "unavailable";
-  }
-}
-
-/** Can this laptop read images on-device? (LanguageModel.availability with image input.) */
-export async function onDeviceImageStatus(): Promise<ModelStatus> {
-  try {
-    if (typeof LanguageModel === "undefined") return "unavailable";
-    return await LanguageModel.availability(onDeviceImageCreate);
-  } catch {
-    return "unavailable";
-  }
-}
 
 export class OnDeviceUnavailable extends Error {
   constructor() {

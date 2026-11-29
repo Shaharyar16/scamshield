@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { CATEGORY_LABEL, LANGUAGE_LABEL, type CheckResult } from "@scamshield/core";
 import { Button } from "./Button";
 import { ChipGroup } from "./ChipGroup";
+import { ResidualNames } from "./ConfirmCloudDialog";
 import { CheckIcon, CloseIcon, CloudIcon } from "./Icons";
 import { MaskedText } from "./MaskedText";
 import { useSettings } from "../hooks/useSettings";
@@ -86,6 +87,10 @@ export function ReportSheet({ open, text, names, result, onClose, onShared }: Re
 
   // Masking runs here, on this laptop, every time the hidden words change.
   const draft = useMemo(() => (open ? makeDraft(text, names, hidden, result) : null), [open, text, names, hidden, result]);
+  // Words that may be names the masker missed (core ReportDraft.residualNames), before the user's own hides.
+  const residual = useMemo(() => (open ? (makeDraft(text, names, [], result)?.residualNames ?? []) : []), [open, text, names, result]);
+  const toggleResidual = (w: string) =>
+    setHidden((h) => (h.some((x) => x.toLowerCase() === w.toLowerCase()) ? h.filter((x) => x.toLowerCase() !== w.toLowerCase()) : [...h, w]));
 
   const sharingOff = !settings.shareReports;
   const done = phase === "success" || phase === "already";
@@ -196,6 +201,7 @@ export function ReportSheet({ open, text, names, result, onClose, onShared }: Re
             )}
             {draft && <p className="rs-legend">{REPORT_COPY.legend}</p>}
             {draft?.truncated && <p className="rs-legend">{REPORT_COPY.tooLong}</p>}
+            {draft && residual.length > 0 && <ResidualNames words={residual} hidden={hidden} onToggle={toggleResidual} />}
             {draft?.hasLongNumber && (
               <p className="rs-warn" role="alert">
                 {REPORT_COPY.longNumber}

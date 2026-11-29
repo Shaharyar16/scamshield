@@ -9,7 +9,7 @@
 //   starts the download. It needs user activation (call it from a click handler), otherwise it rejects
 //   with NotAllowedError. After loaded === 1 the model is still being unpacked: show an indeterminate state.
 import { useSyncExternalStore } from "react";
-import type { ModelStatus } from "../lib/firebase";
+import type { ModelStatus } from "../lib/onDevice";
 
 export type { ModelStatus };
 
@@ -47,7 +47,7 @@ function set(patch: Partial<ModelStatusState>) {
 
 /** Loaded lazily so the landing page doesn't wait for the Firebase SDK. */
 async function readStatus(): Promise<ModelStatus> {
-  const { onDeviceStatus } = await import("../lib/firebase");
+  const { onDeviceStatus } = await import("../lib/onDevice");
   return onDeviceStatus();
 }
 
@@ -97,7 +97,7 @@ export async function startDownload(): Promise<void> {
     // Same create options the SDK uses (lib/firebase.ts), so we download the model it will use.
     // Imported lazily to keep Firebase out of the landing chunk; it is already loaded by readStatus(),
     // so this resolves at once and the click's user activation is still valid.
-    const { onDeviceCreate } = await import("../lib/firebase");
+    const { onDeviceCreate } = await import("../lib/onDevice");
     const session = await LM.create({
       ...onDeviceCreate,
       monitor(m) {

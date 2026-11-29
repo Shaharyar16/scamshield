@@ -1,15 +1,15 @@
 /* Filter chips from 07-community.html (.chip / .chip.on). Shared component (components/ChipGroup.tsx). */
 .chip-group{min-width:0}
-.chip-group-label{display:block;font-size:13.5px;color:var(--ink-2);margin-bottom:8px}
-.chips{display:flex;gap:8px}
-.chip{height:32px;padding:0 14px;border-radius:16px;border:1px solid var(--line-2);font-size:14px;display:inline-flex;align-items:center;flex:none;color:var(--ink-2);background:transparent;cursor:pointer;white-space:nowrap;transition:background-color .12s,color .12s,border-color .12s}
+.chip-group-label{display:block;font-size:0.8438rem;color:var(--ink-2);margin-bottom:0.5rem}
+.chips{display:flex;gap:0.5rem}
+.chip{height:2rem;padding:0 0.875rem;border-radius:1rem;border:1px solid var(--line-2);font-size:0.875rem;display:inline-flex;align-items:center;flex:none;color:var(--ink-2);background:transparent;cursor:pointer;white-space:nowrap;transition:background-color .12s,color .12s,border-color .12s}
 .chip:hover{color:var(--ink);border-color:var(--ink-3)}
 .chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 .chip:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 
 @media (max-width:640px){
   /* Each group scrolls inside its own row, never the page. Padding keeps the focus ring visible. */
-  .chips{overflow-x:auto;scrollbar-width:none;margin:-4px -16px;padding:4px 16px}
+  .chips{overflow-x:auto;scrollbar-width:none;margin:-0.25rem -1rem;padding:0.25rem 1rem}
   .chips::-webkit-scrollbar{display:none}
 }
 

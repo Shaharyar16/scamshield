@@ -94,6 +94,15 @@ Web and extension settings are separate stores (different origins). The only bri
 
 ## 8. Status
 
+**Web done 2026-11-29 (web-builder).**
+- All web CSS converted px → rem (sizes, spacing, radii, positions, grid tracks); borders, outlines, shadows, underline offsets and ≤2px hairlines stay px. `.bar` and `.msg` use `min-height`. Normal mode is pixel-identical (1rem = 16px).
+- `html{font-size:100%}` / `html[data-text="large"]{font-size:125%}` in `styles/app.css`, plus large-mode layout overrides: top bar condenses into the menu below 1560px; two-column pages (check, explain, screenshot, landing hero, practice, family, community) stack below 1360px; three-column rows (privacy columns, pipeline, install steps, stats, Under the hood cards) go to one column below 1100px; phone gutter stays 16px; long words wrap.
+- Setting: `lib/settings.ts` `applyTextSize` sets `data-text="large"`; `textParamFromUrl` + `applyTextParam` handle `?text=large|normal` (saved, then removed with `history.replaceState`); `storage` event keeps other tabs in sync. No-flash inline script in `apps/web/index.html`. `/privacy` row "Large text" / "Makes words and buttons bigger across ScamShield".
+- Quick toggle: "Larger text" / "Normal text" (`aria-pressed`) in the top bar's "More" menu and in the phone menu (`layout/TextSizeButton.tsx`). It doesn't fit as a separate top-bar button at 1280px next to the model tag and install button.
+- Verified: body 20px in large mode; every route (/, /check, /check/explain, screenshot mode, /history, /community, /privacy, /under-the-hood, /practice, /family, 404) at 1280 and 390 has no horizontal scroll and no clipped text (iframe sweep via DevTools MCP). Tests: `textParamFromUrl`, settings keep other keys.
+- Screenshots: `large-text-check-result-1280.png`, `large-text-check-result-390.png`, `large-text-landing-1280.png`, `large-text-privacy-390.png`.
+- Not checked: browser zoom 200% (manual).
+
 **Extension done 2026-11-29 (extension-builder); web still to do.**
 - Setting `chrome.storage.local["settings"].largeText` (spec section 4; not sync), helpers `getSettings` / `setSettings` / `onSettingsChange` / `applyTextSize` in `apps/extension/src/lib/settings.ts`.
 - Popup and welcome: CSS in `rem` (`base.css`, `popup.css`, `welcome.css`), `html[data-text="large"] { font-size: 125% }`; popup 380px, or 460px in large mode, scrolls inside 600px with a sticky footer. Toggles: popup row "Large text" / "Bigger words here and in warnings"; welcome step 3 row "Large text" / "You can change this later in the ScamShield popup.". "Check a message" opens the hosted app with `?text=large|normal`.

@@ -26,9 +26,6 @@ const CASES: Case[] = [
       await startS04FromLanding(p);
       await runCloudCheck(p);
     },
-    // QA1-AXE-01: color-contrast on the shared SourceTag latency (`.tag .tag-lat{opacity:.85}` in
-    // apps/web/src/styles/components.css) inside the cloud tag. Owned by the shared components; remove when fixed.
-    fixme: "QA1-AXE-01",
   },
   {
     name: "explain /check/explain",

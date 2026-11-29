@@ -7,6 +7,7 @@ import { ModelStatusChip } from "../components/ModelStatusChip";
 import { INSTALL_PATH } from "../lib/links";
 import { useNav } from "../hooks/useNav";
 import { MoreMenu } from "./MoreMenu";
+import { TextSizeButton } from "./TextSizeButton";
 
 const navClass = ({ isActive }: { isActive: boolean }) => (isActive ? "on" : undefined);
 
@@ -33,7 +34,7 @@ export function TopBar() {
       const t = e.target as Node;
       if (!sheet.current?.contains(t) && !menuBtn.current?.contains(t)) setOpen(false);
     };
-    const onResize = () => window.innerWidth > 1240 && setOpen(false);
+    const onResize = () => window.innerWidth > (document.documentElement.dataset.text === "large" ? 1560 : 1240) && setOpen(false);
     document.addEventListener("keydown", onKey);
     document.addEventListener("pointerdown", onPointer);
     window.addEventListener("resize", onResize);
@@ -105,6 +106,9 @@ export function TopBar() {
             ))}
           </ul>
         </nav>
+        <div className="sheet-status">
+          <TextSizeButton />
+        </div>
         {!landing && (
           <div className="sheet-status">
             <span className="lbl">On-device model</span>

@@ -12,10 +12,25 @@ export interface ConfirmCloudDialogProps {
   confirmLabel?: string;
   onConfirm: () => void;
   onCancel: () => void;
+  /** Capitalised words left in the masked text that may be names the detector missed (core residualNameRisk). */
+  residual?: readonly string[];
+  /** Which of them the user chose to hide. */
+  hidden?: readonly string[];
+  onToggleHide?: (word: string) => void;
 }
 
 /** Modal confirmation before any cloud call when the user asked to be asked. Native <dialog>: focus trap + Escape. */
-export function ConfirmCloudDialog({ open, masked, reason, confirmLabel = "Send the masked copy", onConfirm, onCancel }: ConfirmCloudDialogProps) {
+export function ConfirmCloudDialog({
+  open,
+  masked,
+  reason,
+  confirmLabel = "Send the masked copy",
+  onConfirm,
+  onCancel,
+  residual = [],
+  hidden = [],
+  onToggleHide,
+}: ConfirmCloudDialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const d = ref.current;
@@ -45,6 +60,7 @@ export function ConfirmCloudDialog({ open, masked, reason, confirmLabel = "Send 
         </div>
         <MaskedText text={masked} />
       </div>
+      {residual.length > 0 && onToggleHide && <ResidualNames words={residual} hidden={hidden} onToggle={onToggleHide} />}
       <div className="confirm-acts">
         <Button icon={<CloudIcon />} onClick={onConfirm} autoFocus>
           {confirmLabel}
@@ -54,5 +70,43 @@ export function ConfirmCloudDialog({ open, masked, reason, confirmLabel = "Send 
         </Button>
       </div>
     </dialog>
+  );
+}
+
+/**
+ * "These words might be names" (QA1-P0-01): words the masker left that look like names. Each can be hidden
+ * (it becomes a placeholder before anything is sent) or left as is. Shared with the report preview.
+ */
+export function ResidualNames({
+  words,
+  hidden,
+  onToggle,
+}: {
+  words: readonly string[];
+  hidden: readonly string[];
+  onToggle: (word: string) => void;
+}) {
+  const isHidden = (w: string) => hidden.some((h) => h.toLowerCase() === w.toLowerCase());
+  const shown = words.filter((w) => !isHidden(w));
+  return (
+    <div className="residual">
+      <p className="residual-lead">
+        {shown.length > 0 ? "These words might be names. They’ll be sent as shown." : "These words will be hidden before anything is sent."}
+      </p>
+      <ul className="residual-list">
+        {words.map((w) => {
+          const on = isHidden(w);
+          return (
+            <li key={w}>
+              <span className={on ? "mask" : "residual-word"}>{w}</span>
+              <button type="button" className="link-btn" aria-pressed={on} onClick={() => onToggle(w)}>
+                {on ? "Show it" : "Hide it"}
+                <span className="vh"> ({w})</span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
 }

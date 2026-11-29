@@ -1,0 +1,8 @@
+# ScamShield
+
+> A private scam checker for chats. Gemini Nano checks messages on the user's own laptop; only masked text is ever sent to Gemini in the cloud, and only when a second opinion is needed.
+
+- [Check a message](/check): paste a message and get a verdict.
+- [Scams this week](/community): masked reports shared by users.
+- [Privacy](/privacy): what stays on the laptop and what is sent.
+- [Under the hood](/under-the-hood): every step of each check.

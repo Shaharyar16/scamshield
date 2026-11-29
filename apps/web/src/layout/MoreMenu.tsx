@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { NavLink, useLocation } from "react-router";
 import { ChevronIcon } from "../components/Icons";
 import type { NavItem } from "../lib/links";
+import { TextSizeButton } from "./TextSizeButton";
 
 /**
  * "More" in the top bar (QA1-P1-10): Under the hood, Spot the scam, Family circle. A disclosure button with
@@ -62,6 +63,10 @@ export function MoreMenu({ items }: { items: readonly NavItem[] }) {
             </NavLink>
           </li>
         ))}
+        <li className="more-sep" aria-hidden="true" />
+        <li>
+          <TextSizeButton className="more-text" />
+        </li>
       </ul>
     </div>
   );

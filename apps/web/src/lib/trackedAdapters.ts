@@ -38,9 +38,31 @@ export interface TrackHooks {
   cloudModels?: { hybrid?: string; cloud?: string };
   /** Tripwire input: the original message and known names. */
   guard?: { text: string; names?: readonly string[] };
+  /**
+   * Words the user chose to hide ("Hide it" in the preview). Replaced in every cloud-bound prompt before the
+   * real adapter runs, whatever core does with CheckOptions.extraNames. Never applied to on-device prompts.
+   */
+  hidden?: readonly string[];
 }
 
 const bytes = (s: string) => new TextEncoder().encode(s).length;
+
+const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/**
+ * Replace each hidden word (whole word, any case) with a placeholder that can't collide with core's numbering
+ * ([PERSON_91], [PERSON_92], ...). These are not swapped back: the user asked for them to stay hidden.
+ */
+export function hideWords(prompt: string, words: readonly string[] | undefined): string {
+  let out = prompt;
+  (words ?? [])
+    .map((w) => w.trim())
+    .filter((w) => w.length >= 2)
+    .forEach((w, i) => {
+      out = out.replace(new RegExp(`(?<![\\p{L}\\p{N}])${escapeRe(w)}(?![\\p{L}\\p{N}])`, "giu"), `[PERSON_${91 + i}]`);
+    });
+  return out;
+}
 const errText = (e: unknown) => {
   const name = (e as { name?: string } | null)?.name;
   const msg = String((e as { message?: string } | null)?.message ?? e).slice(0, 160);
@@ -75,7 +97,8 @@ export function trackAdapters(adapters: ModelAdapters, hooks: TrackHooks = {}, k
       }
     },
 
-    runHybrid: async (prompt, schema) => {
+    runHybrid: async (rawPrompt, schema) => {
+      const prompt = hideWords(rawPrompt, hooks.hidden);
       const stage: StageName = "cloud-verdict";
       tripwire(stage, "runHybrid", "PREFER_ON_DEVICE", prompt);
       hooks.onStart?.(stage);
@@ -101,7 +124,8 @@ export function trackAdapters(adapters: ModelAdapters, hooks: TrackHooks = {}, k
       }
     },
 
-    runCloud: async (prompt, schema) => {
+    runCloud: async (rawPrompt, schema) => {
+      const prompt = hideWords(rawPrompt, hooks.hidden);
       const stage: StageName = "second-opinion";
       tripwire(stage, "runCloud", "ONLY_IN_CLOUD", prompt);
       hooks.onStart?.(stage);

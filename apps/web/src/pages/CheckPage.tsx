@@ -2,7 +2,7 @@
 // Spec: docs/features/check-message.md. Design: docs/design/02-scan.html.
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode, type Ref } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
-import { maskText, verdictSchema, warmupPrompt, type CheckResult } from "@scamshield/core";
+import { maskText, residualNameRisk, verdictSchema, warmupPrompt, type CheckResult } from "@scamshield/core";
 import { Button } from "../components/Button";
 import { ConfirmCloudDialog } from "../components/ConfirmCloudDialog";
 import { ReportSheet } from "../components/ReportSheet";
@@ -160,7 +160,17 @@ export default function CheckPage() {
     navigate("/check/explain", { state: { checkId: s.id } });
   }
 
-  const maskedPreview = useMemo(() => (session ? maskText(session.text, session.output?.names ?? []).masked : ""), [session?.text, session?.output?.names]);
+  // Words the user hides in the confirm dialog ("Hide it"). Reset for every new check.
+  const [hideDraft, setHideDraft] = useState<string[]>([]);
+  useEffect(() => setHideDraft(session?.hidden ?? []), [session?.id, session?.hidden]);
+  const baseNames = useMemo(() => [...(session?.output?.names ?? []), ...(session?.hidden ?? [])], [session?.output?.names, session?.hidden]);
+  const maskedPreview = useMemo(
+    () => (session ? maskText(session.text, [...baseNames, ...hideDraft]).masked : ""),
+    [session?.text, baseNames, hideDraft],
+  );
+  const residual = useMemo(() => (session ? residualNameRisk(maskText(session.text, baseNames).masked) : []), [session?.text, baseNames]);
+  const toggleHide = (w: string) =>
+    setHideDraft((h) => (h.some((x) => x.toLowerCase() === w.toLowerCase()) ? h.filter((x) => x.toLowerCase() !== w.toLowerCase()) : [...h, w]));
 
   if (screenshotMode) {
     return (
@@ -371,12 +381,15 @@ export default function CheckPage() {
           reason={session.context.askBeforeCloud ? "You asked us to check with you before using the cloud." : undefined}
           confirmLabel={confirm === "explain" ? "Send it and explain" : "Send the masked copy"}
           onCancel={() => setConfirm(null)}
+          residual={residual}
+          hidden={hideDraft}
+          onToggleHide={toggleHide}
           onConfirm={() => {
             const what = confirm;
             setConfirm(null);
-            if (what === "check") void startCheck(session.text, { userConfirmed: true });
+            if (what === "check") void startCheck(session.text, { userConfirmed: true, extraNames: hideDraft });
             else {
-              void startOpinion({ userConfirmed: true });
+              void startOpinion({ userConfirmed: true, extraNames: hideDraft });
               navigate("/check/explain", { state: { checkId: session.id } });
             }
           }}

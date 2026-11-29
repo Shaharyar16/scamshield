@@ -1,90 +1,90 @@
 /* Landing page, from docs/design/01-landing.html. Fixed artboard heights are relaxed so the page can reflow. */
-.landing{max-width:1440px;margin:0 auto;padding-bottom:64px}
-.hero{display:grid;grid-template-columns:1fr 560px;gap:72px;padding:64px 48px 0 96px;min-height:560px}
-.hero h1{font-size:68px;font-weight:800;max-width:600px;letter-spacing:-.025em;line-height:1.04}
-.hero p.lede{font-size:19px;color:var(--ink-2);max-width:520px;margin-top:24px;line-height:1.55}
-.hero .ctas{display:flex;gap:12px;margin-top:36px;flex-wrap:wrap}
-.hero .ctas .btn{height:52px;padding:0 24px;font-size:16px}
-.hero .fine{margin-top:22px;font-size:14px;color:var(--ink-3)}
+.landing{max-width:90rem;margin:0 auto;padding-bottom:4rem}
+.hero{display:grid;grid-template-columns:1fr 35rem;gap:4.5rem;padding:4rem 3rem 0 6rem;min-height:35rem}
+.hero h1{font-size:4.25rem;font-weight:800;max-width:37.5rem;letter-spacing:-.025em;line-height:1.04}
+.hero p.lede{font-size:1.1875rem;color:var(--ink-2);max-width:32.5rem;margin-top:1.5rem;line-height:1.55}
+.hero .ctas{display:flex;gap:0.75rem;margin-top:2.25rem;flex-wrap:wrap}
+.hero .ctas .btn{height:3.25rem;padding:0 1.5rem;font-size:1rem}
+.hero .fine{margin-top:1.375rem;font-size:0.875rem;color:var(--ink-3)}
 
-.sheet{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:26px 28px;position:relative;min-height:440px;display:flex;flex-direction:column;align-self:start}
-.sheet .who{display:flex;align-items:center;gap:12px;padding-bottom:16px;border-bottom:1px solid var(--line);margin-bottom:22px}
-.sheet .av{width:38px;height:38px;border-radius:50%;background:var(--sunk);display:grid;place-items:center;font-weight:600;color:var(--ink-2);font-size:14px;flex:none}
-.sheet .who b{font-weight:500;font-size:15px} .sheet .who span{display:block;font-size:13px;color:var(--ink-3)}
-.bub{background:#F3F5F4;border-radius:4px 16px 16px 16px;padding:14px 16px;font-size:15.5px;max-width:420px;line-height:1.5}
-.bub-wrap{position:relative;margin-bottom:68px}
-.sheet .sheet-stamp{position:absolute;right:2px;bottom:-53px}
-.note{margin-top:auto;padding-top:16px;border-top:2px solid var(--red)}
-.note h3,.note .note-h{font-family:var(--serif);font-size:19px;font-weight:700;color:var(--ink)}
-.note p{font-size:14.5px;color:var(--ink-2);margin-top:4px;max-width:440px}
-.note .where{margin-top:12px}
+.sheet{background:var(--surface);border:1px solid var(--line);border-radius:1.125rem;padding:1.625rem 1.75rem;position:relative;min-height:27.5rem;display:flex;flex-direction:column;align-self:start}
+.sheet .who{display:flex;align-items:center;gap:0.75rem;padding-bottom:1rem;border-bottom:1px solid var(--line);margin-bottom:1.375rem}
+.sheet .av{width:2.375rem;height:2.375rem;border-radius:50%;background:var(--sunk);display:grid;place-items:center;font-weight:600;color:var(--ink-2);font-size:0.875rem;flex:none}
+.sheet .who b{font-weight:500;font-size:0.9375rem} .sheet .who span{display:block;font-size:0.8125rem;color:var(--ink-3)}
+.bub{background:#F3F5F4;border-radius:0.25rem 1rem 1rem 1rem;padding:0.875rem 1rem;font-size:0.9688rem;max-width:26.25rem;line-height:1.5}
+.bub-wrap{position:relative;margin-bottom:4.25rem}
+.sheet .sheet-stamp{position:absolute;right:2px;bottom:-3.3125rem}
+.note{margin-top:auto;padding-top:1rem;border-top:2px solid var(--red)}
+.note h3,.note .note-h{font-family:var(--serif);font-size:1.1875rem;font-weight:700;color:var(--ink)}
+.note p{font-size:0.9062rem;color:var(--ink-2);margin-top:0.25rem;max-width:27.5rem}
+.note .where{margin-top:0.75rem}
 
-.how{margin:22px 96px 0;border-top:1px solid var(--line);padding-top:30px;display:grid;grid-template-columns:200px 1fr;gap:40px}
-.how h2{font-size:22px}
-.how-steps{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:40px}
-.step{position:relative;padding-left:44px}
-.step .n{position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--ink);display:grid;place-items:center;font-family:var(--serif);font-weight:700;font-size:15px}
-.step h3{font-size:17px;font-family:var(--sans);font-weight:600;letter-spacing:0}
-.step p{font-size:14.5px;color:var(--ink-2);margin-top:4px}
-.step .tag{margin-top:10px}
+.how{margin:1.375rem 6rem 0;border-top:1px solid var(--line);padding-top:1.875rem;display:grid;grid-template-columns:12.5rem 1fr;gap:2.5rem}
+.how h2{font-size:1.375rem}
+.how-steps{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:2.5rem}
+.step{position:relative;padding-left:2.75rem}
+.step .n{position:absolute;left:0;top:0;width:1.875rem;height:1.875rem;border-radius:50%;border:1.5px solid var(--ink);display:grid;place-items:center;font-family:var(--serif);font-weight:700;font-size:0.9375rem}
+.step h3{font-size:1.0625rem;font-family:var(--sans);font-weight:600;letter-spacing:0}
+.step p{font-size:0.9062rem;color:var(--ink-2);margin-top:0.25rem}
+.step .tag{margin-top:0.625rem}
 
 /* sections added to the design: try box, privacy promise, install. Same quiet system. */
 .sheet-wrap{align-self:start}
-.sheet-caption{font-size:13.5px;color:var(--ink-2);margin-top:10px;text-align:right}
-.model-line{margin-top:14px;font-size:14.5px;color:var(--ink-2);max-width:520px}
-.card-sec,.promise,.install-cta{margin:56px 96px 0;scroll-margin-top:24px}
-.card-sec,.install-cta{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:30px 32px}
-.sec-head h2{font-size:28px}
+.sheet-caption{font-size:0.8438rem;color:var(--ink-2);margin-top:0.625rem;text-align:right}
+.model-line{margin-top:0.875rem;font-size:0.9062rem;color:var(--ink-2);max-width:32.5rem}
+.card-sec,.promise,.install-cta{margin:3.5rem 6rem 0;scroll-margin-top:1.5rem}
+.card-sec,.install-cta{background:var(--surface);border:1px solid var(--line);border-radius:0.875rem;padding:1.875rem 2rem}
+.sec-head h2{font-size:1.75rem}
 .sec-head h2:focus{outline:none}
-.sec-head p{font-size:16px;color:var(--ink-2);margin-top:8px;max-width:720px}
-.sec-head{margin-bottom:20px}
+.sec-head p{font-size:1rem;color:var(--ink-2);margin-top:0.5rem;max-width:45rem}
+.sec-head{margin-bottom:1.25rem}
 .how h2:focus{outline:none}
-.try-text{min-height:0;height:auto;font-size:17px;line-height:1.6;padding:16px 18px;width:100%;display:block;resize:vertical;font-family:var(--sans);color:var(--ink);field-sizing:content;min-block-size:96px;max-height:320px}
-.try-row{display:flex;align-items:center;gap:12px;margin-top:14px;flex-wrap:wrap}
+.try-text{min-height:0;height:auto;font-size:1.0625rem;line-height:1.6;padding:1rem 1.125rem;width:100%;display:block;resize:vertical;font-family:var(--sans);color:var(--ink);field-sizing:content;min-block-size:96px;max-height:20rem}
+.try-row{display:flex;align-items:center;gap:0.75rem;margin-top:0.875rem;flex-wrap:wrap}
 .try-row .btn[aria-disabled="true"]{opacity:.45;cursor:not-allowed}
 .try-row .btn[aria-disabled="true"]:hover{background:var(--ink);border-color:var(--ink)}
-.try-hint{font-size:14px;color:var(--ink-2)}
-.try-examples{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
-.try-examples > span{font-size:14px;color:var(--ink-2);margin-right:4px}
-.promise-link{margin-top:12px;font-size:15px}
+.try-hint{font-size:0.875rem;color:var(--ink-2)}
+.try-examples{display:flex;align-items:center;flex-wrap:wrap;gap:0.5rem;margin-top:1.125rem;padding-top:1rem;border-top:1px solid var(--line)}
+.try-examples > span{font-size:0.875rem;color:var(--ink-2);margin-right:0.25rem}
+.promise-link{margin-top:0.75rem;font-size:0.9375rem}
 .promise-link a{color:var(--ink);font-weight:500;text-underline-offset:3px}
-.install-steps{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;margin-top:6px}
-.install-steps p{font-size:15px;color:var(--ink-2);padding-top:4px}
-.install-steps code{font-family:ui-monospace,Consolas,monospace;font-size:14px;background:var(--sunk);border-radius:4px;padding:1px 5px;color:var(--ink)}
-.install-acts{display:flex;align-items:center;flex-wrap:wrap;gap:12px 20px;margin-top:24px;padding-top:20px;border-top:1px solid var(--line)}
-.install-soon{font-size:15px;color:var(--ink)}
-.install-note{font-size:14px;color:var(--ink-2);flex-basis:100%}
+.install-steps{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2rem;margin-top:0.375rem}
+.install-steps p{font-size:0.9375rem;color:var(--ink-2);padding-top:0.25rem}
+.install-steps code{font-family:ui-monospace,Consolas,monospace;font-size:0.875rem;background:var(--sunk);border-radius:0.25rem;padding:1px 0.3125rem;color:var(--ink)}
+.install-acts{display:flex;align-items:center;flex-wrap:wrap;gap:0.75rem 1.25rem;margin-top:1.5rem;padding-top:1.25rem;border-top:1px solid var(--line)}
+.install-soon{font-size:0.9375rem;color:var(--ink)}
+.install-note{font-size:0.875rem;color:var(--ink-2);flex-basis:100%}
 
 @media (max-width:1360px){
-  .hero{padding:56px 48px 0;gap:48px;grid-template-columns:1fr 500px}
-  .how,.card-sec,.promise,.install-cta{margin-left:48px;margin-right:48px}
+  .hero{padding:3.5rem 3rem 0;gap:3rem;grid-template-columns:1fr 31.25rem}
+  .how,.card-sec,.promise,.install-cta{margin-left:3rem;margin-right:3rem}
   /* 1280: stamp sits fully below the bubble, never on the text */
-  .bub-wrap{margin-bottom:104px}
-  .sheet .sheet-stamp{bottom:-96px}
+  .bub-wrap{margin-bottom:6.5rem}
+  .sheet .sheet-stamp{bottom:-6rem}
 }
 @media (max-width:1100px){
   .hero{grid-template-columns:1fr;min-height:0}
-  .hero h1{font-size:56px}
-  .sheet{max-width:560px}
-  .how{grid-template-columns:1fr;gap:24px}
+  .hero h1{font-size:3.5rem}
+  .sheet{max-width:35rem}
+  .how{grid-template-columns:1fr;gap:1.5rem}
 }
 @media (max-width:760px){
-  .hero{padding:32px 16px 0;gap:32px}
-  .hero h1{font-size:40px}
-  .hero p.lede{font-size:17px;margin-top:16px}
-  .hero .ctas{margin-top:24px}
+  .hero{padding:2rem 1rem 0;gap:2rem}
+  .hero h1{font-size:2.5rem}
+  .hero p.lede{font-size:1.0625rem;margin-top:1rem}
+  .hero .ctas{margin-top:1.5rem}
   .hero .ctas .btn{flex:1 1 100%;justify-content:center}
-  .sheet{padding:20px 18px;min-height:0}
-  .bub-wrap{margin-bottom:28px;display:flex;flex-direction:column}
-  .hero .ctas .btn{height:48px}
-  .sheet .sheet-stamp{position:static;align-self:flex-end;margin:22px 14px 0}
+  .sheet{padding:1.25rem 1.125rem;min-height:0}
+  .bub-wrap{margin-bottom:1.75rem;display:flex;flex-direction:column}
+  .hero .ctas .btn{height:3rem}
+  .sheet .sheet-stamp{position:static;align-self:flex-end;margin:1.375rem 0.875rem 0}
   .note{margin-top:0}
-  .how{margin:40px 16px 0}
-  .how-steps{grid-template-columns:1fr;gap:24px}
-  .card-sec,.promise,.install-cta{margin:40px 16px 0}
-  .card-sec,.install-cta{padding:22px 18px}
-  .sec-head h2{font-size:24px}
-  .install-steps{grid-template-columns:minmax(0,1fr);gap:16px}
+  .how{margin:2.5rem 1rem 0}
+  .how-steps{grid-template-columns:1fr;gap:1.5rem}
+  .card-sec,.promise,.install-cta{margin:2.5rem 1rem 0}
+  .card-sec,.install-cta{padding:1.375rem 1.125rem}
+  .sec-head h2{font-size:1.5rem}
+  .install-steps{grid-template-columns:minmax(0,1fr);gap:1rem}
   .install-acts .btn,.try-row .btn{flex:1 1 100%;justify-content:center}
   .sheet-caption{text-align:left}
 }

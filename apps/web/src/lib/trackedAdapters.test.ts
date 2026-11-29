@@ -55,3 +55,22 @@ describe("trackAdapters", () => {
     await expect(t.runCloud(maskText(S04, ["Bilal"]).masked, verdictSchema)).resolves.toBeTruthy();
   });
 });
+
+describe("words the user hides (QA1-P0-01)", () => {
+  it("never reach a cloud prompt, even if core doesn't mask them", async () => {
+    const text = "Contact Jibran Malik if needed. Send Rs 5,000 now or your account is blocked.";
+    const { adapters, seen } = mocks(false);
+    const tracked = trackAdapters(adapters, { guard: { text, names: ["Jibran", "Malik"] }, hidden: ["Jibran", "Malik"] });
+    await checkMessage(text, tracked, { escalationThreshold: 0.6 });
+    expect(seen.length).toBeGreaterThan(0);
+    for (const p of seen) {
+      expect(p).not.toMatch(/Jibran|Malik/i);
+    }
+  });
+
+  it("hideWords replaces whole words only, any case", async () => {
+    const { hideWords } = await import("./trackedAdapters");
+    expect(hideWords("Ask Shamim, not Shamima. shamim!", ["Shamim"])).toBe("Ask [PERSON_91], not Shamima. [PERSON_91]!");
+    expect(hideWords("no change", [])).toBe("no change");
+  });
+});

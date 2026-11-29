@@ -97,12 +97,30 @@ export function getSettingsSnapshot(): Settings {
   return (snapshot ??= readSettings());
 }
 
-/** `largeText` sets <html data-text-size="large"> (styles in styles/app.css; full mode is Tier 3). */
+/** `largeText` sets <html data-text="large"> (root font-size 125%; styles/app.css). index.html does the same before paint. */
 export function applyTextSize(large: boolean): void {
   const root = globalThis.document?.documentElement;
   if (!root) return;
-  if (large) root.dataset.textSize = "large";
-  else delete root.dataset.textSize;
+  if (large) root.dataset.text = "large";
+  else delete root.dataset.text;
+}
+
+/** "?text=large" → true, "?text=normal" → false, anything else → undefined (the extension's "Open dashboard" link). */
+export function textParamFromUrl(search: string): boolean | undefined {
+  const v = new URLSearchParams(search).get("text");
+  return v === "large" ? true : v === "normal" ? false : undefined;
+}
+
+/** On load: apply ?text= once (save it, then drop it from the address bar without a reload). */
+export function applyTextParam(): void {
+  const loc = globalThis.location;
+  if (!loc) return;
+  const v = textParamFromUrl(loc.search);
+  if (v === undefined) return;
+  writeSettings({ largeText: v });
+  const url = new URL(loc.href);
+  url.searchParams.delete("text");
+  globalThis.history?.replaceState(globalThis.history.state, "", url.pathname + url.search + url.hash);
 }
 
 // ---------- feedback ("It's not a scam"), metadata only, never message text ----------

@@ -1,6 +1,6 @@
 /* Design tokens + core components, copied from docs/design/base.css. KEEP IN SYNC.
    Only differences from base.css:
-   - the artboard rule `html,body{width:1440px;height:900px;overflow:hidden}` is not copied (real pages scroll);
+   - the artboard rule `html,body{width:90rem;height:56.25rem;overflow:hidden}` is not copied (real pages scroll);
    - `.stamp` also sets the unprefixed `mask-image`/`mask-size` next to the -webkit- ones (same values);
    - `.stamp` rotation goes through `--stamp-rot` (default -7deg, same as base.css) so the landing
      animation and per-use rotations (landing hero uses -9deg) can share one transform. */
@@ -14,54 +14,54 @@
   --serif:'Bitter',Georgia,serif; --sans:'Fira Sans',system-ui,sans-serif;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:1rem;line-height:1.5;-webkit-font-smoothing:antialiased}
 h1,h2,h3{font-family:var(--serif);font-weight:700;line-height:1.15;letter-spacing:-.01em}
 button{font-family:var(--sans)}
 
 /* top bar */
-.bar{height:68px;display:flex;align-items:center;padding:0 48px;gap:40px;border-bottom:1px solid var(--line);background:var(--paper)}
-.mark{display:flex;align-items:center;gap:10px;font-family:var(--serif);font-weight:800;font-size:21px;letter-spacing:-.01em}
-.mark .seal{width:30px;height:30px;border-radius:50%;border:2.5px solid var(--red);display:grid;place-items:center;position:relative}
-.mark .seal::after{content:"";position:absolute;inset:3px;border-radius:50%;border:1px solid var(--red)}
-.mark .seal svg{width:14px;height:14px}
-.nav{display:flex;gap:28px;font-size:15px;color:var(--ink-2)}
+.bar{min-height:4.25rem;display:flex;align-items:center;padding:0 3rem;gap:2.5rem;border-bottom:1px solid var(--line);background:var(--paper)}
+.mark{display:flex;align-items:center;gap:0.625rem;font-family:var(--serif);font-weight:800;font-size:1.3125rem;letter-spacing:-.01em}
+.mark .seal{width:1.875rem;height:1.875rem;border-radius:50%;border:2.5px solid var(--red);display:grid;place-items:center;position:relative}
+.mark .seal::after{content:"";position:absolute;inset:0.1875rem;border-radius:50%;border:1px solid var(--red)}
+.mark .seal svg{width:0.875rem;height:0.875rem}
+.nav{display:flex;gap:1.75rem;font-size:0.9375rem;color:var(--ink-2)}
 .nav a{color:inherit;text-decoration:none}
-.nav a.on{color:var(--ink);font-weight:500;box-shadow:0 2px 0 var(--ink);padding-bottom:4px}
-.bar .end{margin-left:auto;display:flex;align-items:center;gap:16px}
+.nav a.on{color:var(--ink);font-weight:500;box-shadow:0 2px 0 var(--ink);padding-bottom:0.25rem}
+.bar .end{margin-left:auto;display:flex;align-items:center;gap:1rem}
 
-.btn{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 20px;border-radius:8px;font-size:15px;font-weight:500;border:1px solid var(--ink);background:var(--ink);color:#fff;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;gap:0.5rem;height:2.75rem;padding:0 1.25rem;border-radius:0.5rem;font-size:0.9375rem;font-weight:500;border:1px solid var(--ink);background:var(--ink);color:#fff;white-space:nowrap}
 .btn.ghost{background:transparent;color:var(--ink);border-color:var(--line-2)}
-.btn.sm{height:36px;padding:0 14px;font-size:14px;border-radius:7px}
-.btn svg{width:16px;height:16px}
+.btn.sm{height:2.25rem;padding:0 0.875rem;font-size:0.875rem;border-radius:0.4375rem}
+.btn svg{width:1rem;height:1rem}
 
 /* stamp: the one loud element */
 .stamp{--stamp-rot:-7deg;display:inline-flex;flex-direction:column;align-items:center;font-family:var(--serif);font-weight:900;color:var(--red);
-  border:4px solid currentColor;border-radius:12px;padding:8px 22px 9px;outline:2px solid currentColor;outline-offset:5px;
+  border:4px solid currentColor;border-radius:0.75rem;padding:0.5rem 1.375rem 0.5625rem;outline:2px solid currentColor;outline-offset:5px;
   transform:rotate(var(--stamp-rot));letter-spacing:.08em;line-height:1;text-transform:uppercase;mix-blend-mode:multiply;
   -webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 1.75'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E");
   mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 1.75'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E");
   -webkit-mask-size:300px 300px;mask-size:300px 300px}
-.stamp .big{font-size:44px}
-.stamp .small{font-family:var(--sans);font-weight:600;font-size:13px;letter-spacing:.02em;text-transform:none;margin-top:6px}
+.stamp .big{font-size:2.75rem}
+.stamp .small{font-family:var(--sans);font-weight:600;font-size:0.8125rem;letter-spacing:.02em;text-transform:none;margin-top:0.375rem}
 .stamp.amber{color:var(--amber-ink)} .stamp.green{color:var(--green)}
-.stamp.mini{border-width:2.5px;outline-width:1.5px;outline-offset:3px;border-radius:7px;padding:4px 10px 5px}
-.stamp.mini .big{font-size:17px}
+.stamp.mini{border-width:2.5px;outline-width:1.5px;outline-offset:3px;border-radius:0.4375rem;padding:0.25rem 0.625rem 0.3125rem}
+.stamp.mini .big{font-size:1.0625rem}
 
 /* where-checked line */
-.where{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--ink-2)}
-.where svg{width:16px;height:16px;flex:none}
-.tag{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:13px;font-size:13px;font-weight:500;white-space:nowrap}
-.tag svg{width:14px;height:14px}
+.where{display:inline-flex;align-items:center;gap:0.5rem;font-size:0.875rem;color:var(--ink-2)}
+.where svg{width:1rem;height:1rem;flex:none}
+.tag{display:inline-flex;align-items:center;gap:0.375rem;height:1.625rem;padding:0 0.625rem;border-radius:0.8125rem;font-size:0.8125rem;font-weight:500;white-space:nowrap}
+.tag svg{width:0.875rem;height:0.875rem}
 .tag.local{background:var(--green-wash);color:var(--green)}
 .tag.cloud{background:var(--cloud-wash);color:var(--cloud)}
 .tag.red{background:var(--red-wash);color:var(--red)}
 
 /* highlighted red flag inside message text */
 mark.flag{background:linear-gradient(transparent 62%, var(--red-line) 62%);color:inherit;padding:0 1px}
-mark.flag sup{font-family:var(--sans);font-weight:600;font-size:11px;color:var(--red);margin-left:2px}
-.mask{font-family:var(--sans);font-weight:600;font-size:.85em;background:var(--cloud-wash);color:var(--cloud);border-radius:4px;padding:1px 6px}
-.pii{background:#FFF0C2;border-radius:3px;padding:0 3px}
+mark.flag sup{font-family:var(--sans);font-weight:600;font-size:0.6875rem;color:var(--red);margin-left:2px}
+.mask{font-family:var(--sans);font-weight:600;font-size:.85em;background:var(--cloud-wash);color:var(--cloud);border-radius:0.25rem;padding:1px 0.375rem}
+.pii{background:#FFF0C2;border-radius:0.1875rem;padding:0 0.1875rem}
 
-.toggle{width:38px;height:22px;border-radius:11px;background:var(--line-2);position:relative;flex:none}
-.toggle::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2)}
-.toggle.on{background:var(--ink)} .toggle.on::after{left:19px}
+.toggle{width:2.375rem;height:1.375rem;border-radius:0.6875rem;background:var(--line-2);position:relative;flex:none}
+.toggle::after{content:"";position:absolute;top:0.1875rem;left:0.1875rem;width:1rem;height:1rem;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.toggle.on{background:var(--ink)} .toggle.on::after{left:1.1875rem}

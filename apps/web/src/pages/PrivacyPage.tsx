@@ -84,7 +84,7 @@ export default function PrivacyPage() {
           <Toggle
             checked={settings.largeText}
             onChange={(v) => set("largeText", v)}
-            label="Larger text"
+            label="Large text"
             description="Makes words and buttons bigger across ScamShield"
             status={status("largeText")}
           />

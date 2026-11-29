@@ -1,20 +1,20 @@
 /* Dev gallery layout only. */
-.gallery .gal-sec{border-top:1px solid var(--line);padding:28px 0 32px}
-.gallery .gal-sec > h2{font-size:22px;margin-bottom:20px}
-.gal-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.gal-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
-.gal-slips{display:grid;grid-template-columns:repeat(2,minmax(0,500px));gap:24px}
-.gal-cell{display:flex;flex-direction:column;gap:8px}
-.gal-stage{background:var(--surface);border:1px solid var(--line);border-radius:12px;min-height:150px;display:grid;place-items:center;padding:28px}
+.gallery .gal-sec{border-top:1px solid var(--line);padding:1.75rem 0 2rem}
+.gallery .gal-sec > h2{font-size:1.375rem;margin-bottom:1.25rem}
+.gal-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.gal-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.25rem}
+.gal-slips{display:grid;grid-template-columns:repeat(2,minmax(0,31.25rem));gap:1.5rem}
+.gal-cell{display:flex;flex-direction:column;gap:0.5rem}
+.gal-stage{background:var(--surface);border:1px solid var(--line);border-radius:0.75rem;min-height:9.375rem;display:grid;place-items:center;padding:1.75rem}
 .gal-cell.wide .gal-stage{display:block;place-items:normal;background:transparent;border:0;padding:0;min-height:0}
-.gal-lbl{font-size:13px;color:var(--ink-3)}
-.gal-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
-.gal-gap-top{margin-top:16px}
-.gal-note{font-size:14px;color:var(--ink-2)}
-.gal-toggles{max-width:640px;border-top:1px solid var(--line)}
-.gal-meters{display:grid;gap:4px;max-width:420px}
-.gal-skels{display:flex;flex-direction:column;gap:12px}
+.gal-lbl{font-size:0.8125rem;color:var(--ink-3)}
+.gal-row{display:flex;flex-wrap:wrap;gap:0.75rem;align-items:center}
+.gal-gap-top{margin-top:1rem}
+.gal-note{font-size:0.875rem;color:var(--ink-2)}
+.gal-toggles{max-width:40rem;border-top:1px solid var(--line)}
+.gal-meters{display:grid;gap:0.25rem;max-width:26.25rem}
+.gal-skels{display:flex;flex-direction:column;gap:0.75rem}
 @media (max-width:900px){
   .gal-grid,.gal-two,.gal-slips{grid-template-columns:minmax(0,1fr)}
 }
-.gal-grid.lg{grid-template-columns:repeat(auto-fill,minmax(min(560px,100%),1fr))}
+.gal-grid.lg{grid-template-columns:repeat(auto-fill,minmax(min(35rem,100%),1fr))}

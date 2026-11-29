@@ -2,10 +2,11 @@
 // Spec: docs/features/second-opinion.md. Design: docs/design/03-explain.html.
 import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { Link } from "react-router";
-import { maskText, type SecondOpinion, type Verdict } from "@scamshield/core";
+import { maskText, residualNameRisk, type SecondOpinion, type Verdict } from "@scamshield/core";
 import { Button } from "../components/Button";
 import { ArrowDownIcon, BackIcon, CloudIcon, InboxIcon, LaptopIcon } from "../components/Icons";
 import { MaskedText, PiiText } from "../components/MaskedText";
+import { ResidualNames } from "../components/ConfirmCloudDialog";
 import { PageHeader } from "../components/PageHeader";
 import { ReportSheet } from "../components/ReportSheet";
 import { Stamp, variantFor } from "../components/Stamp";
@@ -69,7 +70,16 @@ function Explain({ session }: { session: CheckSession }) {
   const out = session.output!;
   // Same deterministic masking core uses inside secondOpinion(); the cloud box switches to the
   // exact maskedPayload once the answer is back.
-  const preview = useMemo(() => maskText(session.text, out.names), [session.text, out.names]);
+  // Words the user hides before confirming (shown in the left boxes straight away).
+  const [hideDraft, setHideDraft] = useState<string[]>(session.hidden ?? []);
+  const names = useMemo(() => [...out.names, ...(session.hidden ?? []), ...hideDraft], [out.names, session.hidden, hideDraft]);
+  const preview = useMemo(() => maskText(session.text, names), [session.text, names]);
+  const residual = useMemo(
+    () => residualNameRisk(maskText(session.text, [...out.names, ...(session.hidden ?? [])]).masked),
+    [session.text, out.names, session.hidden],
+  );
+  const toggleHide = (w: string) =>
+    setHideDraft((h) => (h.some((x) => x.toLowerCase() === w.toLowerCase()) ? h.filter((x) => x.toLowerCase() !== w.toLowerCase()) : [...h, w]));
   const op = session.opinion;
   const payload = op?.maskedPayload ?? preview.masked;
   if (import.meta.env.DEV && op && op.maskedPayload !== preview.masked) console.warn("Second opinion payload differs from the preview");
@@ -140,14 +150,35 @@ function Explain({ session }: { session: CheckSession }) {
         </section>
 
         <aside className="answer" aria-live="polite" aria-busy={session.opinionState === "loading"}>
-          <AnswerCard session={session} online={online} counts={preview.counts} />
+          <AnswerCard
+            session={session}
+            online={online}
+            counts={preview.counts}
+            residual={residual}
+            hidden={hideDraft}
+            onToggleHide={toggleHide}
+          />
         </aside>
       </div>
     </div>
   );
 }
 
-function AnswerCard({ session, online, counts }: { session: CheckSession; online: boolean; counts: Record<string, number | undefined> }) {
+function AnswerCard({
+  session,
+  online,
+  counts,
+  residual,
+  hidden,
+  onToggleHide,
+}: {
+  session: CheckSession;
+  online: boolean;
+  counts: Record<string, number | undefined>;
+  residual: readonly string[];
+  hidden: string[];
+  onToggleHide: (w: string) => void;
+}) {
   const first = session.output!.result;
   const headingRef = useRef<HTMLHeadingElement>(null);
   const wasLoading = useRef(session.opinionState === "loading");
@@ -214,8 +245,9 @@ function AnswerCard({ session, online, counts }: { session: CheckSession; online
           You asked us to check with you before using the cloud. Gemini will only see the blue version on the left: names and
           numbers stay on this laptop.
         </p>
+        {residual.length > 0 && <ResidualNames words={residual} hidden={hidden} onToggle={onToggleHide} />}
         <div className="report">
-          <Button icon={<CloudIcon />} size="sm" onClick={() => void startOpinion({ userConfirmed: true })}>
+          <Button icon={<CloudIcon />} size="sm" onClick={() => void startOpinion({ userConfirmed: true, extraNames: hidden })}>
             Send the masked copy
           </Button>
           {back}

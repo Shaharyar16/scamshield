@@ -32,3 +32,21 @@ describe("privacy default (QA1-P0-01)", () => {
     expect(DEFAULT_SETTINGS.askBeforeCloud).toBe(true);
   });
 });
+
+describe("large text (large-text.md)", () => {
+  it("reads ?text= from the URL", async () => {
+    const { textParamFromUrl } = await import("./settings");
+    expect(textParamFromUrl("?text=large")).toBe(true);
+    expect(textParamFromUrl("?text=normal")).toBe(false);
+    expect(textParamFromUrl("?text=huge")).toBeUndefined();
+    expect(textParamFromUrl("")).toBeUndefined();
+  });
+  it("keeps other keys when large text changes, and survives bad storage", () => {
+    expect(parseSettings("{bad")).toEqual(DEFAULT_SETTINGS);
+    const before = readSettings();
+    const after = writeSettings({ largeText: true });
+    expect(after.askBeforeCloud).toBe(before.askBeforeCloud);
+    expect(after.largeText).toBe(true);
+    writeSettings({ largeText: false });
+  });
+});
