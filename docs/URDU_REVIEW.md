@@ -14,7 +14,7 @@ Every Urdu text ScamShield shows is below, next to the English it translates, gr
 - Right-to-left layout and the Urdu font are handled separately in each app; this file is only about the words. Tables here may show the Urdu column left-aligned; that is normal.
 - Model prompts and the AI's own answers are not translated, so they are not listed.
 
-**1488 Urdu strings** across 4 files.
+**2144 Urdu strings** across 5 files.
 
 ## Shared (core): verdicts, advice, warning signs
 
@@ -2009,3 +2009,843 @@ Every Urdu text ScamShield shows is below, next to the English it translates, gr
 | `family.code.h` | Join a family circle | فیملی سرکل میں شامل ہوں |  |
 | `family.code.p` | Type the code your family member gave you. | وہ کوڈ لکھیں جو آپ کے گھر والے نے آپ کو دیا ہے۔ |  |
 | `family.code.label` | Code | کوڈ |  |
+
+## Android app
+
+### `apps/android/app/src/main/kotlin/com/scamshield/app/i18n/Strings.kt`
+
+#### check
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `check.label` | The message you got | آپ کو آیا ہوا پیغام |  |
+| `check.hint` | Paste or type the text of the message | پیغام کا متن یہاں لگائیں یا لکھیں |  |
+| `check.placeholder` | Paste the message here, for example: Your parcel is held at customs… | پیغام یہاں لگائیں، مثلاً: آپ کا پارسل کسٹم پر روکا گیا ہے… |  |
+| `check.check` | Check this message | یہ پیغام چیک کریں |  |
+| `check.paste` | Paste | لگائیں |  |
+| `check.pasteFirst` | Paste a message first | پہلے کوئی پیغام لگائیں |  |
+| `check.tooLong` | That’s a long message. We can check up to 4,000 characters. Paste the part that asks for money, codes or a link. | یہ بہت لمبا پیغام ہے۔ ہم 4,000 حروف تک چیک کر سکتے ہیں۔ وہ حصہ لگائیں جس میں پیسے، کوڈ یا لنک مانگا گیا ہو۔ |  |
+| `check.emptySlip` | Your result will appear here. | آپ کا نتیجہ یہاں نظر آئے گا۔ |  |
+| `check.checkAnother` | Check another message | دوسرا پیغام چیک کریں |  |
+| `check.explain` | Explain in detail | تفصیل سے سمجھائیں |  |
+| `check.readOpinion` | Read the second opinion | دوسری رائے پڑھیں |  |
+| `check.explainHint` | “Explain in detail” asks Gemini in the cloud. Numbers and the names we recognise are masked first. | “تفصیل سے سمجھائیں” کلاؤڈ میں Gemini سے پوچھتا ہے۔ نمبر اور پہچانے گئے نام پہلے چھپا دیے جاتے ہیں۔ |  |
+| `check.askCloud` | Check with Gemini in the cloud (masked) | کلاؤڈ میں Gemini سے چیک کروائیں (چھپا کر) |  |
+| `check.opinionDoneTitle` | Gemini in the cloud has read the masked copy. | کلاؤڈ میں Gemini نے چھپائی ہوئی کاپی پڑھ لی ہے۔ |  |
+| `check.opinionReadyHint` | The second opinion came from Gemini in the cloud, masked. | دوسری رائے کلاؤڈ میں Gemini سے آئی، چھپا کر۔ |  |
+| `check.stopWaiting` | Stop waiting and keep the quick check | انتظار چھوڑیں اور فوری جانچ رکھیں |  |
+| `check.needsInternet` | Needs the internet | اس کے لیے انٹرنیٹ چاہیے |  |
+| `check.pendingDevice` | Reading it on this phone with Gemini Nano… | اسی فون پر Gemini Nano سے پڑھا جا رہا ہے… |  |
+| `check.pendingCloud` | Masking names and numbers, then checking with Gemini in the cloud… | نام اور نمبر چھپائے جا رہے ہیں، پھر کلاؤڈ میں Gemini سے جانچ ہو گی… |  |
+| `check.pendingReady` | Getting the check ready… | جانچ کی تیاری ہو رہی ہے… |  |
+| `check.slowDevice` | The first check after the phone starts can take a little while. Later checks are faster. | فون چلنے کے بعد پہلی جانچ میں تھوڑی دیر لگ سکتی ہے۔ اگلی جانچ جلدی ہو گی۔ |  |
+| `check.slowCloud` | Gemini in the cloud can take a little while to answer. | کلاؤڈ میں Gemini کو جواب دینے میں تھوڑی دیر لگ سکتی ہے۔ |  |
+| `check.quickOnlyTitle` | This was a quick check only. | یہ صرف فوری جانچ تھی۔ |  |
+| `check.offline` | You’re offline, so we could only do a quick check. | آپ کا انٹرنیٹ بند ہے، اس لیے ہم صرف فوری جانچ کر سکے۔ |  |
+| `check.askFirst` | We check with you before using the cloud. Gemini hasn’t read this yet. | کلاؤڈ استعمال کرنے سے پہلے ہم آپ سے پوچھتے ہیں۔ Gemini نے ابھی اسے نہیں پڑھا۔ |  |
+| `check.cloudLimit` | Gemini in the cloud has hit its daily limit. The check on this phone still works. | کلاؤڈ میں Gemini کی آج کی حد پوری ہو گئی ہے۔ فون پر جانچ اب بھی کام کر رہی ہے۔ |  |
+| `check.cloudBusy` | Gemini in the cloud is busy right now. The check on this phone still works. Please try again in a minute. | کلاؤڈ میں Gemini ابھی مصروف ہے۔ اس فون والی جانچ اب بھی کام کرتی ہے۔ ایک منٹ بعد دوبارہ کوشش کریں۔ |  |
+| `check.cloudDisabled` | Cloud checks are switched off right now. | کلاؤڈ والی جانچ ابھی بند ہے۔ |  |
+| `check.timeout` | Gemini Nano took too long on this phone, so this is the quick check. | اس فون پر Gemini Nano نے بہت دیر لگا دی، اس لیے یہ فوری جانچ ہے۔ |  |
+| `check.cloudError` | We couldn’t reach Gemini in the cloud. Only masked text was sent. | کلاؤڈ میں Gemini سے رابطہ نہیں ہو سکا۔ صرف چھپایا ہوا متن بھیجا گیا تھا۔ |  |
+| `check.deviceError` | Gemini Nano couldn’t finish on this phone. Nothing was sent anywhere. | اس فون پر Gemini Nano جانچ مکمل نہیں کر سکا۔ کہیں کچھ نہیں بھیجا گیا۔ |  |
+| `check.stopped` | You stopped waiting, so this is the quick check. | آپ نے انتظار چھوڑ دیا، اس لیے یہ فوری جانچ ہے۔ |  |
+| `check.errTitle` | We couldn’t finish this check | یہ جانچ مکمل نہیں ہو سکی |  |
+| `check.errBody` | Something went wrong on this phone. Nothing was sent anywhere. | اس فون پر کچھ گڑبڑ ہو گئی۔ کہیں کچھ نہیں بھیجا گیا۔ |  |
+| `check.privacyTitle` | We stopped this check to protect your privacy | آپ کی پرائیویسی کے لیے ہم نے یہ جانچ روک دی |  |
+| `check.privacyBody` | We couldn’t hide every name and number in this message, so we didn’t send it to the cloud. Nothing left your phone. | ہم اس پیغام کا ہر نام اور نمبر نہیں چھپا سکے، اس لیے اسے کلاؤڈ میں نہیں بھیجا۔ آپ کے فون سے کچھ باہر نہیں گیا۔ |  |
+| `check.tryAgain` | Try again | دوبارہ کوشش کریں |  |
+| `check.showQuick` | Show the quick check | فوری جانچ دکھائیں |  |
+| `check.safeLine` | We didn’t find anything that looks like a scam. | ہمیں اس میں فراڈ جیسی کوئی بات نہیں ملی۔ |  |
+| `check.notChecked` | Not checked yet. The quick check found no obvious warning signs. | ابھی چیک نہیں ہوا۔ فوری جانچ میں خطرے کی کوئی واضح نشانی نہیں ملی۔ |  |
+| `check.consentTitle` | Send a masked copy to Gemini? | Gemini کو چھپائی ہوئی کاپی بھیجیں؟ |  |
+| `check.consentBody` | Your phone has replaced every number and the names it recognised with placeholders. Check for any name it missed. This is exactly what Gemini in the cloud would see: | آپ کے فون نے ہر نمبر اور پہچانے گئے نام کی جگہ نشان لگا دیے ہیں۔ دیکھ لیں کہ کوئی نام رہ تو نہیں گیا۔ کلاؤڈ میں Gemini کو بالکل یہی نظر آئے گا: |  |
+| `check.consentWouldSend` | Would be sent to Gemini | یہ Gemini کو بھیجا جائے گا |  |
+| `check.consentSend` | Send the masked copy | چھپائی ہوئی کاپی بھیجیں |  |
+| `check.consentSendExplain` | Send it and explain | بھیجیں اور سمجھائیں |  |
+| `check.consentDont` | Don’t send | نہ بھیجیں |  |
+| `check.consentResidual` | These words might be names. Tap one to hide it too: | یہ الفاظ شاید نام ہوں۔ کسی کو بھی چھپانے کے لیے اس پر ٹیپ کریں: |  |
+| `check.consentSettingLine` | You can turn this question off on the Privacy tab. | آپ یہ سوال پرائیویسی والے ٹیب میں بند کر سکتے ہیں۔ |  |
+| `check.changeSettings` | Change this in Privacy | یہ پرائیویسی میں بدلیں |  |
+| `check.askSetting` | Ask before sending to the cloud | کلاؤڈ کو بھیجنے سے پہلے پوچھیں |  |
+| `check.askSettingHint` | We show you the masked copy first. Nothing goes to the cloud until you tap Send. | ہم پہلے آپ کو چھپائی ہوئی کاپی دکھاتے ہیں۔ جب تک آپ “بھیجیں” پر ٹیپ نہ کریں، کچھ بھی کلاؤڈ میں نہیں جاتا۔ |  |
+| `check.back` | Back to the verdict | فیصلے پر واپس جائیں |  |
+| `check.explainH1Sent` | What we sent for a second opinion | دوسری رائے کے لیے ہم نے کیا بھیجا |  |
+| `check.explainH1Would` | What we’d send for a second opinion | دوسری رائے کے لیے ہم کیا بھیجیں گے |  |
+| `check.explainSubSent` | Your phone masked every number and the names it recognised before asking Gemini in the cloud. | کلاؤڈ میں Gemini سے پوچھنے سے پہلے آپ کے فون نے ہر نمبر اور پہچانے گئے نام چھپا دیے۔ |  |
+| `check.explainSubWould` | Your phone masks every number and the names it recognises before anything goes to Gemini in the cloud. | کلاؤڈ میں Gemini کو کچھ بھی جانے سے پہلے آپ کا فون ہر نمبر اور پہچانے گئے نام چھپا دیتا ہے۔ |  |
+| `check.stayed` | Stayed on your phone | آپ کے فون پر ہی رہا |  |
+| `check.sent` | Sent to Gemini (masked) | Gemini کو بھیجا گیا (چھپا کر) |  |
+| `check.wouldSend` | Would be sent to Gemini (masked) | Gemini کو یہ بھیجا جائے گا (چھپا کر) |  |
+| `check.arrow` | Masked on your phone before sending | بھیجنے سے پہلے آپ کے فون پر چھپایا گیا |  |
+| `check.arrowNothing` | We found no names or numbers to hide | ہمیں چھپانے کے لیے کوئی نام یا نمبر نہیں ملا |  |
+| `check.arrowLink` | Only the link was shortened to its website name | صرف لنک کو چھوٹا کر کے ویب سائٹ کا نام رکھا گیا |  |
+| `check.legendPii` | never left your phone | کبھی آپ کے فون سے باہر نہیں گیا |  |
+| `check.legendMask` | placeholder Gemini saw | نشان جو Gemini نے دیکھا |  |
+| `check.opinionTag` | Second opinion from Gemini | Gemini سے دوسری رائے |  |
+| `check.opinionLoading` | Asking Gemini in the cloud. It only sees the blue placeholders. | کلاؤڈ میں Gemini سے پوچھا جا رہا ہے۔ اسے صرف نیلے نشان نظر آتے ہیں۔ |  |
+| `check.opinionSlow` | This can take a few seconds the first time. | پہلی بار اس میں چند سیکنڈ لگ سکتے ہیں۔ |  |
+| `check.opinionNotSent` | Nothing has been sent yet. | ابھی کچھ نہیں بھیجا گیا۔ |  |
+| `check.opinionAsk` | Ask Gemini with the masked copy | چھپائی ہوئی کاپی کے ساتھ Gemini سے پوچھیں |  |
+| `check.opinionErrTitle` | We couldn’t get a second opinion | دوسری رائے نہیں مل سکی |  |
+| `check.opinionErrBody` | Only the masked text in the blue box was sent. Please try again in a moment. | صرف نیلے خانے والا چھپایا ہوا متن بھیجا گیا تھا۔ تھوڑی دیر بعد دوبارہ کوشش کریں۔ |  |
+| `check.opinionOfflineTitle` | You’re offline | آپ کا انٹرنیٹ بند ہے |  |
+| `check.opinionOfflineBody` | A second opinion needs the internet. Nothing was sent. Your first result still stands. | دوسری رائے کے لیے انٹرنیٹ چاہیے۔ کچھ نہیں بھیجا گیا۔ آپ کا پہلا نتیجہ اپنی جگہ قائم ہے۔ |  |
+| `check.opinionOffTitle` | Second opinions are switched off right now | دوسری رائے ابھی بند ہے |  |
+| `check.opinionOffBody` | Your first result still stands. | آپ کا پہلا نتیجہ اپنی جگہ قائم ہے۔ |  |
+| `check.opinionPrivacyTitle` | We stopped to protect your privacy | آپ کی پرائیویسی کے لیے ہم رک گئے |  |
+| `check.opinionPrivacyBody` | We couldn’t hide every name and number in this message, so nothing was sent. | ہم اس پیغام کا ہر نام اور نمبر نہیں چھپا سکے، اس لیے کچھ نہیں بھیجا گیا۔ |  |
+| `check.nothingSent` | Nothing was sent | کچھ نہیں بھیجا گیا |  |
+| `check.reportIt` | Report it | شکایت کہاں کریں |  |
+| `check.noMaskFooter` | This message had no names or numbers, so it was sent as it is. | اس پیغام میں کوئی نام یا نمبر نہیں تھا، اس لیے یہ جیسا تھا ویسا بھیجا گیا۔ |  |
+| `check.linkOnlyFooter` | Only the link was shortened to its website name. The message had no names or numbers to hide. | صرف لنک کو چھوٹا کر کے ویب سائٹ کا نام رکھا گیا۔ پیغام میں چھپانے کے لیے کوئی نام یا نمبر نہیں تھا۔ |  |
+| `check.gettingOpinion` | Getting a second opinion. | دوسری رائے لی جا رہی ہے۔ |  |
+| `check.smsSetting` | Check incoming text messages | آنے والے SMS چیک کریں |  |
+| `check.smsSettingHint` | A quick check on this phone as each text arrives. We warn you about scams. Nothing is sent. | ہر SMS آتے ہی اس فون پر اس کی فوری جانچ۔ فراڈ ہو تو ہم آپ کو خبردار کرتے ہیں۔ کچھ نہیں بھیجا جاتا۔ |  |
+| `check.smsExplainTitle` | Before you turn this on | اسے آن کرنے سے پہلے |  |
+| `check.smsExplain` | To do this, ScamShield needs to see new text messages and show you warnings. Your phone will ask you next. Messages are checked on this phone and are never sent. | اس کے لیے ScamShield کو نئے SMS دیکھنے اور آپ کو وارننگ دکھانے کی اجازت چاہیے۔ اگلے قدم پر آپ کا فون آپ سے پوچھے گا۔ پیغامات اسی فون پر چیک ہوتے ہیں اور کبھی نہیں بھیجے جاتے۔ |  |
+| `check.smsContinue` | Continue | آگے بڑھیں |  |
+| `check.smsNotNow` | Not now | ابھی نہیں |  |
+| `check.smsDenied` | ScamShield can’t check your text messages without these permissions. You can allow them in your phone’s settings. | ان اجازتوں کے بغیر ScamShield آپ کے SMS چیک نہیں کر سکتا۔ آپ یہ اجازتیں اپنے فون کی سیٹنگز میں دے سکتے ہیں۔ |  |
+| `check.smsOpenSettings` | Open phone settings | فون کی سیٹنگز کھولیں |  |
+| `check.smsGone` | That warning was already opened or is too old. Nothing was sent. | یہ وارننگ پہلے ہی کھولی جا چکی ہے یا بہت پرانی ہے۔ کچھ نہیں بھیجا گیا۔ |  |
+| `check.notifSetting` | Check message notifications (WhatsApp and others) | پیغامات کے نوٹیفکیشن چیک کریں (WhatsApp اور دوسری ایپس) |  |
+| `check.notifSettingHint` | A quick check on this phone when a new message notification arrives. We warn you about scams. Nothing is sent. | کسی نئے پیغام کا نوٹیفکیشن آتے ہی اس فون پر اس کی فوری جانچ۔ فراڈ ہو تو ہم آپ کو خبردار کرتے ہیں۔ کچھ نہیں بھیجا جاتا۔ |  |
+| `check.notifExplainTitle` | Before you turn this on | اسے آن کرنے سے پہلے |  |
+| `check.notifReadsLead` | What it reads: | یہ کیا پڑھتا ہے: |  |
+| `check.notifReads` | the words of new message notifications from WhatsApp, WhatsApp Business, Messages, Samsung Messages, Telegram, Signal, Messenger and imo. Nothing from other apps, and not your old chats. | WhatsApp، WhatsApp Business، Messages، Samsung Messages، Telegram، Signal، Messenger اور imo کے نئے پیغامات کے نوٹیفکیشن کے الفاظ۔ دوسری ایپس سے کچھ نہیں، اور آپ کی پرانی چیٹس بھی نہیں۔ |  |
+| `check.notifStaysLead` | What stays on this phone: | اس فون پر کیا رہتا ہے: |  |
+| `check.notifStays` | everything. Each message is checked here and is not sent. Only if you open a warning and tap “Explain in detail” is a masked copy sent, with names and numbers hidden. | سب کچھ۔ ہر پیغام یہیں چیک ہوتا ہے اور بھیجا نہیں جاتا۔ صرف اگر آپ کوئی وارننگ کھول کر “تفصیل سے سمجھائیں” پر ٹیپ کریں تو ایک چھپائی ہوئی کاپی بھیجی جاتی ہے، جس میں نام اور نمبر چھپے ہوتے ہیں۔ |  |
+| `check.notifOffLead` | How to stop it: | اسے کیسے بند کریں: |  |
+| `check.notifOff` | turn this switch off. You can also remove ScamShield from “Notification access” at any time. | یہ بٹن بند کر دیں۔ آپ کسی بھی وقت “Notification access” سے ScamShield کو ہٹا بھی سکتے ہیں۔ |  |
+| `check.notifExplainNext` | Your phone will open “Notification access” next. Turn on ScamShield there, then come back. | اگلے قدم پر آپ کا فون “Notification access” کھولے گا۔ وہاں ScamShield کو آن کریں، پھر واپس آ جائیں۔ | “Notification access” is the phone’s own settings screen; it stays in English because the phone’s menus may be in English. Change it if the phone shows an Urdu name. |
+| `check.notifContinue` | Open notification access | Notification access کھولیں |  |
+| `check.notifNotNow` | Not now | ابھی نہیں |  |
+| `check.notifAccessMissing` | Notification access is still off for ScamShield, so it can’t check your message notifications yet. | ScamShield کے لیے Notification access ابھی بھی بند ہے، اس لیے یہ ابھی آپ کے پیغامات کے نوٹیفکیشن چیک نہیں کر سکتا۔ |  |
+| `check.notifCannotWarn` | Notifications from ScamShield are blocked, so it can’t warn you. Allow them in your phone’s settings. | ScamShield کے نوٹیفکیشن بند ہیں، اس لیے یہ آپ کو خبردار نہیں کر سکتا۔ انہیں اپنے فون کی سیٹنگز میں اجازت دیں۔ |  |
+| `check.notifAccessLeftOn` | ScamShield isn’t reading any notifications. You can also remove it from “Notification access”. | ScamShield کوئی نوٹیفکیشن نہیں پڑھ رہا۔ آپ اسے “Notification access” سے ہٹا بھی سکتے ہیں۔ |  |
+| `check.notifOpenAccess` | Open notification access | Notification access کھولیں |  |
+| `check.notifOpenAppSettings` | Open phone settings | فون کی سیٹنگز کھولیں |  |
+| `check.shotPick` | Check a screenshot | اسکرین شاٹ چیک کریں |  |
+| `check.shotTitle` | Check a payment screenshot | ادائیگی کا اسکرین شاٹ چیک کریں |  |
+| `check.shotSubNano` | Gemini Nano looks at it on this phone. The picture is never uploaded. | Gemini Nano اسے اسی فون پر دیکھتا ہے۔ تصویر کبھی اپ لوڈ نہیں ہوتی۔ |  |
+| `check.shotOcrLine` | We read the words in your screenshot on this phone. The picture is never sent. | ہم نے آپ کے اسکرین شاٹ کے الفاظ اسی فون پر پڑھے۔ تصویر کبھی نہیں بھیجی جاتی۔ |  |
+| `check.shotOcrLabel` | The words in your screenshot | آپ کے اسکرین شاٹ کے الفاظ |  |
+| `check.shotOcrHint` | Check the words we read. You can change them before you check. | ہمارے پڑھے ہوئے الفاظ دیکھ لیں۔ چیک کرنے سے پہلے آپ انہیں بدل سکتے ہیں۔ |  |
+| `check.shotPreparing` | Opening the picture on this phone… | تصویر اسی فون پر کھل رہی ہے… |  |
+| `check.shotReading` | Reading the words in your screenshot on this phone… | آپ کے اسکرین شاٹ کے الفاظ اسی فون پر پڑھے جا رہے ہیں… |  |
+| `check.shotChecking` | Looking for signs of editing on this phone… | اسی فون پر ایڈٹ کی نشانیاں دیکھی جا رہی ہیں… |  |
+| `check.shotSafeHeading` | We didn’t find signs of editing, but a screenshot is never proof of payment. | ہمیں ایڈٹ کی کوئی نشانی نہیں ملی، لیکن اسکرین شاٹ کبھی بھی ادائیگی کا ثبوت نہیں ہوتا۔ |  |
+| `check.shotDoInsteadLead` | Do this instead: | اس کے بجائے یہ کریں: |  |
+| `check.shotDoInstead` | open your own wallet or bank app and check your balance. A screenshot is never proof of payment. | اپنی موبائل والٹ یا بینک ایپ کھول کر اپنا بیلنس دیکھیں۔ اسکرین شاٹ کبھی بھی ادائیگی کا ثبوت نہیں ہوتا۔ |  |
+| `check.shotNoTextTitle` | We couldn’t find any words in this screenshot | اس اسکرین شاٹ میں ہمیں کوئی الفاظ نہیں ملے |  |
+| `check.shotNoTextBody` | Try a clearer screenshot, or type what the message says. Nothing was sent anywhere. | کوئی صاف اسکرین شاٹ آزمائیں، یا پیغام میں جو لکھا ہے وہ ٹائپ کر دیں۔ کہیں کچھ نہیں بھیجا گیا۔ |  |
+| `check.shotBadTitle` | We couldn’t open that picture | یہ تصویر نہیں کھل سکی |  |
+| `check.shotBadBody` | Try another screenshot. Nothing was sent anywhere. | کوئی اور اسکرین شاٹ آزمائیں۔ کہیں کچھ نہیں بھیجا گیا۔ |  |
+| `check.shotErrTitle` | We couldn’t check this screenshot on this phone | ہم یہ اسکرین شاٹ اس فون پر چیک نہیں کر سکے |  |
+| `check.shotErrBody` | Nothing was sent anywhere. Try again, or read the words in it instead. | کہیں کچھ نہیں بھیجا گیا۔ دوبارہ کوشش کریں، یا اس کے بجائے اس کے الفاظ پڑھوائیں۔ |  |
+| `check.shotTimeoutTitle` | Gemini Nano took too long on this phone | اس فون پر Gemini Nano نے بہت دیر لگا دی |  |
+| `check.shotTimeoutBody` | Nothing was sent anywhere. The first check after the phone starts is often the slowest, so trying again may be quicker. | کہیں کچھ نہیں بھیجا گیا۔ فون چلنے کے بعد پہلی جانچ اکثر سب سے سست ہوتی ہے، اس لیے دوبارہ کوشش جلدی ہو سکتی ہے۔ |  |
+| `check.shotReadWords` | Read the words instead | اس کے بجائے الفاظ پڑھیں |  |
+| `check.shotType` | Type it instead | اس کے بجائے ٹائپ کریں |  |
+| `check.shotAnother` | Check another message | دوسرا پیغام چیک کریں |  |
+| `check.shotBack` | Back to checking messages | پیغامات چیک کرنے پر واپس جائیں |  |
+| `check.shareUnsupported` | ScamShield can check text and pictures. That kind of file can’t be checked. | ScamShield متن اور تصویریں چیک کر سکتا ہے۔ اس قسم کی فائل چیک نہیں ہو سکتی۔ |  |
+| `check.reportPta` | Report the sender’s number to PTA if it came by SMS or WhatsApp. | اگر یہ SMS یا WhatsApp پر آیا ہے تو بھیجنے والے کا نمبر PTA کو رپورٹ کریں۔ |  |
+| `check.reportBank` | Call your bank or wallet on the helpline printed on your card. | اپنے بینک یا موبائل والٹ کو اُس ہیلپ لائن پر فون کریں جو آپ کے کارڈ پر لکھی ہے۔ |  |
+| `check.reportBlock` | Block the sender. | بھیجنے والے کو بلاک کر دیں۔ |  |
+| `check.quickTitle.scam` | This looks like a scam at first glance. | پہلی نظر میں یہ فراڈ لگتا ہے۔ |  |
+| `check.quickTitle.suspicious` | This has some warning signs. | اس میں خطرے کی کچھ نشانیاں ہیں۔ |  |
+| `check.quickTitle.safe` | Nothing obvious at first glance. | پہلی نظر میں کوئی واضح بات نہیں۔ |  |
+| `check.stepsHeading.act` | What to do now | اب کیا کریں |  |
+| `check.stepsHeading.safe` | Good to know | جاننے کی بات |  |
+| `check.safe.normal` | Looks like a normal message. | یہ ایک عام پیغام لگتا ہے۔ |  |
+| `check.safe.noAction` | No action needed. | کچھ کرنے کی ضرورت نہیں۔ |  |
+| `check.safe.noSigns` | No obvious warning signs. | خطرے کی کوئی واضح نشانی نہیں۔ |  |
+| `check.ptr.textMessages` | text messages | SMS | Text messages are called SMS throughout (as Pakistanis say it); “میسج” is the alternative. |
+| `check.ptr.notifications` | message notifications | پیغامات کے نوٹیفکیشن |  |
+| `check.ptr.askFirst` | We ask you before anything goes to the cloud. | کچھ بھی کلاؤڈ میں جانے سے پہلے ہم آپ سے پوچھتے ہیں۔ |  |
+| `check.ptr.noAsk` | Masked copies go to the cloud without asking. | چھپائی ہوئی کاپیاں پوچھے بغیر کلاؤڈ میں جاتی ہیں۔ |  |
+| `check.ptr.alsoOne` | ScamShield also checks your {what}. | ScamShield آپ کے {what} بھی چیک کرتا ہے۔ |  |
+| `check.ptr.alsoBoth` | ScamShield also checks your {a} and {b}. | ScamShield آپ کے {a} اور {b} بھی چیک کرتا ہے۔ |  |
+| `check.counter` | {count} of 4,000 characters | 4,000 میں سے {count} حروف |  |
+| `check.step1` | A quick check runs instantly on this phone. | اسی فون پر فوراً ایک فوری جانچ ہوتی ہے۔ |  |
+| `check.step2nano` | Gemini Nano reads it on this phone. Nothing is sent. | Gemini Nano اسے اسی فون پر پڑھتا ہے۔ کچھ نہیں بھیجا جاتا۔ |  |
+| `check.step2mask` | This phone can’t run Gemini Nano, so names and numbers are masked on this phone first. | یہ فون Gemini Nano نہیں چلا سکتا، اس لیے پہلے اسی فون پر نام اور نمبر چھپا دیے جاتے ہیں۔ |  |
+| `check.step3ask` | Gemini in the cloud only sees the masked copy, and only after you say yes. | کلاؤڈ میں Gemini کو صرف چھپائی ہوئی کاپی نظر آتی ہے، اور صرف آپ کے ہاں کہنے کے بعد۔ |  |
+| `check.step3auto` | Gemini in the cloud only sees the masked copy, and only when it’s needed. | کلاؤڈ میں Gemini کو صرف چھپائی ہوئی کاپی نظر آتی ہے، اور صرف ضرورت کے وقت۔ |  |
+| `check.stepLine` | {n}. {text} | {n}۔ {text} |  |
+| `check.secs` | {n} s | {n} سیکنڈ |  |
+| `check.limitHint` | Second opinions are back when the daily limit resets. | روز کی حد ختم ہونے پر دوسری رائے پھر مل سکے گی۔ |  |
+| `check.instantly` | instantly | فوراً |  |
+| `check.opinionReading` | Gemini in the cloud is reading the masked copy. | کلاؤڈ میں Gemini چھپائی ہوئی کاپی پڑھ رہا ہے۔ |  |
+| `check.opinionReadyLine` | A second opinion from Gemini is ready. | Gemini کی دوسری رائے تیار ہے۔ |  |
+| `check.shotFallbackAdvice` | Don’t hand anything over until the money shows in your own account. | جب تک رقم آپ کے اپنے اکاؤنٹ میں نظر نہ آئے، کچھ بھی حوالے نہ کریں۔ |  |
+
+#### board
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `board.title` | Scams going around this week | اس ہفتے چلنے والے فراڈ |  |
+| `board.sub` | Shared by ScamShield users with names, numbers and accounts masked. Show this to your parents. | ScamShield استعمال کرنے والوں نے نام، نمبر اور اکاؤنٹ چھپا کر شیئر کیے۔ یہ اپنے امی ابو کو بھی دکھائیں۔ |  |
+| `board.rowTitle` | Scams this week | اس ہفتے کے فراڈ |  |
+| `board.rowBody` | Which scams are going around right now, with names and numbers masked. | ابھی کون سے فراڈ چل رہے ہیں، نام اور نمبر چھپا کر۔ |  |
+| `board.empty` | No scams reported in the last two weeks. That’s good news, but stay careful. | پچھلے دو ہفتوں میں کسی فراڈ کی رپورٹ نہیں آئی۔ یہ اچھی خبر ہے، لیکن احتیاط جاری رکھیں۔ |  |
+| `board.reportAScam` | Report a scam | فراڈ کی رپورٹ کریں |  |
+| `board.showAll` | Show all | سب دکھائیں |  |
+| `board.offlineStale` | You’re offline. Showing the reports we loaded earlier. | آپ کا انٹرنیٹ بند ہے۔ پہلے سے کھلی ہوئی رپورٹیں دکھائی جا رہی ہیں۔ |  |
+| `board.offlineEmpty` | You’re offline. The scams board needs the internet. Checking messages still works on this phone. | آپ کا انٹرنیٹ بند ہے۔ فراڈ کی فہرست کے لیے انٹرنیٹ چاہیے۔ پیغامات کی جانچ اس فون پر اب بھی ہوتی ہے۔ |  |
+| `board.checkAMessage` | Check a message | پیغام جانچیں |  |
+| `board.error` | We couldn’t load the scams board. Try again in a minute. | فراڈ کی فہرست نہیں کھل سکی۔ ایک منٹ بعد دوبارہ کوشش کریں۔ |  |
+| `board.tryAgain` | Try again | دوبارہ کوشش کریں |  |
+| `board.off` | The scams board is turned off for now. Checking messages still works. | فراڈ کی فہرست ابھی بند ہے۔ پیغامات کی جانچ اب بھی ہوتی ہے۔ |  |
+| `board.where` | Where they arrive | یہ کہاں آتے ہیں |  |
+| `board.gotOne` | Got one we haven’t seen? | کوئی ایسا فراڈ آیا جو یہاں نہیں ہے؟ |  |
+| `board.gotOneBody` | Share it and ScamShield hides names, numbers and accounts on your phone first. Your own name and number are never included. | اسے شیئر کریں، ScamShield پہلے آپ کے فون پر نام، نمبر اور اکاؤنٹ چھپا دیتا ہے۔ آپ کا اپنا نام اور نمبر کبھی شامل نہیں ہوتا۔ |  |
+| `board.reportHint` | Check the message first. Then you can share a masked copy with “Report this scam”. | پہلے پیغام چیک کریں۔ پھر آپ “اس فراڈ کی رپورٹ کریں” سے اس کی چھپائی ہوئی کاپی شیئر کر سکتے ہیں۔ |  |
+| `board.f.all` | All | سب |  |
+| `board.f.whatsapp` | WhatsApp | WhatsApp |  |
+| `board.f.sms` | SMS | SMS |  |
+| `board.f.email` | Email | ای میل |  |
+| `board.f.romanUrdu` | Roman Urdu | رومن اردو |  |
+| `board.fe.whatsapp` | WhatsApp | WhatsApp |  |
+| `board.fe.sms` | SMS | SMS |  |
+| `board.fe.email` | email | ای میل |  |
+| `board.fe.romanUrdu` | Roman Urdu messages | رومن اردو پیغامات |  |
+| `board.filterEmpty` | No reports from {name} in the last two weeks. | پچھلے دو ہفتوں میں {name} سے کوئی رپورٹ نہیں آئی۔ |  |
+| `board.seedOne` | Includes 1 example report added by the ScamShield team to show how the board works. | اس میں ScamShield ٹیم کی ڈالی ہوئی 1 مثالی رپورٹ بھی ہے، یہ دکھانے کے لیے کہ فہرست کیسے کام کرتی ہے۔ |  |
+| `board.seedMany` | Includes {n} example reports added by the ScamShield team to show how the board works. | اس میں ScamShield ٹیم کی ڈالی ہوئی {n} مثالی رپورٹیں بھی ہیں، یہ دکھانے کے لیے کہ فہرست کیسے کام کرتی ہے۔ |  |
+| `board.reportOne` | 1 report | 1 رپورٹ |  |
+| `board.reportMany` | {n} reports | {n} رپورٹیں |  |
+| `board.reportsLine` | {reports}, {trend} | {reports}، {trend} |  |
+| `board.trendNew` | new this week | اس ہفتے نیا |  |
+| `board.trendSame` | same as last week | پچھلے ہفتے جتنا |  |
+| `board.trendUpPct` | up {p}% | {p}% زیادہ |  |
+| `board.trendDownPct` | down {p}% | {p}% کم |  |
+| `board.trendUpFrom` | up from {n} | {n} سے بڑھ کر |  |
+| `board.trendDownFrom` | down from {n} | {n} سے کم ہو کر |  |
+| `board.loadingA11y` | Loading the scams board | فراڈ کی فہرست کھل رہی ہے |  |
+| `board.show` | Show | دکھائیں |  |
+| `board.reported7` | Reported in the last 7 days | پچھلے 7 دن میں رپورٹ ہوئے |  |
+| `board.sparkA11y` | Reports per day this week: {list} | اس ہفتے روزانہ رپورٹیں: {list} |  |
+| `board.siteA11y` | {name}, {percent} percent, {count} reports | {name}، {percent} فیصد، {count} رپورٹیں |  |
+
+#### report
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `report.button` | Report this scam | اس فراڈ کی رپورٹ کریں |  |
+| `report.buttonMessage` | Report this message | اس پیغام کی رپورٹ کریں |  |
+| `report.offTitle` | Sharing reports is turned off. | رپورٹ بھیجنا بند ہے۔ |  |
+| `report.offBody` | To share it, open Privacy and turn on “Share masked scam reports with the community”. You’ll still see the masked copy before anything is shared. Nothing has been shared. | اسے شیئر کرنے کے لیے پرائیویسی کھولیں اور “چھپائی ہوئی فراڈ رپورٹیں سب کے ساتھ شیئر کریں” آن کریں۔ کچھ بھی شیئر ہونے سے پہلے آپ کو چھپائی ہوئی کاپی پھر بھی دکھائی جائے گی۔ کچھ بھی شیئر نہیں ہوا۔ |  |
+| `report.openPrivacy` | Open privacy settings | پرائیویسی کی سیٹنگز کھولیں |  |
+| `report.close` | Close | بند کریں |  |
+| `report.title` | Check what will be shared | دیکھ لیں کیا بھیجا جائے گا |  |
+| `report.caption` | This is all that will be shared | بس یہی بھیجا جائے گا |  |
+| `report.legend` | Blue boxes hide names, numbers and accounts. Links keep only the website name. | نیلے خانے نام، نمبر اور اکاؤنٹ چھپاتے ہیں۔ لنک میں صرف ویب سائٹ کا نام رہتا ہے۔ |  |
+| `report.kind` | Kind of scam | فراڈ کی قسم |  |
+| `report.where` | Where you got it | یہ کہاں آیا |  |
+| `report.language` | Language | زبان |  |
+| `report.never` | Your name, number and account are never included. Nobody can see who reported it. | آپ کا نام، نمبر اور اکاؤنٹ کبھی شامل نہیں ہوتے۔ کوئی نہیں دیکھ سکتا کہ رپورٹ کس نے کی۔ |  |
+| `report.hideLabel` | Anything else to hide? | کچھ اور چھپانا ہے؟ |  |
+| `report.hidePlaceholder` | Type a name or word | کوئی نام یا لفظ لکھیں |  |
+| `report.hideButton` | Hide it | چھپائیں |  |
+| `report.tooLong` | Long messages are shortened to the first part. | لمبے پیغام کا صرف پہلا حصہ رکھا جاتا ہے۔ |  |
+| `report.longNumber` | This still has a long number in it. Type it into “Anything else to hide?” first. | اس میں ابھی بھی ایک لمبا نمبر ہے۔ پہلے اسے “کچھ اور چھپانا ہے؟” میں لکھیں۔ |  |
+| `report.share` | Share this report | یہ رپورٹ بھیجیں |  |
+| `report.sharing` | Sharing… | بھیجا جا رہا ہے… |  |
+| `report.dont` | Don’t share | نہ بھیجیں |  |
+| `report.successTitle` | Thank you. Your report is shared. | شکریہ۔ آپ کی رپورٹ بھیج دی گئی ہے۔ |  |
+| `report.successBody` | It will appear on Scams this week with the details hidden. | یہ تفصیلات چھپا کر ScamShield کے “اس ہفتے کے فراڈ” صفحے پر نظر آئے گی۔ |  |
+| `report.seeBoard` | See scams this week | اس ہفتے کے فراڈ دیکھیں |  |
+| `report.done` | Done | ٹھیک ہے |  |
+| `report.already` | You’ve already shared this one. Thank you. | آپ یہ پہلے ہی بھیج چکے ہیں۔ شکریہ۔ |  |
+| `report.offline` | You’re offline. Connect to the internet to share this report. | آپ آف لائن ہیں۔ یہ رپورٹ بھیجنے کے لیے انٹرنیٹ سے جڑیں۔ |  |
+| `report.denied` | We couldn’t share this because it may still contain private details. Hide any names or numbers and try again. | ہم یہ نہیں بھیج سکے کیونکہ اس میں ابھی بھی ذاتی تفصیلات ہو سکتی ہیں۔ کوئی نام یا نمبر چھپائیں اور دوبارہ کوشش کریں۔ |  |
+| `report.notSignedIn` | We couldn’t connect to ScamShield right now. Try again in a minute. | ابھی ScamShield سے رابطہ نہیں ہو سکا۔ ایک منٹ بعد دوبارہ کوشش کریں۔ |  |
+| `report.error` | Something went wrong while sharing. Nothing was shared. Try again. | بھیجتے وقت کچھ گڑبڑ ہو گئی۔ کچھ نہیں بھیجا گیا۔ دوبارہ کوشش کریں۔ |  |
+| `report.tryAgain` | Try again | دوبارہ کوشش کریں |  |
+| `report.refused` | We couldn’t prepare a safe copy of this message, so it can’t be shared. Nothing has been shared. | ہم اس پیغام کی محفوظ کاپی تیار نہیں کر سکے، اس لیے یہ نہیں بھیجا جا سکتا۔ کچھ نہیں بھیجا گیا۔ |  |
+| `report.pickWhere` | Choose where you got it to share the report. | رپورٹ شیئر کرنے کے لیے بتائیں کہ یہ آپ کو کہاں ملا۔ |  |
+| `report.stepPrize` | If you shared a code or your CNIC, call your bank or wallet on the number printed on your card. | اگر آپ نے کوڈ یا اپنا CNIC بتا دیا ہے تو اپنے بینک یا موبائل والٹ کو اُس نمبر پر فون کریں جو آپ کے کارڈ پر لکھا ہے۔ |  |
+| `report.stepFamily` | Tell your family about the message, so they don’t fall for it either. | گھر والوں کو اس پیغام کے بارے میں بتائیں، تاکہ وہ بھی اس کے دھوکے میں نہ آئیں۔ |  |
+| `report.stepMarketplace` | Tell the marketplace or app where you listed the item. | اُس ویب سائٹ یا ایپ کو بتائیں جہاں آپ نے چیز بیچنے کے لیے لگائی تھی۔ |  |
+| `report.stepAdvert` | Report the advert on the site or app where you saw it. | اُس اشتہار کی رپورٹ اُسی ویب سائٹ یا ایپ پر کریں جہاں آپ نے اسے دیکھا۔ |  |
+| `report.residual` | Words that may be names: {words}. Hide any that are. | یہ الفاظ شاید نام ہوں: {words}۔ جو نام ہوں انہیں چھپا دیں۔ |  |
+| `report.detailKey` | {key}: | {key}: |  |
+| `report.site.whatsapp` | WhatsApp | WhatsApp |  |
+| `report.site.sms` | SMS | SMS |  |
+| `report.site.email` | Email | ای میل |  |
+| `report.site.web` | A website | کوئی ویب سائٹ |  |
+| `report.site.other` | Somewhere else | کہیں اور |  |
+
+#### family
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `family.title` | Family circle | فیملی سرکل |  |
+| `family.rowBodyOff` | Not linked. Let a family member see a masked alert when ScamShield catches a scam on this phone. | جڑا ہوا نہیں۔ جب ScamShield اس فون پر کوئی فراڈ پکڑے تو گھر کا کوئی فرد چھپایا ہوا الرٹ دیکھ سکے۔ |  |
+| `family.joinTitle` | Join a family circle | فیملی سرکل میں شامل ہوں |  |
+| `family.joinBody` | Type the code your family member gave you. | وہ کوڈ لکھیں جو آپ کے گھر والے نے آپ کو دیا ہے۔ |  |
+| `family.codeLabel` | Code | کوڈ |  |
+| `family.continue` | Continue | آگے بڑھیں |  |
+| `family.notNow` | Not now | ابھی نہیں |  |
+| `family.consentBody` | When ScamShield catches a scam on this phone, your family will see: | جب ScamShield اس فون پر کوئی فراڈ پکڑے گا، آپ کے گھر والے یہ دیکھیں گے: |  |
+| `family.consentNever` | They will never see your chats, your contacts or messages that aren’t scams. | وہ کبھی آپ کی چیٹس، آپ کے کانٹیکٹس یا وہ پیغامات نہیں دیکھیں گے جو فراڈ نہیں ہیں۔ |  |
+| `family.labelField` | What should your family call this phone? | آپ کے گھر والے اس فون کو کس نام سے پکاریں؟ |  |
+| `family.labelPlaceholder` | For example, Ammi’s phone | مثلاً، امی کا فون |  |
+| `family.join` | Join and send alerts | شامل ہوں اور الرٹ بھیجیں |  |
+| `family.alertsSwitch` | Send a masked alert to my family when ScamShield catches a scam | جب ScamShield کوئی فراڈ پکڑے تو میرے گھر والوں کو چھپایا ہوا الرٹ بھیجیں |  |
+| `family.alertsOnHint` | Only the type of scam, a masked snippet, the time and this phone’s name. | صرف فراڈ کی قسم، ایک چھپایا ہوا ٹکڑا، وقت اور اس فون کا نام۔ |  |
+| `family.alertsPausedHint` | Paused. Nothing is sent while this is off. | رکا ہوا ہے۔ جب تک یہ بند ہے کچھ نہیں بھیجا جاتا۔ |  |
+| `family.leave` | Leave family circle | فیملی سرکل چھوڑیں |  |
+| `family.leaveYes` | Leave | چھوڑ دیں |  |
+| `family.leaveNo` | Stay | رہنے دیں |  |
+| `family.leaveBody` | Your family will stop getting alerts from this phone. | آپ کے گھر والوں کو اس فون سے الرٹ آنا بند ہو جائیں گے۔ |  |
+| `family.consent1` | The type of scam | فراڈ کی قسم |  |
+| `family.consent2` | A short snippet with names and numbers hidden | ایک چھوٹا ٹکڑا، نام اور نمبر چھپا کر |  |
+| `family.consent3` | The time | وقت |  |
+| `family.consent4` | This phone’s name | اس فون کا نام |  |
+| `family.exampleLabel` | Ammi’s phone | امی کا فون |  |
+| `family.exampleTime` | at 10:42 | 10:42 بجے | The {time} part of the example family alert headline (core alertHeadline puts it after the label). |
+| `family.joinedTitle` | You’re in the {name} circle | آپ {name} کے سرکل میں شامل ہو گئے |  |
+| `family.joinedBody` | This phone is now in the {name} circle. | یہ فون اب {name} کے سرکل میں ہے۔ |  |
+| `family.leaveTitle` | Leave {name}? | {name} چھوڑ دیں؟ |  |
+| `family.leaveThis` | this family circle | یہ فیملی سرکل |  |
+| `family.errCode` | That code didn’t work. Check it with your family member, or ask them for a new one. | یہ کوڈ نہیں چلا۔ گھر کے اُس فرد سے دوبارہ ملا لیں، یا اُن سے نیا کوڈ مانگیں۔ |  |
+| `family.errOffline` | You’re offline. Try again when you’re back online. | آپ کا انٹرنیٹ بند ہے۔ انٹرنیٹ واپس آنے پر دوبارہ کوشش کریں۔ |  |
+| `family.errLabel` | Use up to 30 letters for the phone’s name, without long numbers or an email address. | فون کے نام کے لیے زیادہ سے زیادہ 30 حروف لکھیں، لمبے نمبر یا ای میل ایڈریس کے بغیر۔ |  |
+| `family.errOther` | Something went wrong. Please try again. | کچھ گڑبڑ ہو گئی۔ براہِ کرم دوبارہ کوشش کریں۔ |  |
+| `family.checkingCode` | Checking the code… | کوڈ دیکھا جا رہا ہے… |  |
+| `family.codeHelp` | A family member makes the code on the ScamShield website (Family circle, after signing in with Google). It works for 24 hours. | گھر کا کوئی فرد ScamShield کی ویب سائٹ پر یہ کوڈ بناتا ہے (فیملی سرکل، Google سے سائن اِن کے بعد)۔ یہ 24 گھنٹے چلتا ہے۔ |  |
+| `family.joinName` | Join {name}? | {name} میں شامل ہوں؟ |  |
+| `family.exampleAlert` | Example alert | الرٹ کی مثال |  |
+| `family.joining` | Joining… | شامل ہو رہے ہیں… |  |
+| `family.seenAs` | Your family sees this phone as “{label}”. | آپ کے گھر والے اس فون کو “{label}” کے نام سے دیکھتے ہیں۔ |  |
+| `family.leaving` | Leaving… | چھوڑ رہے ہیں… |  |
+
+#### onb
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `onb.skip` | Skip for now | ابھی چھوڑ دیں |  |
+| `onb.back` | Back | پیچھے |  |
+| `onb.next` | Next | آگے |  |
+| `onb.notNow` | Not now | ابھی نہیں |  |
+| `onb.whatTitle` | ScamShield checks your messages for scams, on this phone first. | ScamShield آپ کے پیغامات میں فراڈ کی جانچ کرتا ہے، پہلے اسی فون پر۔ |  |
+| `onb.example` | Example | مثال |  |
+| `onb.what1` | Checks messages on this phone | پیغامات اسی فون پر چیک ہوتے ہیں |  |
+| `onb.what1Body` | Gemini Nano looks at each message right here, on phones that can run it. | جو فون Gemini Nano چلا سکتے ہیں، اُن پر Gemini Nano ہر پیغام یہیں دیکھتا ہے۔ |  |
+| `onb.what2` | Hides names and numbers first | پہلے نام اور نمبر چھپاتا ہے |  |
+| `onb.what2Body` | On phones without Gemini Nano, ScamShield hides names and numbers on the phone before asking Gemini in the cloud. | جن فونز میں Gemini Nano نہیں، اُن پر ScamShield کلاؤڈ میں Gemini سے پوچھنے سے پہلے فون پر ہی نام اور نمبر چھپا دیتا ہے۔ |  |
+| `onb.what3` | You stay in control | فیصلہ آپ کے ہاتھ میں ہے |  |
+| `onb.what3Body` | You choose what ScamShield may check, and you can see the masked copy before anything is sent. | آپ خود چنتے ہیں کہ ScamShield کیا چیک کرے، اور کچھ بھی بھیجے جانے سے پہلے آپ چھپائی ہوئی کاپی دیکھ سکتے ہیں۔ |  |
+| `onb.nanoReadyTitle` | Checks run on this phone | جانچ اسی فون پر ہوتی ہے |  |
+| `onb.nanoReady` | Gemini Nano is ready. Messages are checked on this phone and nothing is sent. | Gemini Nano تیار ہے۔ پیغامات اسی فون پر چیک ہوتے ہیں اور کچھ نہیں بھیجا جاتا۔ |  |
+| `onb.nanoGetTitle` | Getting your private checker ready | آپ کا پرائیویٹ چیکر تیار ہو رہا ہے |  |
+| `onb.nanoDownloadable` | Your phone needs to download Gemini Nano once so messages can be checked on this phone. | آپ کے فون کو ایک بار Gemini Nano ڈاؤن لوڈ کرنا ہو گا تاکہ پیغامات اسی فون پر چیک ہو سکیں۔ |  |
+| `onb.nanoDownload` | Download Gemini Nano | Gemini Nano ڈاؤن لوڈ کریں |  |
+| `onb.nanoDownloadHint` | It’s a large download from Google. Wi-Fi is best. | یہ Google سے ایک بڑا ڈاؤن لوڈ ہے۔ Wi-Fi بہتر ہے۔ |  |
+| `onb.nanoDownloading` | Your phone is downloading Gemini Nano. This happens once. You can carry on: it finishes in the background. | آپ کا فون Gemini Nano ڈاؤن لوڈ کر رہا ہے۔ یہ صرف ایک بار ہوتا ہے۔ آپ آگے چل سکتے ہیں: یہ پیچھے مکمل ہو جائے گا۔ |  |
+| `onb.nanoFailed` | The download stopped. Check your internet connection, then try again. | ڈاؤن لوڈ رک گیا۔ اپنا انٹرنیٹ دیکھیں، پھر دوبارہ کوشش کریں۔ |  |
+| `onb.nanoTryAgain` | Try again | دوبارہ کوشش کریں |  |
+| `onb.nanoUntil` | Until it finishes, ScamShield hides names and numbers on this phone before asking Gemini in the cloud. | جب تک یہ مکمل نہ ہو، ScamShield کلاؤڈ میں Gemini سے پوچھنے سے پہلے اسی فون پر نام اور نمبر چھپا دیتا ہے۔ |  |
+| `onb.nanoNoTitle` | This phone can’t run Gemini Nano | یہ فون Gemini Nano نہیں چلا سکتا |  |
+| `onb.nanoNo` | ScamShield masks names and numbers on the phone first, then asks Gemini in the cloud — only when you say so. | ScamShield پہلے فون پر نام اور نمبر چھپاتا ہے، پھر کلاؤڈ میں Gemini سے پوچھتا ہے، صرف جب آپ کہیں۔ |  |
+| `onb.nanoChecking` | Checking this phone… | یہ فون دیکھا جا رہا ہے… |  |
+| `onb.smsTitle` | Warn me about scam text messages | فراڈ والے SMS پر مجھے خبردار کریں |  |
+| `onb.smsBody` | ScamShield gives each new text message a quick check on this phone and warns you if it looks like a scam. Messages are never sent. | ScamShield ہر نئے SMS کی اسی فون پر فوری جانچ کرتا ہے اور فراڈ لگے تو آپ کو خبردار کرتا ہے۔ پیغامات کبھی نہیں بھیجے جاتے۔ |  |
+| `onb.smsNext` | Your phone will ask you to allow two things: reading new text messages and showing warnings. | آپ کا فون دو چیزوں کی اجازت مانگے گا: نئے SMS پڑھنا اور وارننگ دکھانا۔ |  |
+| `onb.smsAllow` | Turn on text message warnings | SMS کی وارننگ آن کریں |  |
+| `onb.smsOn` | Text message warnings are on. | SMS کی وارننگ آن ہے۔ |  |
+| `onb.smsDenied` | ScamShield can’t check your text messages without these permissions. You can allow them in your phone’s settings. | ان اجازتوں کے بغیر ScamShield آپ کے SMS چیک نہیں کر سکتا۔ آپ یہ اجازتیں اپنے فون کی سیٹنگز میں دے سکتے ہیں۔ |  |
+| `onb.smsOpenSettings` | Open phone settings | فون کی سیٹنگز کھولیں |  |
+| `onb.notifTitle` | Check WhatsApp and other message notifications | WhatsApp اور دوسرے پیغامات کے نوٹیفکیشن چیک کریں |  |
+| `onb.notifNext` | Your phone will open “Notification access” next. Turn on ScamShield there, then come back. | اگلے قدم پر آپ کا فون “Notification access” کھولے گا۔ وہاں ScamShield کو آن کریں، پھر واپس آ جائیں۔ |  |
+| `onb.notifAllow` | Open notification access | Notification access کھولیں |  |
+| `onb.notifOff` | turn it off on the Privacy tab. You can also remove ScamShield from “Notification access” at any time. | اسے پرائیویسی والے ٹیب میں بند کر دیں۔ آپ کسی بھی وقت “Notification access” سے ScamShield کو ہٹا بھی سکتے ہیں۔ |  |
+| `onb.notifOn` | Message notification checks are on. | پیغامات کے نوٹیفکیشن کی جانچ آن ہے۔ |  |
+| `onb.notifMissing` | Notification access is still off for ScamShield, so it can’t check your message notifications yet. | ScamShield کے لیے Notification access ابھی بھی بند ہے، اس لیے یہ ابھی آپ کے پیغامات کے نوٹیفکیشن چیک نہیں کر سکتا۔ |  |
+| `onb.notifCannotWarn` | Notifications from ScamShield are blocked, so it can’t warn you. Allow them in your phone’s settings. | ScamShield کے نوٹیفکیشن بند ہیں، اس لیے یہ آپ کو خبردار نہیں کر سکتا۔ انہیں اپنے فون کی سیٹنگز میں اجازت دیں۔ |  |
+| `onb.doneTitle` | You’re all set. | سب تیار ہے۔ |  |
+| `onb.doneBody` | Copy or share a message into ScamShield to check it. The warnings you turned on work by themselves. | کوئی پیغام چیک کرنے کے لیے اسے کاپی کر کے یا شیئر کر کے ScamShield میں لائیں۔ جو وارننگز آپ نے آن کی ہیں وہ خود کام کرتی ہیں۔ |  |
+| `onb.doneLater` | You can change any of this later on the Privacy tab. | یہ سب آپ بعد میں پرائیویسی والے ٹیب میں بدل سکتے ہیں۔ |  |
+| `onb.doneCheck` | Check a message | پیغام جانچیں |  |
+| `onb.on` | On | آن |  |
+| `onb.off` | Off | بند |  |
+| `onb.stepOf` | Step {n} of {total} | قدم {n} از {total} |  |
+| `onb.permPart` | Permission {n} of 2. You can say no. | اجازت {n} از 2۔ آپ منع بھی کر سکتے ہیں۔ |  |
+| `onb.sumSms` | Text message warnings | SMS کی وارننگ |  |
+| `onb.sumNotif` | Message notification checks | پیغامات کے نوٹیفکیشن کی جانچ |  |
+
+#### sample
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `sample.button` | Try it with a sample scam | نمونے کے فراڈ سے آزمائیں |  |
+| `sample.helper` | Sends an invented message through the same steps as a real text, so you can see the warning. | ایک فرضی پیغام کو اصلی SMS والے انہی مرحلوں سے گزارتا ہے، تاکہ آپ وارننگ دیکھ سکیں۔ |  |
+| `sample.label` | Sample message | نمونے کا پیغام |  |
+| `sample.titlePrefix` | Sample: | نمونہ: | Put before a notification title (keep the trailing space). |
+| `sample.banner` | Sample message — not a real text | نمونے کا پیغام، اصلی SMS نہیں |  |
+| `sample.bannerBody` | ScamShield made this message up to show you how a warning works. Nobody sent it to you. | یہ پیغام ScamShield نے خود بنایا ہے تاکہ آپ دیکھ سکیں کہ وارننگ کیسے کام کرتی ہے۔ یہ آپ کو کسی نے نہیں بھیجا۔ |  |
+| `sample.permissionReason` | To show you the sample warning, ScamShield needs to send notifications. | نمونے کی وارننگ دکھانے کے لیے ScamShield کو نوٹیفکیشن بھیجنے کی اجازت چاہیے۔ |  |
+| `sample.sent` | A sample warning is in your notifications. Open it to see the full check. | نمونے کی ایک وارننگ آپ کے نوٹیفکیشنز میں ہے۔ پوری جانچ دیکھنے کے لیے اسے کھولیں۔ |  |
+
+#### privacy
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `privacy.title` | What stays on your phone, and what doesn’t | کیا آپ کے فون پر رہتا ہے، اور کیا نہیں |  |
+| `privacy.sub` | ScamShield is built so the private part happens on your phone. The cloud only sees a masked copy, and only when you allow it. | ScamShield اس طرح بنا ہے کہ نجی کام آپ کے فون پر ہو۔ کلاؤڈ کو صرف چھپائی ہوئی کاپی نظر آتی ہے، اور صرف جب آپ اجازت دیں۔ |  |
+| `privacy.stay` | Stays on this phone | اسی فون پر رہتا ہے |  |
+| `privacy.stayLead` | Checked on this phone first | پہلے اسی فون پر چیک ہوتا ہے |  |
+| `privacy.ask` | Sent only when needed | صرف ضرورت پر بھیجا جاتا ہے |  |
+| `privacy.askLead` | Always masked first | ہمیشہ پہلے چھپا کر |  |
+| `privacy.never` | Never sent | کبھی نہیں بھیجا جاتا |  |
+| `privacy.neverLead` | Masked or kept back before anything leaves | کچھ بھی جانے سے پہلے چھپا دیا یا روک لیا جاتا ہے |  |
+| `privacy.note` | Every number is always masked. Names are found on this phone, and an unusual name can be missed. With “Ask before sending to the cloud” on, you see exactly what Gemini will see before anything is sent. | ہر نمبر ہمیشہ چھپایا جاتا ہے۔ نام اسی فون پر ڈھونڈے جاتے ہیں، اور کوئی انوکھا نام رہ بھی سکتا ہے۔ “کلاؤڈ کو بھیجنے سے پہلے پوچھیں” آن ہو تو کچھ بھی بھیجنے سے پہلے آپ ٹھیک وہی دیکھتے ہیں جو Gemini دیکھے گا۔ |  |
+| `privacy.choices` | Your choices | آپ کی مرضی |  |
+| `privacy.choicesSub` | Change these any time. They’re saved on this phone. | انہیں کبھی بھی بدلیں۔ یہ اسی فون پر محفوظ رہتے ہیں۔ |  |
+| `privacy.large` | Larger text | بڑے حروف |  |
+| `privacy.largeHint` | Makes words and buttons bigger across ScamShield, on top of your phone’s own text size | پورے ScamShield میں الفاظ اور بٹن بڑے کر دیتا ہے، آپ کے فون کے اپنے حروف کے سائز کے اوپر |  |
+| `privacy.share` | Share masked scam reports with the community | چھپائی ہوئی فراڈ رپورٹیں سب کے ساتھ شیئر کریں |  |
+| `privacy.shareHint` | Off until you turn it on. Each report still shows you the masked copy first. Nobody sees who reported it | جب تک آپ آن نہ کریں، بند ہے۔ ہر رپورٹ پہلے آپ کو چھپائی ہوئی کاپی دکھاتی ہے۔ کسی کو پتا نہیں چلتا کہ رپورٹ کس نے کی |  |
+| `privacy.nano` | Gemini Nano on this phone | اس فون پر Gemini Nano |  |
+| `privacy.history` | Your history | آپ کے پچھلے چیک |  |
+| `privacy.deleteHistory` | Delete my history | میرے پچھلے چیک مٹا دیں |  |
+| `privacy.stay1` | Every message you check, share or get a warning about | ہر وہ پیغام جو آپ چیک یا شیئر کریں، یا جس کی وارننگ آئے |  |
+| `privacy.stay2` | Screenshots you check | اسکرین شاٹ جو آپ چیک کرتے ہیں |  |
+| `privacy.stay3` | Your history of checks | آپ کے پچھلے چیک |  |
+| `privacy.stay4` | The real names and numbers behind every placeholder | ہر نشان کے پیچھے اصل نام اور نمبر |  |
+| `privacy.ask1` | A message you ask to have explained | وہ پیغام جس کی آپ وضاحت مانگیں |  |
+| `privacy.ask2` | A message this phone can’t check by itself | ایسا پیغام جو یہ فون خود چیک نہیں کر سکتا |  |
+| `privacy.ask3` | Scam reports you choose to share | فراڈ کی رپورٹیں جو آپ خود شیئر کریں |  |
+| `privacy.never1` | Phone numbers and CNICs | فون نمبر اور CNIC |  |
+| `privacy.never2` | Bank, wallet and card numbers | بینک، موبائل والٹ اور کارڈ کے نمبر |  |
+| `privacy.never3` | Names it recognises (you see the masked copy first and can hide any it missed) | وہ نام جو یہ پہچان لیتا ہے (آپ پہلے چھپائی ہوئی کاپی دیکھتے ہیں اور کوئی رہ جانے والا نام خود چھپا سکتے ہیں) |  |
+| `privacy.never4` | Your contact list or whole chats | آپ کے رابطوں کی فہرست یا پوری چیٹس |  |
+| `privacy.historyLine` | Kept only on this phone, with names and numbers hidden. {count} | صرف اسی فون پر، نام اور نمبر چھپا کر رکھے جاتے ہیں۔ {count} |  |
+| `privacy.historyOne` | 1 check saved. | 1 چیک محفوظ ہے۔ |  |
+| `privacy.historyMany` | {n} checks saved. | {n} چیک محفوظ ہیں۔ |  |
+
+#### swap
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `swap.kind.PERSON` | name | نام |  |
+| `swap.kind.PHONE` | phone number | فون نمبر |  |
+| `swap.kind.CNIC` | CNIC | CNIC |  |
+| `swap.kind.ACCOUNT` | account number | اکاؤنٹ نمبر |  |
+| `swap.kind.CARD` | card number | کارڈ نمبر |  |
+| `swap.kind.EMAIL` | email address | ای میل ایڈریس |  |
+| `swap.kind.IBAN` | IBAN | IBAN |  |
+| `swap.and` | and | اور |  |
+| `swap.footer` | {list} swapped back in on your phone. Gemini only ever saw placeholders. | {list} آپ کے فون پر واپس لگا دیے گئے۔ Gemini نے صرف نشان دیکھے۔ |  |
+
+#### meter
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `meter.label` | How sure we are | ہمیں کتنا یقین ہے |  |
+| `meter.notSure` | Not sure, check first | یقین نہیں، پہلے تصدیق کریں |  |
+
+#### flag
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `flag.a11y` | {quote} (warning sign {n}) | {quote} (خطرے کی نشانی {n}) |  |
+
+#### mask
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `mask.linkA11y` | link to {site} | {site} کا لنک |  |
+| `mask.chipA11y` | placeholder {label}, {aria} | نشان {label}، {aria} |  |
+
+#### stamp
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `stamp.desc` | Verdict: {big}. | فیصلہ: {big}۔ |  |
+| `stamp.descSmall` | Verdict: {big}. {small}. | فیصلہ: {big}۔ {small}۔ |  |
+| `stamp.quickCheck` | Quick check | فوری جانچ |  |
+
+#### tag
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `tag.quickNoAi` | Quick check, no AI | فوری جانچ، AI کے بغیر |  |
+| `tag.cloudMasked` | Cloud, masked | کلاؤڈ، چھپا کر |  |
+| `tag.onThisPhone` | On this phone | اسی فون پر |  |
+| `tag.notCheckedYet` | Not checked yet | ابھی چیک نہیں ہوا |  |
+| `tag.checkedOnPhone` | Checked on this phone | اسی فون پر جانچا گیا |  |
+| `tag.quickThenGemini` | Quick check, then Gemini (masked) | فوری جانچ، پھر Gemini (چھپا کر) |  |
+| `tag.quickOnly` | Quick check only | صرف فوری جانچ |  |
+| `tag.nanoReady` | Gemini Nano ready | Gemini Nano تیار ہے |  |
+| `tag.nanoDownloading` | Nano downloading | Nano ڈاؤن لوڈ ہو رہا ہے |  |
+| `tag.nanoNotDownloaded` | Nano not downloaded | Nano ڈاؤن لوڈ نہیں ہوا |  |
+| `tag.noNano` | No Gemini Nano | Gemini Nano نہیں |  |
+| `tag.noNanoA11y` | Gemini Nano is not on this phone | اس فون پر Gemini Nano نہیں ہے |  |
+
+#### where
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `where.deviceThenCloud` | Checked on this phone {in}, then a second opinion from Gemini in the cloud. Numbers and the names we recognised were masked first. | اسی فون پر {in} چیک ہوا، پھر کلاؤڈ میں Gemini سے دوسری رائے لی گئی۔ نمبر اور پہچانے گئے نام پہلے چھپا دیے گئے۔ |  |
+| `where.quickThenCloud` | Quick check on this phone, then a second opinion from Gemini in the cloud. Numbers and the names we recognised were masked first. | اسی فون پر فوری جانچ ہوئی، پھر کلاؤڈ میں Gemini سے دوسری رائے لی گئی۔ نمبر اور پہچانے گئے نام پہلے چھپا دیے گئے۔ |  |
+| `where.cloud` | Checked in the cloud {in}. Numbers and the names we recognised were masked first. | کلاؤڈ میں {in} چیک ہوا۔ نمبر اور پہچانے گئے نام پہلے چھپا دیے گئے۔ |  |
+| `where.device` | Checked on this phone {in}. Nothing was sent. | اسی فون پر {in} چیک ہوا۔ کچھ نہیں بھیجا گیا۔ |  |
+| `where.cloudTried` | This is the quick check from this phone. Only a masked copy went to the cloud, and no answer came back. | یہ اس فون کی فوری جانچ ہے۔ کلاؤڈ میں صرف ایک چھپائی ہوئی کاپی گئی، اور کوئی جواب واپس نہیں آیا۔ |  |
+| `where.instant` | Checked instantly on this phone. Nothing was sent. | اسی فون پر فوراً چیک ہوا۔ کچھ نہیں بھیجا گیا۔ |  |
+
+#### stat
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `stat.flagsOne` | warning sign found in the message | پیغام میں خطرے کی نشانی ملی |  |
+| `stat.flagsMany` | warning signs found in the message | پیغام میں خطرے کی نشانیاں ملیں |  |
+| `stat.bytes` | {n} bytes | {n} بائٹ |  |
+| `stat.bytesSent` | of masked text sent to Gemini | چھپایا ہوا متن Gemini کو بھیجا گیا |  |
+| `stat.hideSent` | Hide what was sent | جو بھیجا گیا وہ چھپائیں |  |
+| `stat.seeSent` | See what was sent | دیکھیں کیا بھیجا گیا |  |
+| `stat.zeroSent` | sent to any server for this check | اس جانچ کے لیے کسی سرور کو بھیجا گیا |  |
+| `stat.masked` | Masked | چھپا کر |  |
+| `stat.maskedNoAnswer` | copy sent to Gemini, no answer | کاپی Gemini کو بھیجی گئی، کوئی جواب نہیں آیا |  |
+| `stat.instant` | Instant | فوراً |  |
+| `stat.timeDevice` | to check, on this phone | جانچ میں لگا، اسی فون پر |  |
+| `stat.timeCloud` | to check, in the cloud | جانچ میں لگا، کلاؤڈ میں |  |
+| `stat.timeQuick` | quick check on this phone | اس فون پر فوری جانچ |  |
+
+#### consent
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `consent.hidden` | {word} is hidden | {word} چھپا دیا گیا |  |
+| `consent.hide` | Hide {word} | {word} چھپائیں |  |
+
+#### switch
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `switch.on` | On | آن |  |
+| `switch.off` | Off | بند |  |
+
+#### sms
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `sms.warnedOne` | 1 warning | 1 وارننگ |  |
+| `sms.warnedMany` | {n} warnings | {n} وارننگز |  |
+| `sms.checkedOne` | 1 text message | 1 SMS |  |
+| `sms.checkedMany` | {n} text messages | {n} SMS |  |
+| `sms.today` | Today: {checked} checked on this phone, {warned}. | آج: اس فون پر {checked} چیک ہوئے، {warned}۔ |  |
+
+#### notif
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `notif.checkedOne` | 1 message | 1 پیغام |  |
+| `notif.checkedMany` | {n} messages | {n} پیغامات |  |
+
+#### history
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `history.deleteOneTitle` | Delete your 1 check? | اپنا 1 چیک مٹا دیں؟ |  |
+| `history.deleteAllTitle` | Delete all {count} checks? | سارے {count} چیک مٹا دیں؟ |  |
+| `history.deleteAllBody` | This removes your history from this phone. It can’t be undone. | اس سے آپ کی ہسٹری اس فون سے مٹ جائے گی۔ یہ واپس نہیں ہو سکتا۔ |  |
+| `history.deleteAllYes` | Delete all checks | سارے چیک مٹا دیں |  |
+| `history.deleteAllNo` | Keep them | رہنے دیں |  |
+| `history.message` | Message | پیغام |  |
+| `history.title` | Your past checks | آپ کے پچھلے چیک |  |
+| `history.sub` | Saved only on this phone. Nothing here is sent anywhere. | صرف اسی فون پر محفوظ ہیں۔ یہاں سے کچھ بھی کہیں نہیں بھیجا جاتا۔ |  |
+| `history.deleted` | Your history was deleted. | آپ کے پچھلے چیک مٹا دیے گئے۔ |  |
+| `history.hideFilters` | Hide filters | فلٹر چھپائیں |  |
+| `history.showFiltersOn` | Show filters ({n} on) | فلٹر دکھائیں ({n} آن) |  |
+| `history.showFilters` | Show filters | فلٹر دکھائیں |  |
+| `history.fVerdict` | Verdict | فیصلہ |  |
+| `history.fWhere` | Where checked | کہاں چیک ہوا |  |
+| `history.fFrom` | Came from | کہاں سے آیا |  |
+| `history.countOne` | 1 check | 1 چیک |  |
+| `history.countMany` | {n} checks | {n} چیک |  |
+| `history.deleteAll` | Delete all history | ساری ہسٹری مٹا دیں |  |
+| `history.noMatch` | Nothing matches “{q}”. Names and numbers are hidden in your history, so try a word from the message instead. | “{q}” سے کچھ نہیں ملا۔ آپ کی ہسٹری میں نام اور نمبر چھپے ہوتے ہیں، اس لیے پیغام کا کوئی لفظ لکھ کر ڈھونڈیں۔ |  |
+| `history.noFilterMatch` | No checks match these filters. | ان فلٹرز سے کوئی چیک نہیں ملا۔ |  |
+| `history.clearFilters` | Clear filters | فلٹر ہٹائیں |  |
+| `history.undoLine` | Check deleted. | چیک مٹا دیا گیا۔ |  |
+| `history.undo` | Undo | واپس لائیں |  |
+| `history.emptyTitle` | No checks yet | ابھی کوئی چیک نہیں |  |
+| `history.emptyBody` | Messages you check here, and warnings about text messages and notifications, will show up here. They stay on this phone. | جو پیغامات آپ یہاں چیک کریں گے، اور SMS اور نوٹیفکیشن کی وارننگز، یہاں نظر آئیں گی۔ یہ اسی فون پر رہتی ہیں۔ |  |
+| `history.search` | Search your checks | اپنے چیک میں ڈھونڈیں |  |
+| `history.searchHint` | Search | ڈھونڈیں |  |
+| `history.srcDevice` | checked on this phone | اسی فون پر چیک ہوا |  |
+| `history.srcCloud` | checked in the cloud, masked | کلاؤڈ میں چیک ہوا، چھپا کر |  |
+| `history.srcQuick` | quick check | فوری جانچ |  |
+| `history.rowA11y` | {verdict}. {category}. {when}, {origin}, {source}. | {verdict}۔ {category}۔ {when}، {origin}، {source}۔ |  |
+| `history.openA11y` | Open this check | یہ چیک کھولیں |  |
+| `history.shotSnippet` | Payment screenshot | ادائیگی کا اسکرین شاٹ |  |
+| `history.whenOrigin` | {when} · {origin} | {when} · {origin} |  |
+| `history.back` | Back to history | پچھلے چیک پر واپس جائیں |  |
+| `history.checkedAt` | Checked {when} · {origin} | چیک ہوا: {when} · {origin} |  |
+| `history.quickOnly` | This was the quick check only. No AI read this message. | یہ صرف فوری جانچ تھی۔ کسی AI نے یہ پیغام نہیں پڑھا۔ |  |
+| `history.maskedHeading` | The message, with names and numbers hidden | پیغام، نام اور نمبر چھپا کر |  |
+| `history.shotKept` | Payment screenshot. The picture is never kept. | ادائیگی کا اسکرین شاٹ۔ تصویر کبھی محفوظ نہیں کی جاتی۔ |  |
+| `history.savedOnly` | Saved only on this phone. Names and numbers were hidden before it was saved. | صرف اسی فون پر محفوظ ہے۔ محفوظ کرنے سے پہلے نام اور نمبر چھپا دیے گئے تھے۔ |  |
+| `history.deleteThis` | Delete this check | یہ چیک مٹا دیں |  |
+| `history.notKept` | The message itself was not kept, because we could not hide every personal detail in it. | پیغام خود محفوظ نہیں کیا گیا، کیونکہ ہم اس کی ہر ذاتی تفصیل نہیں چھپا سکے۔ |  |
+
+#### explain
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `explain.refused` | We stopped before sending, because not every name and number could be hidden. | ہم بھیجنے سے پہلے رک گئے، کیونکہ ہر نام اور نمبر چھپایا نہیں جا سکا۔ |  |
+| `explain.answered` | Answered {in} · {category} | {in} جواب آیا · {category} |  |
+| `explain.thinksScam` | On your phone this was marked “{first}”. Gemini in the cloud thinks this is a scam. | آپ کے فون پر اسے “{first}” کہا گیا تھا۔ کلاؤڈ میں Gemini کے خیال میں یہ فراڈ ہے۔ |  |
+| `explain.thinksCheck` | On your phone this was marked “{first}”. Gemini in the cloud thinks you should check first. | آپ کے فون پر اسے “{first}” کہا گیا تھا۔ کلاؤڈ میں Gemini کے خیال میں پہلے تصدیق کر لینی چاہیے۔ |  |
+| `explain.thinksSafe` | On your phone this was marked “{first}”. Gemini in the cloud thinks this looks safe. | آپ کے فون پر اسے “{first}” کہا گیا تھا۔ کلاؤڈ میں Gemini کے خیال میں یہ محفوظ لگتا ہے۔ |  |
+| `explain.stillStands` | Your phone’s verdict still stands: {verdict}. {next} | آپ کے فون کا فیصلہ اپنی جگہ قائم ہے: {verdict}۔ {next} |  |
+
+#### legend
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `legend.yellow` | Yellow | پیلا |  |
+| `legend.blue` | Blue | نیلا |  |
+| `legend.yellowA11y` | Yellow: {what} | پیلا: {what} |  |
+| `legend.blueA11y` | Blue: {what} | نیلا: {what} |  |
+
+#### tab
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `tab.check` | Check | چیک |  |
+| `tab.history` | History | پچھلے چیک | Same word as the web app’s menu (پچھلے چیک = “previous checks”); ہسٹری is the alternative. Must fit the bottom bar. |
+| `tab.privacy` | Privacy | پرائیویسی |  |
+| `tab.more` | More | مزید | Bottom bar, must stay one short word. |
+
+#### nav
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `nav.backToMore` | Back to More | مزید پر واپس جائیں |  |
+
+#### origin
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `origin.typed` | Typed or pasted | ٹائپ یا پیسٹ کیا |  |
+| `origin.shared` | Shared | شیئر کیا |  |
+| `origin.sms` | Text message | SMS |  |
+| `origin.notification` | Notification | نوٹیفکیشن |  |
+| `origin.screenshot` | Screenshot | اسکرین شاٹ |  |
+| `origin.sample` | Sample | نمونہ |  |
+
+#### route
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `route.rules` | Quick check (rules) | فوری جانچ (قاعدے) |  |
+| `route.onDevice` | On this phone (Gemini Nano) | اسی فون پر (Gemini Nano) |  |
+| `route.hybridOnDevice` | Hybrid, ran on this phone | ہائبرڈ، اسی فون پر چلا |  |
+| `route.hybridCloud` | Hybrid, went to the cloud (masked) | ہائبرڈ، کلاؤڈ میں گیا (چھپا کر) |  |
+| `route.cloud` | Second opinion in the cloud (masked) | کلاؤڈ میں دوسری رائے (چھپا کر) |  |
+
+#### when
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `when.today` | Today, {time} | آج، {time} |  |
+| `when.yesterday` | Yesterday, {time} | کل، {time} | کل means both yesterday and tomorrow; here it is always the past. |
+| `when.day` | {day}, {time} | {day}، {time} |  |
+
+#### bytes
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `bytes.one` | 1 byte | 1 بائٹ |  |
+| `bytes.many` | {n} bytes | {n} بائٹ |  |
+| `bytes.kb` | {n} KB | {n} KB |  |
+
+#### filter
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `filter.all` | All | سب |  |
+| `filter.any` | Any | کہیں بھی |  |
+| `filter.anywhere` | Anywhere | ہر جگہ |  |
+
+#### nano
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `nano.ready` | Ready | تیار |  |
+| `nano.downloading` | Downloading | ڈاؤن لوڈ ہو رہا ہے |  |
+| `nano.notDownloaded` | Not downloaded | ڈاؤن لوڈ نہیں ہوا |  |
+| `nano.notOnPhone` | Not on this phone | اس فون پر نہیں |  |
+| `nano.untilAsk` | Until it’s ready, checks use the cloud with numbers and recognised names masked, after you say yes. | جب تک یہ تیار نہ ہو، جانچ کلاؤڈ میں ہوتی ہے، نمبر اور پہچانے گئے نام چھپا کر، آپ کے ہاں کہنے کے بعد۔ |  |
+| `nano.until` | Until it’s ready, checks use the cloud with numbers and recognised names masked. | جب تک یہ تیار نہ ہو، جانچ کلاؤڈ میں ہوتی ہے، نمبر اور پہچانے گئے نام چھپا کر۔ |  |
+| `nano.readyLine` | Gemini Nano is ready. Messages are checked on this phone. | Gemini Nano تیار ہے۔ پیغامات اسی فون پر چیک ہوتے ہیں۔ |  |
+| `nano.notYet` | Gemini Nano hasn’t been downloaded on this phone yet. Once it’s here, messages are checked on this phone and nothing is sent. | اس فون پر Gemini Nano ابھی ڈاؤن لوڈ نہیں ہوا۔ ایک بار آ جائے تو پیغامات اسی فون پر چیک ہوں گے اور کچھ نہیں بھیجا جائے گا۔ |  |
+| `nano.failed` | The download didn’t finish. Check your internet connection and try again. | ڈاؤن لوڈ مکمل نہیں ہوا۔ اپنا انٹرنیٹ دیکھیں اور دوبارہ کوشش کریں۔ |  |
+| `nano.cant` | This phone can’t run Gemini Nano. ScamShield masks names and numbers on this phone first, and only then asks Gemini in the cloud. | یہ فون Gemini Nano نہیں چلا سکتا۔ ScamShield پہلے اسی فون پر نام اور نمبر چھپاتا ہے، اور اس کے بعد ہی کلاؤڈ میں Gemini سے پوچھتا ہے۔ |  |
+| `nano.pct` | Downloading {p}% | ڈاؤن لوڈ ہو رہا ہے {p}% |  |
+| `nano.downloadingDots` | Downloading… | ڈاؤن لوڈ ہو رہا ہے… |  |
+| `nano.a11y` | Gemini Nano download | Gemini Nano کا ڈاؤن لوڈ |  |
+
+#### lang
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `lang.label` | Language | زبان |  |
+| `lang.hint` | Changes the words in ScamShield. Messages, and Gemini’s answers about them, are shown as they are. | ScamShield کے الفاظ بدلتا ہے۔ پیغامات، اور اُن کے بارے میں Gemini کے جواب، جیسے ہیں ویسے ہی دکھائے جاتے ہیں۔ | Model answers (Gemini’s reasons and explanations) are not translated; this line says so. |
+| `lang.enA11y` | English | English، انگریزی |  |
+| `lang.urA11y` | Urdu, اردو | اردو |  |
+
+#### more
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `more.familyOn` | Sending alerts to {name}. | {name} کو الرٹ بھیجے جا رہے ہیں۔ |  |
+| `more.familyPaused` | Paused. Nothing is sent to {name}. | رکا ہوا ہے۔ {name} کو کچھ نہیں بھیجا جاتا۔ |  |
+| `more.howTitle` | How ScamShield works | ScamShield کیسے کام کرتا ہے |  |
+| `more.howBody` | The short tour from the first launch: what it checks, Gemini Nano, and the warnings you can turn on. | پہلی بار کھولنے والا مختصر تعارف: یہ کیا چیک کرتا ہے، Gemini Nano، اور وہ وارننگز جو آپ آن کر سکتے ہیں۔ |  |
+| `more.hoodBody` | See how each check ran: on this phone or in the cloud, and exactly what was sent. | دیکھیں کہ ہر جانچ کیسے ہوئی: اسی فون پر یا کلاؤڈ میں، اور ٹھیک ٹھیک کیا بھیجا گیا۔ |  |
+| `more.about` | A private scam checker. Checks happen on this phone first; the cloud only ever sees a masked copy. | فراڈ چیک کرنے والی ایک نجی ایپ۔ جانچ پہلے اسی فون پر ہوتی ہے؛ کلاؤڈ کو کبھی بھی صرف چھپائی ہوئی کاپی نظر آتی ہے۔ |  |
+| `more.fonts` | Fonts: Bitter, Fira Sans and Noto Nastaliq Urdu, under the SIL Open Font License. | فونٹ: Bitter، Fira Sans اور Noto Nastaliq Urdu، SIL Open Font License کے تحت۔ |  |
+
+#### hood
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `hood.title` | Under the hood | اندر کیا ہوتا ہے | Technical page for judges (“Under the hood”), same as the web. |
+| `hood.sub` | Every check, step by step: what ran, where it ran, and exactly what left this phone. This log is kept only on this phone. | ہر جانچ، مرحلہ وار: کیا چلا، کہاں چلا، اور ٹھیک ٹھیک کیا اس فون سے باہر گیا۔ یہ فہرست صرف اسی فون پر رہتی ہے۔ |  |
+| `hood.recent` | Recent checks | حالیہ جانچ |  |
+| `hood.none` | No checks yet on this phone. Check a message and it shows up here. | اس فون پر ابھی کوئی جانچ نہیں۔ کوئی پیغام چیک کریں تو وہ یہاں نظر آئے گا۔ |  |
+| `hood.howToRead` | How to read this | اسے کیسے پڑھیں |  |
+| `hood.legendRules` | Rules on this phone. No AI, nothing sent. | اس فون پر قاعدے۔ کوئی AI نہیں، کچھ نہیں بھیجا جاتا۔ |  |
+| `hood.legendDevice` | Gemini Nano on this phone reads the real message. Nothing is sent. | اس فون پر Gemini Nano اصل پیغام پڑھتا ہے۔ کچھ نہیں بھیجا جاتا۔ |  |
+| `hood.legendHybrid` | Hybrid. Only the masked copy goes in: Nano if the phone has it, otherwise Gemini in the cloud. | ہائبرڈ۔ اس میں صرف چھپائی ہوئی کاپی جاتی ہے: فون میں Nano ہو تو Nano، ورنہ کلاؤڈ میں Gemini۔ |  |
+| `hood.legendCloud` | Second opinion. The masked copy goes to Gemini in the cloud. | دوسری رائے۔ چھپائی ہوئی کاپی کلاؤڈ میں Gemini کو جاتی ہے۔ |  |
+| `hood.ranNote` | “Ran” is what the Firebase AI Logic SDK reported for each call (inferenceSource). | “ran” وہ ہے جو Firebase AI Logic SDK نے ہر کال کے لیے بتایا (inferenceSource)۔ |  |
+| `hood.thisPhone` | This phone | یہ فون |  |
+| `hood.kNano` | Gemini Nano | Gemini Nano |  |
+| `hood.kCloudModel` | Cloud model | کلاؤڈ ماڈل |  |
+| `hood.kDeepModel` | Second-opinion model | دوسری رائے کا ماڈل |  |
+| `hood.kBackend` | Backend | بیک اینڈ |  |
+| `hood.vBackend` | Gemini Developer API (Firebase AI Logic) | Gemini Developer API (Firebase AI Logic) |  |
+| `hood.kAsk` | Ask before the cloud | کلاؤڈ سے پہلے پوچھیں |  |
+| `hood.kThreshold` | Escalation threshold | آگے بھیجنے کی حد |  |
+| `hood.kPrompt` | Prompt version | پرامپٹ ورژن |  |
+| `hood.kAppVersion` | App version | ایپ ورژن |  |
+| `hood.unknown` | unknown | معلوم نہیں |  |
+| `hood.kInternet` | Internet | انٹرنیٹ |  |
+| `hood.connected` | Connected | جڑا ہوا |  |
+| `hood.offline` | Offline: cloud steps are skipped | انٹرنیٹ بند: کلاؤڈ والے مرحلے چھوڑ دیے جاتے ہیں |  |
+| `hood.rc` | Remote Config | Remote Config |  |
+| `hood.lastFetched` | · last fetched {when} | · آخری بار {when} لیا گیا |  |
+| `hood.fetch` | Fetch: {status}{fetched} | حالت: {status}{fetched} |  |
+| `hood.realtime` | · real-time updates on | · فوری اپڈیٹس آن |  |
+| `hood.srcRemote` | remote | remote |  |
+| `hood.srcDefault` | default | default |  |
+| `hood.srcStatic` | static | static |  |
+| `hood.promptsInUse` | Prompts in use: {v}. | استعمال ہونے والے پرامپٹ: {v}۔ |  |
+| `hood.promptsAsk` | Remote Config asks for {want}; this build sends {have} (the app's own prompts always win). | Remote Config {want} مانگتا ہے؛ یہ بلڈ {have} بھیجتا ہے (ایپ کے اپنے پرامپٹ ہمیشہ چلتے ہیں)۔ |  |
+| `hood.changesApply` | Changes apply from the next check, without an app update. | تبدیلیاں اگلی جانچ سے لاگو ہوتی ہیں، ایپ اپڈیٹ کیے بغیر۔ |  |
+| `hood.nanoReady` | Ready (AVAILABLE) | تیار (AVAILABLE) |  |
+| `hood.nanoDownloading` | Downloading{pct} (DOWNLOADING) | ڈاؤن لوڈ ہو رہا ہے{pct} (DOWNLOADING) |  |
+| `hood.nanoDownloadable` | Not downloaded yet (DOWNLOADABLE) | ابھی ڈاؤن لوڈ نہیں ہوا (DOWNLOADABLE) |  |
+| `hood.nanoUnavailable` | Not on this phone (UNAVAILABLE) | اس فون پر نہیں (UNAVAILABLE) |  |
+| `hood.nanoChecking` | Checking | دیکھا جا رہا ہے |  |
+| `hood.splitA11y` | {local} checked on this phone, {cloud} in the cloud (masked), {rules} quick check only. | {local} اسی فون پر چیک ہوئے، {cloud} کلاؤڈ میں (چھپا کر)، {rules} صرف فوری جانچ۔ |  |
+| `hood.whereRan` | Where checks ran | جانچ کہاں ہوئی |  |
+| `hood.splitLocal` | on this phone · | اسی فون پر · |  |
+| `hood.splitCloud` | in the cloud, masked · | کلاؤڈ میں، چھپا کر · |  |
+| `hood.splitRules` | quick check only | صرف فوری جانچ |  |
+| `hood.verdictRoute` | {verdict}: {route} | {verdict}: {route} |  |
+| `hood.noCall` | No model call | کوئی ماڈل کال نہیں |  |
+| `hood.signs` | Quick-check signs: {list} | فوری جانچ کی نشانیاں: {list} |  |
+| `hood.timeSent` | Time taken {time} · Sent {sent} | وقت لگا {time} · بھیجا گیا {sent} |  |
+| `hood.instant` | instant | فوراً |  |
+| `hood.sentMasked` | {bytes}, masked | {bytes}، چھپا کر |  |
+| `hood.sentOpinion` | Sent for the second opinion (masked) | دوسری رائے کے لیے بھیجا گیا (چھپا کر) |  |
+| `hood.triedNoAnswer` | A masked copy went to the cloud, and no answer came back. | ایک چھپائی ہوئی کاپی کلاؤڈ میں گئی، اور کوئی جواب واپس نہیں آیا۔ |  |
+| `hood.stayed` | Stayed on this phone. Nothing left this phone for this check. | اسی فون پر رہا۔ اس جانچ کے لیے اس فون سے کچھ باہر نہیں گیا۔ |  |
+| `hood.footer` | Nano {nano} · Prompt {prompt} | Nano {nano} · پرامپٹ {prompt} |  |
+| `hood.footerModel` | · Cloud model {model} | · کلاؤڈ ماڈل {model} |  |
+| `hood.nanoNotAsked` | not asked (background check) | نہیں پوچھا گیا (پس منظر کی جانچ) |  |
+| `hood.nanoWas` | was {status} | کی حالت {status} |  |
+| `hood.inCloudMasked` | In the cloud, masked | کلاؤڈ میں، چھپا کر |  |
+| `hood.triedQuickKept` | Tried, no usable answer: quick check kept | کوشش ہوئی، کام کا جواب نہیں ملا: فوری جانچ رکھی گئی |  |
+| `hood.notRun` | Not run: {why} | نہیں چلا: {why} |  |
+| `hood.notNeeded` | Not needed: ordinary message | ضرورت نہیں تھی: عام پیغام |  |
+| `hood.triedNoAnswerShort` | Tried, no answer came back | کوشش ہوئی، کوئی جواب نہیں آیا |  |
+| `hood.notAsked` | Not asked | نہیں پوچھا گیا |  |
+| `hood.stepVerdict` | Verdict | فیصلہ |  |
+| `hood.stepOpinion` | Second opinion | دوسری رائے |  |
+| `hood.skipOffline` | no internet | انٹرنیٹ نہیں |  |
+| `hood.skipAsk` | waiting for you to allow the cloud | کلاؤڈ کی اجازت کا انتظار |  |
+| `hood.skipLimit` | the cloud’s daily limit was reached | کلاؤڈ کی روز کی حد پوری ہو گئی |  |
+| `hood.skipBusy` | the cloud was busy | کلاؤڈ مصروف تھا |  |
+| `hood.skipDisabled` | Gemini Nano isn’t ready and cloud checks are paused | Gemini Nano تیار نہیں اور کلاؤڈ جانچ رکی ہوئی ہے |  |
+| `hood.skipTimeout` | Gemini Nano took too long | Gemini Nano نے بہت دیر لگا دی |  |
+| `hood.skipStopped` | you chose the quick check | آپ نے فوری جانچ چنی |  |
+| `hood.skipError` | the model didn’t give a usable answer | ماڈل نے کام کا جواب نہیں دیا |  |
+| `hood.colon` | : | : |  |
+| `hood.failed` | failed | ناکام |  |
+| `hood.ran` | ran {source} | چلا {source} |  |
+
+#### shot
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `shot.a11y` | Your screenshot | آپ کا اسکرین شاٹ |  |
+| `shot.tagNano` | Gemini Nano, on this phone | Gemini Nano، اسی فون پر |  |
+| `shot.neverLeft` | Picture checked on this phone by Gemini Nano. It never left your phone. | تصویر اسی فون پر Gemini Nano نے چیک کی۔ یہ کبھی آپ کے فون سے باہر نہیں گئی۔ |  |
+
+#### warn
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `warn.publicTitle` | ScamShield found a message to check | ScamShield کو چیک کرنے کے لیے ایک پیغام ملا | Lock-screen line: must not mention scams or the sender, only that a message needs checking. |
+| `warn.channelName` | Scam warnings | فراڈ کی وارننگ | Shown in the phone’s notification settings. |
+| `warn.channelDescription` | Warnings about text messages that look like scams. | اُن SMS کی وارننگ جو فراڈ لگتے ہیں۔ |  |
+| `warn.tap` | Tap to see why. | وجہ دیکھنے کے لیے ٹیپ کریں۔ |  |
+| `warn.fake_prize.scam` | This looks like a fake prize message | یہ جعلی انعام کا پیغام لگتا ہے |  |
+| `warn.fake_prize.check` | This may be a fake prize message | یہ جعلی انعام کا پیغام ہو سکتا ہے |  |
+| `warn.fake_prize.text` | Don’t share any code or pay a fee. | کوئی کوڈ نہ بتائیں اور نہ کوئی فیس دیں۔ |  |
+| `warn.account_blocked.scam` | This looks like a fake “account blocked” message | یہ اکاؤنٹ بند ہونے کا جعلی پیغام لگتا ہے |  |
+| `warn.account_blocked.check` | This may be a fake “account blocked” message | یہ اکاؤنٹ بند ہونے کا جعلی پیغام ہو سکتا ہے |  |
+| `warn.account_blocked.text` | Don’t share your PIN or any code. | اپنا PIN یا کوئی کوڈ نہ بتائیں۔ |  |
+| `warn.family_emergency.scam` | This may be a fake family emergency | یہ گھر کی جعلی ایمرجنسی ہو سکتی ہے |  |
+| `warn.family_emergency.check` | This may be a fake family emergency | یہ گھر کی جعلی ایمرجنسی ہو سکتی ہے |  |
+| `warn.family_emergency.text` | Call them on the number you already have before you send money. | پیسے بھیجنے سے پہلے انہیں اُس نمبر پر فون کریں جو آپ کے پاس پہلے سے ہے۔ |  |
+| `warn.courier_fee.scam` | This looks like a fake delivery fee message | یہ ڈیلیوری فیس کا جعلی پیغام لگتا ہے |  |
+| `warn.courier_fee.check` | This may be a fake delivery fee message | یہ ڈیلیوری فیس کا جعلی پیغام ہو سکتا ہے |  |
+| `warn.courier_fee.text` | Don’t pay the fee or open the link. | فیس نہ دیں اور لنک نہ کھولیں۔ |  |
+| `warn.fake_job.scam` | This looks like a fake job offer | یہ نوکری کی جعلی پیشکش لگتی ہے |  |
+| `warn.fake_job.check` | This may be a fake job offer | یہ نوکری کی جعلی پیشکش ہو سکتی ہے |  |
+| `warn.fake_job.text` | Don’t pay any fee to start a job. | نوکری شروع کرنے کے لیے کوئی فیس نہ دیں۔ |  |
+| `warn.fake_payment.scam` | This looks like a fake payment message | یہ ادائیگی کا جعلی پیغام لگتا ہے |  |
+| `warn.fake_payment.check` | This may be a fake payment message | یہ ادائیگی کا جعلی پیغام ہو سکتا ہے |  |
+| `warn.fake_payment.text` | Check your own bank or wallet app before you send anything back. | کچھ بھی واپس بھیجنے سے پہلے اپنی بینک یا موبائل والٹ ایپ خود دیکھیں۔ |  |
+| `warn.investment.scam` | This looks like a risky money offer | یہ پیسوں کی ایک خطرناک پیشکش لگتی ہے |  |
+| `warn.investment.check` | This may be a risky money offer | یہ پیسوں کی ایک خطرناک پیشکش ہو سکتی ہے |  |
+| `warn.investment.text` | Don’t send money for promised profits. | وعدہ کیے گئے منافع کے لیے پیسے نہ بھیجیں۔ |  |
+| `warn.phishing_link.scam` | This message has a link that may be fake | اس پیغام میں ایک ایسا لنک ہے جو جعلی ہو سکتا ہے |  |
+| `warn.phishing_link.check` | This message has a link that may be fake | اس پیغام میں ایک ایسا لنک ہے جو جعلی ہو سکتا ہے |  |
+| `warn.phishing_link.text` | Don’t open the link or type in any details. | لنک نہ کھولیں اور نہ اس میں کوئی تفصیل لکھیں۔ |  |
+| `warn.default.scam` | This message looks like a scam | یہ پیغام فراڈ لگتا ہے |  |
+| `warn.default.scamText` | Don’t reply, pay or share any code. | جواب نہ دیں، پیسے نہ دیں اور کوئی کوڈ نہ بتائیں۔ |  |
+| `warn.default.check` | Check this message before you reply | جواب دینے سے پہلے یہ پیغام چیک کریں |  |
+| `warn.default.checkText` | Don’t send money or codes until you have checked. | تصدیق کرنے سے پہلے نہ پیسے بھیجیں، نہ کوئی کوڈ بتائیں۔ |  |
+| `warn.fromNumber` | From a number ending in {n} | ایک نمبر سے جس کے آخر میں {n} ہے |  |
+| `warn.fromNamed` | From a named sender | نام والے بھیجنے والے سے |  |
+| `warn.testNotification` | a test notification | ایک آزمائشی نوٹیفکیشن |  |
+| `warn.fromApp` | From {app} | {app} سے |  |
+
+#### shotText
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `shotText.time` | The time {time} doesn’t exist on a real clock. Edited receipts often get this wrong. | وقت {time} کسی اصلی گھڑی میں نہیں ہوتا۔ ایڈٹ کی ہوئی رسیدوں میں اکثر یہ غلطی ہوتی ہے۔ |  |
+| `shotText.date` | The date {date} doesn’t exist on a real calendar. | تاریخ {date} کسی اصلی کیلنڈر میں نہیں ہوتی۔ |  |

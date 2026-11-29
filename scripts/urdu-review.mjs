@@ -108,14 +108,13 @@ async function loadSource(src) {
     // apps/android/.../i18n/Strings.kt: `val EN = linkedMapOf(` … `)` blocks, one `"key" to "text",` per line.
     const text = readFileSync(abs, "utf8");
     const block = (name) => {
-      const start = text.search(new RegExp(`val ${name}\s*=\s*linkedMapOf\(`));
+      const start = text.search(new RegExp(`val ${name}\\b[^=\\n]*=\\s*linkedMapOf\\(`));
       const m = new Map();
       if (start < 0) return m;
-      for (const line of text.slice(start).split(/?
-/).slice(1)) {
+      for (const line of text.slice(start).split(/\r?\n/).slice(1)) {
         if (/^\s*\)/.test(line)) break;
-        const r = /^\s+"([^"]+)" to "((?:[^"\]|\.)*)",?\s*$/.exec(line);
-        if (r) m.set(r[1], JSON.parse('"' + r[2].replace(/\\$/g, "$") + '"'));
+        const r = /^\s+"([^"]+)" to "((?:[^"\\]|\\.)*)",?\s*$/.exec(line);
+        if (r) m.set(r[1], JSON.parse('"' + r[2].replace(/\\\$/g, "$") + '"'));
       }
       return m;
     };
