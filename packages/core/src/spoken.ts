@@ -133,7 +133,7 @@ function sentence(text: string): string {
 }
 
 function fillNumbered(template: string, n: string, text: string): string {
-  return template.replace("{n}", n).replace("{text}", text);
+  return template.replace("{n}", () => n).replace("{text}", () => text);
 }
 
 /**

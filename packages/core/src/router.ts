@@ -64,7 +64,7 @@ export function tidySentence(text: string): string {
 }
 
 /** Strong stage-0 signs a model result must never leave out (QA3-P1-03: Nano dropped "enter your 4-digit PIN"). */
-export const MUST_SHOW_SIGNALS: readonly string[] = ["credential_ask", "cnic_ask", "money_to_number",
+export const MUST_SHOW_SIGNALS: readonly string[] = ["credential_ask", "whatsapp_code", "cnic_ask", "money_to_number",
   "fee_to_release", "upfront_fee", "suspicious_domain", "lookalike_domain", "short_link"];
 
 /**
@@ -442,7 +442,7 @@ export const FLOOR_MONEY_SIGNALS: readonly string[] = ["upfront_fee", "fee_to_re
 /** Link signs that count for the floor (a plain link doesn't). */
 export const FLOOR_LINK_SIGNALS: readonly string[] = ["suspicious_domain", "lookalike_domain"];
 /** Asks for a secret (PIN, code, password, CNIC): a scam with a scam-looking link or a blocking threat. */
-export const FLOOR_SECRET_SIGNALS: readonly string[] = ["credential_ask", "cnic_ask"];
+export const FLOOR_SECRET_SIGNALS: readonly string[] = ["credential_ask", "whatsapp_code", "cnic_ask"];
 /** What makes a secret ask a scam for the floor. */
 export const FLOOR_SECRET_PARTNERS: readonly string[] = ["suspicious_domain", "lookalike_domain", "threat_block"];
 /** A step down from calibration is at most this sure ("Fairly sure"). */

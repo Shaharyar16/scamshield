@@ -45,17 +45,39 @@ interface Rule {
   quote?: RegExp;
 }
 
-const AMOUNT = String.raw`(?:rs\.?\s?\d|pkr|rupees?|\d{1,3}(?:,\d{3})+|\d+\s?(?:k|hazar|hazaar|lakh)\b)`;
-const PAY_VERB = String.raw`(?:send|transfer|pay|deposit|bhej(?:o|ein|dein|en|do|dain|diye)?|jama kar(?:ao|wa|wayein|wa dein)|kar dein|(?:jazzcash|easypaisa) kar(?:ein|o|dein|do|en))`;
+// An amount, typed the way people type it (RT1): "Rs 500", "Rs.10000", "rs10000", "10000rs", "10,000 rs", "PKR",
+// "rupees", "10,000", "10k", "10 hazar" / "hazaar" / "hzr" / "lakh", "das hazar".
+const AMOUNT = String.raw`(?:rs\.?\s?\d|pkr|rupees?|\d{1,3}(?:,\d{3})+|\d[\d,]*\s?(?:rs|rupay|rupaye|rupees?|pkr)\b|\d+(?:\.\d+)?\s?(?:k|hazar|hazaar|hzr|hajar|lakh|lac|lacs|thousand)\b|\b(?:ek|do|teen|char|chaar|panch|paanch|chay|chhe|saat|aath|nau|das|bees|tees|chalis|pachas|pachaas)\s(?:hazar|hazaar|hzr|lakh|lac)\b)`;
+
+// "you won / u won / you've won / you just won ..." (RT1). Not "you won the match / the bet / it", not a bare
+// "you won!" or "you won yaar" (a game with a friend): something must follow that isn't a determiner, filler or the end.
+const YOU_WON = String.raw`\b(?:you|u)(?:'?ve|\s+have|\s+hav|\s+hv)?\s+(?:just\s+|already\s+|really\s+)?won\b(?!\s+(?:the|that|this|our|ur|your|it|again|both|all|yaar|yar|bro|lol|haha|man|dude|bhai|easily|fair|gg|\d+(?:st|nd|rd|th)|first|second|third|place|position|medal|trophy|gold|silver|bronze)\b)(?!\s*(?:[.!?,]|$))`;
+/** The same claim with the word or amount after it, for the underline: "you just won 10000rs". */
+const YOU_WON_QUOTE = String.raw`\b(?:you|u)(?:'?ve|\s+have|\s+hav|\s+hv)?\s+(?:just\s+|already\s+|really\s+)?won\s+(?:a\s+|an\s+)?(?:(?:rs\.?\s?)?\d[\d,]*(?:\.\d+)?(?:\s?(?:rs|rupees?|pkr|k|hazar|hazaar|hzr|lakh)\b)?|[a-z]+)`;
+// "won Rs 50,000" / "won 10000rs" / "won 10k" / "won a cash prize of 5 lakh", except "I / we / he / she / they / maine won 5000".
+const WON_AMOUNT = String.raw`(?<!\b(?:i|we|he|she|they|maine|hum|team)\s)\bwon\s+(?:(?:a|an|cash|prize|of|reward|amount)\s+){0,3}${AMOUNT}`;
+// Roman Urdu "aap ne 50 hazar jeete hain", "ap ne inaam jeeta hai", "tum jeete ho".
+const AAP_JEETE = String.raw`\b(?:aap|ap|apne|aapne|tum|tumne)\b[^.!?\n]{0,30}\bjeet(?:e|a|i|ay|ey)\b`;
+/**
+ * A prize claim aimed at you, or with an amount (RT1). Without one, the prize words ("congratulations", "mubarak ho",
+ * "lucky draw", "winner", "jeet gaye", "inaam") are a weak sign: weight PRIZE_WEAK_WEIGHT, not 0.3, so "Eid mubarak",
+ * "hum match jeet gaye" or "office lucky draw tomorrow" alone stay safe.
+ */
+const PRIZE_STRONG = new RegExp(String.raw`\b(?:you have won|has won|(?:lucky )?winner of|(?:you|u)(?:'re|\s+are|\s+r)?\s+(?:the\s+|a\s+|our\s+)?(?:lucky\s+)?winner|(?:payment|amount|rs\.? ?[\d,]+) (?:has been |is )?approved|approved for your family|jackpot|lottery|(?:inaam|inam) nikla|nikla hai)\b|${YOU_WON}|${WON_AMOUNT}|${AAP_JEETE}|\b(?:qurandazi|qura andazi)\b[^.!?\n]{0,40}\b(?:jeet|nikla|nikal)|\b(?:inaam|inam|prize|reward|lottery)\b[^.!?\n]{0,25}${AMOUNT}|${AMOUNT}[\d,]*[^.!?\n]{0,25}\b(?:inaam|inam|prize|reward)\b|\b(?:your|ur|aap ka|ap ka|apka|aapka)\s+(?:number|sim|cnic)\b[^.!?\n]{0,30}\b(?:won|selected|jeet|nikla)\b`, "i");
+const PRIZE_STRONG_UR = /آپ[^۔.!?\n]{0,30}جیت|انعام[^۔.!?\n]{0,25}[\d۰-۹]|[\d۰-۹][^۔.!?\n]{0,25}انعام|قرعہ اندازی[^۔.!?\n]{0,40}(?:جیت|منتخب|نکل)|نمبر[^۔.!?\n]{0,30}(?:جیت|منتخب)|منتخب/u;
+/** Weight of a prize sign with no claim aimed at you and no amount (PRIZE_STRONG / PRIZE_STRONG_UR don't match). */
+export const PRIZE_WEAK_WEIGHT = 0.15;
+const PAY_VERB = String.raw`(?:send|transfer|pay|deposit|bhej(?:o|ein|dein|en|do|dain|diye)?|jama kar(?:ao|wa|wayein|wa dein)|kar dein|(?:jazzcash|easypaisa) kar\s?(?:ein|o|dein|do|den|en))`;
 
 /** A phone- or account-shaped number (not an amount), or "this number / is account". */
 const NUMBER_TARGET = String.raw`(?<![\d,.])(?:\+92[\s-]?\d{2,3}[\s-]?\d{3}[\s-]?\d{4}|0\d{2,3}[\s-]?\d{6,8}|\d{4}[\s-]\d{4}[\s-]\d{4}(?:[\s-]\d{1,4})?|\d{10,})(?![\d,])|\b(?:this|is|yeh|ye) (?:number|account|wallet)\b`;
 
 const RULES: Rule[] = [
-  { id: "credential_ask", weight: 0.35, quote: /\b\d[- ]?digit (?:pin|code|otp|password)\b/i, re: /\b(otp|pin|password|passcode|verification code|6[- ]?digit code|4[- ]?digit|cvv|code (we )?(just )?sent|code you (receive|get)|login code)\b/i, ur: /پن کوڈ|(?<!\p{L})پن(?!\p{L})|پاس ورڈ|او ٹی پی|(?<!\p{L})کوڈ(?!\p{L})/u },
+  { id: "credential_ask", weight: 0.35, quote: /\b\d[- ]?digit (?:pin|code|otp|password)\b/i, re: /\b(otp|(?<!\b(?:location|map|maps|drop a|drop the|google)\s)pin(?!\s*(?:location|loc|point|drop)\b)|(?<!\bwi-?fi\s(?:ka\s)?)password|passcode|verification code|6[- ]?digit code|4[- ]?digit|cvv|code (we )?(just )?sent|code you (receive|get)|login code)\b/i, ur: /پن کوڈ|(?<!\p{L})پن(?!\p{L})|(?<!وائی فائی (?:کا )?)پاس ورڈ|او ٹی پی|(?<!وائی فائی (?:کا )?)(?<!\p{L})کوڈ(?!\p{L})/u },
   { id: "cnic_ask", weight: 0.3, re: /\b(cnic|id card|shanakhti)\b/i, ur: /شناختی کارڈ/u },
   // Underline the claim itself ("won Rs 50,000 in the BISP lucky draw"), not "Congratulations" (QA5).
-  { id: "prize", weight: 0.3, quote: /\bwon\b[^.!?\n]{0,50}?\b(?:lucky draw|draw|lottery|prize|jackpot)\b|\b(?:lucky )?winner of [^.!?,\n]{1,30}|\b(?:qurandazi|qura andazi)\b[^.!?\n]{0,30}?\bjeet ga(?:ya|ye|yi)\b|\b(?:rs\.? ?[\d,]+(?: lakh)?|[\d,]+ rupees?) ka (?:inaam|inam) nikla\b|قرعہ اندازی[^۔.!?\n]{0,40}?جیت گ[یئ][اے]?/iu, re: /\b(congratulations|you have won|has won|winner|lucky draw|jackpot|prize|lottery|inaam|inam|qurandazi|qura andazi|jeet gaya|jeet gaye|mubarak ho|(payment|amount|rs\.? ?[\d,]+) (has been |is )?approved|approved for your family)\b/i, ur: /انعام|قرعہ اندازی|مبارک ہو|جیت گی|جیت گئ|منتخب/u },
+  // RT1: also "you just won 10000rs", "u won 10k", "won Rs 5000", "aap ne 50 hazar jeete" (YOU_WON, WON_AMOUNT, AAP_JEETE).
+  { id: "prize", weight: 0.3, quote: new RegExp(String.raw`\bwon\b[^.!?\n]{0,50}?\b(?:lucky draw|draw|lottery|prize|jackpot)\b|\b(?:lucky )?winner of [^.!?,\n]{1,30}|\b(?:qurandazi|qura andazi)\b[^.!?\n]{0,30}?\bjeet ga(?:ya|ye|yi)\b|\b(?:rs\.? ?[\d,]+(?: lakh)?|[\d,]+ rupees?) ka (?:inaam|inam) nikla\b|قرعہ اندازی[^۔.!?\n]{0,40}?جیت گ[یئ][اے]?|${YOU_WON_QUOTE}|${WON_AMOUNT}[\d,]*`, "iu"), re: new RegExp(String.raw`\b(?:congratulations|you have won|has won|winner|lucky draw|jackpot|prize|lottery|inaam|inam|qurandazi|qura andazi|jeet gaya|jeet gaye|mubarak ho|(?:payment|amount|rs\.? ?[\d,]+) (?:has been |is )?approved|approved for your family)\b|${YOU_WON}|${WON_AMOUNT}|${AAP_JEETE}`, "i"), ur: /انعام|قرعہ اندازی|مبارک ہو|جیت گی|جیت گئ|منتخب|آپ[^۔.!?\n]{0,30}جیت/u },
   { id: "threat_block", weight: 0.3, re: /\b(blocked|block|locked|suspended|suspension|deactivated|will be closed|band ho|legal action|fir will|police case)\b/i, ur: /بند کر دیا|بند ہو جائے|بلاک|معطل/u },
   { id: "urgency", weight: 0.2, re: /\b(urgent(ly)?|immediately|right now|within \d+ ?(hours?|minutes?|hrs?)|in \d+ ?(hours?|minutes?)|today before|before \d+ ?(pm|am)|abhi|jaldi|foran|fori|aaj \d+ baje|warna)\b/i, ur: /فوری|فوراً|فورا|ابھی|جلدی|گھنٹے میں|آج ہی/u },
   // Underline just "pay Rs 500" when the verb is right before the amount (a long span would hide other signs).
@@ -71,8 +93,9 @@ const RULES: Rule[] = [
   { id: "dont_call", weight: 0.25, re: /\b(don'?t call|can'?t talk|call mat|call nahi kar|baat nahi kar sakta)\b/i, ur: /کال مت|فون مت|کال نہ کریں/u },
   // Underline the payment ("Pay Rs 1,450", "Rs 350 delivery charges"), not "parcel is held" (QA4-P2-04).
   { id: "fee_to_release", weight: 0.25, quote: new RegExp(String.raw`\b${PAY_VERB}\s+(?:me\s+|us\s+|the\s+)?${AMOUNT}[\d,]*|${AMOUNT}[\d,]*\s+(?:(?:delivery|customs|redelivery|release)\s+)?(?:fee|charges)\b|\b(?:customs|delivery|redelivery|release)\s+(?:fee|charges)\b`, "i"), re: /\b(customs|parcel|package|courier|delivery|redelivery|deliver)\b[^.!?\n]{0,60}\b(fee|charges?|pay|held|ruka)\b|\b(redelivery|delivery) (fee|charges)\b/i },
-  { id: "job_easy_money", weight: 0.25, re: /\b(work from home|earn rs|earn \d|daily earning|liking videos|videos like|part[- ]time job|online job|ghar baith(e)? kar|kamayein|kamaen|no experience needed)\b/i },
-  { id: "upfront_fee", weight: 0.2, re: /\b(registration fee|joining fee|processing fee|file charges|sirf [^.!?\n]{0,15}fee|fee only|tax [^.!?\n]{0,20}bhej|pay advance|advance (payment|bhej\w*|jama\w*)|rs\.? ?[\d,]+ advance)\b/i, ur: /ایڈوانس/u },
+  { id: "job_easy_money", weight: 0.25, re: /\b(work from home|earn rs|earn \d|daily earning|liking videos|videos like|part[- ]time (job|kaam|work)|online job|ghar baith(e)? kar|kamayein|kamaen|no experience needed)\b/i },
+  // RT1: also "security deposit", "10 hazar advance", "2000 advance".
+  { id: "upfront_fee", weight: 0.2, re: new RegExp(String.raw`\b(?:registration fee|joining fee|processing fee|file charges|security deposit|sirf [^.!?\n]{0,15}fee|fee only|tax [^.!?\n]{0,20}bhej|pay advance|advance (?:payment|bhej\w*|jama\w*)|rs\.? ?[\d,]+ advance)\b|${AMOUNT}[\d,]*\s+advance\b|\b\d[\d,]*\s+advance\b`, "i"), ur: /ایڈوانس/u },
   { id: "fake_payment", weight: 0.25, re: /\b(check the screenshot|payment screenshot|screenshot dekh|i have sent you rs|sent you rs|i have transferred|hand over|driver|zyada chale gaye|wapis bhej)\b/i, ur: /اسکرین شاٹ|غلطی سے[^۔]{0,30}زیادہ/u },
   // "Your loan is approved, pay a file/processing fee first"
   { id: "loan_offer", weight: 0.3, re: /\b(instant loan|loan (of [^.!?\n]{0,20})?(is |has been )?(approved|manzoor|sanctioned)|loan [^.!?\n]{0,25}manzoor)\b/i, ur: /قرض[^۔.!?\n]{0,30}منظور/u },
@@ -83,15 +106,110 @@ const RULES: Rule[] = [
   // "I already paid you": the fake-payment / overpayment opener
   { id: "payment_claim", weight: 0.2, re: /\b(i have (sent|transferred|paid)|maine [^.!?\n]{0,30}bhej diye|payment will (show|reflect)|will (show|reflect) in your account|zyada (chale|bhej) (gaye|diye))\b/i },
   { id: "too_good", weight: 0.2, re: /\b(business opportunity|change your life|easy money|risk[- ]free|koi risk nahi)\b/i },
-  { id: "investment", weight: 0.25, re: /\b(double your money|guaranteed (profit|return)|guaranteed|crypto|forex|investment plan|\d+% (daily|weekly) (profit|return)|\d+% profit|double pao|investment club)\b/i, ur: /منافع|سرمایہ کاری|ڈبل/u },
+  // RT1: also "bitcoin", "usdt", Roman Urdu "pakka munafa", "rozana 3 hazar munafa".
+  { id: "investment", weight: 0.25, re: /\b(double your money|guaranteed (profit|return)|guaranteed|crypto|bitcoin|usdt|forex|investment plan|\d+% (daily|weekly) (profit|return)|\d+% profit|double pao|investment club)\b|\b(?:pakka|guaranteed|rozana|daily|double|garanti)\b[^.!?\n]{0,15}\bmunaf[ae]\b|\bmunaf[ae]\b[^.!?\n]{0,10}\b(?:pakka|guaranteed|garanti)\b/i, ur: /منافع|سرمایہ کاری|ڈبل/u },
   { id: "scarcity", weight: 0.15, re: /\b(limited (seats|slots|offer|time)|only \d+ (slots|seats|spots) left|\d+ slots left|last chance|offer ends|seats (khatam|left)|seats are filling)\b/i, ur: /سیٹیں ختم/u },
   { id: "impersonate_official", weight: 0.15, re: /\b(bisp|ehsaas|fbr|nadra|pta|state bank|sbp|bank manager|customer care|helpline|bank se bol raha|bank ki taraf se|calling from (your |the )?bank|our officer)\b/i, ur: /بی آئی ایس پی|احساس|نادرا|ایف بی آر|جاز کیش|ایزی پیسہ/u },
   { id: "verify_update", weight: 0.15, quote: /\bupdate now\b|\bverification\b|\bverify\b(?![-.\w]*\.[a-z]{2,})/i, re: /\b(verify|verification|update (now|your)|kyc|biometric|unlock|reactivate|details confirm|confirm (your )?(details|account))\b/i, ur: /تصدیق|دوبارہ چالو/u },
   { id: "unknown_contact", weight: 0.15, re: /\b(got your number|saw your profile|wrong number|who is this)\b/i, ur: /رابطہ کریں/u },
 ];
 
+// ---------------------------------------------------------------------------------------------
+// whatsapp_code (RT1): asks you to hand over a code / OTP / PIN that came by WhatsApp, SMS or phone. The WhatsApp
+// account-theft and "OTP bata dein" scams. Not a genuine notice ("your OTP is 0000, don't share it"), not "share the
+// wifi code", not a delivery code for the rider, not a map pin, not programming code ("send me the code for lab 3").
+
+/** A one-time code word that needs no context. "pin" is not a map pin ("location pin", "pin location", "drop a pin"). */
+const STRONG_CODE = String.raw`(?:otp|o\.t\.p|passcode|pin\s?code|(?<!\b(?:location|map|maps|drop a|drop the|google)\s)pin(?!\s*(?:location|loc|point|drop)\b)|verification code|security code|login code|whatsapp code|confirmation code|\d[- ]?digit (?:code|pin|otp)|(?:four|six) digit code)`;
+/** Any code word. A plain "code" / "kod" needs CODE_CONTEXT somewhere in the message (except with "bata ..."). */
+const ANY_CODE = String.raw`(?:${STRONG_CODE}|code|kod)`;
+const CODE_DET = String.raw`(?:(?:the|that|this|ur|your|yr|my|wo|woh|ye|yeh|a|apna|apni|us)\s+)?`;
+const TO_US = String.raw`(?:us|me|mujhe|muje|mjhe|hamein|humein|hame|hume)`;
+/** What a plain "code" needs nearby to be a one-time code (not programming code, a dress code...). */
+const CODE_CONTEXT = /\b(?:whatsapp|whats app|watsapp|sms|text|phone|number|mobile|cell|sim|sent|received|recieved|got|came|aya|aaya|bheja|mistake|galti|digit|verify|verification|account)\b/i;
+/** Qualifiers that make a "code" harmless: "wifi ka code bata do", "delivery code", "lab ka code bhej do". */
+const CODE_QUALIFIER = String.raw`(?<!\b(?:wifi|wi-fi|wi fi|gate|door|locker|promo|discount|coupon|voucher|referral|qr|zip|postal|area|dress|course|room|lock|class|tracking|delivery|order|pickup|booking|lab|assignment|project|source|python|java|html|program|bar|colour|color)\s(?:ka\s|ki\s|ke\s|wala\s)?)`;
+/** Gap words that cancel an ask ("kisi ko na batayein", "don't share") or move it to the rider. */
+const CODE_GAP = String.raw`(?:(?!\b(?:na|mat|nahi|nahin|never|not|don'?t|dont|don’t|rider|driver|courier|cashier|guard)\b)[^.!?\n])`;
+/** Hand-over verbs after the code word ("code aya hai wo bata do", "the otp, send it to me"). bata-forms are "tell". */
+const CODE_TELL = String.raw`(?:bata(?:o|do|dein|den|dain|ein|en|na|yein|ein|dijiye|de)?|btao|bta|batana)`;
+const CODE_SEND = String.raw`(?:bhej\s?(?:o|do|dein|den|dain|ein|en|na|de|dena)|send\s+(?:it|me|us|back|kar\w*|kr\w*)|share\s+(?:it\s+with\s+(?:me|us)|with\s+(?:me|us)|kar\w*|kr\w*)|forward\s+(?:it|kar\w*|kr\w*)|tell\s+(?:me|us)|de\s+do|dedo|de\s+dein|de\s+den|reply\s+kar\w*)`;
+
+/** Explicit asks, in priority order. Each is tried in turn; the first hit that passes the checks wins. */
+const CODE_ASKS: { re: RegExp; plainNeedsContext: boolean; descriptive?: boolean; noHandover?: boolean; quoteWord?: boolean }[] = [
+  // "tell us the code", "send me the otp", "give me ur 6 digit code", "forward me the code"
+  { re: new RegExp(String.raw`\b(?:tell|give|share|send|forward|fwd|text|msg|message|whatsapp)\s+(?:it\s+)?(?:to\s+)?${TO_US}\s+(?:back\s+)?${CODE_DET}(${ANY_CODE})\b(?!\s+(?:snippet|file|files|repo|link|screenshot))`, "i"), plainNeedsContext: true },
+  // "send the code to me", "share the otp back to us"
+  { re: new RegExp(String.raw`\b(?:tell|give|share|send|forward|fwd)\s+${CODE_DET}(${ANY_CODE})\s+(?:back\s+)?to\s+${TO_US}\b`, "i"), plainNeedsContext: true },
+  // "reply with the code", "reply me with the otp"
+  { re: new RegExp(String.raw`\breply\s+(?:(?:to\s+)?${TO_US}\s+)?with\s+${CODE_DET}(${ANY_CODE})\b`, "i"), plainNeedsContext: true },
+  // "share the otp", "forward your pin", "otp bata do" is below. Not "share the otp with the rider".
+  { re: new RegExp(String.raw`\b(?:tell|give|share|send|forward|fwd)\s+${CODE_DET}(${STRONG_CODE})\b(?!\s+(?:\d+\s+)?(?:with|to)\s+(?:the\s+|our\s+|your\s+)?(?:delivery\s+)?(?:rider|driver|courier|delivery|cashier|guard))`, "i"), plainNeedsContext: false },
+  // Roman Urdu, code first: "jo code aya hai wo bata do", "otp bhej dein", "code bata dein"
+  { re: new RegExp(String.raw`${CODE_QUALIFIER}\b(${ANY_CODE})\b${CODE_GAP}{0,40}?\b(${CODE_TELL}|${CODE_SEND})\b`, "i"), plainNeedsContext: true, quoteWord: true },
+  // "the code that has been sent to your whatsapp" (needs a hand-over verb elsewhere, see CODE_HANDOVER)
+  { re: new RegExp(String.raw`\b(${ANY_CODE})\b[^.!?\n]{0,40}?\b(?:sent|came|come|aya|aaya|gaya|gya|received|recieved|bheja|arrived|aa gaya|aagaya)\b[^.!?\n]{0,25}?\b(?:whatsapp|whats app|watsapp|phone|number|mobile|cell|sms|inbox|sim)\b`, "i"), plainNeedsContext: false, descriptive: true },
+  // "i sent u a code by mistake", "galti se code chala gaya" (needs a hand-over verb elsewhere: "give it back")
+  { re: /\b(code|otp)\b[^.!?\n]{0,30}\b(?:by mistake|galti se|ghalti se|accidentally|mistakenly)\b|\b(?:by mistake|galti se|ghalti se|accidentally|mistakenly)\b[^.!?\n]{0,40}\b(code|otp)\b/i, plainNeedsContext: false, descriptive: true },
+  // "whatsapp pe code bheja hai", "the code on your whatsapp"
+  // No hand-over verb needed: a genuine WhatsApp code SMS always says "don't share this code" (SAFETY_NOTICE).
+  { re: /\b(?:whatsapp|whats app|watsapp)\b[^.!?\n]{0,20}\b(code|otp|pin)\b(?!\s+(?:snippet|file|files|repo))|\b(code|otp)\b(?!\s+(?:snippet|file|files|repo))[^.!?\n]{0,30}\b(?:whatsapp|whats app|watsapp)\b/i, plainNeedsContext: false, descriptive: true, noHandover: true },
+];
+/** Urdu script: "جو کوڈ آیا ہے وہ بتا دیں" (code then tell/send, no نہ/مت in between), "واٹس ایپ پر کوڈ" (descriptive). */
+const UR_CODE_ASK = /(?<!وائی فائی (?:کا )?)(?<!\p{L})(کوڈ|او ٹی پی)(?!\p{L})(?:(?!(?<!\p{L})(?:نہ|مت|نہیں|کبھی)(?!\p{L}))[^۔.!?\n]){0,40}?(?:بتا|بتائیں|بتاؤ|بھیج|شیئر|فارورڈ)/u;
+const UR_CODE_WHATSAPP = /واٹس ?ایپ[^۔.!?\n]{0,20}(?:کوڈ|او ٹی پی)|(?:کوڈ|او ٹی پی)[^۔.!?\n]{0,30}واٹس ?ایپ/u;
+/** A hand-over verb anywhere (for the descriptive forms). */
+const CODE_HANDOVER = /\b(?:tell|give|share|send|forward|fwd|reply|bata(?:o|do|dein|den|dain|ein|en|na|yein|dijiye|de)?|btao|bta|bhej\s?(?:o|do|dein|den|dain|ein|en|na|de|dena)|de do|dedo|de dein)\b|بتا|بھیج/iu;
+/** A negation earlier in the same clause cancels the ask: "never share your OTP", "kabhi bhi code na batayein". */
+const CLAUSE_NEGATION = /\b(?:not|never|don'?t|dont|don’t|na|mat|nahi|nahin|kabhi)\b|(?<!\p{L})(?:نہ|مت|نہیں|کبھی)(?!\p{L})/iu;
+
+function negatedBefore(text: string, index: number): boolean {
+  const before = text.slice(0, index);
+  const start = Math.max(...[".", "!", "?", "\n", ",", ";", "۔", "،"].map((c) => before.lastIndexOf(c))) + 1;
+  return CLAUSE_NEGATION.test(before.slice(start));
+}
+
+/** Where the code ask is: `quote` is what to underline, `span` the whole match. */
+export interface CodeAsk { index: number; quote: string; span: [number, number] }
+
+/**
+ * The first ask for a WhatsApp / SMS / phone code, or null. Forms are tried in CODE_ASKS order (explicit asks first),
+ * then the Urdu-script ones; within a form every match is tried in message order. A hit is skipped when:
+ * a descriptive form meets a genuine "never share" notice (or, unless `noHandover`, the message has no hand-over
+ * verb); a plain "code" / "kod" has no CODE_CONTEXT in the message (except before a bata-form, "code bata dein");
+ * or a negation comes earlier in the same clause. Code-first forms (`quoteWord`) underline just the code word
+ * ("4-digit PIN", "OTP", "کوڈ"); the others underline the whole match ("tell us the code").
+ */
+export function findCodeAsk(text: string): CodeAsk | null {
+  const notice = SAFETY_NOTICE.test(text);
+  const tellOnly = new RegExp(String.raw`^${CODE_TELL}$`, "i");
+  const hit = (m: RegExpMatchArray, quoteWord: boolean): CodeAsk => {
+    const index = m.index ?? 0;
+    return { index, quote: quoteWord ? (m[1] ?? m[0]) : m[0], span: [index, index + m[0].length] };
+  };
+  for (const a of CODE_ASKS) {
+    if (a.descriptive && (notice || (!a.noHandover && !CODE_HANDOVER.test(text)))) continue;
+    for (const m of text.matchAll(new RegExp(a.re.source, a.re.flags + "g"))) {
+      const word = (m[1] ?? m[2] ?? "").toLowerCase();
+      const plain = word === "code" || word === "kod";
+      const tell = !!a.quoteWord && m[2] !== undefined && tellOnly.test(m[2]);
+      if (plain && a.plainNeedsContext && !tell && !CODE_CONTEXT.test(text)) continue;
+      if (negatedBefore(text, m.index ?? 0)) continue;
+      return hit(m, !!a.quoteWord);
+    }
+  }
+  for (const [re, descriptive] of [[UR_CODE_ASK, false], [UR_CODE_WHATSAPP, true]] as const) {
+    if (descriptive && notice) continue;
+    for (const m of text.matchAll(new RegExp(re.source, re.flags + "g"))) {
+      if (negatedBefore(text, m.index ?? 0)) continue;
+      return hit(m, !descriptive);
+    }
+  }
+  return null;
+}
+
 /** Genuine bank/wallet notices say "never share". Lowers the score when nothing else is off. */
-const SAFETY_NOTICE = /\b(never (share|ask|call)|do not share|don'?t share( it)? with anyone|kisi (ko|ke saath) (na|mat)|kabhi [^.!?\n]{0,20}nahi maang)|کسی کو (مت|نہ) بتائیں|کبھی[^۔]{0,25}نہیں مانگت/i;
+const SAFETY_NOTICE = /\b(never (share|ask|call)|do not share|don['’]?t share( it)? with anyone|don['’]?t share (it|this|the code|(your|ur) (otp|pin|code|password))\b|kisi (ko|ke saath) (na|mat)|kabhi [^.!?\n]{0,20}nahi maang)|کسی کو (مت|نہ) بتائیں|کبھی[^۔]{0,25}نہیں مانگت/i;
 
 /** Money that already moved, or nothing to pay (genuine receipts, delivery updates, card-used alerts, settled debts). */
 const REASSURANCE = /\b(no payment (is )?(due|needed|required)|nothing to pay|paid you back|i paid|i'?ve paid|has been paid|(was|is) successful|received (rs|pkr|from|your)|was used for|bill (is |has been )?paid|cash on delivery|as per your order|koi (extra |izafi )?(charges|paise|raqam) nahi|jama karwa di|wapis kar dunga)\b/i;
@@ -126,19 +244,21 @@ export function domainOf(link: string): string {
  * a fake payment, a new number...). A model "scam" without one of these is capped at "suspicious".
  * Every scam fixture has at least one; only suspicious fixtures lack them.
  */
-export const HARD_EVIDENCE: readonly string[] = ["credential_ask", "cnic_ask", "details_ask", "money_request", "money_to_number", "money_need",
+export const HARD_EVIDENCE: readonly string[] = ["credential_ask", "whatsapp_code", "cnic_ask", "details_ask", "money_request", "money_to_number", "money_need",
   "has_link", "short_link", "suspicious_domain", "lookalike_domain", "fee_to_release", "upfront_fee", "fake_payment",
   "payment_claim", "new_number", "dont_call", "investment", "job_easy_money", "loan_offer"];
 
 /** Stage-0 signals that count as real evidence of a scam (money, codes, links, pressure, impersonation of family). */
-export const STRONG_SIGNALS: readonly string[] = ["credential_ask", "cnic_ask", "details_ask", "money_request", "money_to_number", "money_need",
+export const STRONG_SIGNALS: readonly string[] = ["credential_ask", "whatsapp_code", "cnic_ask", "details_ask", "money_request", "money_to_number", "money_need",
   "has_link", "short_link", "suspicious_domain", "lookalike_domain", "urgency", "new_number", "dont_call", "fake_payment",
   "payment_claim", "prize", "threat_block", "fee_to_release", "upfront_fee", "investment", "job_easy_money", "loan_offer"];
 
 /** Signals that are not warning signs (never underlined, never "risky"). */
 export const NOT_WARNING_SIGNALS: readonly string[] = ["safety_notice", "reassurance", "low_risk_link"];
 
-const LINK_WEIGHT: Record<string, number> = { has_link: 0.1, short_link: 0.2, suspicious_domain: 0.25, lookalike_domain: 0.2 };
+/** Weight of the whatsapp_code signal (RT1). With credential_ask the pair counts 0.35, see analyzeHeuristics. */
+export const WHATSAPP_CODE_WEIGHT = 0.3;
+const LINK_WEIGHT: Record<string, number> = { has_link: 0.1, short_link: 0.2, suspicious_domain: 0.25, lookalike_domain: 0.2, whatsapp_code: WHATSAPP_CODE_WEIGHT };
 const weightOf = (signal: string): number =>
   signal.startsWith("keyword:") ? 0.15 : LINK_WEIGHT[signal] ?? RULES.find((r) => r.id === signal)?.weight ?? 0;
 /** 0 hard evidence, 1 strong signal or Remote Config keyword, 2 a model's own flag (no signal), 3 the rest. */
@@ -187,8 +307,25 @@ export function analyzeHeuristics(text: string, extraKeywords: string[] = []): H
     const m = r.re.exec(text) ?? (r.ur ? r.ur.exec(text) : null);
     if (m) {
       signals.push(r.id);
-      score += r.weight;
+      score += r.id === "prize" && !PRIZE_STRONG.test(text) && !PRIZE_STRONG_UR.test(text) ? PRIZE_WEAK_WEIGHT : r.weight;
       note(r.id, (r.quote && r.quote.exec(text)) || m, m);
+    }
+  }
+
+  // RT1: an ask for a WhatsApp / SMS / phone code. It is the more specific credential_ask, so the two are folded:
+  // credential_ask is dropped (signal and underline) and the pair counts 0.35 (credential_ask's weight), not 0.65.
+  const code = findCodeAsk(text);
+  if (code) {
+    signals.push("whatsapp_code");
+    score += WHATSAPP_CODE_WEIGHT;
+    found.push({ signal: "whatsapp_code", quote: code.quote, index: code.index,
+      ...(code.quote.length < code.span[1] - code.span[0] ? { span: code.span } : {}) });
+    const cred = signals.indexOf("credential_ask");
+    if (cred >= 0) {
+      signals.splice(cred, 1);
+      score -= WHATSAPP_CODE_WEIGHT;
+      const f = found.findIndex((x) => x.signal === "credential_ask");
+      if (f >= 0) found.splice(f, 1);
     }
   }
 
@@ -224,7 +361,8 @@ export function analyzeHeuristics(text: string, extraKeywords: string[] = []): H
   }
 
   // "Never share this code" with no link and no money ask reads like a genuine notice.
-  if (SAFETY_NOTICE.test(text) && !links.length && !signals.some((s) => s.startsWith("money_") || s === "fake_payment")) {
+  // Not when it also asks you to hand a code over (whatsapp_code): "tell us the code, don't share it with anyone else".
+  if (SAFETY_NOTICE.test(text) && !links.length && !signals.some((s) => s.startsWith("money_") || s === "fake_payment" || s === "whatsapp_code")) {
     signals.push("safety_notice");
     score -= 0.35;
   }
@@ -232,7 +370,7 @@ export function analyzeHeuristics(text: string, extraKeywords: string[] = []): H
   // "Paid you back", "No payment is due", "card was used for Rs …", "جمع ہو گئے": the message reports money
   // that already moved, and asks for nothing. Only when there is no link, no ask and no code request.
   // Weight 0: it doesn't change the score; calibration uses it to stop a model calling such messages scams.
-  const NO_REASSURE = ["details_ask", "money_request", "money_to_number", "money_need", "credential_ask", "cnic_ask", "fake_payment", "payment_claim", "upfront_fee", "fee_to_release"];
+  const NO_REASSURE = ["details_ask", "money_request", "money_to_number", "money_need", "credential_ask", "whatsapp_code", "cnic_ask", "fake_payment", "payment_claim", "upfront_fee", "fee_to_release"];
   if ((REASSURANCE.test(text) || REASSURANCE_UR.test(text)) && !links.length && !signals.some((s) => NO_REASSURE.includes(s))) {
     signals.push("reassurance");
   }

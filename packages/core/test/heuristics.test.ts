@@ -33,7 +33,9 @@ test("heuristics: short bare money requests still go to the model", () => {
 test("heuristics: Urdu-script rules fire", () => {
   const h = analyzeHeuristics(fixture("s16").text);
   // money_request is folded into money_to_number when both fire (QA4-P2-03)
-  for (const s of ["prize", "cnic_ask", "credential_ask", "money_to_number"]) assert(h.signals.includes(s), `s16 missing ${s}: ${h.signals.join(",")}`);
+  for (const s of ["prize", "cnic_ask", "money_to_number"]) assert(h.signals.includes(s), `s16 missing ${s}: ${h.signals.join(",")}`);
+  // RT1: "کوڈ اس نمبر پر بھیج" is a code hand-over, so credential_ask is folded into the more specific whatsapp_code.
+  assert(h.signals.includes("whatsapp_code") && !h.signals.includes("credential_ask"), `s16 code ask: ${h.signals.join(",")}`);
   const fam = analyzeHeuristics(fixture("s18").text);
   for (const s of ["new_number", "dont_call", "urgency"]) assert(fam.signals.includes(s), `s18 missing ${s}: ${fam.signals.join(",")}`);
 });

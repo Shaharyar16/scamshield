@@ -132,7 +132,8 @@ test("QA3-P1-04: the quick look on s03 underlines the PIN ask (priority, not pos
 test("QA3-P1-04: hard evidence beats weaker signs that come earlier; overlaps still dropped", () => {
   const msg = "Dear customer, helpline update: verify your KYC with our officer, urgent, last chance, send the 6-digit code we sent you.";
   const h = analyzeHeuristics(msg);
-  assert(h.matches.some((m) => m.signal === "credential_ask"), JSON.stringify(h.matches));
+  // RT1: "send the 6-digit code" is a code hand-over: whatsapp_code (credential_ask folded into it).
+  assert(h.matches.some((m) => m.signal === "whatsapp_code"), JSON.stringify(h.matches));
   for (const m of h.matches) assert(msg.includes(m.quote), `exact substring: ${m.quote}`);
   for (let i = 1; i < h.matches.length; i++) {
     const a = msg.indexOf(h.matches[i - 1].quote), b = msg.indexOf(h.matches[i].quote);

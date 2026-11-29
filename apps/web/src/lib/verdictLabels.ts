@@ -85,6 +85,7 @@ export function nextStepFor(r: Pick<CheckResult, "verdict" | "category">): strin
 /** Stage-0 signal ids (packages/core heuristics) in plain words. Used for quick-look results. */
 export const SIGNAL_LABEL: Record<string, string> = {
   credential_ask: "Asks for a code, PIN or password.",
+  whatsapp_code: "Asks for a code that came by WhatsApp or SMS.",
   cnic_ask: "Asks for your CNIC number.",
   prize: "Says you won money or a prize.",
   threat_block: "Threatens to block or close your account.",

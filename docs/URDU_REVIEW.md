@@ -14,11 +14,11 @@ Every Urdu text ScamShield shows is below, next to the English it translates, gr
 - Right-to-left layout and the Urdu font are handled separately in each app; this file is only about the words. Tables here may show the Urdu column left-aligned; that is normal.
 - Model prompts and the AI's own answers are not translated, so they are not listed.
 
-**2187 Urdu strings** across 6 files.
+**2195 Urdu strings** across 6 files.
 
 ## PRIORITY — review these first
 
-**170 priority strings.** Everything after this section is secondary.
+**171 priority strings.** Everything after this section is secondary.
 
 These are the strings people see in the main flow and in the demo video: the verdict stamp and its small line, the kind of scam, the one next step, the warning signs, the main buttons (Check, Explain in detail, Read this to me), the consent and privacy one-liners, the Android notifications, and the extension popup and chat card.
 
@@ -84,6 +84,7 @@ Source: `packages/core/src/i18n.ts`
 | English | اردو | screen | key | notes |
 |---|---|---|---|---|
 | Asks for a code, PIN or password. | کوڈ، PIN یا پاس ورڈ مانگتا ہے۔ | Warning signs, numbered under the message | `SIGNAL_LABEL.credential_ask` |  |
+| Asks for a code that came by WhatsApp or SMS. | واٹس ایپ یا SMS پر آیا کوڈ مانگتا ہے۔ | Warning signs, numbered under the message | `SIGNAL_LABEL.whatsapp_code` | English: “Asks for a code that came by WhatsApp or SMS.” The WhatsApp-theft / “OTP bata dein” scam. Is آیا ہوا کوڈ more natural? |
 | Asks for your CNIC or ID card number. | آپ کا CNIC یا شناختی کارڈ نمبر مانگتا ہے۔ | Warning signs, numbered under the message | `SIGNAL_LABEL.cnic_ask` |  |
 | Asks for your bank, card or account details. | آپ کے بینک، کارڈ یا اکاؤنٹ کی تفصیلات مانگتا ہے۔ | Warning signs, numbered under the message | `SIGNAL_LABEL.details_ask` |  |
 | Says you won a prize or were approved for money. | کہتا ہے کہ آپ نے انعام جیتا ہے یا آپ کے لیے رقم منظور ہوئی ہے۔ | Warning signs, numbered under the message | `SIGNAL_LABEL.prize` |  |
@@ -353,6 +354,7 @@ Source: `apps/android/app/src/main/kotlin/com/scamshield/app/i18n/Strings.kt`
 | key | English | اردو | notes |
 |---|---|---|---|
 | `SIGNAL_LABEL.credential_ask` | Asks for a code, PIN or password. | کوڈ، PIN یا پاس ورڈ مانگتا ہے۔ |  |
+| `SIGNAL_LABEL.whatsapp_code` | Asks for a code that came by WhatsApp or SMS. | واٹس ایپ یا SMS پر آیا کوڈ مانگتا ہے۔ | English: “Asks for a code that came by WhatsApp or SMS.” The WhatsApp-theft / “OTP bata dein” scam. Is آیا ہوا کوڈ more natural? |
 | `SIGNAL_LABEL.cnic_ask` | Asks for your CNIC or ID card number. | آپ کا CNIC یا شناختی کارڈ نمبر مانگتا ہے۔ |  |
 | `SIGNAL_LABEL.details_ask` | Asks for your bank, card or account details. | آپ کے بینک، کارڈ یا اکاؤنٹ کی تفصیلات مانگتا ہے۔ |  |
 | `SIGNAL_LABEL.prize` | Says you won a prize or were approved for money. | کہتا ہے کہ آپ نے انعام جیتا ہے یا آپ کے لیے رقم منظور ہوئی ہے۔ |  |
@@ -3195,3 +3197,15 @@ Source: `apps/android/app/src/main/kotlin/com/scamshield/app/i18n/Strings.kt`
 |---|---|---|---|
 | `shotText.time` | The time {time} doesn’t exist on a real clock. Edited receipts often get this wrong. | وقت {time} کسی اصلی گھڑی میں نہیں ہوتا۔ ایڈٹ کی ہوئی رسیدوں میں اکثر یہ غلطی ہوتی ہے۔ |  |
 | `shotText.date` | The date {date} doesn’t exist on a real calendar. | تاریخ {date} کسی اصلی کیلنڈر میں نہیں ہوتی۔ |  |
+
+#### read
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `read.button` | Read this to me | یہ مجھے پڑھ کر سنائیں | Button on every verdict. Speaks the stamp, the next step and the warning signs (same words as the web app). |
+| `read.stop` | Stop reading | سنانا بند کریں |  |
+| `read.online` | Uses your phone’s online voice. Names and numbers are hidden first. | یہ آپ کے فون کی آن لائن آواز ہے۔ نام اور نمبر پہلے چھپا دیے جاتے ہیں۔ | Shown only when the phone has no on-device voice for the language and uses an online one (names and numbers are masked first). |
+| `read.noUrdu` | No Urdu voice is installed on this phone. You can add one in your phone’s settings. | اس فون پر اردو کی کوئی آواز انسٹال نہیں ہے۔ آپ اپنے فون کی سیٹنگز میں جا کر اردو کی آواز شامل کر سکتے ہیں۔ |  |
+| `read.noVoice` | No reading voice is installed on this phone. You can add one in your phone’s settings. | اس فون پر پڑھ کر سنانے والی کوئی آواز انسٹال نہیں ہے۔ آپ اپنے فون کی سیٹنگز میں جا کر آواز شامل کر سکتے ہیں۔ |  |
+| `read.inEnglish` | Read in English instead | اس کے بجائے انگریزی میں سنائیں |  |
+| `read.openSettings` | Open speech settings | آواز کی سیٹنگز کھولیں | Opens the phone’s text-to-speech settings (Android “Text-to-speech output”), where an Urdu voice can be added. |

@@ -145,6 +145,7 @@ const UR: CoreStrings = {
   },
   SIGNAL_LABEL: {
     credential_ask: "کوڈ، PIN یا پاس ورڈ مانگتا ہے۔",
+    whatsapp_code: "واٹس ایپ یا SMS پر آیا کوڈ مانگتا ہے۔",
     cnic_ask: "آپ کا CNIC یا شناختی کارڈ نمبر مانگتا ہے۔",
     details_ask: "آپ کے بینک، کارڈ یا اکاؤنٹ کی تفصیلات مانگتا ہے۔",
     prize: "کہتا ہے کہ آپ نے انعام جیتا ہے یا آپ کے لیے رقم منظور ہوئی ہے۔",
@@ -244,6 +245,7 @@ export const UR_NOTES: Record<string, string> = {
   "SIGNAL_LABEL.stranger_friendly": "English: “A stranger being unusually friendly.” Tone check please.",
   "SIGNAL_LABEL.suspicious_domain": "About endings like .top or .xyz. Hard to say simply.",
   "SIGNAL_LABEL.safety_notice": "A genuine bank notice that says never share your code.",
+  "SIGNAL_LABEL.whatsapp_code": "English: “Asks for a code that came by WhatsApp or SMS.” The WhatsApp-theft / “OTP bata dein” scam. Is آیا ہوا کوڈ more natural?",
   "SIGNAL_TEMPLATE.keyword": "{word} is a keyword from Remote Config, shown as-is (often Roman Urdu or English).",
   "COMMUNITY_LABEL.phishing_link.title": "لاگ اِن is a loanword; سائن اِن is the alternative.",
   "LATENCY.in": "Used in sentences like “Checked on this laptop in 2.1 s”. Western digits on purpose.",

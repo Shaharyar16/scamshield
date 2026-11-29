@@ -1,7 +1,8 @@
 // Stage-0 accuracy and PII masking recall over all fixtures.
 // Run: pnpm --filter @scamshield/core accuracy
 //  or: node --experimental-strip-types --no-warnings scripts/accuracy.ts
-import { fixtures } from "../test/harness.ts";
+import { fixtures, redteam } from "../test/harness.ts";
+import { stage0Verdict } from "../src/heuristics.ts";
 import { evaluateStage0, evaluateMasking, LABELS, pct } from "../test/eval.ts";
 
 const e = evaluateStage0(fixtures);
@@ -30,4 +31,19 @@ const m = evaluateMasking(fixtures);
 console.log("");
 console.log(`PII masking recall without the model (local detector only): ${m.masked}/${m.items} = ${pct(m.masked / m.items)}`);
 if (m.leaked.length) console.log(`Leaked: ${m.leaked.map((l) => `${l.id}:${l.pii}`).join(", ")}`);
-if (e.directionCorrect / e.total < 0.9 || m.leaked.length) process.exitCode = 1;
+
+// Red team (RT1): test/fixtures/redteam.json, scams typed the way people type + tricky safe messages.
+// Gates: every scam at least "Check first" from the rules alone, no safe message a "scam".
+const r = evaluateStage0(redteam);
+const rm = evaluateMasking(redteam);
+const tricky = redteam.filter((f) => f.label === "safe" && stage0Verdict(f.text) === "suspicious");
+console.log("");
+console.log(`Red team: ${redteam.length} (${redteam.filter((f) => f.label === "scam").length} scam, ${redteam.filter((f) => f.label === "safe").length} safe)`);
+console.log(pad("") + LABELS.map((l) => pad(l)).join(""));
+for (const a of ["scam", "safe"] as const) console.log(pad(a) + LABELS.map((p) => pad(r.matrix[a][p])).join(""));
+console.log(`Red-team scams at least "Check first": ${r.matrix.scam.scam + r.matrix.scam.suspicious}/${r.matrix.scam.scam + r.matrix.scam.suspicious + r.matrix.scam.safe}; called "Scam": ${r.matrix.scam.scam}`);
+console.log(`Red-team safes called "Scam": ${r.matrix.safe.scam}; "Check first": ${tricky.length}${tricky.length ? ` (${tricky.map((f) => f.id).join(", ")})` : ""}`);
+if (r.misses.length) console.log(`Wrong direction: ${r.misses.map((x) => `${x.id} (${x.label} -> ${x.predicted})`).join(", ")}`);
+console.log(`Red-team PII masking: ${rm.masked}/${rm.items}`);
+
+if (e.directionCorrect / e.total < 0.9 || m.leaked.length || r.matrix.scam.safe || r.matrix.safe.scam || rm.leaked.length) process.exitCode = 1;

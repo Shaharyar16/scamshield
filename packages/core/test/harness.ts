@@ -15,6 +15,12 @@ export interface Fixture {
 }
 
 export const fixtures: Fixture[] = JSON.parse(readFileSync(new URL("./fixtures/messages.json", import.meta.url), "utf8"));
+/**
+ * Red-team set (RT1): invented scams typed the way real people type (lowercase, "u"/"ur", 10000rs / 10k / 10 hazar,
+ * Roman Urdu, Urdu script, typos) and tricky safe messages. Kept apart from messages.json (the Android parity golden
+ * is built from that file). Ids rt-sNNN (scam), rt-nNNN (safe).
+ */
+export const redteam: Fixture[] = JSON.parse(readFileSync(new URL("./fixtures/redteam.json", import.meta.url), "utf8"));
 export const fixture = (id: string): Fixture => {
   const f = fixtures.find((x) => x.id === id);
   if (!f) throw new Error(`no fixture ${id}`);

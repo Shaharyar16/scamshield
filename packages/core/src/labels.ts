@@ -81,6 +81,7 @@ export function nextStepFor(r: { verdict: Verdict; category: ScamCategory }): st
 /** Stage-0 signal ids → one plain sentence (under-the-hood page, rules-only results). */
 export const SIGNAL_LABEL: Record<string, string> = {
   credential_ask: "Asks for a code, PIN or password.",
+  whatsapp_code: "Asks for a code that came by WhatsApp or SMS.",
   cnic_ask: "Asks for your CNIC or ID card number.",
   details_ask: "Asks for your bank, card or account details.",
   prize: "Says you won a prize or were approved for money.",
