@@ -94,6 +94,7 @@ button.toggle:focus-visible{outline-offset:3px}
 .do p{font-size:0.9375rem;color:var(--ink-2);margin-top:0.25rem}
 .acts{display:flex;gap:0.625rem;margin-top:1.375rem;flex-wrap:wrap}
 .acts .hint{font-size:0.8125rem;color:var(--ink-3);width:100%;margin-top:2px}
+.acts .ask-family-done{font-size:0.8125rem;color:var(--ink-2);width:100%;margin-top:2px}
 /* QA4-P2-02: "Explain in detail", "Report this message" and "It’s not a scam" fit on one row in the 500px slip at 1280. */
 .slip .acts{column-gap:0.5rem}
 .slip .acts .btn.text{padding-inline:0.25rem}

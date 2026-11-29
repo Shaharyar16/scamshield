@@ -6,6 +6,7 @@ import { maskText, residualNameRisk, warmupPrompt, warmupSchema, type CheckResul
 import { Button } from "../components/Button";
 import { ConfirmCloudDialog } from "../components/ConfirmCloudDialog";
 import { ReportSheet } from "../components/ReportSheet";
+import { AskFamily } from "../components/AskFamily";
 import { CloudIcon, ImageIcon, LaptopIcon, QuickIcon } from "../components/Icons";
 import { MaskedText } from "../components/MaskedText";
 import { MessageWithFlags } from "../components/MessageWithFlags";
@@ -775,6 +776,9 @@ function ResultSlip({
         <Button variant="ghost" size="sm" onClick={onReport}>
           {reportLabel(result.verdict, lang)}
         </Button>
+      )}
+      {session.feedback?.kind !== "not_scam" && (
+        <AskFamily message={session.text} result={result} names={session.output?.names ?? []} hidden={session.hidden ?? []} />
       )}
       {(result.verdict === "safe" || (!askCloud && !showExplain)) && (
         <Button variant="ghost" size="sm" onClick={onCheckAnother}>
