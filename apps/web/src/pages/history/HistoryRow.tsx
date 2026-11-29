@@ -47,7 +47,7 @@ export function HistoryRow({ record: r, now, open, onToggle, onDelete }: History
             {r.verdict === "suspicious" && <span className="hrow-verdict">Check first</span>}
             {category}
           </span>
-          <span className="hrow-preview" id={previewId}>
+          <span className="hrow-preview" id={previewId} dir="auto">
             <MaskedText text={r.preview} />
           </span>
         </span>

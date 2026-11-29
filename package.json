@@ -5,7 +5,9 @@
   "description": "Private scam checker for chats. Gemini Nano on your laptop, cloud Gemini only for masked second opinions. Built with Firebase AI Logic hybrid inference.",
   "license": "Apache-2.0",
   "packageManager": "pnpm@11.28.3",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "dev:web": "pnpm --filter @scamshield/web dev",
     "dev:ext": "pnpm --filter @scamshield/extension dev",
@@ -13,6 +15,10 @@
     "test": "pnpm -r test",
     "typecheck": "pnpm -r typecheck",
     "check": "pnpm typecheck && pnpm test && pnpm build",
-    "ship": "pnpm --filter @scamshield/web build && node scripts/check-no-secrets.mjs && firebase deploy --only hosting,firestore,remoteconfig"
+    "ship": "pnpm --filter @scamshield/web build && node scripts/check-no-secrets.mjs && firebase deploy --only hosting,firestore,remoteconfig",
+    "e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1"
   }
 }

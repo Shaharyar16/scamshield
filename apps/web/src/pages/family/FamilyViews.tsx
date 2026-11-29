@@ -133,8 +133,8 @@ export function AlertRow({ alert, newest, fresh, now }: { alert: FamilyAlert; ne
           {head} <time dateTime={new Date(alert.caughtAtMs).toISOString()}>{time}</time>
         </p>
       </div>
-      <div className="fam-snippet">
-        <span className="vh">Masked snippet: </span>
+      <span className="vh">Masked snippet: </span>
+      <div className="fam-snippet" dir="auto">
         <MaskedText text={alert.maskedSnippet} />
       </div>
       <div className="fam-alert-meta">

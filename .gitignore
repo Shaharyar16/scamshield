@@ -25,3 +25,7 @@ ui-debug.log
 # extension packaging
 apps/extension/*.zip
 apps/extension/*.crx
+
+# Playwright
+e2e/.results/
+playwright-report/

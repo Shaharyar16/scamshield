@@ -128,7 +128,7 @@ function WindowTable({ rows }: { rows: CommunityRow[] }) {
                 <b>{label.title}</b>
                 <span>{label.subtitle}</span>
               </td>
-              <td className="cm-ex">
+              <td className="cm-ex" dir="auto">
                 <Quote text={r.example} />
               </td>
               <td className="cm-n">
@@ -171,7 +171,7 @@ function RecentTable({ items, now }: { items: ReportLite[]; now: number }) {
                 <b>{label.title}</b>
                 <span>{r.seed ? "Example report from the ScamShield team" : label.subtitle}</span>
               </td>
-              <td className="cm-ex">
+              <td className="cm-ex" dir="auto">
                 <Quote text={r.maskedText} />
               </td>
               <td className="cm-site">{SITE_LABEL[r.site]}</td>
