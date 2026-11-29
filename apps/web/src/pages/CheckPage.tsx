@@ -1,12 +1,12 @@
 // /check: paste a message, get an instant quick look, then the Gemini Nano verdict (or a masked cloud check).
 // Spec: docs/features/check-message.md. Design: docs/design/02-scan.html.
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode, type Ref } from "react";
-import { useNavigate, useSearchParams } from "react-router";
+import { Link, useNavigate, useSearchParams } from "react-router";
 import { maskText, verdictSchema, warmupPrompt, type CheckResult } from "@scamshield/core";
 import { Button } from "../components/Button";
 import { ConfirmCloudDialog } from "../components/ConfirmCloudDialog";
 import { ReportSheet } from "../components/ReportSheet";
-import { CloudIcon, LaptopIcon, QuickIcon } from "../components/Icons";
+import { CloudIcon, ImageIcon, LaptopIcon, QuickIcon } from "../components/Icons";
 import { MaskedText } from "../components/MaskedText";
 import { MessageWithFlags } from "../components/MessageWithFlags";
 import { SourceTag } from "../components/SourceTag";
@@ -28,6 +28,8 @@ import {
 import { FALLBACK_COPY, canAskCloud, fallbackReason } from "../lib/checkOptions";
 import { getConfig, useConfig } from "../lib/config";
 import { EXAMPLES } from "../lib/examples";
+import { dragHasFile, imageFromDataTransfer } from "../lib/image";
+import { ScreenshotCheck } from "./check/ScreenshotCheck";
 import { markHistoryReported } from "../lib/reports";
 import { addFeedback, removeLastFeedback } from "../lib/settings";
 import { formatLatency, signalLabels, stampFor, utf8Bytes } from "../lib/verdictLabels";
@@ -36,7 +38,7 @@ import "./check.css";
 const MAX_CHARS = 4000;
 const COUNTER_FROM = 3500;
 const CLOUD_PAUSED = "Second opinions are paused right now. Your laptop’s verdict still stands.";
-const EXPLAIN_HINT = "“Explain in detail” asks Gemini in the cloud. Names and numbers are masked first.";
+const EXPLAIN_HINT = "“Explain in detail” asks Gemini in the cloud. Numbers and the names we recognise are masked first.";
 
 let warmedUp = false;
 /** Load Gemini Nano into memory before the first real check (cold start is ~35 s). Once per page load. */
@@ -58,6 +60,9 @@ export default function CheckPage() {
   const [confirm, setConfirm] = useState<null | "check" | "explain">(null);
   const [reporting, setReporting] = useState(false);
   const [params, setParams] = useSearchParams();
+  const screenshotMode = params.get("mode") === "screenshot";
+  const [pendingFile, setPendingFile] = useState<File | null>(null);
+  const focusTextOnReturn = useRef(false);
   // /check?report=1 (from "Report a scam" on /community): open the preview after the NEXT check finishes.
   const reportArmedFor = useRef<number | null | undefined>(params.get("report") === "1" ? (session?.id ?? null) : undefined);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -107,6 +112,34 @@ export default function CheckPage() {
     requestAnimationFrame(() => textareaRef.current?.focus());
   }
 
+  /** Switch to the screenshot check, optionally with a file dropped or pasted on the text view. */
+  function openScreenshot(file: File | null = null) {
+    setPendingFile(file);
+    setParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.set("mode", "screenshot");
+      return next;
+    });
+  }
+
+  /** "Type it instead": back to the text box, focused. */
+  function typeInstead() {
+    setPendingFile(null);
+    focusTextOnReturn.current = true;
+    if (session) resetSession();
+    setParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.delete("mode");
+      return next;
+    });
+  }
+
+  useEffect(() => {
+    if (screenshotMode || !focusTextOnReturn.current) return;
+    focusTextOnReturn.current = false;
+    requestAnimationFrame(() => textareaRef.current?.focus());
+  }, [screenshotMode]);
+
   function onKeyDown(e: KeyboardEvent<HTMLTextAreaElement>) {
     if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
       e.preventDefault();
@@ -129,10 +162,30 @@ export default function CheckPage() {
 
   const maskedPreview = useMemo(() => (session ? maskText(session.text, session.output?.names ?? []).masked : ""), [session?.text, session?.output?.names]);
 
+  if (screenshotMode) {
+    return (
+      <div className="page check-page">
+        <ScreenshotCheck initialFile={pendingFile} onTypeInstead={typeInstead} />
+      </div>
+    );
+  }
+
   return (
-    <div className="page check-page">
+    <div
+      className="page check-page"
+      onDragOver={(e) => {
+        if (!dragHasFile(e.dataTransfer)) return;
+        e.preventDefault();
+        e.dataTransfer.dropEffect = "copy";
+      }}
+      onDrop={(e) => {
+        if (!dragHasFile(e.dataTransfer)) return;
+        e.preventDefault();
+        openScreenshot(imageFromDataTransfer(e.dataTransfer));
+      }}
+    >
       <h1 className="vh">Check a message</h1>
-      <div className="check-grid">
+      <div className={`check-grid${editing ? "" : " has-result"}`}>
         <section className="check-main" aria-labelledby={labelId}>
           <div className="lbl">
             <label id={labelId} htmlFor="check-text">
@@ -141,7 +194,7 @@ export default function CheckPage() {
             <span id={hintId}>{editing
                 ? params.get("report") === "1"
                   ? "Paste it here. We check it first, then show you what would be shared."
-                  : "Paste the text of the message"
+                  : "Paste text or drop a screenshot"
                 : "Checked message"}</span>
           </div>
 
@@ -154,6 +207,13 @@ export default function CheckPage() {
               onChange={(e) => setDraft(e.target.value)}
               onKeyDown={onKeyDown}
               onFocus={warmUp}
+              onPaste={(e) => {
+                const f = imageFromDataTransfer(e.clipboardData);
+                if (f && f.type.startsWith("image/")) {
+                  e.preventDefault();
+                  openScreenshot(f);
+                }
+              }}
               placeholder={"Paste the message here, for example: Your parcel is held at customs…"}
               aria-describedby={`${hintId} check-help`}
               spellCheck={false}
@@ -188,6 +248,9 @@ export default function CheckPage() {
                   Check this message
                 </Button>
                 {!draft.trim() && <span className="row-hint">Paste a message first</span>}
+                <Button variant="ghost" size="sm" className="shot-btn" icon={<ImageIcon />} onClick={() => openScreenshot()}>
+                  Check a screenshot
+                </Button>
               </div>
               <div className="examples">
                 <span className="examples-lbl">Try an example</span>
@@ -213,8 +276,14 @@ export default function CheckPage() {
           {!editing && (
             <>
               <div className="row">
-                <Button variant="ghost" size="sm" onClick={checkAnother}>
-                  Check another message
+                {/* QA1-P2-25: a safe slip has its own "Check another message"; don't show two. */}
+                {!(view.kind === "result" && view.result.verdict === "safe") && (
+                  <Button variant="ghost" size="sm" onClick={checkAnother}>
+                    Check another message
+                  </Button>
+                )}
+                <Button variant="ghost" size="sm" icon={<ImageIcon />} onClick={() => openScreenshot()}>
+                  Check a screenshot
                 </Button>
                 {view.kind === "result" && <WhereLine result={view.result} quickOnly={view.quickOnly} />}
               </div>
@@ -366,7 +435,7 @@ function EmptySlip() {
           </span>
           <div>
             <b>The cloud, only if needed</b>
-            <span>Names and numbers are masked first.</span>
+            <span>Numbers and recognised names are masked first.</span>
             <SourceTag source="cloud" />
           </div>
         </li>
@@ -511,8 +580,8 @@ function ResultSlip({
     notices.push(
       <Notice key="c" tone="cloud">
         {session.context.modelStatus === "downloading" || session.context.modelStatus === "downloadable"
-          ? "Gemini Nano is still downloading, so this check used Gemini in the cloud. Names and numbers were masked first."
-          : "This browser can’t run Gemini Nano, so we checked in the cloud with names and numbers masked."}
+          ? "Gemini Nano is still downloading, so this check used Gemini in the cloud. Numbers and the names we recognised were masked first."
+          : "This browser can’t run Gemini Nano, so we checked in the cloud with numbers and recognised names masked."}
       </Notice>,
     );
   } else if (result.source === "on-device" && session.context.offline) {
@@ -531,8 +600,8 @@ function ResultSlip({
     notices.push(
       <Notice key="op" tone="cloud" title="Getting a second opinion.">
         {result.language === "urdu" || result.language === "other"
-          ? "Gemini Nano works best with English, so we’re also asking Gemini in the cloud, with names and numbers masked."
-          : "Gemini Nano wasn’t sure, so we’re also asking Gemini in the cloud, with names and numbers masked."}{" "}
+          ? "Gemini Nano works best with English, so we’re also asking Gemini in the cloud, with numbers and recognised names masked."
+          : "Gemini Nano wasn’t sure, so we’re also asking Gemini in the cloud, with numbers and recognised names masked."}{" "}
         <b className="elapsed">{opinionElapsed} s</b>
       </Notice>,
     );
@@ -635,7 +704,7 @@ function WhereLine({ result, quickOnly }: { result: CheckResult; quickOnly: bool
     return (
       <span className="where">
         <CloudIcon stroke="#2F6DB5" />
-        Checked in the cloud in {s}. Names and numbers were masked first.
+        Checked in the cloud in {s}. Numbers and the names we recognised were masked first.
       </span>
     );
   if (result.source === "on-device" && !quickOnly)
@@ -686,6 +755,9 @@ function Provenance({ result, quickOnly }: { result: CheckResult; quickOnly: boo
         <b>{isRules ? "Instant" : formatLatency(result.latencyMs)}</b>
         <span>{isRules ? "quick look, no AI" : result.source === "cloud" ? "to check, in the cloud" : "to check, on this laptop"}</span>
       </div>
+      <p className="every-step">
+        <Link to="/under-the-hood">See every step of this check</Link>
+      </p>
     </div>
   );
 }

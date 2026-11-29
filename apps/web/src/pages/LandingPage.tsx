@@ -39,15 +39,15 @@ function ModelLine() {
   if (status === "downloading")
     return (
       <p className="model-line">
-        Gemini Nano is downloading on this laptop. You can still check messages now; names and numbers are masked first.
+        Gemini Nano is downloading on this laptop. You can still check messages now; numbers and recognised names are masked first.
       </p>
     );
   if (status === "unavailable")
-    return <p className="model-line">This browser can&rsquo;t run Gemini Nano. Checks will use the cloud with names and numbers masked.</p>;
+    return <p className="model-line">This browser can&rsquo;t run Gemini Nano. Checks will use the cloud with numbers and recognised names masked.</p>;
   if (status === "downloadable")
     return (
       <p className="model-line">
-        Gemini Nano isn&rsquo;t on this laptop yet. Until it is, checks use the cloud with names and numbers masked.
+        Gemini Nano isn&rsquo;t on this laptop yet. Until it is, checks use the cloud with numbers and recognised names masked.
       </p>
     );
   return null;
@@ -81,7 +81,7 @@ export default function LandingPage() {
           <p className="lede">
             ScamShield reads your WhatsApp and Gmail messages on your own laptop and warns you about fake prizes, &ldquo;account
             blocked&rdquo; threats and urgent money requests. Your chats stay on your laptop; if a second opinion is needed,
-            names and numbers are masked first.
+            numbers and the names we recognise are masked first, and you see the text before it goes.
           </p>
           <div className="ctas">
             <Button to="/check">Check a message</Button>
@@ -112,7 +112,7 @@ export default function LandingPage() {
               <Stamp variant="scam" label="Fake prize message" rotate={-9} className="sheet-stamp" animate />
             </div>
             <figcaption className="note">
-              <h3>BISP never asks for codes or your CNIC over WhatsApp.</h3>
+              <p className="note-h">BISP never asks for codes or your CNIC over WhatsApp.</p>
               <p>Don&rsquo;t reply and don&rsquo;t share the code. Anyone with it can take over your accounts.</p>
               <div className="where">
                 <LaptopIcon stroke="#1E7A4C" />
@@ -149,7 +149,7 @@ export default function LandingPage() {
               3
             </span>
             <h3>A second opinion, only if needed</h3>
-            <p>Names and numbers are masked first. Then Gemini in the cloud explains what&rsquo;s going on.</p>
+            <p>Numbers and the names we recognise are masked first. Then Gemini in the cloud explains what&rsquo;s going on.</p>
             <SourceTag source="cloud" />
           </li>
         </ol>

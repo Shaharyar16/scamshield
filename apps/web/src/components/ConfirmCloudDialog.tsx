@@ -35,7 +35,7 @@ export function ConfirmCloudDialog({ open, masked, reason, confirmLabel = "Send 
     >
       <h2 id="confirm-cloud-title">Send a masked copy to Gemini?</h2>
       <p>
-        {reason ? `${reason} ` : ""}Your laptop has already replaced names and numbers with placeholders. This is exactly what
+        {reason ? `${reason} ` : ""}Your laptop has replaced every number and the names it recognised with placeholders. Check for any name it missed. This is exactly what
         Gemini in the cloud would see:
       </p>
       <div className="box cloud">

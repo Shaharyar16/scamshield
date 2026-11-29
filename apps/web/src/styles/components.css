@@ -72,6 +72,9 @@ button.toggle:focus-visible{outline-offset:3px}
 .slip.amber{border-top-color:var(--amber-ink)} .slip.green{border-top-color:var(--green)}
 .slip-top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
 .slip .stamp{margin:8px 0 20px 8px}
+/* QA1-P1-07: two-word stamps (Looks safe, Check first) carry the same weight as SCAM and clear the label below. */
+.slip .stamp.green:not(.mini):not(.lg) .big,.slip .stamp.amber:not(.mini):not(.lg) .big{font-size:36px}
+.slip .stamp.green,.slip .stamp.amber{margin-bottom:26px}
 .slip-meta{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 16px;margin-top:22px;padding-top:12px;border-top:1px solid var(--line);font-size:13px;color:var(--ink-3)}
 .slip h2{font-size:28px;max-width:400px;margin-top:6px}
 .slip h2:focus{outline:none}
@@ -155,3 +158,5 @@ button.toggle:focus-visible{outline-offset:3px}
   .stamp.lands{animation:none}
   .skel,.chip-prog.indet i{animation:none}
 }
+@media (max-width:400px){ .slip .stamp.green:not(.mini):not(.lg) .big,.slip .stamp.amber:not(.mini):not(.lg) .big{font-size:28px} }
+.masked-text .mask{padding:1px 4px} /* QA1-P2-14: tighter chip so punctuation sits close */

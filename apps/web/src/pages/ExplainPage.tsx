@@ -14,7 +14,7 @@ import { useCheckSession, useElapsed, useOnline } from "../hooks/useCheckSession
 import { startOpinion, type CheckSession } from "../lib/checkSession";
 import { useConfig } from "../lib/config";
 import { markHistoryReported } from "../lib/reports";
-import { CATEGORY_LABEL, VERDICT_STAMP, formatLatency, formatSwapFooter } from "../lib/verdictLabels";
+import { CATEGORY_LABEL, VERDICT_STAMP, formatLatency, formatSwapFooter, nextStepFor } from "../lib/verdictLabels";
 import "./explain.css";
 
 const STEPS_HEADING: Record<Verdict, string> = {
@@ -94,7 +94,7 @@ function Explain({ session }: { session: CheckSession }) {
           </div>
           <h1>What we sent for a second opinion</h1>
           <p className="sub">
-            Your laptop removed everything that could identify you or the people in the message before asking Gemini in the cloud.
+            Your laptop masked every number and the names it recognised before asking Gemini in the cloud.
           </p>
         </div>
 
@@ -273,7 +273,7 @@ function AnswerCard({ session, online, counts }: { session: CheckSession; online
       <ErrorState
         tone="plain"
         title="We couldn’t get a second opinion"
-        onRetry={() => void startOpinion({ userConfirmed: true })}
+        onRetry={e === "quota" ? undefined : () => void startOpinion({ userConfirmed: true })}
         actions={back}
       >
         <p>
@@ -283,6 +283,12 @@ function AnswerCard({ session, online, counts }: { session: CheckSession; online
             ? "Gemini in the cloud is busy right now. The check on this laptop still works. Please try again in a minute."
             : "Only the masked text on the left was sent. Please try again in a moment."}
         </p>
+        {/* QA1-P0-04: never end on the error alone. The laptop's verdict and its next step still stand. */}
+        {first.verdict !== "safe" && (
+          <p className="still-stands">
+            <b>Your laptop&rsquo;s verdict still stands: {VERDICT_STAMP[first.verdict]}.</b> {nextStepFor(first) ?? first.advice}
+          </p>
+        )}
       </ErrorState>
     );
   }

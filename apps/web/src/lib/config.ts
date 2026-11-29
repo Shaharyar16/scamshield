@@ -25,7 +25,7 @@ export const DEFAULT_CONFIG: AppConfig = {
   cloudEscalationEnabled: true,
   extraKeywords: [],
   communityEnabled: true,
-  promptVersion: "v1",
+  promptVersion: "v3",
   cloudModelFast: "gemini-3.5-flash-lite",
   cloudModelDeep: "gemini-3.5-flash-lite",
 };

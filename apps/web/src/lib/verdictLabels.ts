@@ -1,7 +1,7 @@
 // Plain-language labels for verdicts and categories.
 // Same names and copy as the planned `packages/core/src/labels.ts` (docs/features/check-message.md §4).
 // TODO(web): when core exports labels.ts, re-export from "@scamshield/core" and delete the copies here.
-import type { ScamCategory, Verdict } from "@scamshield/core";
+import type { CheckResult, ScamCategory, Verdict } from "@scamshield/core";
 
 export type Tone = "red" | "amber" | "green";
 
@@ -52,6 +52,27 @@ export const DEFAULT_NEXT_STEP: Record<Verdict, string | undefined> = {
     "Don’t send money or codes yet. Check with the person or company yourself, on a number you already trust.",
   safe: undefined,
 };
+
+/**
+ * QA1-P1-08: the "What to do" box matches the kind of scam, so it backs up the headline instead of giving a
+ * second, different instruction (no "contact the company" on a family emergency). No invented facts.
+ */
+export const NEXT_STEP_BY_CATEGORY: Partial<Record<ScamCategory, string>> = {
+  family_emergency: "Call them on the number you already have. Ask something only they would know.",
+  fake_prize: "Delete it. A real prize or payment never asks you for a fee, a code or your CNIC by message.",
+  account_blocked: "Delete it. If you’re worried, open your wallet or bank app yourself, or call the helpline printed on your card.",
+  courier_fee: "Delete it. Track the parcel yourself on the courier’s own app or website.",
+  fake_job: "Don’t pay any fee. Real employers don’t charge you to start work.",
+  fake_payment: "Open your own wallet or bank app and check your balance. A screenshot is never proof of payment.",
+  investment: "Don’t send money. A promise of guaranteed profit is a classic scam sign.",
+  phishing_link: "Don’t open the link. If you need the website, type its address yourself.",
+};
+
+/** The one plain next step for a verdict: by kind of scam, else the generic line. None for safe. */
+export function nextStepFor(r: Pick<CheckResult, "verdict" | "category">): string | undefined {
+  if (r.verdict === "safe") return undefined;
+  return NEXT_STEP_BY_CATEGORY[r.category] ?? DEFAULT_NEXT_STEP[r.verdict];
+}
 
 /** Stage-0 signal ids (packages/core heuristics) in plain words. Used for quick-look results. */
 export const SIGNAL_LABEL: Record<string, string> = {

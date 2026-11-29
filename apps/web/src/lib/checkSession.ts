@@ -328,6 +328,8 @@ export function startOpinion(options: { auto?: boolean; userConfirmed?: boolean 
       else if (isBusy(e)) err = (e instanceof CloudQuotaExhausted && e.daily) || isDailyQuota(e) ? "quota" : "busy";
       patch(id, { opinionState: "error", opinionError: err });
       if (err !== "disabled" && err !== "needs_confirmation") {
+        // QA1-P1-05: a failed call may still have sent the masked text. Log what was attempted and the real time.
+        const attempted = calls.some((c) => c.adapter === "runCloud" && c.prompt);
         logCheck({
           ...logMeta(s.text, s.output!.names, s.opts, s.context),
           escalation: escalationOf(s, !!options.auto),
@@ -339,9 +341,18 @@ export function startOpinion(options: { auto?: boolean; userConfirmed?: boolean 
           verdict: s.output!.result.verdict,
           category: s.output!.result.category,
           confidence: 0,
-          latencyMs: 0,
+          latencyMs: calls.reduce((sum, c) => sum + c.ms, 0),
           calls,
-          note: err === "privacy" ? "Stopped: masking guard failed, nothing was sent" : `Second opinion failed (${err})`,
+          maskedPayload: attempted ? maskText(s.text, [...s.output!.names]).masked : undefined,
+          failed: err,
+          note:
+            err === "privacy"
+              ? "Stopped: masking guard failed, nothing was sent"
+              : err === "quota"
+                ? "Failed: Gemini in the cloud hit its daily limit"
+                : err === "busy"
+                  ? "Failed: Gemini in the cloud was busy"
+                  : "Failed: Gemini in the cloud didn’t answer",
         });
       }
     } finally {

@@ -15,9 +15,9 @@ export const MODEL_COPY = {
 
 const TITLES = {
   available: "Gemini Nano is ready. Messages are checked on this laptop and nothing is sent.",
-  downloading: "Chrome is downloading Gemini Nano. Until it finishes, checks use the cloud with names and numbers masked.",
+  downloading: "Chrome is downloading Gemini Nano. Until it finishes, checks use the cloud with numbers and recognised names masked.",
   downloadable: "Download Gemini Nano once so messages can be checked on this laptop, even offline.",
-  unavailable: "This browser can’t run Gemini Nano. Checks use Gemini in the cloud with names and numbers masked first.",
+  unavailable: "This browser can’t run Gemini Nano. Checks use Gemini in the cloud with numbers and recognised names masked first.",
 } as const;
 
 export interface ModelStatusChipViewProps extends ModelStatusState {

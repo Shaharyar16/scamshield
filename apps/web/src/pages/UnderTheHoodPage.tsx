@@ -33,8 +33,16 @@ function useCheckLog() {
   return useSyncExternalStore(subscribeCheckLog, getCheckLog, getCheckLog);
 }
 
+const FAILED_LABEL: Record<string, string> = {
+  quota: "Failed (daily limit)",
+  busy: "Failed (busy)",
+  privacy: "Stopped by the guard",
+  cloud: "Failed",
+  offline: "Failed (offline)",
+};
+
 function fmtBytes(n: number) {
-  if (n === 0) return "0 bytes";
+  if (n === 0) return "Nothing sent";
   return n < 1000 ? `${n} bytes, masked` : `${(n / 1000).toFixed(1)} KB, masked`;
 }
 
@@ -164,7 +172,7 @@ function ModelCard() {
           </div>
           <p>
             {settings.cloudWhileDownloading
-              ? "Until it’s ready, checks use the cloud with names and numbers masked."
+              ? "Until it’s ready, checks use the cloud with numbers and recognised names masked."
               : "Until it’s ready, checks use the quick look only."}
           </p>
         </>
@@ -337,7 +345,7 @@ function HowItWorks() {
               the app also refuses any answer whose <code>inferenceSource</code> isn&rsquo;t on-device.
             </p>
             <p>
-              Otherwise names and numbers are masked first, and the masked text goes to <code>InferenceMode.PREFER_ON_DEVICE</code>.
+              Otherwise numbers and recognised names are masked first, and the masked text goes to <code>InferenceMode.PREFER_ON_DEVICE</code>.
               The SDK&rsquo;s <code>response.inferenceSource</code> tells us where it really ran. Structured output uses{" "}
               <code>responseConstraint</code> on-device and <code>responseJsonSchema</code> in the cloud.
             </p>
@@ -482,7 +490,11 @@ function LogTable({ entries }: { entries: readonly CheckLogEntry[] }) {
                 </td>
                 <td data-label="Furthest step">
                   <span className="step-cell">
-                    <Stamp variant={variantFor(e.verdict)} size="sm" />
+                    {e.failed ? (
+                      <span className="failed-pill">{FAILED_LABEL[e.failed] ?? "Failed"}</span>
+                    ) : (
+                      <Stamp variant={variantFor(e.verdict)} size="sm" />
+                    )}
                     {STEP_NAME[e.stage]}
                   </span>
                 </td>
@@ -599,7 +611,7 @@ function EntryDetail({ e, entries }: { e: CheckLogEntry; entries: readonly Check
         <div className="box cloud">
           <div className="cap">
             <CloudIcon />
-            Sent to Gemini (masked)
+            {e.failed ? "Sent to Gemini (masked), no answer came back" : "Sent to Gemini (masked)"}
           </div>
           <MaskedText text={sent} />
           {prompts.length > 0 && (

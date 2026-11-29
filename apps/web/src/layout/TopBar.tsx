@@ -6,6 +6,7 @@ import { ChromeIcon, CloseIcon, MenuIcon } from "../components/Icons";
 import { ModelStatusChip } from "../components/ModelStatusChip";
 import { INSTALL_PATH } from "../lib/links";
 import { useNav } from "../hooks/useNav";
+import { MoreMenu } from "./MoreMenu";
 
 const navClass = ({ isActive }: { isActive: boolean }) => (isActive ? "on" : undefined);
 
@@ -32,7 +33,7 @@ export function TopBar() {
       const t = e.target as Node;
       if (!sheet.current?.contains(t) && !menuBtn.current?.contains(t)) setOpen(false);
     };
-    const onResize = () => window.innerWidth > 1140 && setOpen(false);
+    const onResize = () => window.innerWidth > 1240 && setOpen(false);
     document.addEventListener("keydown", onKey);
     document.addEventListener("pointerdown", onPointer);
     window.addEventListener("resize", onResize);
@@ -58,6 +59,7 @@ export function TopBar() {
               {n.label}
             </NavLink>
           ))}
+          <MoreMenu items={navs.more} />
         </nav>
         <div className="end">
           {landing ? (

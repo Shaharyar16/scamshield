@@ -13,7 +13,8 @@ export interface Settings {
 }
 
 export const SETTINGS_KEY = "scamshield.settings.v1";
-export const DEFAULT_SETTINGS: Settings = { askBeforeCloud: false, cloudWhileDownloading: true, shareReports: true, largeText: false };
+// QA1-P0-01: ask before the cloud by default. Rules can miss an unusual name, so the user sees the masked text first.
+export const DEFAULT_SETTINGS: Settings = { askBeforeCloud: true, cloudWhileDownloading: true, shareReports: true, largeText: false };
 
 const BOOL_KEYS = ["askBeforeCloud", "cloudWhileDownloading", "shareReports", "largeText"] as const;
 /** In-memory copy, used when storage is blocked (choices then last for this tab only). */

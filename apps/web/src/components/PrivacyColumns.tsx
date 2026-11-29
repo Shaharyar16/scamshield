@@ -43,18 +43,19 @@ export function PrivacyColumns({ headingLevel = 2 }: { headingLevel?: 2 | 3 }) {
             <NeverIcon />
             Never sent
           </H>
-          <p className="l">Removed before anything leaves</p>
+          <p className="l">Masked or kept back before anything leaves</p>
           <ul>
-            <li>Names</li>
             <li>Phone numbers and CNICs</li>
             <li>Bank, wallet and card numbers</li>
+            <li>Names we recognise (you see the text before it goes)</li>
             <li>Your contact list or whole chats</li>
           </ul>
         </section>
       </div>
       <p className="pcols-note">
-        Names are found on this laptop, by rules and by Gemini Nano. An unusual name can be missed, so before anything is sent
-        ScamShield shows you exactly what Gemini will see.
+        Numbers are always masked. Names are found on this laptop, by rules and by Gemini Nano, and an unusual name can be
+        missed. That&rsquo;s why &ldquo;Ask me before using the cloud&rdquo; is on by default: you see exactly what Gemini will see
+        before anything is sent.
       </p>
     </>
   );

@@ -14,6 +14,7 @@
 .row{display:flex;gap:10px;margin-top:14px;align-items:center;flex-wrap:wrap}
 .row .where{margin-left:auto}
 .row-hint{font-size:14px;color:var(--ink-2)}
+.row .shot-btn{margin-left:auto}
 .check-main .row .btn[aria-disabled="true"]{opacity:.45;cursor:not-allowed}
 .check-main .row .btn[aria-disabled="true"]:hover{background:var(--ink);border-color:var(--ink)}
 
@@ -71,6 +72,8 @@
 @media (max-width:1360px){ .check-page{padding-top:36px} }
 @media (max-width:1100px){
   .check-grid{grid-template-columns:minmax(0,1fr)}
+  /* QA1-P1-06: after a check, the verdict comes first. */
+  .check-grid.has-result .check-side{order:-1}
   .check-side{max-width:640px}
 }
 @media (max-width:760px){
@@ -83,3 +86,6 @@
   .check-main .row > .btn{flex:1 1 100%;justify-content:center}
   .slip-quick h2{font-size:22px}
 }
+.every-step{grid-column:1/-1;font-size:14px;margin-top:4px}
+.every-step a{color:var(--ink-2)}
+.every-step a:hover{color:var(--ink)}

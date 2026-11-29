@@ -21,8 +21,14 @@ describe("settings", () => {
   });
 
   it("maps cloudWhileDownloading to ask-first only while Nano isn't ready", () => {
-    const off = { ...DEFAULT_SETTINGS, cloudWhileDownloading: false };
+    const off = { ...DEFAULT_SETTINGS, askBeforeCloud: false, cloudWhileDownloading: false };
     expect(buildCheckOptions(DEFAULT_CONFIG, off, "downloading", true).opts.askBeforeCloud).toBe(true);
     expect(buildCheckOptions(DEFAULT_CONFIG, off, "available", true).opts.askBeforeCloud).toBe(false);
+  });
+});
+
+describe("privacy default (QA1-P0-01)", () => {
+  it("asks before using the cloud by default", () => {
+    expect(DEFAULT_SETTINGS.askBeforeCloud).toBe(true);
   });
 });

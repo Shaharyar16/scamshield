@@ -33,10 +33,12 @@ Owners: `web-check-side` (/check, /check/explain, report sheet, screenshot check
     3. On the masked path when Nano is unavailable, default "Ask me before getting a second opinion" to ON, or show the masked preview with "Anything else to hide?" (already built for reports) before the first cloud call.
     4. Soften the absolute copy: "Names we find are masked", and drop "Never sent: Names" in favour of "Masked before anything leaves".
   - **Fixed (web, 2026-11-29):** "Ask me before using the cloud" is ON by default (`lib/settings.ts`), so without Nano the user sees the exact masked text before anything is sent. Privacy copy made honest everywhere in apps/web ("numbers and the names we recognise are masked"; explain page no longer says "removed everything that could identify you"; privacy columns list "Names we recognise (you see the text before it goes)" instead of "Names"). **Still open:** core name detection (names.ts) and `residualNameRisk` (not exported yet, so no "these words might be names" list), and an "Anything else to hide?" field before the first cloud check needs core `CheckOptions` extra names.
+  - **Fixed (extension part, 2026-11-29):** ask-before-cloud is now automatic by default in the extension: when Gemini Nano isn't available, nothing leaves the laptop until the user taps "Check with Gemini in the cloud (masked)", and the card shows exactly the masked text that tap sends ("This is exactly what Gemini will see:"). The user's explicit choice still wins. `apps/extension/src/offscreen/handler.ts` (`askFirst`, `cloudPreview`), `src/content/card.ts` (`askBlock`), `src/lib/stats.ts` (`askBeforeCloud: null` = automatic); tests in `apps/extension/test/routing.test.ts`. Core name detection (items 1, 2) and the web copy (item 4) are not extension work.
 - [ ] **QA1-P0-02: Judges cannot get the extension** (docs, extension)
   - **What:** Every page's top bar has "Install the extension", and the landing has "Get the Chrome extension". Both go to `/#install`, which says "The download link is coming soon. See the README on GitHub." The README has no install steps either. The WhatsApp and Gmail extension is the Tier 1 core demo and the Web/Chrome track entry.
   - **Evidence:** `docs/screenshots/qa/qa-landing-1440.png` (bottom section).
   - **Fix:** Build a release zip (with the release-only debug token flow already prepared in `a3d71e4`). Attach it to a GitHub Release, link it from `#install` and the README, and include the 3 load-unpacked steps in the README.
+  - **Extension part (2026-11-29):** `pnpm --filter @scamshield/extension package` now writes `apps/extension/release/scamshield-extension-<version>.zip` + `.sha256` (release App Check debug token; see `apps/extension/ARCHITECTURE.md` "Release zip"). Hosting the zip and the README/landing link are still open (docs, web).
 - [ ] **QA1-P0-03: README misses required sections (hackathon requirement 5)** (docs)
   - **What:** `README.md` (38 lines) has the value proposition and the hybrid table. It is missing the features list, setup and run instructions, test instructions, the hosted demo flow for judges, and the "what was built during the hackathon" summary. It even says "_(Full feature list, architecture diagram, setup and testing instructions are completed during the build)_".
   - **Evidence:** `README.md:23`.
@@ -51,6 +53,7 @@ Owners: `web-check-side` (/check, /check/explain, report sheet, screenshot check
     4. Make sure the quota error state keeps the first verdict's next step visible, so the page never ends on just "We couldn't get a second opinion".
     5. Re-test once the quota resets.
   - **Fixed (web, 2026-11-29):** daily-limit copy ("Gemini in the cloud has hit its daily limit. The check on this laptop still works."), no retry button for the daily limit, and the page keeps "Your laptop's verdict still stands" + its next step. Deep→fast model fallback on 429 and Remote Config model names (`lib/cloudFallback.ts`). **Still open:** caching second opinions per masked text; re-test after the quota resets.
+  - **Fixed (extension, 2026-11-29):** Remote Config `cloud_model_fast` / `cloud_model_deep`, deep→fast retry on 429, and the card / link card say "Gemini in the cloud has hit its daily limit. The check on this laptop still works." with no retry (`apps/extension/src/lib/cloudModels.ts`). With automatic ask-first, checks without Nano no longer spend cloud quota until the user taps.
 
 ### P1: visible to judges
 
@@ -100,7 +103,7 @@ Owners: `web-check-side` (/check, /check/explain, report sheet, screenshot check
   - **Evidence:** `docs/screenshots/qa/qa-family-signedout-1440.png`, `qa-family-signin-click-1440.png`, `qa-family-dashboard-devpreview-1440.png`.
   - **Fix:** Ship a clearly labelled read-only example ("See an example dashboard", with invented data and an "Example" tag) in production. Also confirm that closing the popup returns the button to its idle state.
   - **Fixed (web-pages):** shipped a read-only example dashboard at `/family?example=1` (`pages/family/FamilyExample.tsx`, data in `pages/family/exampleData.ts`), reached from the signed-out view ("Not ready to sign in? See an example dashboard"). An amber banner says "Example — not real alerts… The family, laptops and messages are made up." and has "Back to family circle". It makes no Firestore reads or writes, has no Remove buttons, and the code card says "Example code. It won't link a real laptop." The sign-in button no longer stays on "Signing in…": when the window regains focus and the popup hasn't resolved within 2 s, it goes back to idle and shows "Sign-in didn't finish…" (a late success still switches the page through the auth watcher). Screenshots: `family-example.png`, `family-mobile-390.png`, `family-signed-out.png`. Real Google sign-in is still "Needs human".
-- [ ] **QA1-P1-12: Extension warning-card copy is raw Gemini Nano output** (extension, core)
+- [x] **QA1-P1-12: Extension warning-card copy is raw Gemini Nano output** (extension, core)
   - **What:** The card body is `r.advice` verbatim (`card.ts:84`). Examples:
     - Scam card: "Be cautious of unsolicited messages claiming lottery winnings; do not share personal information."
     - Check-first card: "Be cautious; don't call strangers; assess the context further."
@@ -108,13 +111,15 @@ Owners: `web-check-side` (/check, /check/explain, report sheet, screenshot check
   - These are semicolon chains, not plain English, and not one next step. The design's card says "They want your CNIC and a login code. BISP never asks for these on WhatsApp. We've disabled the link." The same screenshot shows an ordinary "Can you call me when you're free? Need to discuss the plan for Eid." marked Check first, with "Eid" underlined. Calibration in `router.ts` may fix this, but it needs re-checking with real Nano.
   - **Evidence:** `docs/screenshots/ext-whatsapp-card-scam.png`, `ext-gmail-card-scam.png`.
   - **Fix:** Build the card body from hand-written, category-specific copy plus the top red-flag reason. Keep the model's advice for the "Why?" panel only. Re-shoot the card screenshots on the current build.
-- [ ] **QA1-P1-13: The popup overflows once all settings are shown, and test data is visible** (extension)
+  - **Fixed: 2026-11-29 (extension):** the card line is our own plain copy per category for scams and one next step for "Check first" (`cardLine()` in `apps/extension/src/content/card.ts`); Gemini Nano's advice and red-flag reasons appear only under "Why…". Card screenshots re-shot (`ext-whatsapp-card-scam.png`, `ext-report-*.png`).
+- [x] **QA1-P1-13: The popup overflows once all settings are shown, and test data is visible** (extension)
   - **What:** With the link check, large text and family rows, the popup scrolls. The family row ("Leave family circle") is cut off behind the footer. The family name shown is "Test family (extension check, delete me)".
   - **Evidence:** `docs/screenshots/ext-popup-family-settings.png`.
   - **Fix:**
     1. Move the settings rows (link check, large text, family) to a compact "Settings" section or onto the welcome or settings page, and keep the popup within about 600px.
     2. Pad the scroll area so the last row clears the footer.
     3. Delete the test family docs from Firestore before recording the video.
+  - **Fixed: 2026-11-29 (extension):** the link check, large text, share-reports and family rows live in one collapsible "Settings" section (closed by default, so the popup fits in 600px); extra bottom padding keeps the last row clear of the sticky footer. The test family docs were deleted earlier; screenshots re-shot with the invented "Khan family" (`ext-popup-normal.png`, `ext-popup-family-settings.png`, `ext-popup-large.png`).
 
 ### P2: polish
 
@@ -143,8 +148,10 @@ Owners: `web-check-side` (/check, /check/explain, report sheet, screenshot check
   - **Fixed (2026-11-29):** `appCheckMode` reports "debug" whenever the debug token is set.
 - [x] **QA1-P2-25** (web-check-side): A result shows two "Check another message" buttons, one under the message and one in the slip, and on mobile they stack. Keep the one in the slip.
   - **Fixed (2026-11-29):** the left "Check another message" is hidden when the slip already has one (safe results).
-- [ ] **QA1-P2-26** (extension): The WhatsApp text fallback selector is the class `.selectable-text` (`whatsappSelectors.ts:10`). CLAUDE.md says never to use class names. It is a long-lived class, but log a warning when the fallback is used and prefer `[data-pre-plain-text]` descendants.
+- [x] **QA1-P2-26** (extension): The WhatsApp text fallback selector is the class `.selectable-text` (`whatsappSelectors.ts:10`). CLAUDE.md says never to use class names. It is a long-lived class, but log a warning when the fallback is used and prefer `[data-pre-plain-text]` descendants.
+  - **Fixed: 2026-11-29 (extension):** text is found through `[data-pre-plain-text]` first (its `[dir]` child, then the container itself); `.selectable-text` is the last resort and logs a one-time `console.warn` when used (`whatsappSelectors.ts`).
 - [ ] **QA1-P2-27** (docs): Several committed screenshots are stale. `ext-popup-normal.png` shows Gmail as "Coming soon", and the card shots predate calibration. Re-shoot before Devpost.
+  - **Extension part (2026-11-29):** `ext-popup-normal.png` (Gmail on, no "Coming soon"), `ext-popup-family-settings.png`, `ext-popup-large.png`, `ext-whatsapp-card-scam.png` and the report shots were re-shot on the current build. Other `ext-*` shots predate the card copy change.
 - [ ] **QA1-P2-28** (docs): The GitHub repo About has no website URL. Set it to https://scamshield-drgth.web.app. The license (Apache-2.0) shows correctly.
 - [ ] **QA1-P2-29** (docs): Add a post-deploy smoke check to `deploy-clean.ps1`: fetch /community, /practice and /family, and fail if placeholder copy is present. QA saw a stale hosted build for about 10 minutes.
 - [ ] **QA1-P2-30** (web-pages): The amber "Check first" stamp uses `--amber-ink` (about 2.2:1). The design system accepts this because the h2 carries the meaning. Make sure every amber stamp has an h2 or label next to it, including history rows and family alerts.

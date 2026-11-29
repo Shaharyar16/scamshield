@@ -15,7 +15,7 @@
 .bub-wrap{position:relative;margin-bottom:68px}
 .sheet .sheet-stamp{position:absolute;right:2px;bottom:-53px}
 .note{margin-top:auto;padding-top:16px;border-top:2px solid var(--red)}
-.note h3{font-size:19px;font-weight:700}
+.note h3,.note .note-h{font-family:var(--serif);font-size:19px;font-weight:700;color:var(--ink)}
 .note p{font-size:14.5px;color:var(--ink-2);margin-top:4px;max-width:440px}
 .note .where{margin-top:12px}
 

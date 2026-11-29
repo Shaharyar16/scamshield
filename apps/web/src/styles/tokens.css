@@ -6,7 +6,7 @@
      animation and per-use rotations (landing hero uses -9deg) can share one transform. */
 :root{
   --paper:#EEF1EC; --surface:#FFFFFF; --sunk:#E4E8E2;
-  --ink:#1B2A35; --ink-2:#4A5A66; --ink-3:#7F8C97; --line:#D3D9D3; --line-2:#C2CAC3;
+  --ink:#1B2A35; --ink-2:#4A5A66; --ink-3:#5D6973; /* QA1-P1-09: was #7F8C97 (3.0:1); now ≥4.5:1 on paper, white, sunk and the washes */ --line:#D3D9D3; --line-2:#C2CAC3;
   --red:#C4162A; --red-wash:#FBEAEC; --red-line:#F0C3C9;
   --amber:#A86F00; --amber-ink:#E3A21A; --amber-wash:#FDF3DC;
   --green:#1E7A4C; --green-wash:#E3F1E8;

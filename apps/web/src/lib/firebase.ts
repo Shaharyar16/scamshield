@@ -37,7 +37,8 @@ if (appCheckDebug) {
     (env.VITE_APPCHECK_DEBUG_TOKEN as string | undefined) || true;
 }
 export type AppCheckMode = "recaptcha-enterprise" | "debug" | "off";
-export const appCheckMode: AppCheckMode = siteKey ? "recaptcha-enterprise" : appCheckDebug ? "debug" : "off";
+// QA1-P2-24: when the debug token is set, the SDK exchanges it instead of using reCAPTCHA, so report "debug".
+export const appCheckMode: AppCheckMode = appCheckDebug ? "debug" : siteKey ? "recaptcha-enterprise" : "off";
 export const appCheck =
   appCheckMode === "off"
     ? null
@@ -74,6 +75,15 @@ export const onDeviceCreate = {
   expectedOutputs: [{ type: "text" as const, languages: ["en"] }],
 };
 
+/**
+ * Screenshot check: text + image in, on this laptop only (Prompt API multimodal input). Availability is checked
+ * with exactly these options, so "available" here means images work, not just text.
+ */
+export const onDeviceImageCreate = {
+  expectedInputs: [{ type: "text" as const, languages: ["en"] }, { type: "image" as const }],
+  expectedOutputs: [{ type: "text" as const, languages: ["en"] }],
+};
+
 const jsonCloud = (model: string, schema: object) => ({
   model,
   generationConfig: { responseMimeType: "application/json", responseJsonSchema: schema as Record<string, unknown> },
@@ -102,6 +112,19 @@ const onDeviceModel = (schema: object) =>
       mode: InferenceMode.ONLY_ON_DEVICE,
       onDeviceParams: { createOptions: onDeviceCreate, promptOptions: { responseConstraint: schema } },
     }),
+  );
+
+/** ONLY_ON_DEVICE with image input. Same lazy-creation + inferenceSource guard as onDeviceModel. */
+const onDeviceImageModel = (schema: object) =>
+  model(
+    "device",
+    schema,
+    () =>
+      getGenerativeModel(ai, {
+        mode: InferenceMode.ONLY_ON_DEVICE,
+        onDeviceParams: { createOptions: onDeviceImageCreate, promptOptions: { responseConstraint: schema } },
+      }),
+    "image",
   );
 
 /** PREFER_ON_DEVICE: may run in the cloud. Masked text only. */
@@ -136,6 +159,16 @@ export async function onDeviceStatus(): Promise<ModelStatus> {
   }
 }
 
+/** Can this laptop read images on-device? (LanguageModel.availability with image input.) */
+export async function onDeviceImageStatus(): Promise<ModelStatus> {
+  try {
+    if (typeof LanguageModel === "undefined") return "unavailable";
+    return await LanguageModel.availability(onDeviceImageCreate);
+  } catch {
+    return "unavailable";
+  }
+}
+
 export class OnDeviceUnavailable extends Error {
   constructor() {
     super("On-device model is not available right now.");
@@ -150,6 +183,17 @@ export const adapters: ModelAdapters = {
     const res = await onDeviceModel(schema).generateContent(prompt);
     if (res.response.inferenceSource !== InferenceSource.ON_DEVICE) {
       console.error("Privacy guard: ONLY_ON_DEVICE response did not come from the device; discarded.");
+      throw new OnDeviceUnavailable();
+    }
+    return { text: res.response.text() };
+  },
+  // Screenshots: images can't be masked, so they ONLY ever run on this laptop. No hybrid/cloud path exists.
+  isOnDeviceImageAvailable: async () => (await onDeviceImageStatus()) === "available",
+  runOnDeviceImage: async (prompt, image, schema) => {
+    if ((await onDeviceImageStatus()) !== "available") throw new OnDeviceUnavailable();
+    const res = await onDeviceImageModel(schema).generateContent([prompt, { type: "inlineData" as const, inlineData: { mimeType: image.mimeType, data: image.base64 } }]);
+    if (res.response.inferenceSource !== InferenceSource.ON_DEVICE) {
+      console.error("Privacy guard: image response did not come from the device; discarded.");
       throw new OnDeviceUnavailable();
     }
     return { text: res.response.text() };

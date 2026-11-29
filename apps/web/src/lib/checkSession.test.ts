@@ -14,7 +14,9 @@ import {
 import { buildCheckOptions, canAskCloud, fallbackReason, type CheckContext } from "./checkOptions";
 import { clearCheckLog, getCheckLog } from "./checkLog";
 import { DEFAULT_CONFIG } from "./config";
-import { DEFAULT_SETTINGS } from "./settings";
+import { DEFAULT_SETTINGS as SHIPPED_SETTINGS } from "./settings";
+// These tests cover the cloud paths, so they start from "don't ask first" (the shipped default asks first).
+const DEFAULT_SETTINGS = { ...SHIPPED_SETTINGS, askBeforeCloud: false };
 import { formatSwapFooter, placeholderLabel, signalLabels } from "./verdictLabels";
 
 const S03 =

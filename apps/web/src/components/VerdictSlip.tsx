@@ -1,7 +1,7 @@
 import { useId, useMemo, type ReactNode, type Ref } from "react";
 import type { CheckResult } from "@scamshield/core";
 import { numberFlags } from "../lib/flagSegments";
-import { CATEGORY_LABEL, DEFAULT_NEXT_STEP, stampFor } from "../lib/verdictLabels";
+import { CATEGORY_LABEL, nextStepFor, stampFor } from "../lib/verdictLabels";
 import { Meter } from "./Meter";
 import { SourceTag } from "./SourceTag";
 import { Stamp, variantFor } from "./Stamp";
@@ -53,7 +53,7 @@ export function VerdictSlip({
     [message, result.redFlags, result.verdict],
   );
   const heading = title ?? result.advice;
-  const doText = whatToDo ?? (title ? result.advice : DEFAULT_NEXT_STEP[result.verdict]);
+  const doText = whatToDo ?? (title ? result.advice : nextStepFor(result));
   const isSafe = result.verdict === "safe";
 
   return (

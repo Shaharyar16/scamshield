@@ -35,7 +35,7 @@ export default function PrivacyPage() {
       <h1>Your chats stay on your laptop. Here&rsquo;s exactly what doesn&rsquo;t.</h1>
       <p className="sub">
         ScamShield is built so the private part happens on your device. The cloud only sees what you allow, and only after
-        names and numbers have been masked.
+        numbers and the names we recognise have been masked. With the default setting, you see that text before it goes.
       </p>
 
       <div className="privacy-cols">

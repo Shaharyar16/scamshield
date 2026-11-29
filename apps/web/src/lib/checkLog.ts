@@ -34,6 +34,8 @@ export interface CheckLogEntry {
   promptVersion?: string;
   /** For second opinions: the check entry it belongs to. */
   parentId?: string;
+  /** Set when the step failed: why (e.g. "quota", "busy", "privacy", "cloud"). The verdict fields then repeat the first check's. */
+  failed?: string;
 }
 
 const KEY = "scamshield.checklog.v1";

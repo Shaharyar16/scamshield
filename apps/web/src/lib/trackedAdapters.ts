@@ -11,7 +11,7 @@ import { PrivacyViolation, containsPii, maskText, type ModelAdapters } from "@sc
 
 export type InferenceModeName = "ONLY_ON_DEVICE" | "PREFER_ON_DEVICE" | "ONLY_IN_CLOUD";
 export type StageName = "on-device" | "cloud-verdict" | "second-opinion" | "warmup";
-export type AdapterName = "runOnDevice" | "runHybrid" | "runCloud";
+export type AdapterName = "runOnDevice" | "runHybrid" | "runCloud" | "runOnDeviceImage";
 
 export interface CallRecord {
   stage: StageName;
