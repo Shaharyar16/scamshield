@@ -1,5 +1,7 @@
 // Pure popup logic (unit-tested): which state to show, the split bar, and copy helpers.
 
+import type { UiLang } from "@scamshield/core";
+import { t } from "../i18n/strings.ts";
 import type { ModelStatus, StatusResponse } from "../lib/messages.ts";
 import type { DailyStats, SiteToggles } from "../lib/stats.ts";
 
@@ -41,14 +43,14 @@ export function splitWidths(s: Pick<DailyStats, "rules" | "onDevice" | "cloud">)
 }
 
 /** No checks yet (QA5): where checking starts, and somewhere safe to see it work, in a new tab. */
-export function emptyLines(practiceUrl: string): string {
-  return `<p class="line">Open WhatsApp Web or Gmail and ScamShield will start checking new messages.</p>
-    <p class="line try"><a class="link" href="${practiceUrl}" target="_blank" rel="noopener">Try it on the practice chat</a> (invented messages, opens in a new tab)</p>`;
+export function emptyLines(practiceUrl: string, lang: UiLang = "en"): string {
+  return `<p class="line">${t(lang, "popup.empty")}</p>
+    <p class="line try"><a class="link" href="${practiceUrl}" target="_blank" rel="noopener">${t(lang, "popup.tryPractice")}</a> ${t(lang, "popup.tryPracticeNote")}</p>`;
 }
 
-export function modelFooter(model: ModelStatus, progress?: number): string {
-  if (model === "available") return "Gemini Nano ready";
-  if (model === "downloading") return progress !== undefined && progress < 1 ? `Gemini Nano downloading, ${Math.round(progress * 100)}%` : "Gemini Nano downloading";
-  if (model === "downloadable") return "Gemini Nano not downloaded yet";
-  return "Gemini Nano not available";
+export function modelFooter(model: ModelStatus, progress?: number, lang: UiLang = "en"): string {
+  if (model === "available") return t(lang, "model.ready");
+  if (model === "downloading") return progress !== undefined && progress < 1 ? t(lang, "model.downloadingPct", { pct: Math.round(progress * 100) }) : t(lang, "model.downloading");
+  if (model === "downloadable") return t(lang, "model.downloadable");
+  return t(lang, "model.unavailable");
 }

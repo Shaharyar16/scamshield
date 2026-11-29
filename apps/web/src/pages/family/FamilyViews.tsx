@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { alertHeadline, alertTimePhrase, formatJoinCode, type AlertSite } from "@scamshield/core";
+import { alertTimePhrase, formatJoinCode, labelsFor, type AlertSite, type UiLang } from "@scamshield/core";
+import { translate, useI18n, type StringKey } from "../../i18n";
 import { Button } from "../../components/Button";
 import { CheckIcon, CloudIcon, LaptopIcon, PeopleIcon } from "../../components/Icons";
 import { MaskedText } from "../../components/MaskedText";
@@ -25,17 +26,44 @@ function urduLang(text: string): "ur" | undefined {
   return letters > 0 && arabic * 2 > letters ? "ur" : undefined;
 }
 
+/** Copy keys (i18n/strings.ts). */
 export const FAMILY_COPY = {
-  title: "Family circle",
-  sub: "Get a gentle alert when ScamShield catches a scam on a family member’s laptop. You’ll see the type of scam and a masked snippet, never their chats.",
-  signInFailed: "Sign-in didn’t finish. Try again when you’re ready.",
-  noAlerts: "No scams caught yet. When ScamShield catches one on a linked laptop, it shows up here straight away.",
-  whatToDo: "What you can do: give them a call, check they didn’t reply or send money, and remind them never to share codes.",
-  offline: "You’re offline. New alerts will appear when you’re back online.",
-  error: "We couldn’t load your family circle. You may have been removed from it.",
-} as const;
+  title: "nav.family",
+  sub: "fam.sub",
+  signInFailed: "fam.signInFailed",
+  noAlerts: "fam.noAlerts",
+  whatToDo: "fam.whatToDo",
+  offline: "fam.offline",
+  error: "fam.error",
+} as const satisfies Record<string, StringKey>;
+
+const JOIN_ERROR_KEY: Record<JoinError, StringKey> = {
+  bad_code: "fam.errBadCode",
+  expired: "fam.errBadCode",
+  denied: "fam.errBadCode",
+  full: "fam.errFull",
+  offline: "fam.errOffline",
+};
 
 const tz = () => -new Date().getTimezoneOffset();
+const EN_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/** Core's "at 10:42" / "yesterday at 10:42" / "on 12 Nov at 10:42", in the UI language ("10:42 بجے" …). */
+export function timePhrase(caughtAtMs: number, now: number, lang: UiLang): string {
+  const en = alertTimePhrase(caughtAtMs, now, tz());
+  if (lang === "en") return en;
+  let m = /^at (\d\d:\d\d)$/.exec(en);
+  if (m) return translate(lang, "fam.timeAt", { hm: m[1] });
+  m = /^yesterday at (\d\d:\d\d)$/.exec(en);
+  if (m) return translate(lang, "fam.timeYesterday", { hm: m[1] });
+  m = /^on (\d+) (\w+) at (\d\d:\d\d)$/.exec(en);
+  if (m) {
+    const i = EN_MONTHS.indexOf(m[2]);
+    const month = i >= 0 ? translate(lang, "time.months").split(",")[i] : m[2];
+    return translate(lang, "fam.timeOn", { d: m[1], m: month, hm: m[3] });
+  }
+  return en;
+}
 
 // ---------------------------------------------------------------------------------------------
 // Small pieces
@@ -100,55 +128,66 @@ export function ConfirmDialog({
 }
 
 function OfflineBanner() {
+  const { t } = useI18n();
   return (
     <p className="fam-banner" role="status">
-      {FAMILY_COPY.offline}
+      {t(FAMILY_COPY.offline)}
     </p>
   );
 }
 
 function ProvenanceTag({ alert }: { alert: FamilyAlert }) {
+  const { t } = useI18n();
   if (alert.source === "on-device")
     return (
       <span className="tag local">
         <LaptopIcon />
-        Checked on {alert.deviceLabel}
+        {t("fam.checkedOn", { label: alert.deviceLabel })}
       </span>
     );
   if (alert.source === "cloud")
     return (
       <span className="tag cloud">
         <CloudIcon />
-        Cloud, masked
+        {t("source.cloud")}
       </span>
     );
-  return <span className="tag neutral">Quick check, no AI</span>;
+  return <span className="tag neutral">{t("source.rules")}</span>;
 }
 
-export function alertSentence(a: FamilyAlert, now: number): string {
-  return alertHeadline(a.deviceLabel, a.category, a.action, alertTimePhrase(a.caughtAtMs, now, tz()));
+/** The alert headline from core labelsFor(lang): "Ammi’s laptop blocked a fake prize message at 10:42". */
+export function alertSentence(a: FamilyAlert, now: number, lang: UiLang = "en"): string {
+  return labelsFor(lang).alertHeadline(a.deviceLabel, a.category, a.action, timePhrase(a.caughtAtMs, now, lang));
 }
 
 export function AlertRow({ alert, newest, fresh, now }: { alert: FamilyAlert; newest: boolean; fresh: boolean; now: number }) {
-  const time = alertTimePhrase(alert.caughtAtMs, now, tz());
-  const head = alertHeadline(alert.deviceLabel, alert.category, alert.action, "");
+  const { t, lang } = useI18n();
+  const time = timePhrase(alert.caughtAtMs, now, lang);
+  // English: "<label> blocked a … message" then the time; Urdu: the whole headline (the time sits inside it).
+  const head = lang === "en" ? labelsFor("en").alertHeadline(alert.deviceLabel, alert.category, alert.action, "") : alertSentence(alert, now, lang);
   return (
     <li className={`fam-alert${newest ? " newest" : ""}${fresh ? " fresh" : ""}`}>
       <div className="fam-alert-top">
-        <span className="tag red">Scam</span>
+        <span className="tag red">{t("fam.scamTag")}</span>
         <p className="fam-alert-head">
-          {head} <time dateTime={new Date(alert.caughtAtMs).toISOString()}>{time}</time>
+          {lang === "en" ? (
+            <>
+              {head} <time dateTime={new Date(alert.caughtAtMs).toISOString()}>{time}</time>
+            </>
+          ) : (
+            head
+          )}
         </p>
       </div>
-      <span className="vh">Masked snippet: </span>
+      <span className="vh">{t("fam.snippet")}</span>
       <div className="fam-snippet" dir="auto" lang={urduLang(alert.maskedSnippet)}>
         <MaskedText text={alert.maskedSnippet} />
       </div>
       <div className="fam-alert-meta">
-        <span>{SITE_NAME[alert.site as AlertSite] ?? "ScamShield"}</span>
+        <span>{alert.site === "web" ? t("fam.siteWeb") : (SITE_NAME[alert.site as AlertSite] ?? "ScamShield")}</span>
         <ProvenanceTag alert={alert} />
       </div>
-      {newest && <p className="fam-todo">{FAMILY_COPY.whatToDo}</p>}
+      {newest && <p className="fam-todo">{t(FAMILY_COPY.whatToDo)}</p>}
     </li>
   );
 }
@@ -169,44 +208,45 @@ export function SignedOutView({
   onHaveCode: () => void;
   onExample?: () => void;
 }) {
+  const { t } = useI18n();
   return (
     <div className="fam-intro">
       <div className="fam-card">
-        <h2>Watch over a parent’s laptop</h2>
+        <h2>{t("fam.watchTitle")}</h2>
         <ol className="fam-howto">
           <li>
             <span className="n" aria-hidden="true">1</span>
-            <span>Sign in and create your family circle.</span>
+            <span>{t("fam.how1")}</span>
           </li>
           <li>
             <span className="n" aria-hidden="true">2</span>
-            <span>Give the code to your parent, or type it on their laptop.</span>
+            <span>{t("fam.how2")}</span>
           </li>
           <li>
             <span className="n" aria-hidden="true">3</span>
-            <span>When ScamShield catches a scam there, you see a short, masked alert here.</span>
+            <span>{t("fam.how3")}</span>
           </li>
         </ol>
         <div className="fam-acts">
-          <Button onClick={onSignIn} disabled={busy} aria-label="Sign in with Google">
+          <Button onClick={onSignIn} disabled={busy} aria-label={t("fam.signIn")}>
             <GoogleMark />
-            {busy ? "Signing in…" : "Sign in with Google"}
+            {busy ? t("fam.signingIn") : t("fam.signIn")}
           </Button>
           <Button variant="text" onClick={onHaveCode}>
-            I have a code from my family
+            {t("fam.haveCode")}
           </Button>
         </div>
         {onExample && (
           <p className="fam-example-link">
-            Not ready to sign in?{" "}
+            {t("fam.notReady")}{" "}
             <Button variant="text" size="sm" onClick={onExample}>
-              See an example dashboard
+              {t("fam.seeExample")}
             </Button>
           </p>
         )}
         {failed && (
           <p className="fam-error" role="alert">
-            {FAMILY_COPY.signInFailed}
+            {t(FAMILY_COPY.signInFailed)}
           </p>
         )}
       </div>
@@ -225,29 +265,32 @@ function GoogleMark() {
 }
 
 function SharedList() {
+  const { t } = useI18n();
   return (
     <aside className="fam-card fam-shared" aria-labelledby="fam-shared-h">
-      <h2 id="fam-shared-h">What your family sees</h2>
+      <h2 id="fam-shared-h">{t("fam.seesTitle")}</h2>
       <ul className="fam-checks">
         <li>
           <CheckIcon />
-          The type of scam
-        </li>
-        <li>
-          <CheckIcon />A short snippet with names and numbers hidden
+          {t("fam.sees1")}
         </li>
         <li>
           <CheckIcon />
-          The time and the laptop’s name
+          {t("fam.sees2")}
+        </li>
+        <li>
+          <CheckIcon />
+          {t("fam.sees3")}
         </li>
       </ul>
-      <p>Never their chats, their contacts or messages that aren’t scams.</p>
+      <p>{t("fam.seesNever")}</p>
     </aside>
   );
 }
 
 export function CreateView({ busy, error, onCreate }: { busy: boolean; error: string | null; onCreate: (name: string) => void }) {
   const [name, setName] = useState("");
+  const { t } = useI18n();
   const valid = !!cleanFamilyName(name);
   return (
     <div className="fam-intro">
@@ -258,14 +301,15 @@ export function CreateView({ busy, error, onCreate }: { busy: boolean; error: st
           if (valid) onCreate(name);
         }}
       >
-        <h2>Create your family circle</h2>
+        <h2>{t("fam.createTitle")}</h2>
         <label className="fam-field" htmlFor="fam-name">
-          Name your family circle
+          {t("fam.nameLabel")}
         </label>
         <input
           id="fam-name"
           className="fam-input"
-          placeholder="For example, Khan family"
+          dir="auto"
+          placeholder={t("fam.namePlaceholder")}
           maxLength={FAMILY_NAME_MAX}
           value={name}
           onChange={(e) => setName(e.target.value)}
@@ -273,7 +317,7 @@ export function CreateView({ busy, error, onCreate }: { busy: boolean; error: st
         />
         <div className="fam-acts">
           <Button type="submit" disabled={!valid || busy}>
-            {busy ? "Creating…" : "Create family circle"}
+            {busy ? t("fam.creating") : t("fam.create")}
           </Button>
         </div>
         {error && (
@@ -307,6 +351,7 @@ export function CodeCard({
   example?: boolean;
 }) {
   const [copied, setCopied] = useState(false);
+  const { t } = useI18n();
   const valid = !!code && !!expiresAtMs && expiresAtMs > Date.now();
   async function copy() {
     if (!code) return;
@@ -320,36 +365,36 @@ export function CodeCard({
   }
   return (
     <section className={`fam-card fam-code${prominent ? " prominent" : ""}`} aria-labelledby="fam-code-h">
-      <h2 id="fam-code-h">Link a laptop</h2>
+      <h2 id="fam-code-h">{t("fam.linkTitle")}</h2>
       <ol className="fam-steps">
-        <li>1. On their laptop, install the ScamShield extension.</li>
-        <li>2. Open ScamShield and choose Join a family circle.</li>
-        <li>3. Type this code:</li>
+        <li>{t("fam.link1")}</li>
+        <li>{t("fam.link2")}</li>
+        <li>{t("fam.link3")}</li>
       </ol>
       {valid ? (
         <>
-          <p className="fam-code-value" aria-label={`Join code ${code!.split("").join(" ")}`}>
+          <p className="fam-code-value" dir="ltr" aria-label={t("fam.codeAria", { code: code!.split("").join(" ") })}>
             {formatJoinCode(code!)}
           </p>
-          <p className="fam-code-note">{example ? "Example code. It won’t link a real laptop." : "The code works for 24 hours."}</p>
+          <p className="fam-code-note">{example ? t("fam.exampleCode") : t("fam.code24")}</p>
         </>
       ) : (
-        <p className="fam-code-note">Make a code to link a laptop. Each code works for 24 hours.</p>
+        <p className="fam-code-note">{t("fam.makeCodeNote")}</p>
       )}
       {!example && (
       <div className="fam-acts">
         {valid && (
           <Button size="sm" onClick={() => void copy()}>
-            {copied ? "Copied" : "Copy code"}
+            {copied ? t("fam.copied") : t("fam.copy")}
           </Button>
         )}
         <Button size="sm" variant="ghost" onClick={onNewCode} disabled={busy}>
-          {busy ? "Making a code…" : "Make a new code"}
+          {busy ? t("fam.making") : t("fam.newCode")}
         </Button>
       </div>
       )}
       <p className="vh" role="status" aria-live="polite">
-        {copied ? "Code copied" : ""}
+        {copied ? t("fam.codeCopied") : ""}
       </p>
     </section>
   );
@@ -384,38 +429,39 @@ export function GuardianView({
   example?: boolean;
 }) {
   const laptops = linkedLaptops(family);
+  const { t, lang } = useI18n();
   const newestFresh = alerts.find((a) => freshIds.has(a.id));
   return (
     <div className="fam-dash">
       <section className="fam-main" aria-labelledby="fam-alerts-h">
         {offline && <OfflineBanner />}
         <h2 id="fam-alerts-h" className="fam-section-h">
-          Alerts
+          {t("fam.alerts")}
         </h2>
         {laptops.length === 0 ? (
           <CodeCard code={code} expiresAtMs={codeExpiresAt} busy={codeBusy} onNewCode={onNewCode} prominent example={example} />
         ) : !alertsLoaded ? (
           <div className="fam-card fam-loading" aria-busy="true">
-            Loading alerts…
+            {t("fam.loadingAlerts")}
           </div>
         ) : alerts.length === 0 ? (
-          <EmptyState icon={<CheckIcon />} title="No scams caught yet">
-            <p>{FAMILY_COPY.noAlerts}</p>
+          <EmptyState icon={<CheckIcon />} title={t("fam.noScamsTitle")}>
+            <p>{t(FAMILY_COPY.noAlerts)}</p>
           </EmptyState>
         ) : (
-          <ol className="fam-alerts" aria-label="Alerts">
+          <ol className="fam-alerts" aria-label={t("fam.alerts")}>
             {alerts.map((a, i) => (
               <AlertRow key={a.id} alert={a} newest={i === 0} fresh={freshIds.has(a.id)} now={now} />
             ))}
           </ol>
         )}
         <p className="vh" role="status" aria-live="polite">
-          {newestFresh ? `New alert: ${alertSentence(newestFresh, now)}.` : ""}
+          {newestFresh ? t("fam.newAlert", { sentence: alertSentence(newestFresh, now, lang) }) : ""}
         </p>
       </section>
       <aside className="fam-aside">
         <section className="fam-card" aria-labelledby="fam-laptops-h">
-          <h2 id="fam-laptops-h">Linked laptops</h2>
+          <h2 id="fam-laptops-h">{t("fam.linked")}</h2>
           {laptops.length ? (
             <ul className="fam-laptops">
               {laptops.map((l) => (
@@ -425,17 +471,17 @@ export function GuardianView({
                     {l.label}
                   </span>
                   {example ? (
-                    <span className="fam-muted">Sending alerts</span>
+                    <span className="fam-muted">{t("fam.sending")}</span>
                   ) : (
                     <Button size="sm" variant="ghost" onClick={() => onRemove(l.uid, l.label)}>
-                      Remove
+                      {t("fam.remove")}
                     </Button>
                   )}
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="fam-muted">None yet. Use the code to link one.</p>
+            <p className="fam-muted">{t("fam.noneYet")}</p>
           )}
         </section>
         {laptops.length > 0 && <CodeCard code={code} expiresAtMs={codeExpiresAt} busy={codeBusy} onNewCode={onNewCode} example={example} />}
@@ -471,6 +517,7 @@ export function JoinFlow({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<JoinError | null>(null);
   const headRef = useRef<HTMLHeadingElement>(null);
+  const { t, L } = useI18n();
 
   useEffect(() => {
     headRef.current?.focus();
@@ -502,10 +549,10 @@ export function JoinFlow({
     return (
       <form className="fam-card fam-join" onSubmit={(e) => void lookup(e)}>
         <h2 ref={headRef} tabIndex={-1}>
-          Join a family circle
+          {t("fam.joinTitle")}
         </h2>
         <label className="fam-field" htmlFor="fam-code-in">
-          Type the code your family member gave you.
+          {t("fam.joinLabel")}
         </label>
         <input
           id="fam-code-in"
@@ -516,21 +563,22 @@ export function JoinFlow({
           spellCheck={false}
           maxLength={8}
           placeholder="K7Q-4MP"
+          dir="ltr"
           value={input}
           onChange={(e) => setInput(e.target.value)}
           aria-describedby={error ? "fam-join-err" : undefined}
         />
         {error && (
           <p id="fam-join-err" className="fam-error" role="alert">
-            {JOIN_ERROR_COPY[error]}
+            {JOIN_ERROR_KEY[error] ? t(JOIN_ERROR_KEY[error]) : JOIN_ERROR_COPY[error]}
           </p>
         )}
         <div className="fam-acts">
           <Button type="submit" disabled={busy || input.replace(/[\s-]/g, "").length < 6}>
-            {busy ? "Checking…" : "Continue"}
+            {busy ? t("fam.checking") : t("fam.continue")}
           </Button>
           <Button variant="ghost" onClick={onCancel}>
-            Not now
+            {t("fam.notNow")}
           </Button>
         </div>
       </form>
@@ -540,38 +588,44 @@ export function JoinFlow({
   return (
     <form className="fam-card fam-join fam-consent" onSubmit={(e) => void join(e)}>
       <h2 ref={headRef} tabIndex={-1}>
-        Join {found!.info.familyName}?
+        {t("fam.joinName", { name: found!.info.familyName })}
       </h2>
-      <p>When ScamShield catches a scam on this laptop, your family will see:</p>
+      <p>{t("fam.consentLead")}</p>
       <ul className="fam-checks">
         <li>
           <CheckIcon />
-          The type of scam
-        </li>
-        <li>
-          <CheckIcon />A short snippet with names and numbers hidden
+          {t("fam.sees1")}
         </li>
         <li>
           <CheckIcon />
-          The time
+          {t("fam.sees2")}
         </li>
         <li>
           <CheckIcon />
-          This laptop’s name
+          {t("fam.consentTime")}
+        </li>
+        <li>
+          <CheckIcon />
+          {t("fam.consentName")}
         </li>
       </ul>
-      <p>They will never see your chats, your contacts or messages that aren’t scams.</p>
-      <div className="fam-example" aria-label="Example of what your family would see">
-        <p className="fam-alert-head">Ammi’s laptop blocked a fake prize message at 10:42</p>
-        <div className="fam-snippet">Mubarak ho! Aap ka number BISP qurandazi mein Rs 50,000 jeet gaya hai…</div>
+      <p>{t("fam.consentNever")}</p>
+      <div className="fam-example" aria-label={t("fam.consentExampleAria")}>
+        <p className="fam-alert-head">
+          {L.alertHeadline(t("fam.consentExampleLabel"), "fake_prize", "blocked", t("fam.timeAt", { hm: "10:42" }))}
+        </p>
+        <div className="fam-snippet" dir="ltr">
+          Mubarak ho! Aap ka number BISP qurandazi mein Rs 50,000 jeet gaya hai…
+        </div>
       </div>
       <label className="fam-field" htmlFor="fam-label">
-        What should your family call this laptop?
+        {t("fam.labelQ")}
       </label>
       <input
         id="fam-label"
         className="fam-input"
-        placeholder="For example, Ammi’s laptop"
+        dir="auto"
+        placeholder={t("fam.labelPlaceholder")}
         maxLength={30}
         value={label}
         onChange={(e) => setLabel(e.target.value)}
@@ -579,15 +633,15 @@ export function JoinFlow({
       />
       {error && (
         <p className="fam-error" role="alert">
-          {JOIN_ERROR_COPY[error]}
+          {JOIN_ERROR_KEY[error] ? t(JOIN_ERROR_KEY[error]) : JOIN_ERROR_COPY[error]}
         </p>
       )}
       <div className="fam-acts">
         <Button type="submit" disabled={!valid || busy}>
-          {busy ? "Joining…" : "Join and send alerts"}
+          {busy ? t("fam.joining") : t("fam.join")}
         </Button>
         <Button variant="ghost" onClick={onCancel}>
-          Not now
+          {t("fam.notNow")}
         </Button>
       </div>
     </form>
@@ -609,24 +663,23 @@ export function DeviceView({
   onToggle: (on: boolean) => void;
   onLeave: () => void;
 }) {
+  const { t, tx } = useI18n();
   return (
     <div className="fam-intro">
       <section className="fam-card fam-device" aria-labelledby="fam-dev-h">
-        <h2 id="fam-dev-h">{justJoined ? `This laptop is now in the ${familyName} circle.` : `This laptop is in the ${familyName} circle.`}</h2>
-        <p>
-          Your family calls it <b>{label}</b>. When ScamShield catches a scam here, they get a short alert with names and numbers hidden.
-        </p>
+        <h2 id="fam-dev-h">{t(justJoined ? "fam.nowIn" : "fam.isIn", { name: familyName })}</h2>
+        <p>{tx("fam.callsIt", { label: <b>{label}</b> })}</p>
         <div className="fam-toggle">
           <Toggle
             checked={alertsEnabled}
             onChange={onToggle}
-            label="Send alerts to my family"
-            description={alertsEnabled ? "Sending alerts" : "Paused. Nothing is sent while paused."}
+            label={t("fam.sendToggle")}
+            description={alertsEnabled ? t("fam.sending") : t("fam.paused")}
           />
         </div>
         <div className="fam-acts">
           <Button variant="ghost" size="sm" onClick={onLeave}>
-            Leave family circle
+            {t("fam.leaveCircle")}
           </Button>
         </div>
       </section>
@@ -636,25 +689,27 @@ export function DeviceView({
 }
 
 export function FamilyHeader({ children }: { children?: ReactNode }) {
+  const { t } = useI18n();
   return (
     <header className="fam-head">
-      <h1>{FAMILY_COPY.title}</h1>
-      <p className="sub">{FAMILY_COPY.sub}</p>
+      <h1>{t(FAMILY_COPY.title)}</h1>
+      <p className="sub">{t(FAMILY_COPY.sub)}</p>
       {children}
     </header>
   );
 }
 
 export function FamilyError({ onBack }: { onBack: () => void }) {
+  const { t } = useI18n();
   return (
     <div className="state-box card error fam-errbox" role="alert">
       <span className="state-icon">
         <PeopleIcon />
       </span>
-      <h2>{FAMILY_COPY.error}</h2>
+      <h2>{t(FAMILY_COPY.error)}</h2>
       <div className="state-acts">
         <Button size="sm" onClick={onBack}>
-          Back to family circle
+          {t("fam.back")}
         </Button>
       </div>
     </div>

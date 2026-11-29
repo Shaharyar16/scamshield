@@ -1,5 +1,7 @@
 // "Scams this week" board helpers (docs/features/community-board.md). Pure: no Firebase here, so tests
 // run in Node. The live Firestore subscription is in pages/community/useCommunityReports.ts.
+import type { UiLang } from "@scamshield/core";
+import { translate } from "../i18n/translate";
 import {
   aggregateReports,
   sitePercents,
@@ -88,13 +90,14 @@ export function reportsWord(n: number): string {
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 /** "Today", "Yesterday", "12 Nov", or "12 Nov 2025" for another year. Local time. */
-export function formatReportDate(ms: number, now: number): string {
+export function formatReportDate(ms: number, now: number, lang: UiLang = "en"): string {
   const d = new Date(ms);
   const n = new Date(now);
   const startOf = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
   const days = Math.round((startOf(n) - startOf(d)) / DAY_MS);
-  if (days === 0) return "Today";
-  if (days === 1) return "Yesterday";
-  const base = `${d.getDate()} ${MONTHS[d.getMonth()]}`;
+  if (days === 0) return translate(lang, "time.todayOnly");
+  if (days === 1) return translate(lang, "time.yesterdayOnly");
+  const months = lang === "en" ? MONTHS : translate(lang, "time.months").split(",");
+  const base = `${d.getDate()} ${months[d.getMonth()]}`;
   return d.getFullYear() === n.getFullYear() ? base : `${base} ${d.getFullYear()}`;
 }

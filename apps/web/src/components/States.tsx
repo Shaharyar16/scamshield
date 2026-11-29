@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import { AlertIcon, RetryIcon } from "./Icons";
 import { Button } from "./Button";
+import { useT } from "../i18n";
 
 export interface EmptyStateProps {
   /** Icon element from ./Icons. */
@@ -37,15 +38,10 @@ export interface ErrorStateProps {
 }
 
 /** Error with a plain explanation and a retry. Announced to screen readers. */
-export function ErrorState({
-  title = "Something went wrong",
-  children,
-  onRetry,
-  retryLabel = "Try again",
-  actions,
-  tone = "card",
-  className,
-}: ErrorStateProps) {
+export function ErrorState({ title: titleProp, children, onRetry, retryLabel: retryProp, actions, tone = "card", className }: ErrorStateProps) {
+  const t = useT();
+  const title = titleProp ?? t("state.errorTitle");
+  const retryLabel = retryProp ?? t("state.tryAgain");
   return (
     <div className={`state-box error ${tone}${className ? ` ${className}` : ""}`} role="alert">
       <span className="state-icon">

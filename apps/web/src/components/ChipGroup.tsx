@@ -31,8 +31,12 @@ export function ChipGroup<T extends string>({ label, showLabel, options, value, 
   function onKey(e: KeyboardEvent<HTMLButtonElement>) {
     const last = options.length - 1;
     let next = -1;
-    if (e.key === "ArrowRight" || e.key === "ArrowDown") next = selected < 0 ? 0 : current === last ? 0 : current + 1;
-    else if (e.key === "ArrowLeft" || e.key === "ArrowUp") next = selected < 0 ? 0 : current === 0 ? last : current - 1;
+    // Right-to-left (Urdu): the right arrow moves to the previous chip, as the row reads from the right.
+    const rtl = getComputedStyle(e.currentTarget).direction === "rtl";
+    const fwd = rtl ? "ArrowLeft" : "ArrowRight";
+    const back = rtl ? "ArrowRight" : "ArrowLeft";
+    if (e.key === fwd || e.key === "ArrowDown") next = selected < 0 ? 0 : current === last ? 0 : current + 1;
+    else if (e.key === back || e.key === "ArrowUp") next = selected < 0 ? 0 : current === 0 ? last : current - 1;
     else if (e.key === "Home") next = 0;
     else if (e.key === "End") next = last;
     if (next < 0) return;

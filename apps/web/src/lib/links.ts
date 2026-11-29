@@ -4,9 +4,12 @@ export const REPO_URL = (import.meta.env.VITE_REPO_URL as string | undefined) ||
 /** Where "Install the extension" goes: the install section on the landing page. */
 export const INSTALL_PATH = "/#install";
 
+import type { StringKey } from "../i18n/strings";
+
 export interface NavItem {
   to: string;
-  label: string;
+  /** Label key in src/i18n/strings.ts. */
+  label: StringKey;
   /** Match only the exact path (for "/"). */
   end?: boolean;
 }
@@ -14,17 +17,17 @@ export interface NavItem {
 /** Main nav, as in docs/design/02-scan.html. A 5th item doesn't fit next to the model chip at 1280px, so
  * "Spot the scam" lives in MORE_NAV (footer + mobile menu). */
 export const MAIN_NAV: NavItem[] = [
-  { to: "/check", label: "Check a message" },
-  { to: "/history", label: "History" },
-  { to: "/community", label: "Scams this week" },
-  { to: "/privacy", label: "Privacy" },
+  { to: "/check", label: "nav.check" },
+  { to: "/history", label: "nav.history" },
+  { to: "/community", label: "nav.community" },
+  { to: "/privacy", label: "nav.privacy" },
 ];
 
 /** Landing nav, as in docs/design/01-landing.html. "How it works" is an anchor on the landing page. */
 export const LANDING_NAV: NavItem[] = [
-  { to: "/#how", label: "How it works", end: true },
-  { to: "/community", label: "Scams this week" },
-  { to: "/privacy", label: "Privacy" },
+  { to: "/#how", label: "nav.how", end: true },
+  { to: "/community", label: "nav.community" },
+  { to: "/privacy", label: "nav.privacy" },
 ];
 
 /** Optional download link for the packed extension (a GitHub release asset). */
@@ -37,8 +40,8 @@ export const ANDROID_APK_URL =
 
 /** Extra pages, listed in the footer and the mobile menu. */
 export const MORE_NAV: NavItem[] = [
-  { to: "/under-the-hood", label: "Under the hood" },
-  { to: "/practice", label: "Spot the scam" },
-  { to: "/family", label: "Family circle" },
-  { to: "/judges", label: "For judges" },
+  { to: "/under-the-hood", label: "nav.uth" },
+  { to: "/practice", label: "nav.practice" },
+  { to: "/family", label: "nav.family" },
+  { to: "/judges", label: "nav.judges" },
 ];

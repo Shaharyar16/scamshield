@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import { useT } from "../i18n";
 
 /** The seal mark from the designs (`.mark .seal`). The tick is drawn in stamp red. */
 export function Seal() {
@@ -13,8 +14,9 @@ export function Seal() {
 
 /** Logo + wordmark, linking home. */
 export function Mark({ to = "/" }: { to?: string }) {
+  const t = useT();
   return (
-    <Link to={to} className="mark" aria-label="ScamShield, home">
+    <Link to={to} className="mark" aria-label={t("shell.home")}>
       <Seal />
       <span aria-hidden="true">ScamShield</span>
     </Link>

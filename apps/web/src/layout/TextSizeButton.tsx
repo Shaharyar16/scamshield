@@ -1,4 +1,5 @@
 import { useSettings } from "../hooks/useSettings";
+import { useT } from "../i18n";
 
 /**
  * Quick large-text switch (large-text.md §2): "Larger text" / "Normal text", aria-pressed. Same setting as the
@@ -7,6 +8,7 @@ import { useSettings } from "../hooks/useSettings";
 export function TextSizeButton({ className }: { className?: string }) {
   const [settings, save] = useSettings();
   const on = settings.largeText;
+  const t = useT();
   return (
     <button
       type="button"
@@ -17,7 +19,7 @@ export function TextSizeButton({ className }: { className?: string }) {
       <span aria-hidden="true" className="text-size-aa">
         A<span>A</span>
       </span>
-      {on ? "Normal text" : "Larger text"}
+      {on ? t("shell.normalText") : t("shell.largerText")}
     </button>
   );
 }

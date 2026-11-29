@@ -2,7 +2,7 @@
 // message lose its links the moment it arrives, before Gemini Nano has answered, and guards links in messages
 // that are still waiting for their check.
 
-import { analyzeHeuristics, rulesOnlyVerdict, type CheckResult } from "@scamshield/core";
+import { analyzeHeuristics, rulesOnlyVerdict, type CheckResult, type UiLang } from "@scamshield/core";
 import { LinkGuard } from "./linkCard.ts";
 
 /** The rules result when stage 0 alone already says "scam"; otherwise null (wait for the real check). */
@@ -52,6 +52,10 @@ export class PendingLinkGuard {
 
   setLarge(large: boolean) {
     this.guard.setLarge(large);
+  }
+
+  setLang(lang: UiLang) {
+    this.guard.setLang(lang);
   }
 
   start(): void {

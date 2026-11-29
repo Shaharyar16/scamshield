@@ -72,8 +72,9 @@ export const ArrowDownIcon = (p: IconProps) => (
   </Svg>
 );
 
-export const BackIcon = (p: IconProps) => (
-  <Svg {...p}>
+/** Points "back" (left in English); mirrored in Urdu by `.flip-rtl` (styles/urdu.css). */
+export const BackIcon = ({ className, ...p }: IconProps) => (
+  <Svg {...p} className={`flip-rtl${className ? ` ${className}` : ""}`}>
     <path d="M15 5l-7 7 7 7" />
   </Svg>
 );

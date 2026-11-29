@@ -18,6 +18,7 @@ import {
   WaitingPanel,
   liveFeedback,
 } from "./practice/PracticeViews";
+import { useI18n } from "../i18n";
 import "./practice/practice.css";
 
 type Phase = "intro" | "waiting" | "question" | "feedback" | "summary" | "review" | "error";
@@ -45,6 +46,7 @@ function reducedMotion(): boolean {
 
 export default function PracticePage() {
   const model = useModelStatus();
+  const { t, lang } = useI18n();
   const [phase, setPhase] = useState<Phase>("intro");
   const [index, setIndex] = useState(0);
   const [item, setItem] = useState<PracticeItem | null>(null);
@@ -108,7 +110,7 @@ export default function PracticePage() {
   function answer(a: PracticeKind) {
     if (!item) return;
     setAnswers((prev) => [...prev, { item, answer: a }]);
-    setLive(liveFeedback(item, a));
+    setLive(liveFeedback(item, a, lang));
     setPhase("feedback");
   }
 
@@ -144,18 +146,18 @@ export default function PracticePage() {
     return (
       <div className="page pr pr-intro">
         <section>
-          <h1>{PRACTICE_COPY.title}</h1>
-          <p className="sub">{PRACTICE_COPY.sub}</p>
-          <p className="pr-body">{PRACTICE_COPY.body}</p>
+          <h1>{t(PRACTICE_COPY.title)}</h1>
+          <p className="sub">{t(PRACTICE_COPY.sub)}</p>
+          <p className="pr-body">{t(PRACTICE_COPY.body)}</p>
           <div className="pr-start">
             <Button onClick={() => void start()} className="pr-start-btn">
-              Start practising
+              {t("pr.start")}
             </Button>
           </div>
           <ModelLine status={model.status} />
-          {best !== null && <p className="pr-best">Your best so far: {best} out of 10.</p>}
+          {best !== null && <p className="pr-best">{t("pr.best", { n: best })}</p>}
         </section>
-        <aside className="pr-how" aria-label="How it works">
+        <aside className="pr-how" aria-label={t("pr.howAria")}>
           <IntroSteps />
         </aside>
       </div>
@@ -165,12 +167,12 @@ export default function PracticePage() {
   if (phase === "error") {
     return (
       <div className="page pr">
-        <h1>{PRACTICE_COPY.title}</h1>
+        <h1>{t(PRACTICE_COPY.title)}</h1>
         <div className="state-box card pr-error" role="alert">
-          <h2>{PRACTICE_COPY.error}</h2>
+          <h2>{t(PRACTICE_COPY.error)}</h2>
           <div className="state-acts">
             <Button size="sm" onClick={() => window.location.reload()}>
-              Reload
+              {t("pr.reload")}
             </Button>
           </div>
         </div>
@@ -182,7 +184,7 @@ export default function PracticePage() {
   if (phase === "summary" || (phase === "review" && review === null)) {
     return (
       <div className="page pr">
-        <h1>{PRACTICE_COPY.title}</h1>
+        <h1>{t(PRACTICE_COPY.title)}</h1>
         <SummaryView
           summary={summary!}
           best={best}
@@ -202,8 +204,8 @@ export default function PracticePage() {
     return (
       <div className="page pr pr-grid">
         <section className="pr-left">
-          <h1>{PRACTICE_COPY.title}</h1>
-          <p className="pr-review-note">Looking again at a message you missed.</p>
+          <h1>{t(PRACTICE_COPY.title)}</h1>
+          <p className="pr-review-note">{t("pr.reviewNote")}</p>
           <PracticeMessage item={a.item} reveal />
         </section>
         <div className="pr-right" ref={slipWrapRef}>
@@ -218,7 +220,7 @@ export default function PracticePage() {
                   setPhase("summary");
                 }}
               >
-                Back to my score
+                {t("pr.backScore")}
               </Button>
             }
           />
@@ -233,7 +235,7 @@ export default function PracticePage() {
   return (
     <div className="page pr pr-grid">
       <section className="pr-left">
-        <h1>{PRACTICE_COPY.title}</h1>
+        <h1>{t(PRACTICE_COPY.title)}</h1>
         <Progress index={index} total={total} score={score} />
         {phase === "waiting" || !item ? <MessageSkeleton /> : <PracticeMessage item={item} reveal={phase === "feedback"} />}
       </section>
@@ -249,7 +251,7 @@ export default function PracticePage() {
               item={current.item}
               answer={current.answer}
               animate
-              action={<Button onClick={next}>{last ? "See my score" : "Next message"}</Button>}
+              action={<Button onClick={next}>{last ? t("pr.seeScore") : t("pr.next")}</Button>}
             />
           )
         )}

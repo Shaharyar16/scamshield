@@ -19,7 +19,7 @@ html[data-text="large"] body, html[data-text="large"] .pop { width: 460px; }
 .split .barx u { background: var(--cloud); }
 .split .barx s { background: #A7B3AB; text-decoration: none; }
 .split .key { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 0.75rem; font-size: 0.8125rem; color: var(--ink-2); margin-top: 0.5rem; }
-.split .key span::before { content: ""; display: inline-block; width: 0.5rem; height: 0.5rem; border-radius: 0.125rem; margin-right: 0.375rem; vertical-align: 0.05em; }
+.split .key span::before { content: ""; display: inline-block; width: 0.5rem; height: 0.5rem; border-radius: 0.125rem; margin-inline-end: 0.375rem; vertical-align: 0.05em; }
 .split .key .k-nano::before { background: var(--green); }
 .split .key .k-quick::before { background: #A7B3AB; }
 .split .key .k-cloud::before { background: var(--cloud); }
@@ -57,7 +57,7 @@ html[data-text="large"] body, html[data-text="large"] .pop { width: 460px; }
 .settings { border-bottom: 1px solid var(--line); }
 .settings summary { cursor: pointer; padding: 0.75rem 0; font-size: 0.9375rem; font-weight: 500; list-style: none; display: flex; justify-content: space-between; align-items: center; }
 .settings summary::-webkit-details-marker { display: none; }
-.settings summary::after { content: ""; width: 0.5rem; height: 0.5rem; border-right: 2px solid var(--ink-2); border-bottom: 2px solid var(--ink-2); transform: rotate(45deg); margin-right: 0.375rem; }
+.settings summary::after { content: ""; width: 0.5rem; height: 0.5rem; border-right: 2px solid var(--ink-2); border-bottom: 2px solid var(--ink-2); transform: rotate(45deg); margin-inline-end: 0.375rem; }
 .settings[open] summary::after { transform: rotate(-135deg); margin-top: 0.375rem; }
 .settings summary:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .settings .site:last-child { border-bottom: 0; }
@@ -68,3 +68,11 @@ html[data-text="large"] body, html[data-text="large"] .pop { width: 460px; }
 .ask-row label { cursor: default; }
 .ask-row select { font: inherit; font-size: 0.8125rem; color: var(--ink); background: var(--surface); border: 1px solid var(--line-2); border-radius: 0.4375rem; height: 2rem; padding: 0 0.5rem; max-width: 9.5rem; }
 .ask-row select:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+/* Language row (Phase 9.1): always visible, under the site toggles. */
+.site.lang-row { cursor: default; gap: 0.75rem; }
+html[lang="ur"] .site, html[lang="ur"] .settings summary { line-height: 1.9; }
+html[lang="ur"] .site span, html[lang="ur"] .today div span:not(.big), html[lang="ur"] .split .key { line-height: 1.9; }
+html[lang="ur"] .big { line-height: 1.1; }
+html[lang="ur"] .ask-row select { height: auto; min-height: 2.25rem; max-width: 10.5rem; }
+html[lang="ur"] .banner b { margin-bottom: 0; }

@@ -197,7 +197,7 @@ describe("QA2 P2s", () => {
   const v = (more: Partial<Extract<CardView, { kind: "verdict" }>> = {}): CardView => ({ kind: "verdict", result: result("scam"), linksOff: true, expanded: true, opinion: { status: "idle" }, askBeforeCloud: false, cloudEnabled: true, ...more });
 
   it("P2-03: \"Report it\" is a plain list; Gmail says how to report phishing instead of a number", () => {
-    expect(cardMarkup(v())).toContain('<ul class="report-list"><li>Report the number to PTA.</li></ul>');
+    expect(cardMarkup(v())).toContain('<ul class="report-list"><li dir="auto">Report the number to PTA.</li></ul>');
     const email = cardMarkup({ ...v(), variant: "email" });
     expect(email).toContain("Report it as phishing in Gmail");
     expect(email).not.toContain("Report the number to PTA");

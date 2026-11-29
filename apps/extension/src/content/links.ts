@@ -3,8 +3,17 @@
 
 const ATTR = "data-ss-disabled";
 const HREF_ATTR = "data-scamshield-href";
+import type { UiLang } from "@scamshield/core";
+import { t } from "../i18n/strings.ts";
+
 const STYLE = "color:#8A949C;text-decoration:line-through;cursor:not-allowed";
-const TITLE = "ScamShield turned off this link";
+let TITLE = t("en", "card.disabledLinkTitle");
+
+/** UI language for the tooltip on turned-off links; retitles the ones already turned off in `doc`. */
+export function setDisabledLinkLang(lang: UiLang, doc?: Document): void {
+  TITLE = t(lang, "card.disabledLinkTitle");
+  for (const a of Array.from(doc?.querySelectorAll(`a[${ATTR}]`) ?? [])) a.setAttribute("title", TITLE);
+}
 
 const guarded = new WeakSet<Element>();
 

@@ -1,7 +1,7 @@
 // Link check on hover / focus (link-check.md). Rules run here instantly (analyzeLink never fetches or resolves
 // anything); only the host and rule ids may go to the offscreen document. Chrome APIs are injected.
 
-import { analyzeLink, canAskCloudAboutDomain, mergeModelRisk, type LinkCheck, type LinkReason } from "@scamshield/core";
+import { analyzeLink, canAskCloudAboutDomain, mergeModelRisk, type LinkCheck, type LinkReason, type UiLang } from "@scamshield/core";
 import type { LinkCloudResponse, LinkModelResponse } from "../lib/messages.ts";
 import { LinkCardHost, LinkGuard, type CloudState, type LinkView } from "./linkCard.ts";
 
@@ -71,6 +71,13 @@ export class LinkWatcher {
     this.large = large;
     this.card.setLarge(large);
     this.guard.setLarge(large);
+  }
+
+  /** UI language (Phase 9.1): an open hover card re-renders at once. */
+  setLang(lang: UiLang) {
+    this.card.setLang(lang);
+    this.guard.setLang(lang);
+    if (this.current && this.card.open) this.card.show(this.current.view, this.current.a);
   }
 
   /** The rules read, upgraded with any cached model/cloud answer for this domain. */

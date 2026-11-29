@@ -6,6 +6,8 @@ import { ChromeIcon, CloseIcon, MenuIcon } from "../components/Icons";
 import { ModelStatusChip } from "../components/ModelStatusChip";
 import { INSTALL_PATH } from "../lib/links";
 import { useNav } from "../hooks/useNav";
+import { useI18n } from "../i18n";
+import { LanguageSwitch } from "./LanguageSwitch";
 import { MoreMenu } from "./MoreMenu";
 import { TextSizeButton } from "./TextSizeButton";
 
@@ -14,6 +16,7 @@ const navClass = ({ isActive }: { isActive: boolean }) => (isActive ? "on" : und
 /** Top bar from the designs (`.bar`): seal mark, nav with active state, model status chip, install button. */
 export function TopBar() {
   const [open, setOpen] = useState(false);
+  const { t } = useI18n();
   const location = useLocation();
   const menuBtn = useRef<HTMLButtonElement>(null);
   const sheet = useRef<HTMLDivElement>(null);
@@ -54,10 +57,10 @@ export function TopBar() {
     <header className="site-head">
       <div className="bar">
         <Mark />
-        <nav className="nav" aria-label="Main">
+        <nav className="nav" aria-label={t("shell.navMain")}>
           {nav.map((n) => (
             <NavLink key={n.to} to={n.to} end={n.end} className={navClass}>
-              {n.label}
+              {t(n.label)}
             </NavLink>
           ))}
           <MoreMenu items={navs.more} />
@@ -66,20 +69,21 @@ export function TopBar() {
           {landing ? (
             <>
               <Link to="/check" className="end-link install">
-                Check a message
+                {t("nav.check")}
               </Link>
               <Button to={INSTALL_PATH} size="sm" className="install">
-                Get the extension
+                {t("shell.getExtension")}
               </Button>
             </>
           ) : (
             <>
               <ModelStatusChip />
               <Button to={INSTALL_PATH} variant="ghost" size="sm" className="install" icon={<ChromeIcon />}>
-                Get the extension
+                {t("shell.getExtension")}
               </Button>
             </>
           )}
+          <LanguageSwitch className="bar-lang" />
           <Button
             ref={menuBtn}
             variant="ghost"
@@ -90,33 +94,37 @@ export function TopBar() {
             icon={open ? <CloseIcon /> : <MenuIcon />}
             onClick={() => setOpen((o) => !o)}
           >
-            {open ? "Close" : "Menu"}
+            {open ? t("shell.close") : t("shell.menu")}
           </Button>
         </div>
       </div>
       <div id="site-menu" className="sheet-menu" ref={sheet} hidden={!open}>
-        <nav aria-label="Main">
+        <nav aria-label={t("shell.navMain")}>
           <ul>
-            {(landing ? [...navs.landing, { to: "/check", label: "Check a message" }, ...navs.more] : [...navs.main, ...navs.more]).map((n) => (
+            {(landing ? [...navs.landing, { to: "/check", label: "nav.check" as const }, ...navs.more] : [...navs.main, ...navs.more]).map((n) => (
               <li key={n.to}>
-                <NavLink to={n.to} end={n.end} className={navClass}>
-                  {n.label}
+                <NavLink to={n.to} end={"end" in n ? n.end : undefined} className={navClass}>
+                  {t(n.label)}
                 </NavLink>
               </li>
             ))}
           </ul>
         </nav>
         <div className="sheet-status">
+          <span className="lbl">{t("shell.language")}</span>
+          <LanguageSwitch />
+        </div>
+        <div className="sheet-status">
           <TextSizeButton />
         </div>
         {!landing && (
           <div className="sheet-status">
-            <span className="lbl">On-device model</span>
+            <span className="lbl">{t("shell.onDeviceModel")}</span>
             <ModelStatusChip />
           </div>
         )}
         <Button to={INSTALL_PATH} variant={landing ? "primary" : "ghost"} className="install-full" icon={<ChromeIcon />}>
-          Get the extension
+          {t("shell.getExtension")}
         </Button>
       </div>
     </header>

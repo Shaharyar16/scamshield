@@ -3,6 +3,7 @@ import { NavLink, useLocation } from "react-router";
 import { ChevronIcon } from "../components/Icons";
 import type { NavItem } from "../lib/links";
 import { TextSizeButton } from "./TextSizeButton";
+import { useT } from "../i18n";
 
 /**
  * "More" in the top bar (QA1-P1-10): Under the hood, Spot the scam, Family circle. A disclosure button with
@@ -10,6 +11,7 @@ import { TextSizeButton } from "./TextSizeButton";
  */
 export function MoreMenu({ items }: { items: readonly NavItem[] }) {
   const [open, setOpen] = useState(false);
+  const t = useT();
   const id = useId();
   const btn = useRef<HTMLButtonElement>(null);
   const box = useRef<HTMLDivElement>(null);
@@ -52,14 +54,14 @@ export function MoreMenu({ items }: { items: readonly NavItem[] }) {
         aria-controls={id}
         onClick={() => setOpen((o) => !o)}
       >
-        More
+        {t("shell.more")}
         <ChevronIcon width={14} height={14} aria-hidden="true" className="more-chev" />
       </button>
       <ul id={id} className="more-list" hidden={!open}>
         {items.map((n) => (
           <li key={n.to}>
             <NavLink to={n.to} className={({ isActive }) => (isActive ? "on" : undefined)}>
-              {n.label}
+              {t(n.label)}
             </NavLink>
           </li>
         ))}

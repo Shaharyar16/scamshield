@@ -1,5 +1,5 @@
 import type { Tone } from "../lib/verdictLabels";
-import { confidenceLabel } from "../lib/verdictLabels";
+import { useI18n } from "../i18n";
 
 export interface MeterProps {
   /** 0..1 */
@@ -12,10 +12,12 @@ export interface MeterProps {
 }
 
 /** Confidence bar from 02-scan.html (`.sure` + `.meter`). */
-export function Meter({ value, tone = "red", caption = "How sure we are", valueLabel }: MeterProps) {
+export function Meter({ value, tone = "red", caption: captionProp, valueLabel }: MeterProps) {
+  const { t, L } = useI18n();
+  const caption = captionProp ?? t("meter.caption");
   const v = Math.max(0, Math.min(1, Number.isFinite(value) ? value : 0));
   const pct = Math.round(v * 100);
-  const text = valueLabel ?? confidenceLabel(v);
+  const text = valueLabel ?? L.confidenceLabel(v);
   return (
     <div className="sure">
       <span>{caption}</span>
@@ -26,7 +28,7 @@ export function Meter({ value, tone = "red", caption = "How sure we are", valueL
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={pct}
-        aria-valuetext={`${text}, ${pct} percent`}
+        aria-valuetext={t("meter.valueText", { text, pct })}
       >
         <i style={{ width: `${pct}%` }} />
       </span>

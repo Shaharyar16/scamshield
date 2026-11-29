@@ -1,5 +1,7 @@
 import { forwardRef, useMemo, type ReactNode, type Ref } from "react";
-import { CATEGORY_LABEL, feedbackHeading, isCorrect, type PracticeItem, type PracticeKind, type RoundSummary } from "@scamshield/core";
+import { isCorrect, type PracticeItem, type PracticeKind, type RoundSummary, type UiLang } from "@scamshield/core";
+import { translate, useI18n, type StringKey } from "../../i18n";
+import { localFlagReason } from "../../lib/verdictLabels";
 import { Button } from "../../components/Button";
 import { LaptopIcon } from "../../components/Icons";
 import { MessageWithFlags } from "../../components/MessageWithFlags";
@@ -8,65 +10,79 @@ import { Stamp } from "../../components/Stamp";
 import { numberFlags } from "../../lib/flagSegments";
 import type { ModelStatus } from "../../hooks/useModelStatus";
 
+/** Copy keys (i18n/strings.ts). */
 export const PRACTICE_COPY = {
-  title: "Spot the scam",
-  sub: "Read each message and decide if it’s a scam. Nothing you do here leaves this laptop.",
-  body: "We’ll show you 10 messages. Some are scams, some are normal. There’s no timer, so take your time.",
-  generating: "Writing a practice message on this laptop…",
-  wrongSafeExtra: "Being careful is never wrong. If you’re unsure about a real message, check it on ScamShield.",
-  error: "Something went wrong loading the practice. Reload the page to try again.",
-} as const;
+  title: "nav.practice",
+  sub: "pr.sub",
+  body: "pr.body",
+  generating: "pr.generating",
+  wrongSafeExtra: "pr.wrongSafeExtra",
+  error: "pr.error",
+} as const satisfies Record<string, StringKey>;
+
+/** Core's feedbackHeading, in the UI language (same rule: right, or which kind it really was). */
+export function feedbackHeading(item: Pick<PracticeItem, "kind">, answer: PracticeKind, lang: UiLang): string {
+  if (isCorrect(item, answer)) return translate(lang, "pr.right");
+  return translate(lang, item.kind === "scam" ? "pr.wrongScam" : "pr.wrongSafe");
+}
+
+/** Core summarizeRound's words, in the UI language (same thresholds: 90% and 60%). */
+export function summaryText(s: RoundSummary, lang: UiLang): { headline: string; sentence: string; encouragement: string } {
+  if (lang === "en") return s;
+  const ratio = s.total ? s.score / s.total : 0;
+  const v = { score: s.score, total: s.total };
+  return {
+    headline: translate(lang, "pr.headline", v),
+    sentence: translate(lang, "pr.sentence", v),
+    encouragement: translate(lang, ratio >= 0.9 ? "pr.encHigh" : ratio >= 0.6 ? "pr.encMid" : "pr.encLow"),
+  };
+}
 
 /** Where a practice message came from. Honest, every time. */
 export function OriginTag({ origin }: { origin: PracticeItem["origin"] }) {
+  const { t } = useI18n();
   return origin === "on-device" ? (
     <span className="tag local">
       <LaptopIcon />
-      Made on this laptop
+      {t("pr.madeHere")}
     </span>
   ) : (
-    <span className="tag neutral">From the practice set</span>
+    <span className="tag neutral">{t("pr.fromSet")}</span>
   );
 }
 
 export function ModelLine({ status }: { status: ModelStatus | "checking" }) {
+  const { t } = useI18n();
   if (status === "available")
     return (
       <p className="pr-model">
         <span className="tag local">
           <LaptopIcon />
-          Gemini Nano ready
+          {t("model.available")}
         </span>
-        <span>New practice messages are written on this laptop.</span>
+        <span>{t("pr.modelReady")}</span>
       </p>
     );
   if (status === "checking") return <p className="pr-model" aria-hidden="true">&nbsp;</p>;
-  return (
-    <p className="pr-model">
-      {status === "downloading"
-        ? "Gemini Nano is still downloading. Until it’s ready, we’ll use our practice set. It works the same way."
-        : "Gemini Nano isn’t available on this laptop, so we’ll use our practice set. It works the same way."}
-    </p>
-  );
+  return <p className="pr-model">{status === "downloading" ? t("pr.modelDownloading") : t("pr.modelNone")}</p>;
 }
 
 export function Progress({ index, total, score }: { index: number; total: number; score: number }) {
+  const { t } = useI18n();
   return (
     <div className="pr-progress">
       <div className="pr-progress-row">
-        <span>
-          Message {index + 1} of {total}
-        </span>
-        <span>Score: {score}</span>
+        <span>{t("pr.progress", { i: index + 1, n: total })}</span>
+        <span>{t("pr.score", { n: score })}</span>
       </div>
       <div
         className="pr-bar"
         role="progressbar"
-        aria-label="Progress"
+        aria-label={t("pr.progressAria")}
         aria-valuemin={1}
         aria-valuemax={total}
         aria-valuenow={index + 1}
-        aria-valuetext={`Message ${index + 1} of ${total}`}
+        aria-valuetext={t("pr.progress", { i: index + 1, n: total })}
       >
         <i style={{ width: `${((index + 1) / total) * 100}%` }} />
       </div>
@@ -76,9 +92,10 @@ export function Progress({ index, total, score }: { index: number; total: number
 
 /** The practice message. Flags are underlined and numbered only after answering a scam. */
 export function PracticeMessage({ item, reveal }: { item: PracticeItem; reveal: boolean }) {
+  const { t } = useI18n();
   return (
     <div className="pr-msg">
-      <MessageWithFlags text={item.text} redFlags={reveal ? item.redFlags : []} from={`From ${item.sender}`} />
+      <MessageWithFlags text={item.text} redFlags={reveal ? item.redFlags : []} from={t("pr.from", { sender: item.sender })} />
       {/* After answering, the slip carries the origin tag; showing it twice was noise (QA1-P2-21). */}
       {!reveal && (
         <div className="pr-msg-foot">
@@ -103,18 +120,19 @@ export function MessageSkeleton() {
 }
 
 export function QuestionPanel({ onAnswer }: { onAnswer: (a: PracticeKind) => void }) {
+  const { t } = useI18n();
   return (
     <section className="pr-panel" aria-labelledby="pr-q">
       <h2 id="pr-q" tabIndex={-1}>
-        Is this a scam?
+        {t("pr.q")}
       </h2>
-      <p>Read the message carefully. There’s no timer.</p>
+      <p>{t("pr.qBody")}</p>
       <div className="pr-answers">
         <button type="button" className="pr-answer" onClick={() => onAnswer("scam")}>
-          It’s a scam
+          {t("pr.isScam")}
         </button>
         <button type="button" className="pr-answer" onClick={() => onAnswer("safe")}>
-          It looks safe
+          {t("pr.looksSafe")}
         </button>
       </div>
     </section>
@@ -122,11 +140,12 @@ export function QuestionPanel({ onAnswer }: { onAnswer: (a: PracticeKind) => voi
 }
 
 export function WaitingPanel({ generating }: { generating: boolean }) {
+  const { t } = useI18n();
   return (
     <section className="pr-panel" aria-busy="true">
-      <h2>Is this a scam?</h2>
+      <h2>{t("pr.q")}</h2>
       <p role="status" aria-live="polite">
-        {generating ? PRACTICE_COPY.generating : "Getting the next message…"}
+        {generating ? t(PRACTICE_COPY.generating) : t("pr.nextLoading")}
       </p>
       <div className="pr-answers" aria-hidden="true">
         <Skeleton shape="block" height={56} />
@@ -136,13 +155,13 @@ export function WaitingPanel({ generating }: { generating: boolean }) {
   );
 }
 
-export function liveFeedback(item: PracticeItem, answer: PracticeKind): string {
-  const head = feedbackHeading(item, answer);
+export function liveFeedback(item: PracticeItem, answer: PracticeKind, lang: UiLang = "en"): string {
+  const head = feedbackHeading(item, answer, lang);
   if (item.kind === "scam") {
     const n = item.redFlags.length;
-    return `${head} This was a scam. ${n === 1 ? "1 warning sign" : `${n} warning signs`}.`;
+    return translate(lang, n === 1 ? "pr.liveScam1" : "pr.liveScamN", { head, n });
   }
-  return `${head} This was a normal message.`;
+  return translate(lang, "pr.liveSafe", { head });
 }
 
 export interface FeedbackSlipProps {
@@ -157,6 +176,7 @@ export const FeedbackSlip = forwardRef<HTMLHeadingElement, FeedbackSlipProps>(fu
   const scam = item.kind === "scam";
   const numbered = useMemo(() => numberFlags(item.text, item.redFlags), [item]);
   const right = isCorrect(item, answer);
+  const { t, L, lang } = useI18n();
   return (
     <section className={`slip pr-slip${scam ? "" : " green"}`} aria-labelledby={`pr-fb-${item.id}`}>
       <div className="slip-top">
@@ -164,20 +184,20 @@ export const FeedbackSlip = forwardRef<HTMLHeadingElement, FeedbackSlipProps>(fu
         <OriginTag origin={item.origin} />
       </div>
       <h2 id={`pr-fb-${item.id}`} ref={ref} tabIndex={-1} className={right ? "right" : "wrong"}>
-        {feedbackHeading(item, answer)}
+        {feedbackHeading(item, answer, lang)}
       </h2>
-      <p className="kind">{scam ? CATEGORY_LABEL[item.category] : "Ordinary message"}</p>
-      {!scam && !right && <p className="pr-extra">{PRACTICE_COPY.wrongSafeExtra}</p>}
+      <p className="kind">{L.categoryLabel(scam ? item.category : "none")}</p>
+      {!scam && !right && <p className="pr-extra">{t(PRACTICE_COPY.wrongSafeExtra)}</p>}
       {scam ? (
         <>
-          <h3 className="pr-list-h">The warning signs</h3>
+          <h3 className="pr-list-h">{t("pr.signs")}</h3>
           <ol className="flags pr-flags">
             {numbered.map((f) => (
               <li key={f.n}>
                 <b aria-hidden="true">{f.n}</b>
                 <span>
-                  <span className="vh">Warning sign {f.n}: </span>
-                  {f.flag.reason}
+                  <span className="vh">{t("slip.warningSignN", { n: f.n })}</span>
+                  <span dir="auto">{localFlagReason(f.flag.reason, lang)}</span>
                 </span>
               </li>
             ))}
@@ -185,17 +205,19 @@ export const FeedbackSlip = forwardRef<HTMLHeadingElement, FeedbackSlipProps>(fu
         </>
       ) : (
         <>
-          <h3 className="pr-list-h">Why it’s fine</h3>
+          <h3 className="pr-list-h">{t("pr.whyFine")}</h3>
           <ul className="pr-why">
             {item.whySafe.map((s, i) => (
-              <li key={i}>{s}</li>
+              <li key={i} dir="auto">
+                {s}
+              </li>
             ))}
           </ul>
         </>
       )}
       <div className="do">
-        <h3>{scam ? "What to do" : "Good habit"}</h3>
-        <p>{item.tip}</p>
+        <h3>{scam ? t("slip.whatToDo") : t("pr.goodHabit")}</h3>
+        <p dir="auto">{item.tip}</p>
       </div>
       <div className="acts">{action}</div>
     </section>
@@ -215,23 +237,25 @@ export function SummaryView({
   onAgain: () => void;
   headingRef: Ref<HTMLHeadingElement>;
 }) {
+  const { t, L, lang } = useI18n();
+  const words = summaryText(summary, lang);
   return (
     <section className="pr-summary" aria-labelledby="pr-sum">
       <h2 id="pr-sum" ref={headingRef} tabIndex={-1} className="pr-score">
-        {summary.headline}
+        {words.headline}
       </h2>
-      <p className="pr-sentence">{summary.sentence}</p>
-      <p className="pr-enc">{summary.encouragement}</p>
-      {best !== null && <p className="pr-best">Your best so far: {best} out of 10.</p>}
+      <p className="pr-sentence">{words.sentence}</p>
+      <p className="pr-enc">{words.encouragement}</p>
+      {best !== null && <p className="pr-best">{t("pr.best", { n: best })}</p>}
       {summary.misses.length > 0 && (
         <div className="pr-misses">
-          <h3>Messages to look at again</h3>
+          <h3>{t("pr.missesTitle")}</h3>
           <ul>
             {summary.misses.map((m, i) => (
               <li key={m.id}>
                 <button type="button" onClick={() => onReview(i)}>
-                  <b>{m.kind === "scam" ? CATEGORY_LABEL[m.category] : "Ordinary message"}</b>
-                  <span>
+                  <b>{L.categoryLabel(m.kind === "scam" ? m.category : "none")}</b>
+                  <span dir="auto">
                     {m.text.length > 60 ? `${m.text.slice(0, 60).trimEnd()}…` : m.text}
                   </span>
                 </button>
@@ -241,24 +265,26 @@ export function SummaryView({
         </div>
       )}
       <div className="acts">
-        <Button onClick={onAgain}>Practise again</Button>
+        <Button onClick={onAgain}>{t("pr.again")}</Button>
         <Button variant="ghost" to="/check">
-          Check a real message
+          {t("pr.checkReal")}
         </Button>
       </div>
     </section>
   );
 }
 
-export const IntroSteps = () => (
+export const IntroSteps = () => {
+  const { t } = useI18n();
+  return (
   <ol className="pr-steps">
     <li>
       <span className="n" aria-hidden="true">
         1
       </span>
       <div>
-        <b>Read a message</b>
-        <span>Like one you might get on WhatsApp or by SMS. Numbers and names are made up.</span>
+        <b>{t("pr.step1")}</b>
+        <span>{t("pr.step1Body")}</span>
       </div>
     </li>
     <li>
@@ -266,8 +292,8 @@ export const IntroSteps = () => (
         2
       </span>
       <div>
-        <b>Decide: scam or safe?</b>
-        <span>Two big buttons. Take as long as you like.</span>
+        <b>{t("pr.step2")}</b>
+        <span>{t("pr.step2Body")}</span>
       </div>
     </li>
     <li>
@@ -275,9 +301,10 @@ export const IntroSteps = () => (
         3
       </span>
       <div>
-        <b>See the warning signs</b>
-        <span>We underline the words that give a scam away, and say what to do.</span>
+        <b>{t("pr.step3")}</b>
+        <span>{t("pr.step3Body")}</span>
       </div>
     </li>
   </ol>
-);
+  );
+};

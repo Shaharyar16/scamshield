@@ -2,7 +2,8 @@
 // Spec: docs/features/second-opinion.md. Design: docs/design/03-explain.html.
 import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { Link } from "react-router";
-import { maskText, residualNameRisk, type SecondOpinion, type Verdict } from "@scamshield/core";
+import { maskText, residualNameRisk, type SecondOpinion, type UiLang, type Verdict } from "@scamshield/core";
+import { translate } from "../i18n/translate";
 import { Button } from "../components/Button";
 import { ArrowDownIcon, BackIcon, CloudIcon, InboxIcon, LaptopIcon } from "../components/Icons";
 import { MaskedText, PiiText } from "../components/MaskedText";
@@ -15,43 +16,47 @@ import { useCheckSession, useElapsed, useOnline } from "../hooks/useCheckSession
 import { startOpinion, type CheckSession } from "../lib/checkSession";
 import { useConfig } from "../lib/config";
 import { markHistoryReported } from "../lib/reports";
-import { CATEGORY_LABEL, VERDICT_STAMP, formatLatency, formatSwapFooter, nextStepFor, reportStepsFor } from "../lib/verdictLabels";
+import { formatSwapFooter, localFlagReason, reportStepsFor } from "../lib/verdictLabels";
+import { useI18n, type StringKey } from "../i18n";
 import { curly } from "../components/VerdictSlip";
 import { messageTextProps } from "../lib/textDirection";
 import "./explain.css";
 
 // Neutral headings: "Before you send anything" was wrong for an "account blocked" scam, where nothing is sent (QA3-P2-04).
-const STEPS_HEADING: Record<Verdict, string> = {
-  scam: "What to do now",
-  suspicious: "What to do now",
-  safe: "Good to know",
+const STEPS_HEADING: Record<Verdict, StringKey> = {
+  scam: "explain.stepsNow",
+  suspicious: "explain.stepsNow",
+  safe: "explain.stepsSafe",
 };
 
-
-const BackLink = () => (
-  <Link to="/check" className="back-link">
-    <BackIcon width={16} height={16} />
-    Back to the verdict
-  </Link>
-);
+function BackLink() {
+  const { t } = useI18n();
+  return (
+    <Link to="/check" className="back-link">
+      <BackIcon width={16} height={16} />
+      {t("explain.back")}
+    </Link>
+  );
+}
 
 export default function ExplainPage() {
   const session = useCheckSession();
+  const { t } = useI18n();
 
   if (!session || (session.phase !== "checking" && !session.output)) {
     return (
       <div className="page">
-        <PageHeader title="Second opinion" />
+        <PageHeader title={t("explain.title")} />
         <EmptyState
           icon={<InboxIcon />}
-          title="Nothing to explain yet"
+          title={t("explain.emptyTitle")}
           actions={
             <Button to="/check" size="sm">
-              Check a message
+              {t("nav.check")}
             </Button>
           }
         >
-          <p>Check a message first. Then you can ask Gemini for a second opinion.</p>
+          <p>{t("explain.emptyBody")}</p>
         </EmptyState>
       </div>
     );
@@ -59,9 +64,9 @@ export default function ExplainPage() {
   if (session.phase === "checking" || !session.output) {
     return (
       <div className="page">
-        <PageHeader title="Second opinion" eyebrow={<BackLink />} />
-        <EmptyState icon={<InboxIcon />} title="Your message is still being checked" actions={<Button to="/check" size="sm">Back to the verdict</Button>}>
-          <p>Go back to see the result. Then you can ask for a second opinion.</p>
+        <PageHeader title={t("explain.title")} eyebrow={<BackLink />} />
+        <EmptyState icon={<InboxIcon />} title={t("explain.stillTitle")} actions={<Button to="/check" size="sm">{t("explain.back")}</Button>}>
+          <p>{t("explain.stillBody")}</p>
         </EmptyState>
       </div>
     );
@@ -71,6 +76,7 @@ export default function ExplainPage() {
 
 function Explain({ session }: { session: CheckSession }) {
   const online = useOnline();
+  const { t, lang } = useI18n();
   const out = session.output!;
   // Same deterministic masking core uses inside secondOpinion(); the cloud box switches to the
   // exact maskedPayload once the answer is back.
@@ -110,19 +116,15 @@ function Explain({ session }: { session: CheckSession }) {
             <BackLink />
           </div>
           {/* Past tense only once something has actually gone out (QA2W-P2-03). */}
-          <h1>{sentOut ? "What we sent for a second opinion" : "What we’d send for a second opinion"}</h1>
-          <p className="sub">
-            {sentOut
-              ? "Your laptop masked every number and the names it recognised before asking Gemini in the cloud."
-              : "Your laptop masks every number and the names it recognises before anything goes to Gemini in the cloud."}
-          </p>
+          <h1>{sentOut ? t("explain.h1Sent") : t("explain.h1Would")}</h1>
+          <p className="sub">{sentOut ? t("explain.subSent") : t("explain.subWould")}</p>
         </div>
 
-        <section className="explain-boxes" aria-label="What stayed and what was sent">
-          <div className="box local" role="region" aria-label="Stayed on your laptop">
+        <section className="explain-boxes" aria-label={t("explain.boxesAria")}>
+          <div className="box local" role="region" aria-label={t("explain.stayed")}>
             <div className="cap">
               <LaptopIcon />
-              Stayed on your laptop
+              {t("explain.stayed")}
             </div>
             <div {...messageTextProps(session.text)}>
               <PiiText text={session.text} values={Object.values(preview.map)} />
@@ -130,25 +132,21 @@ function Explain({ session }: { session: CheckSession }) {
           </div>
           <div className="arrow">
             <ArrowDownIcon />
-            {linkOnly
-              ? "Only the link was shortened to its website name"
-              : nothingMasked
-                ? "We found no names or numbers to hide"
-                : "Masked on your laptop before sending"}
+            {linkOnly ? t("explain.linkOnly") : nothingMasked ? t("explain.nothingToHide") : t("explain.maskedBefore")}
           </div>
           {refused ? (
-            <div className="box nothing" role="region" aria-label="Sent to Gemini, masked">
+            <div className="box nothing" role="region" aria-label={t("explain.sentAria")}>
               <div className="cap">
                 <CloudIcon />
-                Nothing was sent
+                {t("explain.nothingSent")}
               </div>
-              We stopped before sending, because not every name and number could be hidden.
+              {t("explain.stoppedBefore")}
             </div>
           ) : (
-            <div className="box cloud" role="region" aria-label="Sent to Gemini, masked">
+            <div className="box cloud" role="region" aria-label={t("explain.sentAria")}>
               <div className="cap">
                 <CloudIcon />
-                {op ? "Sent to Gemini" : "Would be sent to Gemini"}
+                {op ? t("explain.sent") : t("confirm.wouldBeSent")}
               </div>
               <div {...messageTextProps(session.text)}>
                 <MaskedText text={payload} />
@@ -158,10 +156,10 @@ function Explain({ session }: { session: CheckSession }) {
           {!nothingMasked && (
             <div className="legend">
               <span>
-                <span className="pii">Yellow</span> never left your laptop
+                <span className="pii">{t("explain.legendYellow")}</span> {t("explain.legendYellowText")}
               </span>
               <span>
-                <span className="mask">Blue</span> placeholder Gemini saw
+                <span className="mask">{t("explain.legendBlue")}</span> {t("explain.legendBlueText")}
               </span>
             </div>
           )}
@@ -169,7 +167,7 @@ function Explain({ session }: { session: CheckSession }) {
 
         {/* One short announcement per state (QA6-P1-03). The answer itself is not a live region: focus moves to its heading. */}
         <p className="vh" role="status">
-          {opinionAnnouncement(session, online)}
+          {opinionAnnouncement(session, online, lang)}
         </p>
         <aside className="answer" aria-busy={session.opinionState === "loading"}>
           <AnswerCard
@@ -188,10 +186,10 @@ function Explain({ session }: { session: CheckSession }) {
 }
 
 /** What the page's status line says (QA6-P1-03): once when the call starts, once when the answer is ready. */
-function opinionAnnouncement(session: CheckSession, online: boolean): string {
+function opinionAnnouncement(session: CheckSession, online: boolean, lang: UiLang): string {
   const loading = session.opinionState === "loading" || (session.opinionState === "idle" && !session.context.askBeforeCloud && online);
-  if (loading) return "Asking Gemini in the cloud. It only sees the masked copy.";
-  if (session.opinionState === "ready") return "Gemini’s answer is ready.";
+  if (loading) return translate(lang, "explain.announceLoading");
+  if (session.opinionState === "ready") return translate(lang, "explain.announceReady");
   return ""; // errors are announced by their own alert; the ask step is static text
 }
 
@@ -213,6 +211,7 @@ function AnswerCard({
   onToggleHide: (w: string) => void;
 }) {
   const first = session.output!.result;
+  const { t, tx, L, lang } = useI18n();
   const headingRef = useRef<HTMLHeadingElement>(null);
   const wasLoading = useRef(session.opinionState === "loading");
   // Idle + no confirmation needed: the page is starting the call right now, so show loading (no flash).
@@ -238,7 +237,7 @@ function AnswerCard({
 
   const back = (
     <Button to="/check" variant="ghost" size="sm">
-      Back to the verdict
+      {t("explain.back")}
     </Button>
   );
 
@@ -246,18 +245,16 @@ function AnswerCard({
   if (!session.context.cloudEnabled || session.opinionError === "disabled") {
     return (
       <div className="answer-state">
-        <h2>Second opinions are switched off right now</h2>
-        <p>
-          {first.source === "on-device" ? "Your on-device result" : "Your first result"} still stands. Here&rsquo;s what it found:
-        </p>
+        <h2>{t("explain.offTitle")}</h2>
+        <p>{first.source === "on-device" ? t("explain.offBodyDevice") : t("explain.offBodyFirst")}</p>
         {first.redFlags.length > 0 ? (
           <ol className="steps">
             {first.redFlags.map((f) => (
-              <li key={f.quote}>{f.reason}</li>
+              <li key={f.quote}>{localFlagReason(f.reason, lang)}</li>
             ))}
           </ol>
         ) : (
-          <p>{first.advice}</p>
+          <p dir="auto">{first.advice}</p>
         )}
         <div className="report">{back}</div>
       </div>
@@ -271,17 +268,14 @@ function AnswerCard({
       <div className="answer-state">
         <span className="tag cloud">
           <CloudIcon />
-          Second opinion from Gemini
+          {t("explain.tag")}
         </span>
-        <h2>Send the masked copy to Gemini?</h2>
-        <p>
-          We check with you before using the cloud (<Link to="/privacy">change this in Privacy</Link>). Gemini will only see the
-          blue, masked version: names and numbers stay on this laptop.
-        </p>
+        <h2>{t("explain.askTitle")}</h2>
+        <p>{tx("explain.askBody", { link: <Link to="/privacy">{t("check.askFirstLink")}</Link> })}</p>
         {residual.length > 0 && <ResidualNames words={residual} hidden={hidden} onToggle={onToggleHide} />}
         <div className="report">
           <Button icon={<CloudIcon />} size="sm" onClick={() => void startOpinion({ userConfirmed: true, extraNames: hidden })}>
-            Send the masked copy
+            {t("confirm.send")}
           </Button>
           {back}
         </div>
@@ -295,7 +289,7 @@ function AnswerCard({
         <div className="head">
           <span className="tag cloud">
             <CloudIcon />
-            Second opinion from Gemini
+            {t("explain.tag")}
           </span>
         </div>
         {/* Not a live region: the page's one status line says "Asking Gemini" once, and the seconds are hidden. */}
@@ -304,13 +298,13 @@ function AnswerCard({
             <i />
           </span>
           <span>
-            Asking Gemini in the cloud. It only sees the blue placeholders.{" "}
+            {t("explain.loading")}{" "}
             <b className="elapsed" aria-hidden="true">
-              {elapsed} s
+              {t("pending.seconds", { s: elapsed })}
             </b>
           </span>
         </p>
-        {elapsed >= 8 && <p className="loading-note">This can take a little while. Nothing else is sent while you wait.</p>}
+        {elapsed >= 8 && <p className="loading-note">{t("explain.loadingNote")}</p>}
         <Skeleton width="80%" height={30} />
         <Skeleton width="55%" height={30} />
         <div className="loading-rows">
@@ -333,29 +327,25 @@ function AnswerCard({
     if (e === "offline" || !online) return <Offline firstOnDevice={first.source === "on-device"} />;
     if (e === "privacy") {
       return (
-        <ErrorState tone="plain" title="We stopped to protect your privacy" actions={back}>
-          <p>We couldn&rsquo;t hide every name and number in this message, so nothing was sent.</p>
+        <ErrorState tone="plain" title={t("explain.privacyTitle")} actions={back}>
+          <p>{t("explain.privacyBody")}</p>
         </ErrorState>
       );
     }
     return (
       <ErrorState
         tone="plain"
-        title="We couldn’t get a second opinion"
+        title={t("explain.errTitle")}
         onRetry={e === "quota" ? undefined : () => void startOpinion({ userConfirmed: true })}
         actions={back}
       >
         <p>
-          {e === "quota"
-            ? "Gemini in the cloud has hit its daily limit. The check on this laptop still works."
-            : e === "busy"
-            ? "Gemini in the cloud is busy right now. The check on this laptop still works. Please try again in a minute."
-            : "Only the masked text in the blue box was sent. Please try again in a moment."}
+          {e === "quota" ? t("explain.errQuota") : e === "busy" ? t("explain.errBusy") : t("explain.errOther")}
         </p>
         {/* QA1-P0-04: never end on the error alone. The laptop's verdict and its next step still stand. */}
         {first.verdict !== "safe" && (
           <p className="still-stands">
-            <b>Your laptop&rsquo;s verdict still stands: {VERDICT_STAMP[first.verdict]}.</b> {nextStepFor(first) ?? first.advice}
+            <b>{t("explain.stillStands", { verdict: L.verdictStamp(first.verdict) })}</b> {L.nextStepFor(first) ?? first.advice}
           </p>
         )}
       </ErrorState>
@@ -391,23 +381,21 @@ function AnswerCard({
 
 function Offline({ firstOnDevice }: { firstOnDevice: boolean }) {
   const online = useOnline();
+  const { t } = useI18n();
   return (
     <ErrorState
       tone="plain"
-      title="You’re offline"
+      title={t("explain.offlineTitle")}
       onRetry={online ? () => void startOpinion({ userConfirmed: true }) : undefined}
       actions={
         !online ? (
           <Button size="sm" disabled aria-disabled="true">
-            Try again
+            {t("state.tryAgain")}
           </Button>
         ) : undefined
       }
     >
-      <p>
-        A second opinion needs the internet. Nothing was sent. {firstOnDevice ? "Your on-device result" : "Your first result"} still
-        stands.
-      </p>
+      <p>{firstOnDevice ? t("explain.offlineBodyDevice") : t("explain.offlineBodyFirst")}</p>
     </ErrorState>
   );
 }
@@ -433,49 +421,52 @@ function Answer({
   /** "Share with ScamShield" (report flow); absent on safe answers or when the community board is off. */
   onShare?: () => void;
 }) {
+  const { t, L, lang } = useI18n();
   const footer =
-    formatSwapFooter(counts) ??
-    (linkOnly
-      ? "Only the link was shortened to its website name. The message had no names or numbers to hide."
-      : "This message had no names or numbers, so it was sent as it is.");
+    formatSwapFooter(counts, lang) ?? (linkOnly ? t("explain.footerLinkOnly") : t("explain.footerNothing"));
   // Hand-written, generic rows by kind of scam; the model's reportTo list is ignored (QA4-P2-05).
-  const reportRows = reportStepsFor(op.category);
+  const reportRows = reportStepsFor(op.category, lang);
   const differs = op.verdict !== firstVerdict;
   return (
     <article className="answer-ready">
       <div className="head">
-        <span className="tag cloud" title={`Answered in ${formatLatency(op.latencyMs)}`}>
+        <span className="tag cloud" title={t("explain.answeredIn", { t: L.formatLatencyIn(op.latencyMs) })}>
           <CloudIcon />
-          Second opinion from Gemini
+          {t("explain.tag")}
         </span>
         <Stamp variant={variantFor(op.verdict)} size="sm" />
       </div>
       <p className="answered">
-        Answered in {formatLatency(op.latencyMs)} &middot; {CATEGORY_LABEL[op.category]}
+        {t("explain.answeredIn", { t: L.formatLatencyIn(op.latencyMs) })} &middot; {L.categoryLabel(op.category)}
       </p>
       {differs && (
         <p className="differs">
-          On your laptop this was marked &ldquo;{VERDICT_STAMP[firstVerdict]}&rdquo;. Gemini in the cloud thinks{" "}
-          {op.verdict === "scam" ? "this is a scam" : op.verdict === "suspicious" ? "you should check first" : "this looks safe"}.
+          {t("explain.differs", {
+            first: L.verdictStamp(firstVerdict),
+            what: t(op.verdict === "scam" ? "explain.differsScam" : op.verdict === "suspicious" ? "explain.differsCheck" : "explain.differsSafe"),
+          })}
         </p>
       )}
-      <h2 ref={headingRef} tabIndex={-1}>
+      {/* Gemini's own words: shown as returned, in their own direction (Phase 9.1). */}
+      <h2 ref={headingRef} tabIndex={-1} dir="auto">
         {curly(smartQuotes(op.title))}
       </h2>
-      {op.explanation && <p>{curly(smartQuotes(op.explanation))}</p>}
+      {op.explanation && <p dir="auto">{curly(smartQuotes(op.explanation))}</p>}
       {op.steps.length > 0 && (
         <>
-          <h3>{STEPS_HEADING[op.verdict]}</h3>
+          <h3>{t(STEPS_HEADING[op.verdict])}</h3>
           <ol className="steps">
             {op.steps.map((s, i) => (
-              <li key={i}>{curly(s)}</li>
+              <li key={i} dir="auto">
+                {curly(s)}
+              </li>
             ))}
           </ol>
         </>
       )}
       {op.verdict !== "safe" && (reportRows.length > 0 || onShare) && (
         <>
-          <h3>Report it</h3>
+          <h3>{t("explain.reportIt")}</h3>
           {/* Our own generic wording, plain text, never links. */}
           {reportRows.length > 0 && (
             <ul className="report-rows">
@@ -487,7 +478,7 @@ function Answer({
           {onShare && (
             <div className="report">
               <Button variant="ghost" size="sm" onClick={onShare}>
-                Share with ScamShield
+                {t("explain.share")}
               </Button>
             </div>
           )}

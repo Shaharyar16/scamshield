@@ -21,18 +21,18 @@
 .shot-stage .pin{position:absolute;width:1.625rem;height:1.625rem;border-radius:50%;background:var(--amber-ink);color:#fff;font-weight:700;font-size:0.8125rem;display:grid;place-items:center;box-shadow:0 0 0 4px rgba(227,162,26,.25)}
 /* QA5-P2-02: findings without a place on the picture, as a key UNDER it (never over the evidence). */
 .pin-legend{list-style:none;display:flex;flex-wrap:wrap;gap:0.5rem;margin-top:0.75rem}
-.pin-legend li{display:flex;align-items:center;gap:0.375rem;background:var(--surface);border:1px solid var(--line);border-radius:1rem;padding:0.1875rem 0.625rem 0.1875rem 0.1875rem;font-size:0.8125rem;color:var(--ink-2)}
+.pin-legend li{display:flex;align-items:center;gap:0.375rem;background:var(--surface);border:1px solid var(--line);border-radius:1rem;padding:0.1875rem 0 0.1875rem;padding-inline:0.1875rem 0.625rem;font-size:0.8125rem;color:var(--ink-2)}
 .pin-legend .pin{position:static;width:1.375rem;height:1.375rem;border-radius:50%;background:var(--amber-ink);color:#fff;font-weight:700;font-size:0.75rem;display:grid;place-items:center}
 
 .shot-side h1{font-size:2.125rem;font-weight:800;max-width:35rem}
 .shot-side .sub{color:var(--ink-2);margin-top:0.5rem;max-width:35rem;font-size:1rem}
 .shot-note{margin-top:0.875rem;font-size:0.875rem;color:var(--ink-2)}
-.shot-problem{margin-top:1rem;font-size:0.9375rem;color:var(--ink);border-left:3px solid var(--amber-ink);padding:0.25rem 0 0.25rem 0.75rem;max-width:35rem}
+.shot-problem{margin-top:1rem;font-size:0.9375rem;color:var(--ink);border-inline-start:3px solid var(--amber-ink);padding:0.25rem 0;padding-inline-start:0.75rem;max-width:35rem}
 .shot-result{margin-top:0.5rem}
 .shot-acts{display:flex;gap:0.625rem;flex-wrap:wrap;margin-top:1.25rem;align-items:center}
 
 .shot-side .verdict{margin-top:1.75rem;display:flex;align-items:center;gap:1.75rem}
-.shot-side .verdict .stamp{flex:none;margin-left:0.375rem}
+.shot-side .verdict .stamp{flex:none;margin-inline-start:0.375rem}
 .shot-side .verdict .stamp .big{white-space:normal;width:min-content;text-align:center;line-height:1.05} /* 06-screenshot: "Check first" sets on two lines */
 .shot-side .verdict h2{font-size:1.5rem;max-width:22.5rem}
 .shot-side .verdict h2:focus{outline:none}

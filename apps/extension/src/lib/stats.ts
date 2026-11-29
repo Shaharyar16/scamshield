@@ -1,7 +1,7 @@
 // Daily counters for the popup (chrome.storage.local) and per-site toggles (chrome.storage.sync).
 // Pure functions + a tiny storage interface so the logic is unit-testable without Chrome.
 
-import type { CheckResult, Source } from "@scamshield/core";
+import { isUiLang, type CheckResult, type Source, type UiLang } from "@scamshield/core";
 import type { Site } from "./messages.ts";
 
 export interface DailyStats {
@@ -37,8 +37,10 @@ export interface Settings {
   linkCheck: boolean;
   /** Offer "Report" on warning cards (report-flow.md; the web app's "Share masked reports"). */
   shareReports: boolean;
+  /** UI language of the card, popup and welcome tab (Phase 9.1). English by default; never sent anywhere. */
+  uiLang: UiLang;
 }
-export const DEFAULT_SETTINGS: Settings = { askBeforeCloud: null, cloudWhileDownloading: true, largeText: false, linkCheck: true, shareReports: true };
+export const DEFAULT_SETTINGS: Settings = { askBeforeCloud: null, cloudWhileDownloading: true, largeText: false, linkCheck: true, shareReports: true, uiLang: "en" };
 export const SETTINGS_KEY = "settings";
 export function settingsFrom(stored: unknown): Settings {
   const t = typeof stored === "object" && stored !== null ? (stored as Partial<Settings>) : {};
@@ -49,6 +51,7 @@ export function settingsFrom(stored: unknown): Settings {
     largeText: bool(t.largeText, DEFAULT_SETTINGS.largeText),
     linkCheck: bool(t.linkCheck, DEFAULT_SETTINGS.linkCheck),
     shareReports: bool(t.shareReports, DEFAULT_SETTINGS.shareReports),
+    uiLang: isUiLang(t.uiLang) ? t.uiLang : DEFAULT_SETTINGS.uiLang,
   };
 }
 

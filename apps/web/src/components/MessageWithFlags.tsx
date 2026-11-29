@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import type { RedFlag } from "@scamshield/core";
 import { numberFlags, segmentMessage } from "../lib/flagSegments";
 import { messageTextProps } from "../lib/textDirection";
+import { useT } from "../i18n";
 
 export interface MessageWithFlagsProps {
   text: string;
@@ -17,6 +18,7 @@ export interface MessageWithFlagsProps {
  * Renders text nodes only: no HTML from the message or the model is ever interpreted.
  */
 export function MessageWithFlags({ text, redFlags, from, className }: MessageWithFlagsProps) {
+  const t = useT();
   const segments = useMemo(() => segmentMessage(text, numberFlags(text, redFlags)), [text, redFlags]);
   return (
     <div className={`msg msg-read${className ? ` ${className}` : ""}`}>
@@ -30,7 +32,7 @@ export function MessageWithFlags({ text, redFlags, from, className }: MessageWit
             <mark key={i} className="flag">
               {s.text}
               <sup>
-                <span className="vh">, warning sign </span>
+                <span className="vh">{t("msg.warningSign")}</span>
                 {s.n}
               </sup>
             </mark>

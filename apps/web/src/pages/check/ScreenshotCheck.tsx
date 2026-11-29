@@ -3,7 +3,7 @@
 // PRIVACY: the picture stays in memory (and an object URL) in this tab. No cloud path exists for images.
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type DragEvent, type ReactNode } from "react";
 import { checkScreenshot, normalizeScreenshot, screenshotStamp, type ScreenshotResult } from "@scamshield/core";
-import { placeFindings, type Box } from "./pins";
+import { findingLabel, placeFindings, type Box } from "./pins";
 import { Button } from "../../components/Button";
 import { ImageIcon, LaptopIcon, RetryIcon } from "../../components/Icons";
 import { useOnline, useElapsed } from "../../hooks/useCheckSession";
@@ -30,14 +30,14 @@ async function imageModelStatus(): Promise<ImageModelStatus> {
   if ((await onDeviceStatus()) === "unavailable") return "unavailable";
   return onDeviceImageStatus();
 }
-import { formatLatency } from "../../lib/verdictLabels";
+import { useI18n, type StringKey } from "../../i18n";
 import "./screenshot.css";
 
-const PROBLEM_COPY: Record<FileProblem | "paste_blocked" | "decode", string> = {
-  wrong_type: "That file isn’t a PNG or JPEG picture. Try a screenshot from your phone.",
-  too_large: "That picture is too big. Try a screenshot under 10 MB.",
-  paste_blocked: "Your browser didn’t let us paste. Press Ctrl+V on this page, or choose the file instead.",
-  decode: "We couldn’t open that picture. Try another screenshot.",
+const PROBLEM_COPY: Record<FileProblem | "paste_blocked" | "decode", StringKey> = {
+  wrong_type: "shot.wrongType",
+  too_large: "shot.tooLarge",
+  paste_blocked: "shot.pasteBlocked",
+  decode: "shot.decode",
 };
 
 type Phase = "empty" | "preparing" | "checking" | "result" | "not-ready" | "timeout" | "error";
@@ -273,58 +273,57 @@ export function ScreenshotCheck({ initialFile, onTypeInstead }: ScreenshotCheckP
     },
   };
 
-  const stamp = result ? screenshotStamp(result) : null;
+  const { t, L, lang } = useI18n();
+  const stamp = result ? L.screenshotStamp(result) : null;
   // QA5-P2-02: rings and pins on the picture where we know the place; everything else listed UNDER the picture.
-  const { placed, listed } = result ? placeFindings(result.findings, examplePicture) : { placed: [], listed: [] };
+  const { placed, listed: listedEn } = result ? placeFindings(result.findings, examplePicture) : { placed: [], listed: [] };
+  // Pin-key labels in the UI language (core's area words), merged the same way.
+  const listed = lang === "en" || !result ? listedEn : listedEn.map((l) => ({ ...l, label: findingLabel(result.findings[l.ns[0] - 1], lang) }));
+  const things = (n: number) => (n === 0 ? t("shot.things0") : n === 1 ? t("shot.things1") : t("shot.thingsN", { n }));
 
   return (
     <div className="shot-page" {...dragProps}>
       <div className="shot-side">
-        <h1>Check a payment screenshot</h1>
-        <p className="sub">
-          Someone sent you proof of payment before you hand over a phone? Drop the screenshot here. It&rsquo;s checked on this
-          laptop and never uploaded.
-        </p>
-        {!online && <p className="shot-note">You&rsquo;re offline. Screenshot checks still work on this laptop.</p>}
+        <h1>{t("shot.h1")}</h1>
+        <p className="sub">{t("shot.sub")}</p>
+        {!online && <p className="shot-note">{t("shot.offline")}</p>}
         {problem && (
           <p className="shot-problem" role="alert">
-            {PROBLEM_COPY[problem]}
+            {t(PROBLEM_COPY[problem])}
           </p>
         )}
 
         {/* One short announcement per stage (QA6-P1-03). The result itself isn't live: focus moves to its heading. */}
         <p className="vh" role="status">
           {phase === "preparing"
-            ? "Reading the picture on this laptop."
+            ? t("shot.liveReading")
             : phase === "checking"
-              ? "Looking for signs of editing on this laptop."
+              ? t("shot.liveLooking")
               : phase === "result" && result && stamp
-                ? announceResult(stamp.small, result.findings.length)
+                ? lang === "en"
+                  ? announceResult(stamp.small, result.findings.length)
+                  : t("shot.announce", { stamp: stamp.big, small: stamp.small, things: things(result.findings.length) })
                 : phase === "timeout"
-                  ? "Gemini Nano took too long on this laptop. Nothing was sent anywhere."
+                  ? t("shot.liveTimeout")
                   : phase === "error"
-                    ? "We couldn’t check this screenshot on this laptop. Nothing was sent anywhere."
+                    ? t("shot.liveError")
                     : phase === "not-ready"
                       ? notReady === "unavailable"
-                        ? "This laptop can’t check screenshots privately. Nothing was sent anywhere."
-                        : "Gemini Nano isn’t ready on this laptop yet. Nothing was sent anywhere."
+                        ? t("shot.liveNoPrivate")
+                        : t("shot.liveNotReady")
                       : ""}
         </p>
         <div className="shot-result" aria-busy={phase === "checking" || phase === "preparing"}>
           {phase === "empty" && imageModel === "unavailable" && (
             <div className="shot-state shot-nonano">
-              <h2>This browser can&rsquo;t run Gemini Nano</h2>
-              <p>
-                Screenshots can show names, amounts and account numbers, so they are only ever checked on this laptop, never in
-                the cloud. This browser can&rsquo;t do that, but you can see what a result looks like, or type what the screenshot
-                says instead.
-              </p>
+              <h2>{t("shot.noNanoTitle")}</h2>
+              <p>{t("shot.noNanoBody")}</p>
               <div className="shot-acts">
                 <Button size="sm" onClick={showExample}>
-                  Try it with our example screenshot
+                  {t("shot.tryExample")}
                 </Button>
                 <Button variant="ghost" size="sm" onClick={onTypeInstead}>
-                  Type it instead
+                  {t("shot.typeInstead")}
                 </Button>
               </div>
             </div>
@@ -332,23 +331,20 @@ export function ScreenshotCheck({ initialFile, onTypeInstead }: ScreenshotCheckP
           {phase === "empty" && imageModel !== "unavailable" && (
             <div className="shot-intro">
               {/* QA3-P1-06: something to try without a fake receipt to hand, and a finished right column. */}
-              <h2>What we look for</h2>
+              <h2>{t("shot.lookFor")}</h2>
               <ul className="shot-look">
-                <li>Amounts or names in a different font from the rest of the receipt</li>
-                <li>Times and dates that can&rsquo;t be real, like 14:72</li>
-                <li>A phone clock that doesn&rsquo;t match when the payment was made</li>
-                <li>Missing details a real receipt always has</li>
+                <li>{t("shot.look1")}</li>
+                <li>{t("shot.look2")}</li>
+                <li>{t("shot.look3")}</li>
+                <li>{t("shot.look4")}</li>
               </ul>
-              <p className="shot-intro-note">
-                No fake receipt to hand? Use ours: an invented &ldquo;Transfer successful&rdquo; screenshot, checked by Gemini
-                Nano on this laptop like any other.
-              </p>
+              <p className="shot-intro-note">{t("shot.introNote")}</p>
               <div className="shot-acts">
                 <Button size="sm" icon={<ImageIcon />} onClick={() => void tryExample()} disabled={loadingExample}>
-                  Try it with our example screenshot
+                  {t("shot.tryExample")}
                 </Button>
                 <Button variant="ghost" size="sm" onClick={onTypeInstead}>
-                  Check a message instead
+                  {t("shot.checkMessage")}
                 </Button>
               </div>
             </div>
@@ -361,11 +357,11 @@ export function ScreenshotCheck({ initialFile, onTypeInstead }: ScreenshotCheckP
                   <i />
                 </span>
                 <span>
-                  {phase === "preparing" ? "Reading the picture on this laptop…" : "Looking for signs of editing…"}
+                  {phase === "preparing" ? t("shot.reading") : t("shot.looking")}
                   {phase === "checking" && elapsed >= 3 && (
                     <b className="elapsed" aria-hidden="true">
                       {" "}
-                      {elapsed} s
+                      {t("pending.seconds", { s: elapsed })}
                     </b>
                   )}
                 </span>
@@ -380,13 +376,13 @@ export function ScreenshotCheck({ initialFile, onTypeInstead }: ScreenshotCheckP
               </ul>
               <span className="tag local pending">
                 <LaptopIcon />
-                Checked on this laptop
+                {t("source.onDevice")}
               </span>
               {phase === "checking" && elapsed >= 60 && (
                 <div className="shot-slow">
-                  <p>Gemini Nano is taking longer than usual on this laptop. You can keep waiting, or type what the screenshot says.</p>
+                  <p>{t("shot.slow")}</p>
                   <Button variant="ghost" size="sm" onClick={onTypeInstead}>
-                    Type it instead
+                    {t("shot.typeInstead")}
                   </Button>
                 </div>
               )}
@@ -397,21 +393,20 @@ export function ScreenshotCheck({ initialFile, onTypeInstead }: ScreenshotCheckP
             <>
               {example && (
                 <p className="shot-example-note" role="note">
-                  <b>Example.</b> An invented screenshot, with the findings Gemini Nano gives on a laptop that can run it. Names
-                  and numbers are made up.
+                  <b>{t("shot.exampleBold")}</b> {t("shot.exampleNote")}
                 </p>
               )}
               <div className="verdict">
-                <span className="stamp amber lands" role="img" aria-label={`Verdict: Check first. ${stamp.small}`}>
+                <span className="stamp amber lands" role="img" aria-label={t("stamp.ariaWithLabel", { word: stamp.big, label: stamp.small })}>
                   <span className="big" aria-hidden="true">
-                    Check first
+                    {stamp.big}
                   </span>
                   <span className="small" aria-hidden="true">
                     {stamp.small}
                   </span>
                 </span>
                 <h2 ref={headingRef} tabIndex={-1}>
-                  {result.verdict === "safe" ? SAFE_HEADING : result.advice}
+                  {result.verdict === "safe" ? (lang === "en" ? SAFE_HEADING : t("shot.safeHeading")) : <span dir="auto">{result.advice}</span>}
                 </h2>
               </div>
               {result.findings.length > 0 && (
@@ -419,7 +414,7 @@ export function ScreenshotCheck({ initialFile, onTypeInstead }: ScreenshotCheckP
                   {result.findings.map((f, i) => (
                     <li key={i}>
                       <b aria-hidden="true">{i + 1}</b>
-                      <span>
+                      <span dir="auto">
                         <span className="vh">{i + 1}. </span>
                         {f.finding}
                         {f.why && <small>{f.why}</small>}
@@ -431,16 +426,14 @@ export function ScreenshotCheck({ initialFile, onTypeInstead }: ScreenshotCheckP
               <Advice />
               <p className="where">
                 <LaptopIcon stroke="#1E7A4C" />
-                {example
-                  ? "On a laptop with Gemini Nano, the picture is checked right there. It never leaves the device."
-                  : `Image checked on this laptop by Gemini Nano in ${formatLatency(result.latencyMs)}. It never left your device.`}
+                {example ? t("shot.whereExample") : t("shot.whereReal", { t: L.formatLatencyIn(result.latencyMs) })}
               </p>
               <div className="shot-acts">
                 <Button variant="ghost" size="sm" onClick={reset}>
-                  {example ? "Close the example" : "Check another screenshot"}
+                  {example ? t("shot.closeExample") : t("shot.another")}
                 </Button>
                 <Button variant="text" size="sm" onClick={onTypeInstead}>
-                  Check a message instead
+                  {t("shot.checkMessage")}
                 </Button>
               </div>
             </>
@@ -465,14 +458,14 @@ export function ScreenshotCheck({ initialFile, onTypeInstead }: ScreenshotCheckP
           {phase === "timeout" && (
             <div className="shot-state">
               {/* Gemini Nano is on this laptop; it was just slow. Not "this laptop can't check screenshots". */}
-              <h2>Gemini Nano took too long on this laptop</h2>
-              <p>Nothing was sent anywhere. The first check after Chrome starts is often the slowest, so trying again may be quicker.</p>
+              <h2>{t("shot.timeoutTitle")}</h2>
+              <p>{t("shot.timeoutBody")}</p>
               <div className="shot-acts">
                 <Button size="sm" icon={<RetryIcon />} onClick={() => image && void run(image)}>
-                  Try again
+                  {t("state.tryAgain")}
                 </Button>
                 <Button variant="ghost" size="sm" onClick={onTypeInstead}>
-                  Type it instead
+                  {t("shot.typeInstead")}
                 </Button>
               </div>
               <Advice />
@@ -482,19 +475,16 @@ export function ScreenshotCheck({ initialFile, onTypeInstead }: ScreenshotCheckP
           {phase === "error" && (
             <div className="shot-error">
               {/* The check failed, not the picture (bad pictures get their own message): don't blame the image (QA4-P0-01). */}
-              <p>
-                We couldn&rsquo;t check this screenshot on this laptop. Nothing was sent anywhere. Try again, see the example
-                result, or type what the screenshot says instead.
-              </p>
+              <p>{t("shot.errorBody")}</p>
               <div className="shot-acts">
                 <Button size="sm" icon={<RetryIcon />} onClick={() => image && void run(image)}>
-                  Try again
+                  {t("state.tryAgain")}
                 </Button>
                 <Button variant="ghost" size="sm" onClick={showExample}>
-                  See the example result
+                  {t("shot.seeExample")}
                 </Button>
                 <Button variant="ghost" size="sm" onClick={onTypeInstead}>
-                  Type it instead
+                  {t("shot.typeInstead")}
                 </Button>
               </div>
             </div>
@@ -520,21 +510,17 @@ export function ScreenshotCheck({ initialFile, onTypeInstead }: ScreenshotCheckP
         ) : (
           <label className="shot-drop" htmlFor={inputId}>
             <ImageIcon />
-            <span className="shot-drop-title">Drop a screenshot here</span>
+            <span className="shot-drop-title">{t("shot.dropTitle")}</span>
             <span className="btn ghost sm" aria-hidden="true">
-              Choose a screenshot
+              {t("shot.choose")}
             </span>
-            <span className="shot-drop-hint">
-              {imageModel === "unavailable"
-                ? "This browser can’t check screenshots, because it can’t run Gemini Nano."
-                : "PNG or JPEG, up to 10 MB. You can also paste it with Ctrl+V."}
-            </span>
+            <span className="shot-drop-hint">{imageModel === "unavailable" ? t("shot.dropNoNano") : t("shot.dropHint")}</span>
             <input
               id={inputId}
               className="vh"
               type="file"
               accept="image/png,image/jpeg"
-              aria-label="Choose a screenshot"
+              aria-label={t("shot.choose")}
               onChange={(e) => {
                 void load(e.target.files?.[0] ?? null);
                 e.target.value = "";
@@ -544,7 +530,7 @@ export function ScreenshotCheck({ initialFile, onTypeInstead }: ScreenshotCheckP
         )}
         {dragging && (
           <div className="shot-dragging" aria-hidden="true">
-            Let go to check this screenshot
+            {t("shot.letGo")}
           </div>
         )}
       </div>
@@ -571,9 +557,10 @@ export function ScreenshotCheck({ initialFile, onTypeInstead }: ScreenshotCheckP
 }
 
 function Advice() {
+  const { t, lang } = useI18n();
   return (
     <div className="advice">
-      <b>Do this instead:</b> {DO_THIS_INSTEAD}
+      <b>{t("shot.doThisLabel")}</b> {lang === "en" ? DO_THIS_INSTEAD : t("shot.doThis")}
     </div>
   );
 }
@@ -601,6 +588,7 @@ function pinOutside(box: Box, stack = 0) {
 function Frame({ image, children }: { image: PreparedImage; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState<{ w: number; h: number } | null>(null);
+  const { t } = useI18n();
   useLayoutEffect(() => {
     const host = ref.current?.parentElement;
     if (!host) return;
@@ -620,7 +608,7 @@ function Frame({ image, children }: { image: PreparedImage; children: ReactNode 
     <div ref={ref} className="shot-frame" style={size ? { width: size.w, height: size.h } : { visibility: "hidden" }}>
       <img
         src={image.objectUrl}
-        alt={image === EXAMPLE_IMAGE ? "Example: an invented “Transfer successful” screenshot for Rs 25,000" : "The screenshot you chose"}
+        alt={image === EXAMPLE_IMAGE ? t("shot.altExample") : t("shot.altYours")}
       />
       {children}
     </div>
@@ -646,20 +634,18 @@ function NotReady({
   onTypeInstead: () => void;
   onAnother: () => void;
 }) {
+  const { t } = useI18n();
   if (status === "unavailable") {
     return (
       <div className="shot-state">
-        <h2>This laptop can&rsquo;t check screenshots privately</h2>
-        <p>
-          Screenshots can show names, amounts and account numbers, so ScamShield never sends them to the cloud. You can type what
-          the screenshot says instead, and we&rsquo;ll check that.
-        </p>
+        <h2>{t("shot.cantPrivateTitle")}</h2>
+        <p>{t("shot.cantPrivateBody")}</p>
         <div className="shot-acts">
           <Button size="sm" onClick={onTypeInstead}>
-            Type it instead
+            {t("shot.typeInstead")}
           </Button>
           <Button variant="ghost" size="sm" onClick={onAnother}>
-            Choose another screenshot
+            {t("shot.chooseAnother")}
           </Button>
         </div>
         <Advice />
@@ -670,16 +656,13 @@ function NotReady({
   if (status === "downloading" || downloading) {
     return (
       <div className="shot-state">
-        <p className="shot-state-lead">
-          Gemini Nano is still downloading{pct !== null ? ` (${pct}%)` : ""}. Screenshots are only checked on this laptop, so
-          we&rsquo;ll check this one as soon as it&rsquo;s ready.
-        </p>
+        <p className="shot-state-lead">{pct !== null ? t("shot.stillDownloadingPct", { pct }) : t("shot.stillDownloading")}</p>
         <div className="shot-acts">
           <Button size="sm" onClick={onWait} disabled={waiting} aria-pressed={waiting}>
-            {waiting ? "We’ll check it when it’s ready" : "Check when it’s ready"}
+            {waiting ? t("shot.willCheck") : t("shot.checkWhenReady")}
           </Button>
           <Button variant="ghost" size="sm" onClick={onTypeInstead}>
-            Type what it says instead
+            {t("shot.typeWhat")}
           </Button>
         </div>
       </div>
@@ -687,13 +670,13 @@ function NotReady({
   }
   return (
     <div className="shot-state">
-      <p className="shot-state-lead">Gemini Nano needs a one-time download before screenshots can be checked on this laptop.</p>
+      <p className="shot-state-lead">{t("shot.needDownload")}</p>
       <div className="shot-acts">
         <Button size="sm" onClick={onDownload}>
-          Download Gemini Nano
+          {t("uth.download")}
         </Button>
         <Button variant="ghost" size="sm" onClick={onTypeInstead}>
-          Type what it says instead
+          {t("shot.typeWhat")}
         </Button>
       </div>
     </div>

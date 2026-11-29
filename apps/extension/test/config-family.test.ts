@@ -174,10 +174,12 @@ describe("welcome: family join copy and large-text row", () => {
     expect(familyHtml({ stage: "code", code: "", label: "" })).toContain("Type the code your family member gave you.");
     expect(familyHtml({ stage: "code", code: "X", label: "", error: "expired" })).toContain("That code didn’t work.");
     const consent = familyHtml({ stage: "consent", code: "K7Q4MP", label: "", familyName: "Khan family" });
-    expect(consent).toContain("Join Khan family?");
+    // The family name sits in a <bdi> (own direction in Urdu mode); compare the visible text.
+    const text = (h: string) => h.replace(/<\/?bdi>/g, "");
+    expect(text(consent)).toContain("Join Khan family?");
     expect(consent).toContain("They will never see your chats, your contacts or messages that aren’t scams.");
     expect(consent).toContain("Join and send alerts");
-    expect(familyHtml({ stage: "joined", code: "", label: "", familyName: "Khan family" })).toContain("This laptop is now in the Khan family circle.");
+    expect(text(familyHtml({ stage: "joined", code: "", label: "", familyName: "Khan family" }))).toContain("This laptop is now in the Khan family circle.");
     expect(familyHtml({ stage: "consent", code: "", label: "<b>", familyName: "<img>" })).not.toContain("<img>");
   });
 

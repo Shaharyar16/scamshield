@@ -3,7 +3,7 @@
 // to a server, and no names or data-id values are stored.
 
 import { send } from "../lib/messages.ts";
-import { injectPageStyles } from "./fonts.ts";
+import { injectPageStyles, injectUrduPageFont } from "./fonts.ts";
 import { LinkWatcher } from "./linkWatcher.ts";
 import { isPracticePage, watchSiteState } from "./siteSettings.ts";
 import { WhatsAppController } from "./whatsappController.ts";
@@ -20,6 +20,10 @@ const state = watchSiteState(SITE, (s) => {
   else controller.stop();
   controller.setLarge(s.settings.largeText);
   links.setLarge(s.settings.largeText);
+  // Phase 9.1: the card language follows the ScamShield setting (live, from storage.onChanged), not the page.
+  injectUrduPageFont(document, s.settings.uiLang);
+  controller.setLang(s.settings.uiLang);
+  links.setLang(s.settings.uiLang);
   if (on && s.settings.linkCheck) links.start();
   else links.stop();
 });

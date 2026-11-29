@@ -15,6 +15,7 @@
   "dependencies": {
     "@fontsource/bitter": "^5.3.0",
     "@fontsource/fira-sans": "^5.3.0",
+    "@fontsource/noto-nastaliq-urdu": "5.3.0",
     "@scamshield/core": "workspace:*",
     "firebase": "^13.4.0"
   },

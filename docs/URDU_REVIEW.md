@@ -14,7 +14,7 @@ Every Urdu text ScamShield shows is below, next to the English it translates, gr
 - Right-to-left layout and the Urdu font are handled separately in each app; this file is only about the words. Tables here may show the Urdu column left-aligned; that is normal.
 - Model prompts and the AI's own answers are not translated, so they are not listed.
 
-**140 Urdu strings** across 1 file.
+**1320 Urdu strings** across 3 files.
 
 ## Shared (core): verdicts, advice, warning signs
 
@@ -254,3 +254,1446 @@ Every Urdu text ScamShield shows is below, next to the English it translates, gr
 | key | English | اردو | notes |
 |---|---|---|---|
 | `ALERT_TEMPLATE.headline` | {label} {action} {phrase} {time} | {label}: {time} {phrase} {action} | Passive on purpose: the device label is typed by the user and may be English, so “X نے …” would often break grammar. Example: “Ammi’s laptop: 10:42 بجے ایک جعلی انعام کا پیغام روک دیا گیا”. {time} is passed in by the app (e.g. “10:42 بجے”). |
+
+## Web app
+
+### `apps/web/src/i18n/strings.ts`
+
+#### shell
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `shell.skip` | Skip to content | سیدھا اصل حصے پر جائیں |  |
+| `shell.language` | Language | زبان |  |
+| `shell.home` | ScamShield, home | ScamShield، پہلا صفحہ |  |
+| `shell.navMain` | Main | اہم صفحات |  |
+| `shell.navMore` | More pages | مزید صفحات |  |
+| `shell.more` | More | مزید |  |
+| `shell.menu` | Menu | مینو |  |
+| `shell.close` | Close | بند کریں |  |
+| `shell.getExtension` | Get the extension | ایکسٹینشن لیں |  |
+| `shell.onDeviceModel` | On-device model | لیپ ٹاپ والا ماڈل |  |
+| `shell.largerText` | Larger text | بڑے حروف |  |
+| `shell.normalText` | Normal text | عام حروف |  |
+| `shell.loadingPage` | Loading the page | صفحہ کھل رہا ہے |  |
+| `shell.opensNewTab` | (opens in a new tab) | (نئے ٹیب میں کھلے گا) |  |
+| `shell.footer1` | Checks messages for scams with Gemini Nano on your own laptop. Only masked text is ever sent to Gemini in the cloud, and only when it’s needed. | آپ کے اپنے لیپ ٹاپ پر Gemini Nano سے پیغامات میں فراڈ کی جانچ کرتا ہے۔ کلاؤڈ میں Gemini کو صرف چھپایا ہوا متن جاتا ہے، اور صرف ضرورت کے وقت۔ |  |
+| `shell.footer2` | ScamShield is open source (Apache-2.0). Built with Firebase AI Logic and Gemini Nano. | ScamShield اوپن سورس ہے ⁦(Apache-2.0)⁩۔ Firebase AI Logic اور Gemini Nano سے بنایا گیا ہے۔ |  |
+| `shell.viewCode` | View the code on GitHub | GitHub پر کوڈ دیکھیں |  |
+| `shell.err404Title` | We couldn’t find that page | یہ صفحہ نہیں ملا |  |
+| `shell.errTitle` | This page didn’t load | یہ صفحہ نہیں کھل سکا |  |
+| `shell.reload` | Reload the page | صفحہ دوبارہ کھولیں |  |
+| `shell.goHome` | Go to the home page | پہلے صفحے پر جائیں |  |
+| `shell.err404Body` | The link may be old or mistyped. | ہو سکتا ہے لنک پرانا ہو یا غلط لکھا گیا ہو۔ |  |
+| `shell.errBody` | Something went wrong while opening this page. Nothing you pasted was sent anywhere. | یہ صفحہ کھولتے ہوئے کچھ گڑبڑ ہو گئی۔ آپ نے جو کچھ لگایا تھا وہ کہیں نہیں بھیجا گیا۔ |  |
+
+#### nav
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `nav.check` | Check a message | پیغام چیک کریں |  |
+| `nav.history` | History | پچھلے چیک | Page with the list of past checks. پچھلے چیک = “previous checks”; ہسٹری is the alternative. |
+| `nav.community` | Scams this week | اس ہفتے کے فراڈ |  |
+| `nav.privacy` | Privacy | پرائیویسی |  |
+| `nav.how` | How it works | یہ کیسے کام کرتا ہے |  |
+| `nav.uth` | Under the hood | اندر کیا ہوتا ہے | Technical page for judges (“Under the hood”). |
+| `nav.practice` | Spot the scam | فراڈ پہچانیں |  |
+| `nav.family` | Family circle | گھر والوں کا حلقہ | Family circle feature. Alternative: فیملی سرکل. |
+| `nav.judges` | For judges | ججز کے لیے |  |
+
+#### title
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `title.home` | ScamShield: know it’s a scam before you reply | ScamShield: جواب دینے سے پہلے جان لیں کہ یہ فراڈ ہے |  |
+| `title.check` | Check a message · ScamShield | پیغام چیک کریں · ScamShield |  |
+| `title.explain` | Second opinion · ScamShield | دوسری رائے · ScamShield |  |
+| `title.history` | History · ScamShield | پچھلے چیک · ScamShield |  |
+| `title.community` | Scams this week · ScamShield | اس ہفتے کے فراڈ · ScamShield |  |
+| `title.privacy` | Privacy · ScamShield | پرائیویسی · ScamShield |  |
+| `title.uth` | Under the hood · ScamShield | اندر کیا ہوتا ہے · ScamShield |  |
+| `title.practice` | Spot the scam · ScamShield | فراڈ پہچانیں · ScamShield |  |
+| `title.family` | Family circle · ScamShield | گھر والوں کا حلقہ · ScamShield |  |
+| `title.judges` | For judges · ScamShield | ججز کے لیے · ScamShield |  |
+| `title.components` | Components · ScamShield | Components · ScamShield |  |
+| `title.notFound` | Page not found · ScamShield | صفحہ نہیں ملا · ScamShield |  |
+
+#### notFound
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `notFound.title` | We couldn’t find that page | یہ صفحہ نہیں ملا |  |
+| `notFound.emptyTitle` | This link doesn’t go anywhere | یہ لنک کسی صفحے پر نہیں جاتا |  |
+| `notFound.emptyBody` | It may be old or mistyped. You can start again from the home page or check a message straight away. | ہو سکتا ہے یہ پرانا ہو یا غلط لکھا گیا ہو۔ آپ پہلے صفحے سے دوبارہ شروع کر سکتے ہیں، یا ابھی کوئی پیغام چیک کر سکتے ہیں۔ |  |
+
+#### model
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `model.available` | Gemini Nano ready | Gemini Nano تیار ہے |  |
+| `model.downloading` | Gemini Nano downloading | Gemini Nano ڈاؤن لوڈ ہو رہا ہے |  |
+| `model.downloadingPct` | Gemini Nano downloading {pct}% | Gemini Nano ڈاؤن لوڈ ہو رہا ہے {pct}% |  |
+| `model.unpacking` | Gemini Nano almost ready | Gemini Nano تقریباً تیار ہے |  |
+| `model.downloadable` | Get Gemini Nano | Gemini Nano ڈاؤن لوڈ کریں |  |
+| `model.unavailable` | Gemini Nano not on this laptop | اس لیپ ٹاپ پر Gemini Nano نہیں ہے |  |
+| `model.titleAvailable` | Gemini Nano is ready. Messages are checked on this laptop and nothing is sent. | Gemini Nano تیار ہے۔ پیغامات اسی لیپ ٹاپ پر چیک ہوتے ہیں اور کچھ نہیں بھیجا جاتا۔ |  |
+| `model.titleDownloading` | Chrome is downloading Gemini Nano. Until it finishes, checks use the cloud with numbers and recognised names masked. | Chrome، Gemini Nano ڈاؤن لوڈ کر رہا ہے۔ جب تک یہ مکمل نہ ہو، جانچ کلاؤڈ میں ہوتی ہے، نمبر اور پہچانے گئے نام چھپا کر۔ |  |
+| `model.titleDownloadable` | Download Gemini Nano once so messages can be checked on this laptop, even offline. | Gemini Nano ایک بار ڈاؤن لوڈ کر لیں تاکہ پیغامات اسی لیپ ٹاپ پر چیک ہوں، انٹرنیٹ کے بغیر بھی۔ |  |
+| `model.titleUnavailable` | This browser can’t run Gemini Nano. Checks use Gemini in the cloud with numbers and recognised names masked first. | یہ براؤزر Gemini Nano نہیں چلا سکتا۔ جانچ کلاؤڈ میں Gemini سے ہوتی ہے، پہلے نمبر اور پہچانے گئے نام چھپا کر۔ |  |
+| `model.progressLabel` | Gemini Nano download | Gemini Nano کا ڈاؤن لوڈ |  |
+| `model.announceDownloading` | Gemini Nano is downloading. | Gemini Nano ڈاؤن لوڈ ہو رہا ہے۔ |  |
+| `model.announceAvailable` | Gemini Nano is ready. Messages are now checked on this laptop. | Gemini Nano تیار ہے۔ اب پیغامات اسی لیپ ٹاپ پر چیک ہوں گے۔ |  |
+| `model.errUnsupported` | This browser can’t run Gemini Nano. | یہ براؤزر Gemini Nano نہیں چلا سکتا۔ |  |
+| `model.errGesture` | Chrome needs a click to start the download. Press the button again. | ڈاؤن لوڈ شروع کرنے کے لیے Chrome کو ایک کلک چاہیے۔ بٹن دوبارہ دبائیں۔ |  |
+| `model.errQuota` | There isn’t enough free space on this laptop for the model. | اس لیپ ٹاپ پر ماڈل کے لیے کافی خالی جگہ نہیں ہے۔ |  |
+| `model.errFailed` | The download didn’t start. Try again in a moment. | ڈاؤن لوڈ شروع نہیں ہوا۔ تھوڑی دیر بعد دوبارہ کوشش کریں۔ |  |
+
+#### source
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `source.onDevice` | Checked on this laptop | اسی لیپ ٹاپ پر چیک ہوا |  |
+| `source.cloud` | Cloud, masked | کلاؤڈ، چھپا کر | Blue tag: checked by Gemini in the cloud, with personal details masked. |
+| `source.rules` | Quick check, no AI | فوری جانچ، AI کے بغیر |  |
+| `source.onThisLaptop` | On this laptop | اسی لیپ ٹاپ پر |  |
+
+#### stamp
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `stamp.aria` | Verdict: {word} | فیصلہ: {word} |  |
+| `stamp.ariaWithLabel` | Verdict: {word}. {label} | فیصلہ: {word}۔ {label} |  |
+
+#### meter
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `meter.caption` | How sure we are | ہمیں کتنا یقین ہے |  |
+| `meter.valueText` | {text}, {pct} percent | {text}، {pct} فیصد |  |
+| `meter.notSureCheckFirst` | Not sure, check first | یقین نہیں، پہلے تصدیق کریں |  |
+
+#### state
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `state.errorTitle` | Something went wrong | کچھ گڑبڑ ہو گئی |  |
+| `state.tryAgain` | Try again | دوبارہ کوشش کریں |  |
+
+#### slip
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `slip.warningSigns` | Warning signs | خطرے کی نشانیاں |  |
+| `slip.warningSignN` | Warning sign {n}: | خطرے کی نشانی {n}: |  |
+| `slip.none` | We didn’t find anything that looks like a scam. | ہمیں اس میں فراڈ جیسی کوئی بات نہیں ملی۔ |  |
+| `slip.whatToDo` | What to do | اب کیا کریں |  |
+| `slip.where` | Where this was checked | یہ کہاں چیک ہوا |  |
+
+#### msg
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `msg.warningSign` | , warning sign | ، خطرے کی نشانی |  |
+
+#### confirm
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `confirm.title` | Send a masked copy to Gemini? | Gemini کو چھپائی ہوئی کاپی بھیجیں؟ |  |
+| `confirm.body` | Your laptop has replaced every number and the names it recognised with placeholders. Check for any name it missed. This is exactly what Gemini in the cloud would see: | آپ کے لیپ ٹاپ نے ہر نمبر اور پہچانے گئے نام کی جگہ نشان لگا دیے ہیں۔ دیکھ لیں کہ کوئی نام رہ تو نہیں گیا۔ کلاؤڈ میں Gemini کو بالکل یہی نظر آئے گا: | “placeholders” = نشان (the blue chips like “شخص 1”). |
+| `confirm.wouldBeSent` | Would be sent to Gemini | یہ Gemini کو بھیجا جائے گا |  |
+| `confirm.send` | Send the masked copy | چھپائی ہوئی کاپی بھیجیں |  |
+| `confirm.dontSend` | Don’t send | نہ بھیجیں |  |
+
+#### residual
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `residual.shown` | These words might be names. They’ll be sent as shown. | یہ الفاظ شاید نام ہوں۔ یہ ایسے ہی بھیجے جائیں گے۔ |  |
+| `residual.allHidden` | These words will be hidden before anything is sent. | کچھ بھی بھیجنے سے پہلے یہ الفاظ چھپا دیے جائیں گے۔ |  |
+| `residual.show` | Show it | دکھائیں |  |
+| `residual.hide` | Hide it | چھپائیں |  |
+
+#### pcol
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `pcol.stayTitle` | Stays on your laptop | آپ کے لیپ ٹاپ پر ہی رہتا ہے |  |
+| `pcol.stayLead` | Checked by Gemini Nano, on this device | اسی ڈیوائس پر Gemini Nano چیک کرتا ہے |  |
+| `pcol.stay1` | Every message ScamShield reads in WhatsApp Web and Gmail | WhatsApp Web اور Gmail کا ہر پیغام جو ScamShield پڑھتا ہے |  |
+| `pcol.stay2` | Screenshots you check | اسکرین شاٹ جو آپ چیک کرتے ہیں |  |
+| `pcol.stay3` | Your history of verdicts | آپ کے پچھلے فیصلوں کی فہرست |  |
+| `pcol.stay4` | The real names and numbers behind every placeholder | ہر نشان کے پیچھے اصل نام اور نمبر |  |
+| `pcol.askTitle` | Sent only when needed | صرف ضرورت پر بھیجا جاتا ہے |  |
+| `pcol.askLead` | Always masked first | ہمیشہ پہلے چھپا کر |  |
+| `pcol.ask1` | A message you ask to have explained | وہ پیغام جس کی آپ وضاحت مانگیں |  |
+| `pcol.ask2` | A message the laptop wasn’t sure about | وہ پیغام جس پر لیپ ٹاپ کو یقین نہ ہو |  |
+| `pcol.ask3` | Messages checked while Gemini Nano isn’t ready on this laptop | وہ پیغامات جو تب چیک ہوں جب اس لیپ ٹاپ پر Gemini Nano تیار نہ ہو |  |
+| `pcol.ask4` | Scam reports you choose to share | فراڈ کی رپورٹیں جو آپ خود شیئر کریں |  |
+| `pcol.neverTitle` | Never sent | کبھی نہیں بھیجا جاتا |  |
+| `pcol.neverLead` | Masked or kept back before anything leaves | کچھ بھی جانے سے پہلے چھپا دیا یا روک لیا جاتا ہے |  |
+| `pcol.never1` | Phone numbers and CNICs | فون نمبر اور CNIC |  |
+| `pcol.never2` | Bank, wallet and card numbers | بینک، موبائل والٹ اور کارڈ کے نمبر |  |
+| `pcol.never3` | Names we recognise (you see the text before it goes) | وہ نام جو ہم پہچان لیں (بھیجنے سے پہلے آپ متن دیکھ لیتے ہیں) |  |
+| `pcol.never4` | Your contact list or whole chats | آپ کے رابطوں کی فہرست یا پوری چیٹس |  |
+| `pcol.note` | Numbers are always masked. Names are found on this laptop, by rules and by Gemini Nano, and an unusual name can be missed. That’s why “Ask me before getting a second opinion” is on by default: you see exactly what Gemini will see before anything is sent. | نمبر ہمیشہ چھپائے جاتے ہیں۔ نام اسی لیپ ٹاپ پر قاعدوں اور Gemini Nano سے ڈھونڈے جاتے ہیں، اور کوئی انوکھا نام رہ بھی سکتا ہے۔ اسی لیے “دوسری رائے سے پہلے مجھ سے پوچھیں” شروع سے آن ہے: کچھ بھی بھیجنے سے پہلے آپ بالکل وہی دیکھتے ہیں جو Gemini دیکھے گا۔ | Quotes the /privacy toggle name; keep it identical to privacy.askLabel. |
+
+#### landing
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `landing.h1` | Know it’s a scam before you reply. | جواب دینے سے پہلے جان لیں کہ یہ فراڈ ہے۔ |  |
+| `landing.lede` | ScamShield reads your WhatsApp and Gmail messages on your own laptop and warns you about fake prizes, “account blocked” threats and urgent money requests. Your chats stay on your laptop; if a second opinion is needed, numbers and the names we recognise are masked first, and you see the text before it goes. | ScamShield آپ کے WhatsApp اور Gmail کے پیغامات آپ کے اپنے لیپ ٹاپ پر پڑھتا ہے، اور جعلی انعام، “اکاؤنٹ بند” کی دھمکیوں اور فوراً پیسے مانگنے والے پیغامات سے خبردار کرتا ہے۔ آپ کی چیٹس آپ کے لیپ ٹاپ پر ہی رہتی ہیں۔ اگر دوسری رائے کی ضرورت ہو تو نمبر اور پہچانے گئے نام پہلے چھپا دیے جاتے ہیں، اور بھیجنے سے پہلے آپ متن دیکھ لیتے ہیں۔ |  |
+| `landing.ctaExtension` | Get the Chrome extension | Chrome ایکسٹینشن لیں |  |
+| `landing.fine` | Free. No account needed to start. | مفت ہے۔ شروع کرنے کے لیے اکاؤنٹ کی ضرورت نہیں۔ |  |
+| `landing.judges` | For judges: a 2‑minute tour | ججز کے لیے: 2 منٹ کا جائزہ |  |
+| `landing.modelReady` | Gemini Nano is ready on this laptop | اس لیپ ٹاپ پر Gemini Nano تیار ہے |  |
+| `landing.modelDownloading` | Gemini Nano is downloading on this laptop. You can still check messages now; numbers and recognised names are masked first. | اس لیپ ٹاپ پر Gemini Nano ڈاؤن لوڈ ہو رہا ہے۔ آپ ابھی بھی پیغامات چیک کر سکتے ہیں، نمبر اور پہچانے گئے نام پہلے چھپا دیے جاتے ہیں۔ |  |
+| `landing.modelUnavailable` | This browser can’t run Gemini Nano. Checks will use the cloud with numbers and recognised names masked. | یہ براؤزر Gemini Nano نہیں چلا سکتا۔ جانچ کلاؤڈ میں ہو گی، نمبر اور پہچانے گئے نام چھپا کر۔ |  |
+| `landing.modelDownloadable` | Gemini Nano isn’t on this laptop yet. Until it is, checks use the cloud with numbers and recognised names masked. | اس لیپ ٹاپ پر ابھی Gemini Nano نہیں ہے۔ جب تک نہیں آتا، جانچ کلاؤڈ میں ہوتی ہے، نمبر اور پہچانے گئے نام چھپا کر۔ |  |
+| `landing.sheetAria` | Example of a scam message ScamShield caught | فراڈ پیغام کی ایک مثال جو ScamShield نے پکڑا |  |
+| `landing.notInContacts` | Not in your contacts | آپ کے رابطوں میں نہیں |  |
+| `landing.noteH` | BISP never asks for codes or your CNIC over WhatsApp. | BISP کبھی بھی WhatsApp پر کوڈ یا آپ کا CNIC نہیں مانگتا۔ |  |
+| `landing.noteP` | Don’t reply and don’t share the code. Anyone with it can take over your accounts. | جواب نہ دیں اور کوڈ کسی کو نہ بتائیں۔ جس کے پاس یہ کوڈ ہو وہ آپ کے اکاؤنٹ پر قبضہ کر سکتا ہے۔ |  |
+| `landing.noteWhere` | Checked on this laptop. Nothing was sent anywhere. | اسی لیپ ٹاپ پر چیک ہوا۔ کہیں کچھ نہیں بھیجا گیا۔ |  |
+| `landing.sheetCaption` | Example. Names and numbers are made up. | یہ صرف مثال ہے۔ نام اور نمبر فرضی ہیں۔ |  |
+| `landing.howTitle` | How each message gets checked | ہر پیغام کیسے چیک ہوتا ہے |  |
+| `landing.step1Title` | A quick check | ایک فوری جانچ |  |
+| `landing.step1Body` | Links, money amounts and pressure words are spotted instantly. Ordinary chats stop here. | لنک، رقم اور جلدی ڈالنے والے الفاظ فوراً پکڑ لیے جاتے ہیں۔ عام باتیں یہیں ختم ہو جاتی ہیں۔ |  |
+| `landing.step2Title` | A verdict on your laptop | آپ کے لیپ ٹاپ پر فیصلہ |  |
+| `landing.step2Body` | Gemini Nano decides if it’s a scam. Free, private, and once it’s downloaded it keeps working offline. | Gemini Nano فیصلہ کرتا ہے کہ یہ فراڈ ہے یا نہیں۔ مفت، نجی، اور ایک بار ڈاؤن لوڈ ہونے کے بعد انٹرنیٹ کے بغیر بھی چلتا ہے۔ |  |
+| `landing.step3Title` | A second opinion, only if needed | دوسری رائے، صرف ضرورت پر |  |
+| `landing.step3Body` | Numbers and the names we recognise are masked first. Then Gemini in the cloud explains what’s going on. | پہلے نمبر اور پہچانے گئے نام چھپا دیے جاتے ہیں۔ پھر کلاؤڈ میں Gemini سمجھاتا ہے کہ معاملہ کیا ہے۔ |  |
+| `landing.tryTitle` | Try it with a message you got | اپنے آئے ہوئے کسی پیغام سے آزمائیں |  |
+| `landing.tryBody` | Paste it below. It’s checked on this laptop first, and it never goes in a link or a web address. | اسے نیچے لگا دیں۔ یہ پہلے اسی لیپ ٹاپ پر چیک ہوتا ہے، اور کبھی کسی لنک یا ویب ایڈریس میں نہیں جاتا۔ |  |
+| `landing.tryLabel` | The message you got | آپ کو آیا ہوا پیغام |  |
+| `landing.tryPlaceholder` | Paste the message here, for example: Your parcel is held at customs… | پیغام یہاں لگائیں، مثلاً: آپ کا پارسل کسٹم پر روکا گیا ہے… |  |
+| `landing.tryButton` | Check this message | یہ پیغام چیک کریں |  |
+| `landing.tryHint` | Paste a message first | پہلے کوئی پیغام لگائیں |  |
+| `landing.tryExamples` | Or try an example: | یا کوئی مثال آزمائیں: |  |
+| `landing.promiseTitle` | What stays on your laptop, and what doesn’t | کیا آپ کے لیپ ٹاپ پر رہتا ہے، اور کیا نہیں |  |
+| `landing.promiseLink` | Read how privacy works | پڑھیں کہ پرائیویسی کیسے کام کرتی ہے |  |
+| `landing.installTitle` | Get the Chrome extension | Chrome ایکسٹینشن لیں |  |
+| `landing.installBody` | The extension checks new WhatsApp Web and Gmail messages as they arrive, on this laptop, and puts a warning right under any scam. It isn’t in the Chrome Web Store yet, so it’s installed by hand: | ایکسٹینشن WhatsApp Web اور Gmail کے نئے پیغامات آتے ہی اسی لیپ ٹاپ پر چیک کرتی ہے، اور ہر فراڈ پیغام کے بالکل نیچے خبردار کر دیتی ہے۔ یہ ابھی Chrome Web Store میں نہیں ہے، اس لیے خود لگانی پڑتی ہے: |  |
+| `landing.install1` | Download the ScamShield extension (.zip) and unzip it. | ScamShield ایکسٹینشن (.zip) ڈاؤن لوڈ کریں اور اسے کھول (unzip کر) لیں۔ |  |
+| `landing.install2` | Open {code} and switch on Developer mode. | {code} کھولیں اور Developer mode آن کریں۔ | {code} is chrome://extensions, shown as code. Developer mode / Load unpacked are Chrome’s own English button names. |
+| `landing.install3` | Click Load unpacked and choose the unzipped folder. | Load unpacked پر کلک کریں اور کھولا ہوا فولڈر چُنیں۔ |  |
+| `landing.download` | Download the extension | ایکسٹینشن ڈاؤن لوڈ کریں |  |
+| `landing.soon` | The download link is coming soon. See the README on GitHub. | ڈاؤن لوڈ کا لنک جلد آ رہا ہے۔ GitHub پر README دیکھیں۔ |  |
+| `landing.openGithub` | Open on GitHub | GitHub پر کھولیں |  |
+| `landing.installNote` | Needs Chrome 139 or newer on a laptop or desktop. | لیپ ٹاپ یا کمپیوٹر پر Chrome 139 یا اس سے نیا چاہیے۔ |  |
+| `landing.installTry` | Installed it? {chat} or a {inbox}, with invented messages. | لگا لی؟ {chat}، یا {inbox}، فرضی پیغامات کے ساتھ۔ |  |
+| `landing.installTryChat` | Try it on a practice chat | مشق والی چیٹ پر آزمائیں |  |
+| `landing.installTryInbox` | practice inbox | مشق والا ان باکس دیکھیں |  |
+| `landing.androidTitle` | Get the Android app | Android ایپ لیں |  |
+| `landing.androidBody` | ScamShield for Android warns you about scam text messages, checks messages and screenshots you share to it, and can read WhatsApp notifications if you allow it. On phones with Gemini Nano the check runs on the phone. On other phones, names and numbers are hidden on the phone first, and Gemini in the cloud is asked only when you say so. | Android کے لیے ScamShield فراڈ والے SMS سے خبردار کرتی ہے، آپ کے شیئر کیے گئے پیغامات اور اسکرین شاٹ چیک کرتی ہے، اور آپ اجازت دیں تو WhatsApp کی نوٹیفکیشن پڑھ سکتی ہے۔ جن فونز میں Gemini Nano ہے وہاں جانچ فون پر ہی ہوتی ہے۔ دوسرے فونز پر نام اور نمبر پہلے فون پر ہی چھپا دیے جاتے ہیں، اور کلاؤڈ میں Gemini سے صرف تب پوچھا جاتا ہے جب آپ کہیں۔ |  |
+| `landing.androidButton` | Get the Android app (APK) | Android ایپ لیں (APK) |  |
+| `landing.androidNote` | Needs Android 8 or newer. It isn’t in the Play Store yet: open the file on your phone and allow the install when Android asks. | Android 8 یا اس سے نیا چاہیے۔ یہ ابھی Play Store میں نہیں ہے: فائل اپنے فون پر کھولیں، اور جب Android پوچھے تو انسٹال کی اجازت دیں۔ |  |
+
+#### report
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `report.thisScam` | Report this scam | اس فراڈ کی رپورٹ کریں |  |
+| `report.thisMessage` | Report this message | اس پیغام کی رپورٹ کریں |  |
+| `report.stepPta` | Report the sender’s number to PTA if it came by SMS or WhatsApp. | اگر یہ SMS یا WhatsApp پر آیا ہے تو بھیجنے والے کا نمبر PTA کو رپورٹ کریں۔ |  |
+| `report.stepBank` | Call your bank or wallet on the helpline printed on your card. | اپنے بینک یا موبائل والٹ کو اُس ہیلپ لائن پر فون کریں جو آپ کے کارڈ پر لکھی ہے۔ |  |
+| `report.stepBlock` | Block the sender. | بھیجنے والے کو بلاک کر دیں۔ |  |
+| `report.stepPrize` | If you shared a code or your CNIC, call your bank or wallet on the number printed on your card. | اگر آپ نے کوڈ یا اپنا CNIC بتا دیا ہے تو اپنے بینک یا موبائل والٹ کو اُس نمبر پر فون کریں جو آپ کے کارڈ پر لکھا ہے۔ |  |
+| `report.stepFamily` | Tell your family about the message, so they don’t fall for it either. | گھر والوں کو اس پیغام کے بارے میں بتائیں، تاکہ وہ بھی اس کے دھوکے میں نہ آئیں۔ |  |
+| `report.stepMarketplace` | Tell the marketplace or app where you listed the item. | اُس ویب سائٹ یا ایپ کو بتائیں جہاں آپ نے چیز بیچنے کے لیے لگائی تھی۔ |  |
+| `report.stepAdvert` | Report the advert on the site or app where you saw it. | اُس اشتہار کی رپورٹ اُسی ویب سائٹ یا ایپ پر کریں جہاں آپ نے اسے دیکھا۔ |  |
+
+#### swap
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `swap.kind.PERSON` | name | نام |  |
+| `swap.kind.PHONE` | phone number | فون نمبر |  |
+| `swap.kind.CNIC` | CNIC | CNIC |  |
+| `swap.kind.ACCOUNT` | account number | اکاؤنٹ نمبر |  |
+| `swap.kind.CARD` | card number | کارڈ نمبر |  |
+| `swap.kind.EMAIL` | email address | ای میل ایڈریس |  |
+| `swap.kind.IBAN` | IBAN | IBAN |  |
+| `swap.and` | and | اور |  |
+| `swap.footer` | {list} swapped back in on your laptop. Gemini only ever saw placeholders. | {list} آپ کے لیپ ٹاپ پر واپس لگا دیے گئے۔ Gemini نے صرف نشان دیکھے۔ |  |
+
+#### example
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `example.bisp` | BISP prize | BISP انعام |  |
+| `example.blocked` | Account blocked | اکاؤنٹ بند |  |
+| `example.family` | Family emergency | گھر کی ایمرجنسی |  |
+| `example.courier` | Courier fee | کوریئر فیس |  |
+| `example.ordinary` | Ordinary message | عام پیغام |  |
+
+#### check
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `check.h1` | Check a message | پیغام چیک کریں |  |
+| `check.label` | The message you got | آپ کو آیا ہوا پیغام |  |
+| `check.hintReport` | Paste it here. We check it first, then show you what would be shared. | اسے یہاں لگائیں۔ ہم پہلے اسے چیک کریں گے، پھر دکھائیں گے کہ کیا شیئر ہو گا۔ |  |
+| `check.hintEdit` | Paste text or drop a screenshot | متن لگائیں یا اسکرین شاٹ یہاں ڈالیں |  |
+| `check.hintDone` | Checked message | چیک کیا گیا پیغام |  |
+| `check.placeholder` | Paste the message here, for example: Your parcel is held at customs… | پیغام یہاں لگائیں، مثلاً: آپ کا پارسل کسٹم پر روکا گیا ہے… |  |
+| `check.tooLong` | That’s a long message. We can check up to 4,000 characters. Paste the part that asks for money, codes or a link. | یہ بہت لمبا پیغام ہے۔ ہم 4,000 حروف تک چیک کر سکتے ہیں۔ وہ حصہ لگائیں جس میں پیسے، کوڈ یا لنک مانگا گیا ہو۔ |  |
+| `check.counter` | {n} of 4,000 characters | 4,000 میں سے {n} حروف |  |
+| `check.ctrlEnter` | Press Ctrl+Enter to check. | چیک کرنے کے لیے Ctrl+Enter دبائیں۔ |  |
+| `check.submit` | Check this message | یہ پیغام چیک کریں |  |
+| `check.pasteFirst` | Paste a message first | پہلے کوئی پیغام لگائیں |  |
+| `check.screenshot` | Check a screenshot | اسکرین شاٹ چیک کریں |  |
+| `check.tryExample` | Try an example | کوئی مثال آزمائیں |  |
+| `check.another` | Check another message | دوسرا پیغام چیک کریں |  |
+| `check.resultAria` | Result | نتیجہ |  |
+| `check.errCloudTitle` | We couldn’t reach Gemini in the cloud | کلاؤڈ میں Gemini تک رابطہ نہیں ہو سکا |  |
+| `check.errTitle` | We couldn’t finish this check | یہ جانچ مکمل نہیں ہو سکی |  |
+| `check.showQuick` | Show the quick check | فوری جانچ دکھائیں |  |
+| `check.errCloudBody` | Only masked text was sent. Check your internet and try again. | صرف چھپایا ہوا متن بھیجا گیا تھا۔ اپنا انٹرنیٹ دیکھیں اور دوبارہ کوشش کریں۔ |  |
+| `check.errBody` | Something went wrong on this laptop. Nothing was sent anywhere. | اس لیپ ٹاپ پر کچھ گڑبڑ ہو گئی۔ کہیں کچھ نہیں بھیجا گیا۔ |  |
+| `check.privacyTitle` | We stopped this check to protect your privacy | آپ کی پرائیویسی کے لیے ہم نے یہ جانچ روک دی |  |
+| `check.privacyBody` | We couldn’t hide every name and number in this message, so we didn’t send it to the cloud. Nothing left your laptop. | ہم اس پیغام کا ہر نام اور نمبر نہیں چھپا سکے، اس لیے اسے کلاؤڈ میں نہیں بھیجا۔ آپ کے لیپ ٹاپ سے کچھ باہر نہیں گیا۔ |  |
+| `check.sendAndExplain` | Send it and explain | بھیجیں اور سمجھائیں |  |
+| `check.cloudPaused` | Second opinions are paused right now. Your laptop’s verdict still stands. | دوسری رائے ابھی کچھ دیر کے لیے بند ہے۔ آپ کے لیپ ٹاپ کا فیصلہ اپنی جگہ قائم ہے۔ |  |
+| `check.explainHint` | “Explain in detail” asks Gemini in the cloud. Numbers and the names we recognise are masked first. | “تفصیل سے سمجھائیں” کلاؤڈ میں Gemini سے پوچھتا ہے۔ نمبر اور پہچانے گئے نام پہلے چھپا دیے جاتے ہیں۔ |  |
+| `check.opinionReadyHint` | The second opinion came from Gemini in the cloud, masked. | دوسری رائے کلاؤڈ میں Gemini سے آئی، چھپا کر۔ |  |
+| `check.askCloud` | Check with Gemini in the cloud (masked) | کلاؤڈ میں Gemini سے چیک کروائیں (چھپا کر) |  |
+| `check.askFirstResult` | We check with you before using the cloud, so Gemini hasn’t read this yet. {link}. | کلاؤڈ استعمال کرنے سے پہلے ہم آپ سے پوچھتے ہیں، اس لیے Gemini نے ابھی اسے نہیں پڑھا۔ {link}۔ |  |
+| `check.askFirstResultLink` | Change this in Privacy | یہ پرائیویسی میں بدلیں |  |
+| `check.askFirst` | We check with you before using the cloud ({link}). | کلاؤڈ استعمال کرنے سے پہلے ہم آپ سے پوچھتے ہیں ({link})۔ |  |
+| `check.askFirstLink` | change this in Privacy | یہ پرائیویسی میں بدلیں |  |
+
+#### live
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `live.cloudWhere` | Checking with Gemini in the cloud, masked. | کلاؤڈ میں Gemini سے چیک ہو رہا ہے، چھپا کر۔ |  |
+| `live.deviceWhere` | Still checking on this laptop. | اس لیپ ٹاپ پر ابھی جانچ جاری ہے۔ |  |
+| `live.checking` | Checking the message. | پیغام چیک ہو رہا ہے۔ |  |
+| `live.signs0` | No obvious warning signs | خطرے کی کوئی واضح نشانی نہیں |  |
+| `live.signs1` | 1 warning sign | خطرے کی 1 نشانی |  |
+| `live.signsN` | {n} warning signs | خطرے کی {n} نشانیاں |  |
+| `live.nothingObvious` | nothing obvious | کوئی واضح بات نہیں |  |
+| `live.quick` | Quick check: {verdict}. {signs}. {where} | فوری جانچ: {verdict}۔ {signs}۔ {where} |  |
+| `live.early` | Gemini Nano on this laptop: {verdict}. Still writing the details. | اس لیپ ٹاپ پر Gemini Nano: {verdict}۔ تفصیل ابھی لکھی جا رہی ہے۔ |  |
+| `live.notChecked` | Not checked yet. The quick check found no obvious warning signs. | ابھی چیک نہیں ہوا۔ فوری جانچ میں خطرے کی کوئی واضح نشانی نہیں ملی۔ |  |
+| `live.result` | Result: {verdict}, {detail}. | نتیجہ: {verdict}، {detail}۔ |  |
+| `live.quickDetail` | quick check | فوری جانچ |  |
+
+#### empty
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `empty.title` | Your result will appear here. | آپ کا نتیجہ یہاں نظر آئے گا۔ |  |
+| `empty.step1` | A quick check | ایک فوری جانچ |  |
+| `empty.step1Body` | Links, money and pressure words, spotted instantly. | لنک، رقم اور جلدی ڈالنے والے الفاظ، فوراً پکڑے جاتے ہیں۔ |  |
+| `empty.step2Cloud` | A verdict from Gemini, masked | Gemini سے فیصلہ، چھپا کر |  |
+| `empty.step2CloudAsk` | This browser can’t run Gemini Nano, so numbers and recognised names are masked first, and we check with you before anything is sent. | یہ براؤزر Gemini Nano نہیں چلا سکتا، اس لیے نمبر اور پہچانے گئے نام پہلے چھپا دیے جاتے ہیں، اور کچھ بھی بھیجنے سے پہلے ہم آپ سے پوچھتے ہیں۔ |  |
+| `empty.step2CloudAuto` | This browser can’t run Gemini Nano, so numbers and recognised names are masked first, then Gemini in the cloud reads it. | یہ براؤزر Gemini Nano نہیں چلا سکتا، اس لیے نمبر اور پہچانے گئے نام پہلے چھپا دیے جاتے ہیں، پھر کلاؤڈ میں Gemini اسے پڑھتا ہے۔ |  |
+| `empty.step2` | A verdict on this laptop | اسی لیپ ٹاپ پر فیصلہ |  |
+| `empty.step2Body` | Gemini Nano reads the whole message. Nothing is sent. | Gemini Nano پورا پیغام پڑھتا ہے۔ کچھ نہیں بھیجا جاتا۔ |  |
+| `empty.step3Cloud` | A second opinion, if you want one | دوسری رائے، اگر آپ چاہیں |  |
+| `empty.step3` | The cloud, only if needed | کلاؤڈ، صرف ضرورت پر |  |
+| `empty.step3CloudBody` | Gemini explains what’s going on, still masked. | Gemini سمجھاتا ہے کہ معاملہ کیا ہے، اب بھی چھپا کر۔ |  |
+| `empty.step3Body` | Numbers and recognised names are masked first. | نمبر اور پہچانے گئے نام پہلے چھپا دیے جاتے ہیں۔ |  |
+
+#### quick
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `quick.scam` | This looks like a scam at first glance. | پہلی نظر میں یہ فراڈ لگتا ہے۔ |  |
+| `quick.suspicious` | This has some warning signs. | اس میں خطرے کی کچھ نشانیاں ہیں۔ |  |
+| `quick.safe` | Nothing obvious at first glance. | پہلی نظر میں کوئی واضح بات نہیں۔ |  |
+
+#### pending
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `pending.cloud` | Masking names and numbers, then checking with Gemini in the cloud… | نام اور نمبر چھپائے جا رہے ہیں، پھر کلاؤڈ میں Gemini سے جانچ ہو گی… |  |
+| `pending.device` | Reading it on this laptop with Gemini Nano… | اسی لیپ ٹاپ پر Gemini Nano سے پڑھا جا رہا ہے… |  |
+| `pending.starting` | Getting the check ready… | جانچ کی تیاری ہو رہی ہے… |  |
+| `pending.slowDevice` | The first check after Chrome starts can take about half a minute. Later checks are faster. | Chrome کھلنے کے بعد پہلی جانچ میں آدھا منٹ لگ سکتا ہے۔ بعد والی جانچ جلدی ہوتی ہے۔ |  |
+| `pending.slowCloud` | Gemini in the cloud can take a little while to answer. | کلاؤڈ میں Gemini کو جواب دینے میں تھوڑی دیر لگ سکتی ہے۔ |  |
+| `pending.seconds` | {s} s | {s} سیکنڈ |  |
+| `pending.stop` | Stop waiting and keep the quick check | انتظار چھوڑیں اور فوری جانچ رکھیں |  |
+| `pending.aria` | Quick check, still checking | فوری جانچ، جانچ ابھی جاری ہے |  |
+| `pending.subCloud` | This is a quick check for warning signs. Gemini in the cloud is reading the masked message now. | یہ خطرے کی نشانیوں کی فوری جانچ ہے۔ کلاؤڈ میں Gemini ابھی چھپایا ہوا پیغام پڑھ رہا ہے۔ |  |
+| `pending.subDevice` | This is a quick check for warning signs. Gemini Nano is reading the whole message now. | یہ خطرے کی نشانیوں کی فوری جانچ ہے۔ Gemini Nano ابھی پورا پیغام پڑھ رہا ہے۔ |  |
+| `pending.subStarting` | This is a quick check for warning signs. The full check is starting. | یہ خطرے کی نشانیوں کی فوری جانچ ہے۔ پوری جانچ شروع ہو رہی ہے۔ |  |
+| `pending.signsAria` | Warning signs spotted | خطرے کی نشانیاں جو نظر آئیں |  |
+
+#### early
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `early.checked` | Checked on this laptop {t}. | اسی لیپ ٹاپ پر {t} چیک ہوا۔ |  |
+| `early.safe` | Gemini Nano is still writing its reasons. | Gemini Nano ابھی اپنی وجوہات لکھ رہا ہے۔ |  |
+| `early.withQuick` | Gemini Nano is still writing its warning signs and advice. The signs below are from the quick check until then. | Gemini Nano ابھی خطرے کی نشانیاں اور مشورہ لکھ رہا ہے۔ تب تک نیچے والی نشانیاں فوری جانچ کی ہیں۔ |  |
+| `early.plain` | Gemini Nano is still writing its warning signs and advice. | Gemini Nano ابھی خطرے کی نشانیاں اور مشورہ لکھ رہا ہے۔ |  |
+
+#### result
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `result.quickOnlyTitle` | This is the quick check only. | یہ صرف فوری جانچ ہے۔ |  |
+| `result.quickOnlyBody` | The full check didn’t finish, so this is based on the warning signs we spotted. | پوری جانچ مکمل نہیں ہوئی، اس لیے یہ اُن نشانیوں پر مبنی ہے جو ہمیں نظر آئیں۔ |  |
+| `result.fallbackTitle` | This was a quick check only. | یہ صرف فوری جانچ تھی۔ |  |
+| `result.cloudDownloading` | Gemini Nano is still downloading, so this check used Gemini in the cloud. Numbers and the names we recognised were masked first. | Gemini Nano ابھی ڈاؤن لوڈ ہو رہا ہے، اس لیے یہ جانچ کلاؤڈ میں Gemini سے ہوئی۔ نمبر اور پہچانے گئے نام پہلے چھپا دیے گئے تھے۔ |  |
+| `result.cloudNoNano` | This browser can’t run Gemini Nano, so we checked in the cloud with numbers and recognised names masked. | یہ براؤزر Gemini Nano نہیں چلا سکتا، اس لیے ہم نے کلاؤڈ میں چیک کیا، نمبر اور پہچانے گئے نام چھپا کر۔ |  |
+| `result.offline` | You’re offline. This check ran on your laptop. | آپ کا انٹرنیٹ بند ہے۔ یہ جانچ آپ کے لیپ ٹاپ پر ہوئی۔ |  |
+| `result.alsoSpotted` | Also spotted | یہ بھی نظر آیا |  |
+| `result.opinionTitle` | Getting a second opinion. | دوسری رائے لی جا رہی ہے۔ |  |
+| `result.opinionLanguage` | Gemini Nano works best with English, so we’re also asking Gemini in the cloud, with numbers and recognised names masked. | Gemini Nano انگریزی میں سب سے اچھا کام کرتا ہے، اس لیے ہم کلاؤڈ میں Gemini سے بھی پوچھ رہے ہیں، نمبر اور پہچانے گئے نام چھپا کر۔ |  |
+| `result.opinionUnsure` | Gemini Nano wasn’t sure, so we’re also asking Gemini in the cloud, with numbers and recognised names masked. | Gemini Nano کو یقین نہیں تھا، اس لیے ہم کلاؤڈ میں Gemini سے بھی پوچھ رہے ہیں، نمبر اور پہچانے گئے نام چھپا کر۔ |  |
+| `result.readOpinion` | Read the second opinion | دوسری رائے پڑھیں |  |
+| `result.explain` | Explain in detail | تفصیل سے سمجھائیں |  |
+| `result.isScam` | It’s a scam | یہ فراڈ ہے |  |
+| `result.notScam` | It’s not a scam | یہ فراڈ نہیں ہے |  |
+| `result.seeWouldSend` | See what would be sent | دیکھیں کیا بھیجا جائے گا |  |
+| `result.needsInternet` | Needs the internet. | اس کے لیے انٹرنیٹ چاہیے۔ |  |
+| `result.thanks` | Thanks for telling us. This note stays on your laptop. | بتانے کا شکریہ۔ یہ بات آپ کے لیپ ٹاپ پر ہی رہتی ہے۔ |  |
+| `result.undo` | Undo | واپس لیں |  |
+| `result.quickStamp` | Quick check | فوری جانچ |  |
+
+#### fallback
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `fallback.offline` | You’re offline, so we could only do a quick check. | آپ کا انٹرنیٹ بند ہے، اس لیے ہم صرف فوری جانچ کر سکے۔ |  |
+| `fallback.downloading` | Gemini Nano is still downloading on this laptop. | اس لیپ ٹاپ پر Gemini Nano ابھی ڈاؤن لوڈ ہو رہا ہے۔ |  |
+| `fallback.ask` | We check with you before using the cloud. Gemini hasn’t read this yet. | کلاؤڈ استعمال کرنے سے پہلے ہم آپ سے پوچھتے ہیں۔ Gemini نے ابھی اسے نہیں پڑھا۔ |  |
+| `fallback.timeout` | Gemini Nano took too long on this laptop, so this is the quick check. | اس لیپ ٹاپ پر Gemini Nano نے بہت دیر لگا دی، اس لیے یہ فوری جانچ ہے۔ |  |
+| `fallback.cloudDisabled` | Cloud checks are switched off right now. | کلاؤڈ والی جانچ ابھی بند ہے۔ |  |
+
+#### unchecked
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `unchecked.tag` | Not checked yet | ابھی چیک نہیں ہوا |  |
+| `unchecked.title` | We haven’t checked this with Gemini yet | ہم نے ابھی اسے Gemini سے چیک نہیں کیا |  |
+| `unchecked.lead` | The quick check didn’t spot the usual warning signs, but it doesn’t read the message the way Gemini does. | فوری جانچ میں عام نشانیاں نظر نہیں آئیں، لیکن یہ پیغام کو اُس طرح نہیں پڑھتی جیسے Gemini پڑھتا ہے۔ |  |
+| `unchecked.untilTitle` | Until it’s checked | جب تک چیک نہ ہو جائے |  |
+| `unchecked.untilBody` | Don’t send money, codes or your details. | نہ پیسے بھیجیں، نہ کوڈ، نہ اپنی تفصیلات۔ |  |
+
+#### where
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `where.cloud` | Checked in the cloud {t}. Numbers and the names we recognised were masked first. | کلاؤڈ میں {t} چیک ہوا۔ نمبر اور پہچانے گئے نام پہلے چھپا دیے گئے تھے۔ |  |
+| `where.device` | Checked on this laptop {t}. Nothing was sent. | اسی لیپ ٹاپ پر {t} چیک ہوا۔ کچھ نہیں بھیجا گیا۔ |  |
+| `where.instant` | Checked instantly on this laptop. Nothing was sent. | اسی لیپ ٹاپ پر فوراً چیک ہوا۔ کچھ نہیں بھیجا گیا۔ |  |
+
+#### prov
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `prov.sign1` | warning sign found in the message | پیغام میں خطرے کی نشانی ملی |  |
+| `prov.signN` | warning signs found in the message | پیغام میں خطرے کی نشانیاں ملیں |  |
+| `prov.zeroBytes` | 0 bytes | 0 بائٹ |  |
+| `prov.zeroBytesSub` | sent to any server for this check | اس جانچ کے لیے کسی سرور کو بھیجے گئے |  |
+| `prov.bytes` | {n} bytes | {n} بائٹ |  |
+| `prov.bytesSub` | of masked text sent to Gemini | چھپایا ہوا متن Gemini کو بھیجا گیا |  |
+| `prov.seeSent` | See what was sent | دیکھیں کیا بھیجا گیا |  |
+| `prov.instant` | Instant | فوراً |  |
+| `prov.rulesSub` | quick check, no AI | فوری جانچ، AI کے بغیر |  |
+| `prov.cloudSub` | to check, in the cloud | جانچ میں لگے، کلاؤڈ میں |  |
+| `prov.deviceSub` | to check, on this laptop | جانچ میں لگے، اسی لیپ ٹاپ پر |  |
+| `prov.everyStep` | See every step of this check | اس جانچ کا ہر مرحلہ دیکھیں |  |
+
+#### explain
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `explain.stepsNow` | What to do now | اب کیا کریں |  |
+| `explain.stepsSafe` | Good to know | جاننے کی بات |  |
+| `explain.back` | Back to the verdict | فیصلے پر واپس جائیں |  |
+| `explain.title` | Second opinion | دوسری رائے |  |
+| `explain.emptyTitle` | Nothing to explain yet | ابھی سمجھانے کو کچھ نہیں |  |
+| `explain.emptyBody` | Check a message first. Then you can ask Gemini for a second opinion. | پہلے کوئی پیغام چیک کریں۔ پھر آپ Gemini سے دوسری رائے لے سکتے ہیں۔ |  |
+| `explain.stillTitle` | Your message is still being checked | آپ کا پیغام ابھی چیک ہو رہا ہے |  |
+| `explain.stillBody` | Go back to see the result. Then you can ask for a second opinion. | نتیجہ دیکھنے کے لیے واپس جائیں۔ پھر آپ دوسری رائے لے سکتے ہیں۔ |  |
+| `explain.h1Sent` | What we sent for a second opinion | دوسری رائے کے لیے ہم نے کیا بھیجا |  |
+| `explain.h1Would` | What we’d send for a second opinion | دوسری رائے کے لیے ہم کیا بھیجیں گے |  |
+| `explain.subSent` | Your laptop masked every number and the names it recognised before asking Gemini in the cloud. | کلاؤڈ میں Gemini سے پوچھنے سے پہلے آپ کے لیپ ٹاپ نے ہر نمبر اور پہچانے گئے نام چھپا دیے۔ |  |
+| `explain.subWould` | Your laptop masks every number and the names it recognises before anything goes to Gemini in the cloud. | کلاؤڈ میں Gemini کو کچھ بھی جانے سے پہلے آپ کا لیپ ٹاپ ہر نمبر اور پہچانے گئے نام چھپا دیتا ہے۔ |  |
+| `explain.boxesAria` | What stayed and what was sent | کیا رہا اور کیا بھیجا گیا |  |
+| `explain.stayed` | Stayed on your laptop | آپ کے لیپ ٹاپ پر ہی رہا |  |
+| `explain.linkOnly` | Only the link was shortened to its website name | صرف لنک کو چھوٹا کر کے ویب سائٹ کا نام رکھا گیا |  |
+| `explain.nothingToHide` | We found no names or numbers to hide | ہمیں چھپانے کے لیے کوئی نام یا نمبر نہیں ملا |  |
+| `explain.maskedBefore` | Masked on your laptop before sending | بھیجنے سے پہلے آپ کے لیپ ٹاپ پر چھپایا گیا |  |
+| `explain.sentAria` | Sent to Gemini, masked | Gemini کو بھیجا گیا، چھپا کر |  |
+| `explain.nothingSent` | Nothing was sent | کچھ نہیں بھیجا گیا |  |
+| `explain.stoppedBefore` | We stopped before sending, because not every name and number could be hidden. | ہم بھیجنے سے پہلے رک گئے، کیونکہ ہر نام اور نمبر نہیں چھپایا جا سکا۔ |  |
+| `explain.sent` | Sent to Gemini | Gemini کو بھیجا گیا |  |
+| `explain.legendYellow` | Yellow | پیلا |  |
+| `explain.legendYellowText` | never left your laptop | کبھی آپ کے لیپ ٹاپ سے باہر نہیں گیا |  |
+| `explain.legendBlue` | Blue | نیلا |  |
+| `explain.legendBlueText` | placeholder Gemini saw | نشان جو Gemini نے دیکھا |  |
+| `explain.announceLoading` | Asking Gemini in the cloud. It only sees the masked copy. | کلاؤڈ میں Gemini سے پوچھا جا رہا ہے۔ اسے صرف چھپائی ہوئی کاپی نظر آتی ہے۔ |  |
+| `explain.announceReady` | Gemini’s answer is ready. | Gemini کا جواب تیار ہے۔ |  |
+| `explain.offTitle` | Second opinions are switched off right now | دوسری رائے ابھی بند ہے |  |
+| `explain.offBodyDevice` | Your on-device result still stands. Here’s what it found: | آپ کے لیپ ٹاپ کا نتیجہ اپنی جگہ قائم ہے۔ اس میں یہ ملا: |  |
+| `explain.offBodyFirst` | Your first result still stands. Here’s what it found: | آپ کا پہلا نتیجہ اپنی جگہ قائم ہے۔ اس میں یہ ملا: |  |
+| `explain.tag` | Second opinion from Gemini | Gemini سے دوسری رائے |  |
+| `explain.askTitle` | Send the masked copy to Gemini? | چھپائی ہوئی کاپی Gemini کو بھیجیں؟ |  |
+| `explain.askBody` | We check with you before using the cloud ({link}). Gemini will only see the blue, masked version: names and numbers stay on this laptop. | کلاؤڈ استعمال کرنے سے پہلے ہم آپ سے پوچھتے ہیں ({link})۔ Gemini کو صرف نیلا، چھپایا ہوا متن نظر آئے گا: نام اور نمبر اسی لیپ ٹاپ پر رہتے ہیں۔ |  |
+| `explain.loading` | Asking Gemini in the cloud. It only sees the blue placeholders. | کلاؤڈ میں Gemini سے پوچھا جا رہا ہے۔ اسے صرف نیلے نشان نظر آتے ہیں۔ |  |
+| `explain.loadingNote` | This can take a little while. Nothing else is sent while you wait. | اس میں تھوڑی دیر لگ سکتی ہے۔ انتظار کے دوران اور کچھ نہیں بھیجا جاتا۔ |  |
+| `explain.privacyTitle` | We stopped to protect your privacy | آپ کی پرائیویسی کے لیے ہم رک گئے |  |
+| `explain.privacyBody` | We couldn’t hide every name and number in this message, so nothing was sent. | ہم اس پیغام کا ہر نام اور نمبر نہیں چھپا سکے، اس لیے کچھ نہیں بھیجا گیا۔ |  |
+| `explain.errTitle` | We couldn’t get a second opinion | دوسری رائے نہیں مل سکی |  |
+| `explain.errQuota` | Gemini in the cloud has hit its daily limit. The check on this laptop still works. | کلاؤڈ میں Gemini آج کی حد تک پہنچ گیا ہے۔ اس لیپ ٹاپ والی جانچ اب بھی کام کرتی ہے۔ |  |
+| `explain.errBusy` | Gemini in the cloud is busy right now. The check on this laptop still works. Please try again in a minute. | کلاؤڈ میں Gemini ابھی مصروف ہے۔ اس لیپ ٹاپ والی جانچ اب بھی کام کرتی ہے۔ ایک منٹ بعد دوبارہ کوشش کریں۔ |  |
+| `explain.errOther` | Only the masked text in the blue box was sent. Please try again in a moment. | صرف نیلے خانے والا چھپایا ہوا متن بھیجا گیا تھا۔ تھوڑی دیر بعد دوبارہ کوشش کریں۔ |  |
+| `explain.stillStands` | Your laptop’s verdict still stands: {verdict}. | آپ کے لیپ ٹاپ کا فیصلہ اپنی جگہ قائم ہے: {verdict}۔ |  |
+| `explain.offlineTitle` | You’re offline | آپ کا انٹرنیٹ بند ہے |  |
+| `explain.offlineBodyDevice` | A second opinion needs the internet. Nothing was sent. Your on-device result still stands. | دوسری رائے کے لیے انٹرنیٹ چاہیے۔ کچھ نہیں بھیجا گیا۔ آپ کے لیپ ٹاپ کا نتیجہ اپنی جگہ قائم ہے۔ |  |
+| `explain.offlineBodyFirst` | A second opinion needs the internet. Nothing was sent. Your first result still stands. | دوسری رائے کے لیے انٹرنیٹ چاہیے۔ کچھ نہیں بھیجا گیا۔ آپ کا پہلا نتیجہ اپنی جگہ قائم ہے۔ |  |
+| `explain.footerLinkOnly` | Only the link was shortened to its website name. The message had no names or numbers to hide. | صرف لنک کو چھوٹا کر کے ویب سائٹ کا نام رکھا گیا۔ پیغام میں چھپانے کے لیے کوئی نام یا نمبر نہیں تھا۔ |  |
+| `explain.footerNothing` | This message had no names or numbers, so it was sent as it is. | اس پیغام میں کوئی نام یا نمبر نہیں تھا، اس لیے یہ جیسا تھا ویسا بھیجا گیا۔ |  |
+| `explain.answeredIn` | Answered {t} | {t} جواب آیا |  |
+| `explain.differs` | On your laptop this was marked “{first}”. Gemini in the cloud thinks {what}. | آپ کے لیپ ٹاپ پر اسے “{first}” کہا گیا تھا۔ کلاؤڈ میں Gemini کے خیال میں {what}۔ |  |
+| `explain.differsScam` | this is a scam | یہ فراڈ ہے |  |
+| `explain.differsCheck` | you should check first | پہلے تصدیق کرنی چاہیے |  |
+| `explain.differsSafe` | this looks safe | یہ محفوظ لگتا ہے |  |
+| `explain.reportIt` | Report it | رپورٹ کریں |  |
+| `explain.share` | Share with ScamShield | ScamShield کے ساتھ شیئر کریں |  |
+
+#### rs
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `rs.offTitle` | Sharing reports is turned off. | رپورٹ شیئر کرنا بند ہے۔ |  |
+| `rs.offBody` | You can turn it on in Privacy settings. Nothing has been shared. | آپ اسے پرائیویسی کی سیٹنگز میں آن کر سکتے ہیں۔ کچھ بھی شیئر نہیں ہوا۔ |  |
+| `rs.title` | Check what will be shared | دیکھ لیں کیا شیئر ہو گا |  |
+| `rs.caption` | This is all that will be shared | بس یہی شیئر ہو گا |  |
+| `rs.legend` | Blue boxes hide names, numbers and accounts. Links keep only the website name. | نیلے خانے نام، نمبر اور اکاؤنٹ چھپاتے ہیں۔ لنک میں صرف ویب سائٹ کا نام رہتا ہے۔ |  |
+| `rs.privacy` | Your own name and number are never included. | آپ کا اپنا نام اور نمبر کبھی شامل نہیں ہوتا۔ |  |
+| `rs.tooLong` | Long messages are shortened to the first part. | لمبے پیغام کا صرف پہلا حصہ رکھا جاتا ہے۔ |  |
+| `rs.longNumber` | This still has a long number in it. Type it into “Anything else to hide?” first. | اس میں ابھی بھی ایک لمبا نمبر ہے۔ پہلے اسے “اور کچھ چھپانا ہے؟” میں لکھیں۔ |  |
+| `rs.refused` | We couldn’t prepare a safe copy of this message, so it can’t be shared. Nothing has been shared. | ہم اس پیغام کی محفوظ کاپی نہیں بنا سکے، اس لیے یہ شیئر نہیں ہو سکتا۔ کچھ بھی شیئر نہیں ہوا۔ |  |
+| `rs.successTitle` | Thank you. Your report is shared. | شکریہ۔ آپ کی رپورٹ شیئر ہو گئی۔ |  |
+| `rs.successBody` | It will appear on Scams this week with the details hidden. | یہ “اس ہفتے کے فراڈ” میں تفصیلات چھپا کر نظر آئے گی۔ |  |
+| `rs.already` | You’ve already shared this one. Thank you. | آپ یہ پہلے ہی شیئر کر چکے ہیں۔ شکریہ۔ |  |
+| `rs.offline` | You’re offline. Connect to the internet to share this report. | آپ کا انٹرنیٹ بند ہے۔ یہ رپورٹ شیئر کرنے کے لیے انٹرنیٹ سے جڑیں۔ |  |
+| `rs.denied` | We couldn’t share this because it may still contain private details. Hide any names or numbers and try again. | ہم اسے شیئر نہیں کر سکے کیونکہ اس میں ابھی بھی کوئی ذاتی تفصیل ہو سکتی ہے۔ کوئی نام یا نمبر چھپائیں اور دوبارہ کوشش کریں۔ |  |
+| `rs.signedOut` | We couldn’t connect to ScamShield right now. Try again in a minute. | ابھی ScamShield سے رابطہ نہیں ہو سکا۔ ایک منٹ بعد دوبارہ کوشش کریں۔ |  |
+| `rs.error` | Something went wrong while sharing. Nothing was shared. Try again. | شیئر کرتے ہوئے کچھ گڑبڑ ہو گئی۔ کچھ بھی شیئر نہیں ہوا۔ دوبارہ کوشش کریں۔ |  |
+| `rs.siteWeb` | A website | کوئی ویب سائٹ |  |
+| `rs.siteOther` | Somewhere else | کہیں اور |  |
+| `rs.openPrivacy` | Open privacy settings | پرائیویسی کی سیٹنگز کھولیں |  |
+| `rs.seeCommunity` | See scams this week | اس ہفتے کے فراڈ دیکھیں |  |
+| `rs.done` | Done | ٹھیک ہے |  |
+| `rs.kind` | Kind of scam: | فراڈ کی قسم: |  |
+| `rs.where` | Where you got it: | یہ کہاں آیا: |  |
+| `rs.whereGroup` | Where you got it | یہ کہاں آیا |  |
+| `rs.language` | Language: | زبان: |  |
+| `rs.hideLabel` | Anything else to hide? | اور کچھ چھپانا ہے؟ |  |
+| `rs.hidePlaceholder` | Type a name or word | کوئی نام یا لفظ لکھیں |  |
+| `rs.sharing` | Sharing… | شیئر ہو رہا ہے… |  |
+| `rs.share` | Share this report | یہ رپورٹ شیئر کریں |  |
+| `rs.dontShare` | Don’t share | شیئر نہ کریں |  |
+| `rs.needSite` | Choose where you got it to share. | شیئر کرنے کے لیے چُنیں کہ یہ کہاں آیا۔ |  |
+
+#### privacy
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `privacy.h1` | Your chats stay on your laptop. | آپ کی چیٹس آپ کے لیپ ٹاپ پر ہی رہتی ہیں۔ |  |
+| `privacy.h1Line` | Here’s exactly what doesn’t. | اور یہ رہا ٹھیک ٹھیک کیا باہر جاتا ہے۔ |  |
+| `privacy.sub` | ScamShield is built so the private part happens on your device. The cloud only sees what you allow, and only after numbers and the names we recognise have been masked. With the default setting, you see that text before it goes. | ScamShield اس طرح بنا ہے کہ نجی کام آپ کی ڈیوائس پر ہی ہو۔ کلاؤڈ صرف وہی دیکھتا ہے جس کی آپ اجازت دیں، اور وہ بھی نمبر اور پہچانے گئے نام چھپانے کے بعد۔ شروع والی سیٹنگ میں، جانے سے پہلے آپ وہ متن دیکھ لیتے ہیں۔ |  |
+| `privacy.saved` | Saved | محفوظ ہو گیا |  |
+| `privacy.choices` | Your choices | آپ کی مرضی |  |
+| `privacy.choicesBody` | Change these any time. They’re saved in this browser, for this website. | یہ جب چاہیں بدلیں۔ یہ اسی براؤزر میں، اسی ویب سائٹ کے لیے محفوظ ہوتی ہیں۔ |  |
+| `privacy.extNote` | The ScamShield extension keeps its own copy of these choices for now. | ScamShield ایکسٹینشن فی الحال ان کی اپنی الگ کاپی رکھتی ہے۔ |  |
+| `privacy.storageWarn` | We couldn’t save your choices in this browser. They’ll go back to the defaults when you close this tab. | ہم آپ کی پسند اس براؤزر میں محفوظ نہیں کر سکے۔ یہ ٹیب بند کرنے پر سب پہلے جیسا ہو جائے گا۔ |  |
+| `privacy.askLabel` | Ask me before getting a second opinion | دوسری رائے سے پہلے مجھ سے پوچھیں |  |
+| `privacy.askDesc` | Otherwise unsure messages are sent automatically, masked | ورنہ جن پیغامات پر یقین نہ ہو وہ خود بخود، چھپا کر بھیج دیے جاتے ہیں |  |
+| `privacy.askPaused` | Second opinions are paused for everyone right now, so this has no effect at the moment. | دوسری رائے ابھی سب کے لیے بند ہے، اس لیے اس وقت اس کا کوئی اثر نہیں۔ |  |
+| `privacy.downloadLabel` | Use the cloud while the on-device model downloads | لیپ ٹاپ والا ماڈل ڈاؤن لوڈ ہوتے وقت کلاؤڈ استعمال کریں |  |
+| `privacy.downloadDesc` | Masked messages are checked in the cloud until Gemini Nano is ready | جب تک Gemini Nano تیار نہ ہو، چھپائے ہوئے پیغامات کلاؤڈ میں چیک ہوتے ہیں |  |
+| `privacy.downloadNa` | This laptop can’t run Gemini Nano, so this switch doesn’t apply. To approve each cloud check yourself, turn on “Ask me before getting a second opinion”. | یہ لیپ ٹاپ Gemini Nano نہیں چلا سکتا، اس لیے یہ بٹن یہاں لاگو نہیں ہوتا۔ ہر کلاؤڈ جانچ خود منظور کرنے کے لیے “دوسری رائے سے پہلے مجھ سے پوچھیں” آن کریں۔ |  |
+| `privacy.shareLabel` | Share masked scam reports with the community | چھپائی ہوئی فراڈ رپورٹیں سب کے ساتھ شیئر کریں |  |
+| `privacy.shareDesc` | Helps others spot the same scam. Your own name and number are never included | اس سے دوسروں کو بھی یہی فراڈ پہچاننے میں مدد ملتی ہے۔ آپ کا اپنا نام اور نمبر کبھی شامل نہیں ہوتا |  |
+| `privacy.largeLabel` | Large text | بڑے حروف |  |
+| `privacy.largeDesc` | Makes words and buttons bigger across ScamShield | پورے ScamShield میں الفاظ اور بٹن بڑے کر دیتا ہے |  |
+| `privacy.history` | Your history | آپ کے پچھلے چیک |  |
+| `privacy.historyDesc` | Kept only on this laptop | صرف اسی لیپ ٹاپ پر رکھے جاتے ہیں |  |
+| `privacy.deleteHistory` | Delete my history | میرے پچھلے چیک مٹا دیں |  |
+
+#### judges
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `judges.nano.checking` | Checking whether Gemini Nano is on this laptop… | دیکھا جا رہا ہے کہ اس لیپ ٹاپ پر Gemini Nano ہے یا نہیں… |  |
+| `judges.nano.available` | Gemini Nano is ready on this laptop, so step 1 runs entirely here and nothing is sent. | اس لیپ ٹاپ پر Gemini Nano تیار ہے، اس لیے پہلا مرحلہ پورا یہیں چلتا ہے اور کچھ نہیں بھیجا جاتا۔ |  |
+| `judges.nano.downloading` | Gemini Nano is downloading on this laptop. Until it finishes, checks take the masked cloud path. | اس لیپ ٹاپ پر Gemini Nano ڈاؤن لوڈ ہو رہا ہے۔ جب تک مکمل نہ ہو، جانچ چھپا کر کلاؤڈ والے راستے سے ہوتی ہے۔ |  |
+| `judges.nano.downloadable` | Gemini Nano isn’t downloaded on this laptop yet. Use the button to get it, or try the masked cloud path now. | اس لیپ ٹاپ پر Gemini Nano ابھی ڈاؤن لوڈ نہیں ہوا۔ اسے لینے کے لیے بٹن دبائیں، یا ابھی چھپا کر کلاؤڈ والا راستہ آزمائیں۔ |  |
+| `judges.nano.unavailable` | Gemini Nano is not on this laptop, so step 1 shows the masked cloud path. On a laptop with Gemini Nano (Chrome 139 or newer), the same check runs on the laptop. | اس لیپ ٹاپ پر Gemini Nano نہیں ہے، اس لیے پہلا مرحلہ چھپا کر کلاؤڈ والا راستہ دکھاتا ہے۔ جس لیپ ٹاپ پر Gemini Nano ہو (Chrome 139 یا اس سے نیا)، وہاں یہی جانچ لیپ ٹاپ پر ہوتی ہے۔ |  |
+| `judges.short.checking` | Checking for Gemini Nano… | Gemini Nano دیکھا جا رہا ہے… |  |
+| `judges.short.available` | Gemini Nano is ready on this laptop: step 1 runs here. | اس لیپ ٹاپ پر Gemini Nano تیار ہے: پہلا مرحلہ یہیں چلتا ہے۔ |  |
+| `judges.short.downloading` | Gemini Nano is downloading: step 1 uses the masked cloud path for now. | Gemini Nano ڈاؤن لوڈ ہو رہا ہے: فی الحال پہلا مرحلہ چھپا کر کلاؤڈ سے چلتا ہے۔ |  |
+| `judges.short.downloadable` | Gemini Nano isn’t downloaded yet: step 1 uses the masked cloud path. | Gemini Nano ابھی ڈاؤن لوڈ نہیں ہوا: پہلا مرحلہ چھپا کر کلاؤڈ سے چلتا ہے۔ |  |
+| `judges.short.unavailable` | Gemini Nano is not on this laptop: step 1 uses the masked cloud path. | اس لیپ ٹاپ پر Gemini Nano نہیں ہے: پہلا مرحلہ چھپا کر کلاؤڈ سے چلتا ہے۔ |  |
+| `judges.title` | For judges: a 2‑minute tour | ججز کے لیے: 2 منٹ کا جائزہ |  |
+| `judges.sub` | Five short steps that show where each check runs: on this laptop with Gemini Nano, or in the cloud with names and numbers masked first. | پانچ چھوٹے مرحلے جو دکھاتے ہیں کہ ہر جانچ کہاں ہوتی ہے: اسی لیپ ٹاپ پر Gemini Nano سے، یا کلاؤڈ میں، پہلے نام اور نمبر چھپا کر۔ |  |
+| `judges.stepsAria` | Tour steps | جائزے کے مرحلے |  |
+| `judges.s1Title` | Check a scam | ایک فراڈ چیک کریں |  |
+| `judges.s1Body` | We’ll check an invented “family emergency” message from a new number asking for money. The verdict lands as a stamp, the warning signs are underlined and numbered in the message, and the card ends with one plain next step. | ہم ایک فرضی “گھر کی ایمرجنسی” والا پیغام چیک کریں گے جو نئے نمبر سے پیسے مانگتا ہے۔ فیصلہ مہر کی طرح لگتا ہے، خطرے کی نشانیاں پیغام میں انڈرلائن اور نمبر وار ہوتی ہیں، اور کارڈ ایک سیدھے اگلے قدم پر ختم ہوتا ہے۔ |  |
+| `judges.lookFor` | What to look for | کیا دیکھنا ہے |  |
+| `judges.s1Look1` | {tag} and {bytes} sent: Gemini Nano read it here, through Firebase AI Logic with {mode}. | {tag} اور {bytes} بھیجے گئے: Gemini Nano نے اسے یہیں پڑھا، Firebase AI Logic کے ذریعے {mode} کے ساتھ۔ |  |
+| `judges.s1Bytes` | 0 bytes | 0 بائٹ |  |
+| `judges.s1Look2` | Without Gemini Nano: an instant quick check, then we ask before anything leaves, then a masked check marked {tag}. | Gemini Nano کے بغیر: پہلے فوری جانچ، پھر کچھ بھی باہر جانے سے پہلے ہم پوچھتے ہیں، پھر چھپا کر جانچ جس پر {tag} لکھا ہوتا ہے۔ |  |
+| `judges.s1Button` | Check the example message | مثال والا پیغام چیک کریں |  |
+| `judges.s1NoteNano` | Runs on this laptop. Nothing is sent. | اسی لیپ ٹاپ پر چلتا ہے۔ کچھ نہیں بھیجا جاتا۔ |  |
+| `judges.s1NoteCloud` | Nothing is sent until you say so. | جب تک آپ نہ کہیں، کچھ نہیں بھیجا جاتا۔ |  |
+| `judges.s2Title` | See exactly what was sent | دیکھیں ٹھیک ٹھیک کیا بھیجا گیا |  |
+| `judges.s2Nano` | On the result, press {explain}. | نتیجے پر {explain} دبائیں۔ |  |
+| `judges.s2Cloud` | Press {open} below, or {askCloud} on the result and then {explain}. | نیچے {open} دبائیں، یا نتیجے پر {askCloud} اور پھر {explain} دبائیں۔ |  |
+| `judges.s2Open` | Open the second opinion | دوسری رائے کھولیں |  |
+| `judges.s2AskCloud` | Check with Gemini in the cloud | کلاؤڈ میں Gemini سے چیک کروائیں |  |
+| `judges.s2Body` | Gemini in the cloud gives a second opinion, and the page shows the message side by side: the name and numbers in yellow stayed on this laptop, the blue placeholders are all Gemini saw. The real name is put back into the answer on this laptop. | کلاؤڈ میں Gemini دوسری رائے دیتا ہے، اور صفحہ پیغام کو ساتھ ساتھ دکھاتا ہے: پیلے رنگ والا نام اور نمبر اسی لیپ ٹاپ پر رہے، نیلے نشان ہی وہ سب ہیں جو Gemini نے دیکھا۔ اصل نام جواب میں اسی لیپ ٹاپ پر واپس لگایا جاتا ہے۔ |  |
+| `judges.s2Note` | Uses one masked cloud request. | اس میں کلاؤڈ کی ایک چھپائی ہوئی درخواست لگتی ہے۔ |  |
+| `judges.s3Title` | Watch every step | ہر مرحلہ دیکھیں |  |
+| `judges.s3Body` | Under the hood lists every check from this session: the stage it reached, the Firebase AI Logic mode used for it ({m1}, {m2} or {m3}), the {src} the SDK reported, the time taken and the masked text that left. It also shows live Remote Config values and the App Check provider. | “اندر کیا ہوتا ہے” اس سیشن کی ہر جانچ دکھاتا ہے: جانچ کس مرحلے تک پہنچی، اس کے لیے Firebase AI Logic کا کون سا موڈ استعمال ہوا ({m1}، {m2} یا {m3})، SDK نے کون سا {src} بتایا، کتنا وقت لگا، اور کون سا چھپایا ہوا متن باہر گیا۔ یہ Remote Config کی موجودہ قدریں اور App Check فراہم کرنے والا بھی دکھاتا ہے۔ |  |
+| `judges.s3Button` | Open Under the hood | “اندر کیا ہوتا ہے” کھولیں |  |
+| `judges.s4Title` | Try the Chrome extension | Chrome ایکسٹینشن آزمائیں |  |
+| `judges.s4Body` | The extension checks new WhatsApp Web and Gmail messages as they arrive and puts a warning under a scam. | ایکسٹینشن WhatsApp Web اور Gmail کے نئے پیغامات آتے ہی چیک کرتی ہے اور فراڈ کے نیچے خبردار کرتی ہے۔ |  |
+| `judges.s4i1` | Download the extension (.zip) and unzip it. | ایکسٹینشن (.zip) ڈاؤن لوڈ کریں اور اسے کھول (unzip کر) لیں۔ |  |
+| `judges.s4i4` | Open the practice chat below and make a message arrive. | نیچے مشق والی چیٹ کھولیں اور ایک پیغام آنے دیں۔ |  |
+| `judges.s4Github` | Get it on GitHub | GitHub سے لیں |  |
+| `judges.s4Chat` | Open the practice chat | مشق والی چیٹ کھولیں |  |
+| `judges.s4Inbox` | Open the practice inbox | مشق والا ان باکس کھولیں |  |
+| `judges.s4Note` | The practice pages use invented messages, so you don’t need a WhatsApp or Gmail account. Needs Chrome 139 or newer on a laptop or desktop. | مشق والے صفحات میں فرضی پیغامات ہیں، اس لیے WhatsApp یا Gmail اکاؤنٹ کی ضرورت نہیں۔ لیپ ٹاپ یا کمپیوٹر پر Chrome 139 یا اس سے نیا چاہیے۔ |  |
+| `judges.s5Title` | Try the Android app | Android ایپ آزمائیں |  |
+| `judges.s5Body` | The same checks on a phone: warnings for scam text messages, and a check for anything you share to it. Most phones can’t run Gemini Nano, so there the app hides names and numbers on the phone before asking Gemini in the cloud. It shows the exact masked text and waits for your tap. | فون پر یہی جانچ: فراڈ والے SMS پر خبردار، اور جو کچھ آپ اسے شیئر کریں اس کی جانچ۔ زیادہ تر فون Gemini Nano نہیں چلا سکتے، اس لیے وہاں ایپ کلاؤڈ میں Gemini سے پوچھنے سے پہلے نام اور نمبر فون پر ہی چھپا دیتی ہے۔ یہ بالکل وہی چھپایا ہوا متن دکھاتی ہے اور آپ کے ٹیپ کا انتظار کرتی ہے۔ |  |
+| `judges.s5i1` | On an Android phone or emulator (Android 8 or newer), download the APK and allow the install. | Android فون یا ایمولیٹر پر (Android 8 یا اس سے نیا) APK ڈاؤن لوڈ کریں اور انسٹال کی اجازت دیں۔ |  |
+| `judges.s5i2` | Paste a message into Check, or share one to ScamShield from any app. | Check میں کوئی پیغام لگائیں، یا کسی بھی ایپ سے ScamShield کو شیئر کریں۔ |  |
+| `judges.s5i3` | No second phone? Tap {sample} (on the Check screen or in Under the hood). An invented message, clearly labelled “Sample message”, goes through the same steps as a real text and shows the real warning notification. Tap the warning to see the check. | دوسرا فون نہیں؟ {sample} پر ٹیپ کریں (Check اسکرین پر یا Under the hood میں)۔ ایک فرضی پیغام، جس پر صاف “Sample message” لکھا ہوتا ہے، اصلی SMS والے سارے مرحلوں سے گزرتا ہے اور اصلی وارننگ نوٹیفکیشن دکھاتا ہے۔ جانچ دیکھنے کے لیے وارننگ پر ٹیپ کریں۔ |  |
+| `judges.s5Sample` | Try it with a sample scam | Try it with a sample scam |  |
+| `judges.s5i4` | To test real texts, turn on “Check incoming text messages” in Privacy and text the phone a scam. On an emulator: {cmd} | اصلی SMS آزمانے کے لیے Privacy میں “Check incoming text messages” آن کریں اور فون پر کوئی فراڈ SMS بھیجیں۔ ایمولیٹر پر: {cmd} |  |
+| `judges.s5i5` | Open More, then Under the hood, to see where each check ran. | ہر جانچ کہاں ہوئی، یہ دیکھنے کے لیے More اور پھر Under the hood کھولیں۔ |  |
+| `judges.s6Title` | Other things to try | آزمانے کو اور بھی |  |
+| `judges.s6Shot` | Check a payment screenshot | ادائیگی کا اسکرین شاٹ چیک کریں |  |
+| `judges.s6ShotNote` | Only ever on this laptop. Without Gemini Nano, open the example result. | ہمیشہ صرف اسی لیپ ٹاپ پر۔ Gemini Nano کے بغیر مثال والا نتیجہ کھولیں۔ |  |
+| `judges.s6PracticeNote` | Practice messages for older relatives, made on this laptop. | بزرگوں کے لیے مشق کے پیغامات، اسی لیپ ٹاپ پر بنے ہوئے۔ |  |
+| `judges.s6CommunityNote` | Masked reports people chose to share. | چھپائی ہوئی رپورٹیں جو لوگوں نے خود شیئر کیں۔ |  |
+| `judges.s6Family` | Family circle example | گھر والوں کے حلقے کی مثال |  |
+| `judges.s6FamilyNote` | What a family member sees when a parent’s laptop blocks a scam. | جب امی ابو کا لیپ ٹاپ کوئی فراڈ روکتا ہے تو گھر کے کسی فرد کو کیا نظر آتا ہے۔ |  |
+| `judges.s6TextNote` | Makes every page bigger and easier to read. | ہر صفحہ بڑا اور پڑھنے میں آسان کر دیتا ہے۔ |  |
+| `judges.asideAria` | About this browser and the data | اس براؤزر اور ڈیٹا کے بارے میں |  |
+| `judges.nanoCard` | Gemini Nano on this browser | اس براؤزر پر Gemini Nano |  |
+| `judges.realCard` | What’s real and what’s an example | کیا اصلی ہے اور کیا مثال |  |
+| `judges.real` | Real: | اصلی: |  |
+| `judges.realBody` | every check, the masking, the cloud requests, Remote Config and App Check. | ہر جانچ، چھپانے کا عمل، کلاؤڈ کی درخواستیں، Remote Config اور App Check۔ |  |
+| `judges.example` | Example: | مثال: |  |
+| `judges.exampleBody` | the built-in messages, the practice chat and inbox, and the screenshot example. All names and numbers are made up. | پہلے سے موجود پیغامات، مشق والی چیٹ اور ان باکس، اور اسکرین شاٹ کی مثال۔ سب نام اور نمبر فرضی ہیں۔ |  |
+| `judges.labelled` | Labelled: | نشان زدہ: |  |
+| `judges.labelledBody` | Scams this week includes example reports added by the ScamShield team, and the Family circle example shows made-up alerts. | “اس ہفتے کے فراڈ” میں ScamShield ٹیم کی ڈالی ہوئی مثالی رپورٹیں بھی ہیں، اور گھر والوں کے حلقے کی مثال میں فرضی الرٹ دکھائے گئے ہیں۔ |  |
+
+#### hist
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `hist.title` | Your past checks | آپ کے پچھلے چیک |  |
+| `hist.sub` | Saved only on this laptop. Nothing here is sent anywhere. | صرف اسی لیپ ٹاپ پر محفوظ ہیں۔ یہاں سے کچھ بھی کہیں نہیں بھیجا جاتا۔ |  |
+| `hist.emptyTitle` | No checks yet | ابھی کوئی چیک نہیں |  |
+| `hist.emptyBody` | Messages you check here, and warnings from the ScamShield extension, will show up here. They stay on this laptop. | جو پیغامات آپ یہاں چیک کریں گے، اور ScamShield ایکسٹینشن کی وارننگز، یہاں نظر آئیں گی۔ یہ اسی لیپ ٹاپ پر رہتی ہیں۔ |  |
+| `hist.filteredEmpty` | No checks match these filters. | ان فلٹرز سے کوئی چیک نہیں ملا۔ |  |
+| `hist.unavailableTitle` | History is off in this window | اس ونڈو میں ہسٹری بند ہے |  |
+| `hist.unavailable` | History can’t be saved in this browser window. Checks still work, they just won’t be remembered. | اس براؤزر ونڈو میں ہسٹری محفوظ نہیں ہو سکتی۔ جانچ پھر بھی ہوتی ہے، بس یاد نہیں رکھی جاتی۔ |  |
+| `hist.deleted` | Your history was deleted. | آپ کے پچھلے چیک مٹا دیے گئے۔ |  |
+| `hist.deletedOne` | The check was deleted. | یہ چیک مٹا دیا گیا۔ |  |
+| `hist.loadingAria` | Loading your past checks | آپ کے پچھلے چیک کھل رہے ہیں |  |
+| `hist.hideFilters` | Hide filters | فلٹر چھپائیں |  |
+| `hist.showFilters` | Show filters | فلٹر دکھائیں |  |
+| `hist.showFiltersOn` | Show filters ({n} on) | فلٹر دکھائیں ({n} آن) |  |
+| `hist.groupVerdict` | Verdict | فیصلہ |  |
+| `hist.groupSource` | Where checked | کہاں چیک ہوا |  |
+| `hist.groupSite` | Site | کہاں سے |  |
+| `hist.searchLabel` | Search your checks | اپنے چیک میں ڈھونڈیں |  |
+| `hist.searchPlaceholder` | Search | ڈھونڈیں |  |
+| `hist.count1` | 1 check | 1 چیک |  |
+| `hist.countN` | {n} checks | {n} چیک |  |
+| `hist.countOf` | of {n} | ({n} میں سے) |  |
+| `hist.deleteAll` | Delete all checks | سارے چیک مٹا دیں |  |
+| `hist.noMatch` | Nothing matches “{q}”. | “{q}” سے کچھ نہیں ملا۔ |  |
+| `hist.noMatchBody` | Names and numbers are hidden in your history, so try a word from the message instead. | آپ کی ہسٹری میں نام اور نمبر چھپے ہوتے ہیں، اس لیے پیغام کا کوئی لفظ لکھ کر ڈھونڈیں۔ |  |
+| `hist.clearFilters` | Clear filters | فلٹر ہٹائیں |  |
+| `hist.opt.all` | All | سب |  |
+| `hist.opt.any` | Any | کہیں بھی |  |
+| `hist.opt.thisLaptop` | This laptop | یہ لیپ ٹاپ |  |
+| `hist.opt.anywhere` | Anywhere | ہر جگہ |  |
+| `hist.site.web` | This website | یہ ویب سائٹ |  |
+| `hist.warningSigns` | Warning signs | خطرے کی نشانیاں |  |
+| `hist.deleteOne` | Delete this check | یہ چیک مٹا دیں |  |
+| `hist.delTitle1` | Delete your 1 check? | اپنا 1 چیک مٹا دیں؟ |  |
+| `hist.delTitleN` | Delete all {n} checks? | سارے {n} چیک مٹا دیں؟ |  |
+| `hist.delBody` | This removes your history from this laptop. It can’t be undone. | اس سے آپ کی ہسٹری اس لیپ ٹاپ سے مٹ جائے گی۔ یہ واپس نہیں ہو سکتا۔ |  |
+| `hist.keep` | Keep them | رہنے دیں |  |
+
+#### time
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `time.today` | Today, {hm} | آج، {hm} |  |
+| `time.yesterday` | Yesterday, {hm} | کل، {hm} |  |
+| `time.months` | Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep,Oct,Nov,Dec | جنوری,فروری,مارچ,اپریل,مئی,جون,جولائی,اگست,ستمبر,اکتوبر,نومبر,دسمبر |  |
+
+#### cm
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `cm.title` | Scams going around this week | اس ہفتے چلنے والے فراڈ |  |
+| `cm.titleRecent` | Scams people have reported | فراڈ جن کی لوگوں نے رپورٹ کی |  |
+| `cm.sub` | Shared by ScamShield users with names, numbers and accounts masked. Show this to your parents. | ScamShield استعمال کرنے والوں نے نام، نمبر اور اکاؤنٹ چھپا کر شیئر کیے۔ یہ اپنے امی ابو کو بھی دکھائیں۔ |  |
+| `cm.recentHeading` | Most recent reports | سب سے نئی رپورٹیں |  |
+| `cm.recentNote` | Only a few reports arrived in the last two weeks, so these are the latest ones, with the day each was shared. | پچھلے دو ہفتوں میں بس چند رپورٹیں آئیں، اس لیے یہ سب سے نئی رپورٹیں ہیں، ساتھ میں وہ دن جب ہر ایک شیئر ہوئی۔ |  |
+| `cm.empty` | No scams reported in the last two weeks | پچھلے دو ہفتوں میں کسی فراڈ کی رپورٹ نہیں آئی |  |
+| `cm.emptyBody` | That’s good news, but stay careful. | یہ اچھی خبر ہے، لیکن احتیاط جاری رکھیں۔ |  |
+| `cm.offlineBanner` | You’re offline. Showing the reports we loaded earlier. | آپ کا انٹرنیٹ بند ہے۔ پہلے سے کھلی ہوئی رپورٹیں دکھائی جا رہی ہیں۔ |  |
+| `cm.offlineEmpty` | The scams board needs the internet. Checking messages still works on this laptop. | فراڈ کی فہرست کے لیے انٹرنیٹ چاہیے۔ پیغامات کی جانچ اس لیپ ٹاپ پر اب بھی ہوتی ہے۔ |  |
+| `cm.error` | We couldn’t load the scams board. Try again in a minute. | فراڈ کی فہرست نہیں کھل سکی۔ ایک منٹ بعد دوبارہ کوشش کریں۔ |  |
+| `cm.off` | The scams board is turned off for now. Checking messages still works. | فراڈ کی فہرست ابھی بند ہے۔ پیغامات کی جانچ اب بھی ہوتی ہے۔ |  |
+| `cm.reportTitle` | Got one we haven’t seen? | کوئی ایسا فراڈ آیا جو یہاں نہیں ہے؟ |  |
+| `cm.reportBody` | Share it and ScamShield hides names, numbers and accounts on your laptop first. Your own name and number are never included. | اسے شیئر کریں، ScamShield پہلے آپ کے لیپ ٹاپ پر نام، نمبر اور اکاؤنٹ چھپا دیتا ہے۔ آپ کا اپنا نام اور نمبر کبھی شامل نہیں ہوتا۔ |  |
+| `cm.reportButton` | Report a scam | فراڈ کی رپورٹ کریں |  |
+| `cm.seed1` | Includes 1 example report added by the ScamShield team to show how the board works. | اس میں ScamShield ٹیم کی ڈالی ہوئی 1 مثالی رپورٹ بھی ہے، یہ دکھانے کے لیے کہ فہرست کیسے کام کرتی ہے۔ |  |
+| `cm.seedN` | Includes {n} example reports added by the ScamShield team to show how the board works. | اس میں ScamShield ٹیم کی ڈالی ہوئی {n} مثالی رپورٹیں بھی ہیں، یہ دکھانے کے لیے کہ فہرست کیسے کام کرتی ہے۔ |  |
+| `cm.where` | Where they arrive | یہ کہاں آتے ہیں |  |
+| `cm.noCount` | No reports to count yet. | ابھی گننے کو کوئی رپورٹ نہیں۔ |  |
+| `cm.report1` | 1 report | 1 رپورٹ |  |
+| `cm.reportN` | {n} reports | {n} رپورٹیں |  |
+| `cm.unit1` | report | رپورٹ |  |
+| `cm.unitN` | reports | رپورٹیں |  |
+| `cm.caption` | Scams reported in the last 7 days | پچھلے 7 دن میں رپورٹ ہونے والے فراڈ |  |
+| `cm.colScam` | Scam | فراڈ |  |
+| `cm.colLooks` | What it looks like | کیسا دکھتا ہے |  |
+| `cm.colReports` | Reports | رپورٹیں |  |
+| `cm.colWeek` | This week | یہ ہفتہ |  |
+| `cm.captionRecent` | The most recent reports, newest first | سب سے نئی رپورٹیں، نئی پہلے |  |
+| `cm.colWhere` | Where | کہاں |  |
+| `cm.colShared` | Shared | شیئر ہوئی |  |
+| `cm.seedRow` | Example report from the ScamShield team | ScamShield ٹیم کی مثالی رپورٹ |  |
+| `cm.offlineTitle` | You’re offline | آپ کا انٹرنیٹ بند ہے |  |
+| `cm.noneThisWeek` | No scams reported this week. That’s good news, but stay careful. | اس ہفتے کسی فراڈ کی رپورٹ نہیں آئی۔ یہ اچھی خبر ہے، لیکن احتیاط جاری رکھیں۔ |  |
+| `cm.noRecentFrom` | No recent reports from {name}. | {name} سے کوئی نئی رپورٹ نہیں۔ |  |
+| `cm.noWeekFrom` | No reports from {name} this week. | اس ہفتے {name} سے کوئی رپورٹ نہیں۔ |  |
+| `cm.showAll` | Show all | سب دکھائیں |  |
+| `cm.filterLabel` | Show reports from | یہاں سے آئی رپورٹیں دکھائیں |  |
+| `cm.f.all` | All | سب |  |
+| `cm.f.email` | Email | ای میل |  |
+| `cm.f.roman_urdu` | Roman Urdu | رومن اردو |  |
+| `cm.fe.email` | email | ای میل |  |
+| `cm.fe.roman_urdu` | Roman Urdu messages | رومن اردو پیغامات |  |
+| `cm.trendNew` | new this week | اس ہفتے نیا |  |
+| `cm.trendSame` | same as last week | پچھلے ہفتے جتنا |  |
+| `cm.trendUpPct` | up {p}% | {p}% زیادہ |  |
+| `cm.trendDownPct` | down {p}% | {p}% کم |  |
+| `cm.trendUpFrom` | up from {n} | {n} سے بڑھ کر |  |
+| `cm.trendDownFrom` | down from {n} | {n} سے کم ہو کر |  |
+| `cm.spark` | Reports per day this week: {list} | اس ہفتے روزانہ رپورٹیں: {list} |  |
+
+#### time
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `time.todayOnly` | Today | آج |  |
+| `time.yesterdayOnly` | Yesterday | کل |  |
+
+#### uth
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `uth.step0` | Quick check | فوری جانچ |  |
+| `uth.step1` | Verdict | فیصلہ |  |
+| `uth.step2` | Second opinion | دوسری رائے |  |
+| `uth.failQuota` | Failed (daily limit) | ناکام (روز کی حد) |  |
+| `uth.failBusy` | Failed (busy) | ناکام (مصروف) |  |
+| `uth.failPrivacy` | Stopped by the guard | حفاظتی جانچ نے روکا |  |
+| `uth.failed` | Failed | ناکام |  |
+| `uth.failOffline` | Failed (offline) | ناکام (انٹرنیٹ بند) |  |
+| `uth.bytes` | {n} bytes | {n} بائٹ |  |
+| `uth.kb` | {n} KB | {n} KB |  |
+| `uth.nothingSent` | Nothing sent | کچھ نہیں بھیجا گیا |  |
+| `uth.sizeMasked` | {size}, masked | {size}، چھپا کر |  |
+| `uth.msgMasked` | {size} of the message, masked | پیغام کے {size}، چھپا کر |  |
+| `uth.promptAll` | {size} prompt in all | پورا پرامپٹ {size} |  |
+| `uth.whereDevice` | checked on this laptop | اسی لیپ ٹاپ پر چیک ہوا |  |
+| `uth.whereCloud` | checked in the cloud, masked | کلاؤڈ میں چیک ہوا، چھپا کر |  |
+| `uth.whereRules` | quick check only | صرف فوری جانچ |  |
+| `uth.announceCheck` | New check: {verdict}, {where}, {t}. | نئی جانچ: {verdict}، {where}، {t}۔ |  |
+| `uth.announceOpinion` | New second opinion: {verdict}, {where}, {t}. | نئی دوسری رائے: {verdict}، {where}، {t}۔ |  |
+| `uth.sub` | Every check, step by step: what ran, where it ran, and exactly what left this laptop. The log shows checks from this browser and is kept only on this laptop. | ہر جانچ، مرحلہ وار: کیا چلا، کہاں چلا، اور ٹھیک ٹھیک کیا اس لیپ ٹاپ سے باہر گیا۔ یہ فہرست اس براؤزر کی جانچ دکھاتی ہے اور صرف اسی لیپ ٹاپ پر رہتی ہے۔ |  |
+| `uth.offline` | You’re offline. Checks still run on this laptop; cloud steps will show as skipped. | آپ کا انٹرنیٹ بند ہے۔ جانچ اس لیپ ٹاپ پر اب بھی ہوتی ہے، کلاؤڈ والے مرحلے چھوڑے ہوئے دکھیں گے۔ |  |
+| `uth.browser` | This browser | یہ براؤزر |  |
+| `uth.check1` | check | جانچ |  |
+| `uth.checkN` | checks | جانچ |  |
+| `uth.split` | {d} checked on this laptop · {c} in the cloud, masked · {r} quick check only | {d} اسی لیپ ٹاپ پر · {c} کلاؤڈ میں، چھپا کر · {r} صرف فوری جانچ |  |
+| `uth.requests1` | {n} request to Gemini in the cloud, all masked | کلاؤڈ میں Gemini کو {n} درخواست، چھپا کر |  |
+| `uth.requestsN` | {n} requests to Gemini in the cloud, all masked | کلاؤڈ میں Gemini کو {n} درخواستیں، سب چھپا کر |  |
+| `uth.opinions1` | ({n} second opinion) | ({n} دوسری رائے) |  |
+| `uth.opinionsN` | ({n} second opinions) | ({n} دوسری رائے) |  |
+| `uth.logTitle` | Recent checks from this browser | اس براؤزر کی حالیہ جانچ |  |
+| `uth.logNoSave` | This log can’t be saved in this browser window, so it only shows checks from this tab. | یہ فہرست اس براؤزر ونڈو میں محفوظ نہیں ہو سکتی، اس لیے صرف اس ٹیب کی جانچ دکھاتی ہے۔ |  |
+| `uth.logEmpty` | No checks yet in this browser. Run a sample above, or {link}. | اس براؤزر میں ابھی کوئی جانچ نہیں۔ اوپر کوئی نمونہ چلائیں، یا {link}۔ |  |
+| `uth.logEmptyLink` | check a message | کوئی پیغام چیک کریں |  |
+| `uth.modelTitle` | Gemini Nano on this laptop | اس لیپ ٹاپ پر Gemini Nano |  |
+| `uth.checking` | Checking… | دیکھا جا رہا ہے… |  |
+| `uth.ready` | Ready | تیار |  |
+| `uth.readyBody` | Gemini Nano is ready. Messages are checked on this laptop. | Gemini Nano تیار ہے۔ پیغامات اسی لیپ ٹاپ پر چیک ہوتے ہیں۔ |  |
+| `uth.downloading` | Downloading | ڈاؤن لوڈ ہو رہا ہے |  |
+| `uth.downloadingPct` | Downloading {pct}% | ڈاؤن لوڈ ہو رہا ہے {pct}% |  |
+| `uth.untilCloud` | Until it’s ready, checks use the cloud with numbers and recognised names masked. | جب تک یہ تیار نہ ہو، جانچ کلاؤڈ میں ہوتی ہے، نمبر اور پہچانے گئے نام چھپا کر۔ |  |
+| `uth.untilQuick` | Until it’s ready, checks use the quick check only. | جب تک یہ تیار نہ ہو، صرف فوری جانچ ہوتی ہے۔ |  |
+| `uth.notDownloaded` | Gemini Nano hasn’t been downloaded on this laptop yet. | اس لیپ ٹاپ پر Gemini Nano ابھی ڈاؤن لوڈ نہیں ہوا۔ |  |
+| `uth.download` | Download Gemini Nano | Gemini Nano ڈاؤن لوڈ کریں |  |
+| `uth.notAvailable` | Gemini Nano isn’t available in this browser. | اس براؤزر میں Gemini Nano دستیاب نہیں۔ |  |
+| `uth.promptApi` | Prompt API: {found}. | Prompt API: {found}۔ |  |
+| `uth.found` | found | ملا |  |
+| `uth.notFound` | not found | نہیں ملا |  |
+| `uth.checkedWith` | Checked with {code}, every 5 s while downloading. | {code} سے دیکھا جاتا ہے، ڈاؤن لوڈ کے دوران ہر 5 سیکنڈ بعد۔ |  |
+| `uth.acRecaptcha` | reCAPTCHA Enterprise | reCAPTCHA Enterprise |  |
+| `uth.acDebug` | Debug provider (development build) | ڈیبگ فراہم کنندہ (ڈیولپمنٹ بلڈ) |  |
+| `uth.acOff` | Off in this build | اس بلڈ میں بند |  |
+| `uth.acRecaptchaBody` | Every Firebase AI Logic request carries an App Check token, so only this app can call Gemini through our project. | Firebase AI Logic کی ہر درخواست کے ساتھ App Check ٹوکن جاتا ہے، تاکہ ہمارے پروجیکٹ سے Gemini کو صرف یہی ایپ بلا سکے۔ |  |
+| `uth.acDebugBody` | This development build uses a registered App Check debug token. The hosted build uses reCAPTCHA Enterprise when a site key is set. | یہ ڈیولپمنٹ بلڈ رجسٹرڈ App Check ڈیبگ ٹوکن استعمال کرتا ہے۔ ہوسٹ کیا گیا بلڈ سائٹ کی ہونے پر reCAPTCHA Enterprise استعمال کرتا ہے۔ |  |
+| `uth.acOffBody` | No App Check site key was set for this build, so requests carry no App Check token. | اس بلڈ کے لیے App Check سائٹ کی نہیں دی گئی، اس لیے درخواستوں کے ساتھ App Check ٹوکن نہیں جاتا۔ |  |
+| `uth.modelsSame` | Cloud models: masked verdicts and second opinions both use {m}. | کلاؤڈ ماڈل: چھپائے ہوئے فیصلے اور دوسری رائے، دونوں {m} استعمال کرتے ہیں۔ |  |
+| `uth.modelsTwo` | Cloud models: {a} (masked verdicts), {b} (second opinions). If one is over its daily limit, we try the other once. | کلاؤڈ ماڈل: {a} (چھپائے ہوئے فیصلے)، {b} (دوسری رائے)۔ اگر ایک روز کی حد سے اوپر ہو تو ہم ایک بار دوسرا آزماتے ہیں۔ |  |
+| `uth.justNow` | just now | ابھی ابھی |  |
+| `uth.min1` | 1 minute ago | 1 منٹ پہلے |  |
+| `uth.minN` | {n} minutes ago | {n} منٹ پہلے |  |
+| `uth.hour1` | 1 hour ago | 1 گھنٹہ پہلے |  |
+| `uth.hourN` | {n} hours ago | {n} گھنٹے پہلے |  |
+| `uth.rcFetching` | Fetching the latest values… | تازہ قدریں لی جا رہی ہیں… |  |
+| `uth.rcLast` | Last fetched {when}. | آخری بار {when} لی گئیں۔ |  |
+| `uth.rcDefaults` | Using built-in defaults. We’ll fetch the latest values when you’re online. | پہلے سے رکھی قدریں استعمال ہو رہی ہیں۔ انٹرنیٹ آنے پر ہم تازہ قدریں لیں گے۔ |  |
+| `uth.rcFailWhen` | Couldn’t fetch the latest values. Using values fetched {when}. | تازہ قدریں نہیں مل سکیں۔ {when} لی گئی قدریں استعمال ہو رہی ہیں۔ |  |
+| `uth.rcFailDefaults` | Couldn’t fetch the latest values. Using built-in defaults. | تازہ قدریں نہیں مل سکیں۔ پہلے سے رکھی قدریں استعمال ہو رہی ہیں۔ |  |
+| `uth.rcThrottle` | Values were fetched less than a minute ago. Try again shortly. | قدریں ایک منٹ سے کم پہلے لی گئی تھیں۔ تھوڑی دیر بعد دوبارہ کوشش کریں۔ |  |
+| `uth.rcRemote` | From Remote Config | Remote Config سے |  |
+| `uth.rcDefault` | Built-in default | پہلے سے رکھی قدر |  |
+| `uth.rcPrompt` | Remote Config asks for {want}. This build only has {have}, so {have} is in use. | Remote Config {want} مانگتا ہے۔ اس بلڈ میں صرف {have} ہے، اس لیے {have} استعمال ہو رہا ہے۔ |  |
+| `uth.rcRealtime` | Listening for changes: new values apply within seconds, no reload. | تبدیلیوں پر نظر ہے: نئی قدریں چند سیکنڈ میں لاگو ہو جاتی ہیں، صفحہ دوبارہ کھولے بغیر۔ |  |
+| `uth.rcNext` | New values apply on the next fetch. | نئی قدریں اگلی بار لینے پر لاگو ہوں گی۔ |  |
+| `uth.rcRefresh` | Refresh values | قدریں تازہ کریں |  |
+| `uth.howTitle` | How the hybrid routing works | ہائبرڈ راستہ کیسے کام کرتا ہے |  |
+| `uth.how1Title` | Quick check, no model | فوری جانچ، ماڈل کے بغیر |  |
+| `uth.how1Body` | {fn} scores links, money, urgency and requests for codes in a few milliseconds. Ordinary chat stops here with {src}. | {fn} چند ملی سیکنڈ میں لنک، رقم، جلدی اور کوڈ مانگنے کو نمبر دیتا ہے۔ عام بات چیت یہیں {src} کے ساتھ ختم ہو جاتی ہے۔ |  |
+| `uth.how2Title` | Verdict, on this laptop when possible | فیصلہ، جہاں ممکن ہو اسی لیپ ٹاپ پر |  |
+| `uth.how2Body1` | If {avail} is {available}, the raw message goes only to a Firebase AI Logic model created with {mode}. The SDK throws instead of falling back, and the app also refuses any answer whose {src} isn’t on-device. | اگر {avail} کا جواب {available} ہو تو اصل پیغام صرف اُس Firebase AI Logic ماڈل کو جاتا ہے جو {mode} سے بنا ہو۔ SDK کلاؤڈ پر جانے کے بجائے غلطی دیتا ہے، اور ایپ بھی ہر وہ جواب رد کر دیتی ہے جس کا {src} لیپ ٹاپ والا نہ ہو۔ |  |
+| `uth.how2Body2` | Otherwise numbers and recognised names are masked first, and the masked text goes to {mode}. The SDK’s {src} tells us where it really ran. Structured output uses {rc} on-device and {rjs} in the cloud. | ورنہ پہلے نمبر اور پہچانے گئے نام چھپائے جاتے ہیں، اور چھپایا ہوا متن {mode} کو جاتا ہے۔ SDK کا {src} بتاتا ہے کہ یہ اصل میں کہاں چلا۔ منظم جواب کے لیے لیپ ٹاپ پر {rc} اور کلاؤڈ میں {rjs} استعمال ہوتا ہے۔ |  |
+| `uth.how2Tag1` | ONLY_ON_DEVICE: raw text, never leaves | ONLY_ON_DEVICE: اصل متن، کبھی باہر نہیں جاتا |  |
+| `uth.how2Tag2` | PREFER_ON_DEVICE: masked text only | PREFER_ON_DEVICE: صرف چھپایا ہوا متن |  |
+| `uth.how3Title` | Second opinion, only if needed | دوسری رائے، صرف ضرورت پر |  |
+| `uth.how3Body` | When the laptop isn’t sure (below {th}), the message isn’t in English, or you ask for “Explain in detail”, the masked text goes to {mode}. The real names and numbers are put back into the answer on this laptop. | جب لیپ ٹاپ کو یقین نہ ہو ({th} سے کم)، پیغام انگریزی میں نہ ہو، یا آپ “تفصیل سے سمجھائیں” دبائیں، تو چھپایا ہوا متن {mode} کو جاتا ہے۔ اصل نام اور نمبر جواب میں اسی لیپ ٹاپ پر واپس لگائے جاتے ہیں۔ |  |
+| `uth.how3Tag` | ONLY_IN_CLOUD: masked text only | ONLY_IN_CLOUD: صرف چھپایا ہوا متن |  |
+| `uth.howFoot` | Every prompt that can reach the cloud passes two checks before it is sent: the core masking guard, and this app’s tripwire, which refuses the call if any value the masker found is still in the prompt. | کلاؤڈ تک پہنچ سکنے والا ہر پرامپٹ بھیجنے سے پہلے دو جانچوں سے گزرتا ہے: core کا چھپانے والا محافظ، اور اس ایپ کی آخری رکاوٹ، جو کال روک دیتی ہے اگر چھپانے والے کی ڈھونڈی ہوئی کوئی بھی قدر ابھی پرامپٹ میں ہو۔ |  |
+| `uth.samplesTitle` | Try a sample | کوئی نمونہ چلائیں |  |
+| `uth.samplesBody` | Runs the real pipeline on an invented message. Each run adds a row to the log below. | ایک فرضی پیغام پر اصل طریقہ کار چلاتا ہے۔ ہر بار نیچے کی فہرست میں ایک قطار بڑھتی ہے۔ |  |
+| `uth.runOrdinary` | Run an ordinary message | عام پیغام چلائیں |  |
+| `uth.runScam` | Run a scam message | فراڈ پیغام چلائیں |  |
+| `uth.runSend` | Send the masked copy for a cloud verdict | کلاؤڈ فیصلے کے لیے چھپائی ہوئی کاپی بھیجیں |  |
+| `uth.runFamily` | Run a family emergency and explain it | گھر کی ایمرجنسی چلائیں اور سمجھائیں |  |
+| `uth.running` | Running… | چل رہا ہے… |  |
+| `uth.openInCheck` | Open it in Check a message | اسے “پیغام چیک کریں” میں کھولیں |  |
+| `uth.familyHint` | The family emergency sample sends a masked, invented message to Gemini in the cloud. | گھر کی ایمرجنسی والا نمونہ ایک چھپایا ہوا، فرضی پیغام کلاؤڈ میں Gemini کو بھیجتا ہے۔ |  |
+| `uth.cleared` | The log was cleared. | فہرست صاف کر دی گئی۔ |  |
+| `uth.clear` | Clear log | فہرست صاف کریں |  |
+| `uth.clearConfirm` | Clear the log in this browser? | اس براؤزر کی فہرست صاف کریں؟ |  |
+| `uth.keep` | Keep it | رہنے دیں |  |
+| `uth.colTime` | Time | وقت |  |
+| `uth.colMessage` | Message | پیغام |  |
+| `uth.colStep` | Furthest step | آخری مرحلہ |  |
+| `uth.colWhere` | Where it ran | کہاں چلا |  |
+| `uth.colMode` | Mode | موڈ |  |
+| `uth.colTaken` | Time taken | لگا وقت |  |
+| `uth.colSent` | Sent | بھیجا گیا |  |
+| `uth.details` | details | تفصیل |  |
+| `uth.new` | New | نیا |  |
+| `uth.notRecorded` | Not recorded | محفوظ نہیں |  |
+| `uth.noModel` | No model | کوئی ماڈل نہیں |  |
+| `uth.rOrdinary` | Not needed: ordinary message | ضرورت نہیں: عام پیغام |  |
+| `uth.rUnavailable` | Off: Gemini Nano isn’t ready and cloud checks are paused | بند: Gemini Nano تیار نہیں اور کلاؤڈ جانچ رکی ہوئی ہے |  |
+| `uth.rNotAllowed` | Off: waiting for you to allow the cloud | بند: آپ کی اجازت کا انتظار ہے |  |
+| `uth.rModelError` | Failed: the model didn’t give a usable answer | ناکام: ماڈل نے کام کا جواب نہیں دیا |  |
+| `uth.signals` | {n} signals | {n} نشانیاں |  |
+| `uth.seeCheckRow` | See the check row | جانچ والی قطار دیکھیں |  |
+| `uth.onLaptop` | On this laptop | اسی لیپ ٹاپ پر |  |
+| `uth.inCloud` | In the cloud, masked | کلاؤڈ میں، چھپا کر |  |
+| `uth.skipped` | Skipped | چھوڑ دیا گیا |  |
+| `uth.seeOpinionRow` | See the second-opinion row | دوسری رائے والی قطار دیکھیں |  |
+| `uth.notReached` | Not reached | یہاں تک نہیں پہنچا |  |
+| `uth.notNeededSafe` | Not needed: looks safe | ضرورت نہیں: محفوظ لگتا ہے |  |
+| `uth.notNeededSure` | Not needed: laptop was sure ({p}%) | ضرورت نہیں: لیپ ٹاپ کو یقین تھا ({p}%) |  |
+| `uth.signalsAria` | Stage 0 signals | پہلے مرحلے کی نشانیاں |  |
+| `uth.unknown` | unknown | معلوم نہیں |  |
+| `uth.callSent` | {size} prompt, masked | {size} پرامپٹ، چھپا کر |  |
+| `uth.callNothing` | nothing sent | کچھ نہیں بھیجا گیا |  |
+| `uth.escUser` | You asked for a second opinion. | آپ نے دوسری رائے مانگی۔ |  |
+| `uth.escLang` | Escalated because the message isn’t in English (Gemini Nano works best with English). | آگے بھیجا گیا کیونکہ پیغام انگریزی میں نہیں (Gemini Nano انگریزی میں سب سے اچھا کام کرتا ہے)۔ |  |
+| `uth.escConf` | Escalated because confidence {c}% was below the threshold {th}%. | آگے بھیجا گیا کیونکہ یقین {c}% تھا، جو حد {th}% سے کم ہے۔ |  |
+| `uth.sentNoAnswer` | Sent to Gemini (masked), no answer came back | Gemini کو بھیجا گیا (چھپا کر)، کوئی جواب نہیں آیا |  |
+| `uth.sentMasked` | Sent to Gemini (masked) | Gemini کو بھیجا گیا (چھپا کر) |  |
+| `uth.showPrompt` | Show the full prompt | پورا پرامپٹ دکھائیں |  |
+| `uth.nothingLeft` | Nothing left this laptop for this check. | اس جانچ کے لیے اس لیپ ٹاپ سے کچھ باہر نہیں گیا۔ |  |
+| `uth.meta` | Prompt version {pv} · Threshold {th} · Gemini Nano was {av} · Model {model} | پرامپٹ ورژن {pv} · حد {th} · Gemini Nano کی حالت {av} · ماڈل {model} |  |
+| `uth.modelNone` | none | کوئی نہیں |  |
+| `uth.modelCloud` | cloud | کلاؤڈ |  |
+
+#### pr
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `pr.sub` | Read each message and decide if it’s a scam. Nothing you do here leaves this laptop. | ہر پیغام پڑھیں اور فیصلہ کریں کہ یہ فراڈ ہے یا نہیں۔ یہاں آپ جو کچھ کریں وہ اس لیپ ٹاپ سے باہر نہیں جاتا۔ |  |
+| `pr.body` | We’ll show you 10 messages. Some are scams, some are normal. There’s no timer, so take your time. | ہم آپ کو 10 پیغامات دکھائیں گے۔ کچھ فراڈ ہیں، کچھ عام۔ کوئی ٹائمر نہیں، آرام سے پڑھیں۔ |  |
+| `pr.generating` | Writing a practice message on this laptop… | اس لیپ ٹاپ پر مشق کا پیغام لکھا جا رہا ہے… |  |
+| `pr.wrongSafeExtra` | Being careful is never wrong. If you’re unsure about a real message, check it on ScamShield. | احتیاط کبھی غلط نہیں ہوتی۔ اگر کسی اصلی پیغام پر شک ہو تو اسے ScamShield پر چیک کر لیں۔ |  |
+| `pr.error` | Something went wrong loading the practice. Reload the page to try again. | مشق کھولتے ہوئے کچھ گڑبڑ ہو گئی۔ دوبارہ کوشش کے لیے صفحہ دوبارہ کھولیں۔ |  |
+| `pr.start` | Start practising | مشق شروع کریں |  |
+| `pr.best` | Your best so far: {n} out of 10. | اب تک آپ کا سب سے اچھا: 10 میں سے {n}۔ |  |
+| `pr.howAria` | How it works | یہ کیسے کام کرتا ہے |  |
+| `pr.reload` | Reload | دوبارہ کھولیں |  |
+| `pr.reviewNote` | Looking again at a message you missed. | ایک پیغام جو آپ سے رہ گیا تھا، اسے دوبارہ دیکھ رہے ہیں۔ |  |
+| `pr.backScore` | Back to my score | میرے نمبروں پر واپس جائیں |  |
+| `pr.seeScore` | See my score | میرے نمبر دیکھیں |  |
+| `pr.next` | Next message | اگلا پیغام |  |
+| `pr.madeHere` | Made on this laptop | اسی لیپ ٹاپ پر بنا |  |
+| `pr.fromSet` | From the practice set | مشق کے مجموعے سے |  |
+| `pr.modelReady` | New practice messages are written on this laptop. | مشق کے نئے پیغامات اسی لیپ ٹاپ پر لکھے جاتے ہیں۔ |  |
+| `pr.modelDownloading` | Gemini Nano is still downloading. Until it’s ready, we’ll use our practice set. It works the same way. | Gemini Nano ابھی ڈاؤن لوڈ ہو رہا ہے۔ جب تک تیار نہ ہو، ہم اپنے مشق کے مجموعے سے پیغام لیں گے۔ یہ بالکل اسی طرح کام کرتا ہے۔ |  |
+| `pr.modelNone` | Gemini Nano isn’t available on this laptop, so we’ll use our practice set. It works the same way. | اس لیپ ٹاپ پر Gemini Nano نہیں ہے، اس لیے ہم اپنے مشق کے مجموعے سے پیغام لیں گے۔ یہ بالکل اسی طرح کام کرتا ہے۔ |  |
+| `pr.progress` | Message {i} of {n} | {n} میں سے پیغام {i} |  |
+| `pr.score` | Score: {n} | نمبر: {n} |  |
+| `pr.progressAria` | Progress | پیش رفت |  |
+| `pr.from` | From {sender} | بھیجنے والا: {sender} |  |
+| `pr.q` | Is this a scam? | کیا یہ فراڈ ہے؟ |  |
+| `pr.qBody` | Read the message carefully. There’s no timer. | پیغام غور سے پڑھیں۔ کوئی ٹائمر نہیں۔ |  |
+| `pr.isScam` | It’s a scam | یہ فراڈ ہے |  |
+| `pr.looksSafe` | It looks safe | یہ محفوظ لگتا ہے |  |
+| `pr.nextLoading` | Getting the next message… | اگلا پیغام آ رہا ہے… |  |
+| `pr.right` | You got it right. | آپ کا جواب ٹھیک ہے۔ |  |
+| `pr.wrongScam` | Not quite. This one was a scam. | اس بار نہیں۔ یہ فراڈ تھا۔ |  |
+| `pr.wrongSafe` | Not quite. This one was normal. | اس بار نہیں۔ یہ عام پیغام تھا۔ |  |
+| `pr.liveScam1` | {head} This was a scam. 1 warning sign. | {head} یہ فراڈ تھا۔ خطرے کی 1 نشانی۔ |  |
+| `pr.liveScamN` | {head} This was a scam. {n} warning signs. | {head} یہ فراڈ تھا۔ خطرے کی {n} نشانیاں۔ |  |
+| `pr.liveSafe` | {head} This was a normal message. | {head} یہ عام پیغام تھا۔ |  |
+| `pr.signs` | The warning signs | خطرے کی نشانیاں |  |
+| `pr.whyFine` | Why it’s fine | یہ کیوں ٹھیک ہے |  |
+| `pr.goodHabit` | Good habit | اچھی عادت |  |
+| `pr.headline` | {score} out of {total} | {total} میں سے {score} |  |
+| `pr.sentence` | You spotted {score} of {total} messages correctly. | آپ نے {total} میں سے {score} پیغامات ٹھیک پہچانے۔ |  |
+| `pr.encHigh` | Well done. You’re hard to fool. | شاباش۔ آپ کو دھوکا دینا مشکل ہے۔ |  |
+| `pr.encMid` | Good work. Look again at the ones you missed. | اچھا کام۔ جو رہ گئے انہیں دوبارہ دیکھ لیں۔ |  |
+| `pr.encLow` | Scammers are clever. Practising again really helps. | فراڈ کرنے والے بہت چالاک ہوتے ہیں۔ دوبارہ مشق کرنے سے واقعی فائدہ ہوتا ہے۔ |  |
+| `pr.missesTitle` | Messages to look at again | پیغامات جو دوبارہ دیکھنے چاہییں |  |
+| `pr.again` | Practise again | دوبارہ مشق کریں |  |
+| `pr.checkReal` | Check a real message | کوئی اصلی پیغام چیک کریں |  |
+| `pr.step1` | Read a message | پیغام پڑھیں |  |
+| `pr.step1Body` | Like one you might get on WhatsApp or by SMS. Numbers and names are made up. | ویسا ہی جیسا WhatsApp یا SMS پر آ سکتا ہے۔ نمبر اور نام فرضی ہیں۔ |  |
+| `pr.step2` | Decide: scam or safe? | فیصلہ کریں: فراڈ یا محفوظ؟ |  |
+| `pr.step2Body` | Two big buttons. Take as long as you like. | دو بڑے بٹن۔ جتنا وقت چاہیں لیں۔ |  |
+| `pr.step3` | See the warning signs | خطرے کی نشانیاں دیکھیں |  |
+| `pr.step3Body` | We underline the words that give a scam away, and say what to do. | ہم وہ الفاظ انڈرلائن کرتے ہیں جن سے فراڈ پکڑا جاتا ہے، اور بتاتے ہیں کہ کیا کریں۔ |  |
+
+#### fam
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `fam.sub` | Get a gentle alert when ScamShield catches a scam on a family member’s laptop. You’ll see the type of scam and a masked snippet, never their chats. | جب ScamShield گھر کے کسی فرد کے لیپ ٹاپ پر کوئی فراڈ پکڑے تو آپ کو ایک نرم سا الرٹ ملتا ہے۔ آپ کو فراڈ کی قسم اور ایک چھپایا ہوا ٹکڑا نظر آتا ہے، ان کی چیٹس کبھی نہیں۔ |  |
+| `fam.signInFailed` | Sign-in didn’t finish. Try again when you’re ready. | سائن اِن مکمل نہیں ہوا۔ جب تیار ہوں تو دوبارہ کوشش کریں۔ |  |
+| `fam.noAlerts` | No scams caught yet. When ScamShield catches one on a linked laptop, it shows up here straight away. | ابھی کوئی فراڈ نہیں پکڑا گیا۔ جب ScamShield کسی جڑے ہوئے لیپ ٹاپ پر کوئی فراڈ پکڑے گا، وہ فوراً یہاں نظر آئے گا۔ |  |
+| `fam.whatToDo` | What you can do: give them a call, check they didn’t reply or send money, and remind them never to share codes. | آپ کیا کر سکتے ہیں: انہیں فون کریں، دیکھیں کہ انہوں نے جواب تو نہیں دیا یا پیسے تو نہیں بھیجے، اور یاد دلائیں کہ کوڈ کبھی کسی کو نہ بتائیں۔ |  |
+| `fam.offline` | You’re offline. New alerts will appear when you’re back online. | آپ کا انٹرنیٹ بند ہے۔ انٹرنیٹ واپس آنے پر نئے الرٹ نظر آئیں گے۔ |  |
+| `fam.error` | We couldn’t load your family circle. You may have been removed from it. | آپ کا گھر والوں کا حلقہ نہیں کھل سکا۔ ہو سکتا ہے آپ کو اس سے ہٹا دیا گیا ہو۔ |  |
+| `fam.createError` | We couldn’t create your family circle. Check your connection and try again. | ہم آپ کا گھر والوں کا حلقہ نہیں بنا سکے۔ اپنا انٹرنیٹ دیکھیں اور دوبارہ کوشش کریں۔ |  |
+| `fam.signedInAs` | Signed in as {email}. | {email} سے سائن اِن ہیں۔ |  |
+| `fam.signedInGoogle` | Signed in with Google. | Google سے سائن اِن ہیں۔ |  |
+| `fam.signOut` | Sign out | سائن آؤٹ |  |
+| `fam.thisLaptop` | This laptop | یہ لیپ ٹاپ |  |
+| `fam.removeTitle` | Remove {label}? | {label} ہٹا دیں؟ |  |
+| `fam.removeBody` | It will stop sending alerts to this family circle. | اس کے بعد یہ اس حلقے کو الرٹ نہیں بھیجے گا۔ |  |
+| `fam.removeConfirm` | Remove laptop | لیپ ٹاپ ہٹا دیں |  |
+| `fam.keep` | Keep it | رہنے دیں |  |
+| `fam.leaveTitle` | Leave {name}? | {name} چھوڑ دیں؟ |  |
+| `fam.theCircle` | the family circle | گھر والوں کا حلقہ |  |
+| `fam.leaveBody` | Your family will stop getting alerts from this laptop. | اس کے بعد آپ کے گھر والوں کو اس لیپ ٹاپ سے الرٹ نہیں ملیں گے۔ |  |
+| `fam.leave` | Leave | چھوڑ دیں |  |
+| `fam.stay` | Stay | رہنے دیں |  |
+| `fam.checkedOn` | Checked on {label} | {label} پر چیک ہوا |  |
+| `fam.scamTag` | Scam | فراڈ |  |
+| `fam.snippet` | Masked snippet: | چھپایا ہوا ٹکڑا: |  |
+| `fam.siteWeb` | ScamShield website or app | ScamShield ویب سائٹ یا ایپ |  |
+| `fam.watchTitle` | Watch over a parent’s laptop | امی ابو کے لیپ ٹاپ کا خیال رکھیں |  |
+| `fam.how1` | Sign in and create your family circle. | سائن اِن کریں اور اپنا گھر والوں کا حلقہ بنائیں۔ |  |
+| `fam.how2` | Give the code to your parent, or type it on their laptop. | کوڈ امی ابو کو دیں، یا خود ان کے لیپ ٹاپ پر لکھ دیں۔ |  |
+| `fam.how3` | When ScamShield catches a scam there, you see a short, masked alert here. | جب ScamShield وہاں کوئی فراڈ پکڑے گا، آپ کو یہاں ایک چھوٹا، چھپایا ہوا الرٹ نظر آئے گا۔ |  |
+| `fam.signIn` | Sign in with Google | Google سے سائن اِن کریں |  |
+| `fam.signingIn` | Signing in… | سائن اِن ہو رہا ہے… |  |
+| `fam.haveCode` | I have a code from my family | میرے پاس گھر والوں کا دیا ہوا کوڈ ہے |  |
+| `fam.notReady` | Not ready to sign in? | ابھی سائن اِن نہیں کرنا؟ |  |
+| `fam.seeExample` | See an example dashboard | ایک مثالی ڈیش بورڈ دیکھیں |  |
+| `fam.seesTitle` | What your family sees | آپ کے گھر والوں کو کیا نظر آتا ہے |  |
+| `fam.sees1` | The type of scam | فراڈ کی قسم |  |
+| `fam.sees2` | A short snippet with names and numbers hidden | ایک چھوٹا ٹکڑا جس میں نام اور نمبر چھپے ہوں |  |
+| `fam.sees3` | The time and the laptop’s name | وقت اور لیپ ٹاپ کا نام |  |
+| `fam.seesNever` | Never their chats, their contacts or messages that aren’t scams. | ان کی چیٹس، رابطے یا وہ پیغامات جو فراڈ نہیں، کبھی نہیں۔ |  |
+| `fam.createTitle` | Create your family circle | اپنا گھر والوں کا حلقہ بنائیں |  |
+| `fam.nameLabel` | Name your family circle | اپنے حلقے کا نام رکھیں |  |
+| `fam.namePlaceholder` | For example, Khan family | مثلاً Khan family |  |
+| `fam.creating` | Creating… | بن رہا ہے… |  |
+| `fam.create` | Create family circle | گھر والوں کا حلقہ بنائیں |  |
+| `fam.linkTitle` | Link a laptop | لیپ ٹاپ جوڑیں |  |
+| `fam.link1` | 1. On their laptop, install the ScamShield extension. | 1۔ ان کے لیپ ٹاپ پر ScamShield ایکسٹینشن لگائیں۔ |  |
+| `fam.link2` | 2. Open ScamShield and choose Join a family circle. | 2۔ ScamShield کھولیں اور Join a family circle چُنیں۔ |  |
+| `fam.link3` | 3. Type this code: | 3۔ یہ کوڈ لکھیں: |  |
+| `fam.codeAria` | Join code {code} | شامل ہونے کا کوڈ {code} |  |
+| `fam.exampleCode` | Example code. It won’t link a real laptop. | مثال کا کوڈ۔ اس سے کوئی اصلی لیپ ٹاپ نہیں جڑے گا۔ |  |
+| `fam.code24` | The code works for 24 hours. | یہ کوڈ 24 گھنٹے چلتا ہے۔ |  |
+| `fam.makeCodeNote` | Make a code to link a laptop. Each code works for 24 hours. | لیپ ٹاپ جوڑنے کے لیے کوڈ بنائیں۔ ہر کوڈ 24 گھنٹے چلتا ہے۔ |  |
+| `fam.copied` | Copied | کاپی ہو گیا |  |
+| `fam.copy` | Copy code | کوڈ کاپی کریں |  |
+| `fam.making` | Making a code… | کوڈ بن رہا ہے… |  |
+| `fam.newCode` | Make a new code | نیا کوڈ بنائیں |  |
+| `fam.codeCopied` | Code copied | کوڈ کاپی ہو گیا |  |
+| `fam.alerts` | Alerts | الرٹ |  |
+| `fam.loadingAlerts` | Loading alerts… | الرٹ آ رہے ہیں… |  |
+| `fam.noScamsTitle` | No scams caught yet | ابھی کوئی فراڈ نہیں پکڑا گیا |  |
+| `fam.newAlert` | New alert: {sentence}. | نیا الرٹ: {sentence}۔ |  |
+| `fam.linked` | Linked laptops | جڑے ہوئے لیپ ٹاپ |  |
+| `fam.sending` | Sending alerts | الرٹ بھیج رہا ہے |  |
+| `fam.remove` | Remove | ہٹائیں |  |
+| `fam.noneYet` | None yet. Use the code to link one. | ابھی کوئی نہیں۔ جوڑنے کے لیے کوڈ استعمال کریں۔ |  |
+| `fam.joinTitle` | Join a family circle | گھر والوں کے حلقے میں شامل ہوں |  |
+| `fam.joinLabel` | Type the code your family member gave you. | وہ کوڈ لکھیں جو آپ کے گھر کے فرد نے آپ کو دیا۔ |  |
+| `fam.checking` | Checking… | دیکھا جا رہا ہے… |  |
+| `fam.continue` | Continue | آگے چلیں |  |
+| `fam.notNow` | Not now | ابھی نہیں |  |
+| `fam.joinName` | Join {name}? | {name} میں شامل ہوں؟ |  |
+| `fam.consentLead` | When ScamShield catches a scam on this laptop, your family will see: | جب ScamShield اس لیپ ٹاپ پر کوئی فراڈ پکڑے گا، آپ کے گھر والوں کو یہ نظر آئے گا: |  |
+| `fam.consentTime` | The time | وقت |  |
+| `fam.consentName` | This laptop’s name | اس لیپ ٹاپ کا نام |  |
+| `fam.consentNever` | They will never see your chats, your contacts or messages that aren’t scams. | انہیں آپ کی چیٹس، رابطے یا وہ پیغامات جو فراڈ نہیں، کبھی نظر نہیں آئیں گے۔ |  |
+| `fam.consentExampleAria` | Example of what your family would see | مثال کہ آپ کے گھر والوں کو کیا نظر آئے گا |  |
+| `fam.consentExampleLabel` | Ammi’s laptop | امی کا لیپ ٹاپ |  |
+| `fam.labelQ` | What should your family call this laptop? | آپ کے گھر والے اس لیپ ٹاپ کو کیا کہیں؟ |  |
+| `fam.labelPlaceholder` | For example, Ammi’s laptop | مثلاً امی کا لیپ ٹاپ |  |
+| `fam.joining` | Joining… | شامل ہو رہے ہیں… |  |
+| `fam.join` | Join and send alerts | شامل ہوں اور الرٹ بھیجیں |  |
+| `fam.nowIn` | This laptop is now in the {name} circle. | یہ لیپ ٹاپ اب {name} کے حلقے میں ہے۔ |  |
+| `fam.isIn` | This laptop is in the {name} circle. | یہ لیپ ٹاپ {name} کے حلقے میں ہے۔ |  |
+| `fam.callsIt` | Your family calls it {label}. When ScamShield catches a scam here, they get a short alert with names and numbers hidden. | آپ کے گھر والے اسے {label} کہتے ہیں۔ جب ScamShield یہاں کوئی فراڈ پکڑتا ہے تو انہیں ایک چھوٹا الرٹ ملتا ہے جس میں نام اور نمبر چھپے ہوتے ہیں۔ |  |
+| `fam.sendToggle` | Send alerts to my family | میرے گھر والوں کو الرٹ بھیجیں |  |
+| `fam.paused` | Paused. Nothing is sent while paused. | رکا ہوا ہے۔ رکنے کے دوران کچھ نہیں بھیجا جاتا۔ |  |
+| `fam.leaveCircle` | Leave family circle | گھر والوں کا حلقہ چھوڑیں |  |
+| `fam.back` | Back to family circle | گھر والوں کے حلقے پر واپس جائیں |  |
+| `fam.errBadCode` | That code didn’t work. Check it with your family member, or ask them for a new one. | یہ کوڈ نہیں چلا۔ اپنے گھر کے فرد سے دوبارہ پوچھیں، یا نیا کوڈ مانگیں۔ |  |
+| `fam.errFull` | This family circle already has 10 laptops. Ask your family member to remove one first. | اس حلقے میں پہلے ہی 10 لیپ ٹاپ ہیں۔ اپنے گھر کے فرد سے کہیں کہ پہلے ایک ہٹا دیں۔ |  |
+| `fam.errOffline` | You’re offline. Joining a family circle needs the internet. | آپ کا انٹرنیٹ بند ہے۔ حلقے میں شامل ہونے کے لیے انٹرنیٹ چاہیے۔ |  |
+| `fam.exampleAria` | Example dashboard | مثالی ڈیش بورڈ |  |
+| `fam.exampleBold` | Example — not real alerts. | مثال، اصلی الرٹ نہیں۔ |  |
+| `fam.exampleBody` | This is what your dashboard looks like once a parent’s laptop is linked. The family, laptops and messages are made up. | امی ابو کا لیپ ٹاپ جڑنے کے بعد آپ کا ڈیش بورڈ ایسا دکھتا ہے۔ گھرانہ، لیپ ٹاپ اور پیغامات سب فرضی ہیں۔ |  |
+| `fam.timeAt` | at {hm} | {hm} بجے |  |
+| `fam.timeYesterday` | yesterday at {hm} | کل {hm} بجے |  |
+| `fam.timeOn` | on {d} {m} at {hm} | {d} {m} کو {hm} بجے |  |
+
+#### shot
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `shot.wrongType` | That file isn’t a PNG or JPEG picture. Try a screenshot from your phone. | یہ فائل PNG یا JPEG تصویر نہیں ہے۔ اپنے فون کا کوئی اسکرین شاٹ آزمائیں۔ |  |
+| `shot.tooLarge` | That picture is too big. Try a screenshot under 10 MB. | یہ تصویر بہت بڑی ہے۔ 10 MB سے چھوٹا اسکرین شاٹ آزمائیں۔ |  |
+| `shot.pasteBlocked` | Your browser didn’t let us paste. Press Ctrl+V on this page, or choose the file instead. | آپ کے براؤزر نے پیسٹ نہیں ہونے دیا۔ اس صفحے پر Ctrl+V دبائیں، یا فائل خود چُنیں۔ |  |
+| `shot.decode` | We couldn’t open that picture. Try another screenshot. | یہ تصویر نہیں کھل سکی۔ کوئی اور اسکرین شاٹ آزمائیں۔ |  |
+| `shot.doThis` | open your own wallet or bank app and check your balance. A screenshot is never proof of payment. | اپنی موبائل والٹ یا بینک ایپ کھول کر اپنا بیلنس دیکھیں۔ اسکرین شاٹ کبھی بھی ادائیگی کا ثبوت نہیں ہوتا۔ |  |
+| `shot.safeHeading` | We didn’t find signs of editing, but a screenshot is never proof of payment. | ہمیں ایڈٹ کی کوئی نشانی نہیں ملی، لیکن اسکرین شاٹ کبھی بھی ادائیگی کا ثبوت نہیں ہوتا۔ |  |
+| `shot.things0` | Nothing specific to look at. | دیکھنے کو کوئی خاص بات نہیں۔ |  |
+| `shot.things1` | 1 thing to look at. | دیکھنے کی 1 بات۔ |  |
+| `shot.thingsN` | {n} things to look at. | دیکھنے کی {n} باتیں۔ |  |
+| `shot.announce` | {stamp}. {small}. {things} | {stamp}۔ {small}۔ {things} |  |
+| `shot.h1` | Check a payment screenshot | ادائیگی کا اسکرین شاٹ چیک کریں |  |
+| `shot.sub` | Someone sent you proof of payment before you hand over a phone? Drop the screenshot here. It’s checked on this laptop and never uploaded. | کسی نے فون لینے سے پہلے ادائیگی کا ثبوت بھیجا ہے؟ اسکرین شاٹ یہاں ڈالیں۔ یہ اسی لیپ ٹاپ پر چیک ہوتا ہے اور کبھی اپ لوڈ نہیں ہوتا۔ |  |
+| `shot.offline` | You’re offline. Screenshot checks still work on this laptop. | آپ کا انٹرنیٹ بند ہے۔ اسکرین شاٹ کی جانچ اس لیپ ٹاپ پر اب بھی ہوتی ہے۔ |  |
+| `shot.liveReading` | Reading the picture on this laptop. | اسی لیپ ٹاپ پر تصویر پڑھی جا رہی ہے۔ |  |
+| `shot.liveLooking` | Looking for signs of editing on this laptop. | اسی لیپ ٹاپ پر ایڈٹ کی نشانیاں ڈھونڈی جا رہی ہیں۔ |  |
+| `shot.liveTimeout` | Gemini Nano took too long on this laptop. Nothing was sent anywhere. | اس لیپ ٹاپ پر Gemini Nano نے بہت دیر لگا دی۔ کہیں کچھ نہیں بھیجا گیا۔ |  |
+| `shot.liveError` | We couldn’t check this screenshot on this laptop. Nothing was sent anywhere. | ہم یہ اسکرین شاٹ اس لیپ ٹاپ پر چیک نہیں کر سکے۔ کہیں کچھ نہیں بھیجا گیا۔ |  |
+| `shot.liveNoPrivate` | This laptop can’t check screenshots privately. Nothing was sent anywhere. | یہ لیپ ٹاپ اسکرین شاٹ نجی طور پر چیک نہیں کر سکتا۔ کہیں کچھ نہیں بھیجا گیا۔ |  |
+| `shot.liveNotReady` | Gemini Nano isn’t ready on this laptop yet. Nothing was sent anywhere. | اس لیپ ٹاپ پر Gemini Nano ابھی تیار نہیں۔ کہیں کچھ نہیں بھیجا گیا۔ |  |
+| `shot.noNanoTitle` | This browser can’t run Gemini Nano | یہ براؤزر Gemini Nano نہیں چلا سکتا |  |
+| `shot.noNanoBody` | Screenshots can show names, amounts and account numbers, so they are only ever checked on this laptop, never in the cloud. This browser can’t do that, but you can see what a result looks like, or type what the screenshot says instead. | اسکرین شاٹ میں نام، رقم اور اکاؤنٹ نمبر ہو سکتے ہیں، اس لیے یہ ہمیشہ صرف اسی لیپ ٹاپ پر چیک ہوتے ہیں، کلاؤڈ میں کبھی نہیں۔ یہ براؤزر ایسا نہیں کر سکتا، لیکن آپ دیکھ سکتے ہیں کہ نتیجہ کیسا ہوتا ہے، یا اسکرین شاٹ میں جو لکھا ہے وہ ٹائپ کر دیں۔ |  |
+| `shot.tryExample` | Try it with our example screenshot | ہمارے مثال والے اسکرین شاٹ سے آزمائیں |  |
+| `shot.typeInstead` | Type it instead | اس کے بجائے ٹائپ کریں |  |
+| `shot.lookFor` | What we look for | ہم کیا دیکھتے ہیں |  |
+| `shot.look1` | Amounts or names in a different font from the rest of the receipt | رقم یا نام جن کا فونٹ باقی رسید سے مختلف ہو |  |
+| `shot.look2` | Times and dates that can’t be real, like 14:72 | ایسا وقت یا تاریخ جو ہو ہی نہیں سکتی، جیسے 14:72 |  |
+| `shot.look3` | A phone clock that doesn’t match when the payment was made | فون کی گھڑی جو ادائیگی کے وقت سے نہ ملے |  |
+| `shot.look4` | Missing details a real receipt always has | وہ تفصیلات جو اصلی رسید میں ہمیشہ ہوتی ہیں مگر یہاں نہیں |  |
+| `shot.introNote` | No fake receipt to hand? Use ours: an invented “Transfer successful” screenshot, checked by Gemini Nano on this laptop like any other. | پاس کوئی جعلی رسید نہیں؟ ہماری استعمال کریں: ایک فرضی “Transfer successful” اسکرین شاٹ، جو باقی سب کی طرح اسی لیپ ٹاپ پر Gemini Nano چیک کرتا ہے۔ |  |
+| `shot.checkMessage` | Check a message instead | اس کے بجائے پیغام چیک کریں |  |
+| `shot.reading` | Reading the picture on this laptop… | اسی لیپ ٹاپ پر تصویر پڑھی جا رہی ہے… |  |
+| `shot.looking` | Looking for signs of editing… | ایڈٹ کی نشانیاں ڈھونڈی جا رہی ہیں… |  |
+| `shot.slow` | Gemini Nano is taking longer than usual on this laptop. You can keep waiting, or type what the screenshot says. | اس لیپ ٹاپ پر Gemini Nano عام سے زیادہ وقت لے رہا ہے۔ آپ انتظار کر سکتے ہیں، یا اسکرین شاٹ میں جو لکھا ہے وہ ٹائپ کر دیں۔ |  |
+| `shot.exampleBold` | Example. | مثال۔ |  |
+| `shot.exampleNote` | An invented screenshot, with the findings Gemini Nano gives on a laptop that can run it. Names and numbers are made up. | ایک فرضی اسکرین شاٹ، اُن باتوں کے ساتھ جو Gemini Nano اُس لیپ ٹاپ پر بتاتا ہے جہاں یہ چل سکتا ہے۔ نام اور نمبر فرضی ہیں۔ |  |
+| `shot.whereExample` | On a laptop with Gemini Nano, the picture is checked right there. It never leaves the device. | جس لیپ ٹاپ پر Gemini Nano ہو، وہاں تصویر وہیں چیک ہوتی ہے۔ یہ کبھی ڈیوائس سے باہر نہیں جاتی۔ |  |
+| `shot.whereReal` | Image checked on this laptop by Gemini Nano {t}. It never left your device. | تصویر اسی لیپ ٹاپ پر Gemini Nano نے {t} چیک کی۔ یہ کبھی آپ کی ڈیوائس سے باہر نہیں گئی۔ |  |
+| `shot.closeExample` | Close the example | مثال بند کریں |  |
+| `shot.another` | Check another screenshot | دوسرا اسکرین شاٹ چیک کریں |  |
+| `shot.timeoutTitle` | Gemini Nano took too long on this laptop | اس لیپ ٹاپ پر Gemini Nano نے بہت دیر لگا دی |  |
+| `shot.timeoutBody` | Nothing was sent anywhere. The first check after Chrome starts is often the slowest, so trying again may be quicker. | کہیں کچھ نہیں بھیجا گیا۔ Chrome کھلنے کے بعد پہلی جانچ اکثر سب سے سست ہوتی ہے، اس لیے دوبارہ کوشش جلدی ہو سکتی ہے۔ |  |
+| `shot.errorBody` | We couldn’t check this screenshot on this laptop. Nothing was sent anywhere. Try again, see the example result, or type what the screenshot says instead. | ہم یہ اسکرین شاٹ اس لیپ ٹاپ پر چیک نہیں کر سکے۔ کہیں کچھ نہیں بھیجا گیا۔ دوبارہ کوشش کریں، مثال والا نتیجہ دیکھیں، یا اسکرین شاٹ میں جو لکھا ہے وہ ٹائپ کر دیں۔ |  |
+| `shot.seeExample` | See the example result | مثال والا نتیجہ دیکھیں |  |
+| `shot.dropTitle` | Drop a screenshot here | اسکرین شاٹ یہاں ڈالیں |  |
+| `shot.choose` | Choose a screenshot | اسکرین شاٹ چُنیں |  |
+| `shot.dropNoNano` | This browser can’t check screenshots, because it can’t run Gemini Nano. | یہ براؤزر اسکرین شاٹ چیک نہیں کر سکتا، کیونکہ یہ Gemini Nano نہیں چلا سکتا۔ |  |
+| `shot.dropHint` | PNG or JPEG, up to 10 MB. You can also paste it with Ctrl+V. | PNG یا JPEG، 10 MB تک۔ آپ اسے Ctrl+V سے پیسٹ بھی کر سکتے ہیں۔ |  |
+| `shot.letGo` | Let go to check this screenshot | اسے چیک کرنے کے لیے چھوڑ دیں |  |
+| `shot.doThisLabel` | Do this instead: | اس کے بجائے یہ کریں: |  |
+| `shot.altExample` | Example: an invented “Transfer successful” screenshot for Rs 25,000 | مثال: Rs 25,000 کا ایک فرضی “Transfer successful” اسکرین شاٹ |  |
+| `shot.altYours` | The screenshot you chose | آپ کا چُنا ہوا اسکرین شاٹ |  |
+| `shot.cantPrivateTitle` | This laptop can’t check screenshots privately | یہ لیپ ٹاپ اسکرین شاٹ نجی طور پر چیک نہیں کر سکتا |  |
+| `shot.cantPrivateBody` | Screenshots can show names, amounts and account numbers, so ScamShield never sends them to the cloud. You can type what the screenshot says instead, and we’ll check that. | اسکرین شاٹ میں نام، رقم اور اکاؤنٹ نمبر ہو سکتے ہیں، اس لیے ScamShield انہیں کبھی کلاؤڈ میں نہیں بھیجتا۔ آپ اسکرین شاٹ میں جو لکھا ہے وہ ٹائپ کر دیں، ہم اسے چیک کر دیں گے۔ |  |
+| `shot.chooseAnother` | Choose another screenshot | کوئی اور اسکرین شاٹ چُنیں |  |
+| `shot.stillDownloading` | Gemini Nano is still downloading. Screenshots are only checked on this laptop, so we’ll check this one as soon as it’s ready. | Gemini Nano ابھی ڈاؤن لوڈ ہو رہا ہے۔ اسکرین شاٹ صرف اسی لیپ ٹاپ پر چیک ہوتے ہیں، اس لیے یہ تیار ہوتے ہی ہم اسے چیک کر دیں گے۔ |  |
+| `shot.stillDownloadingPct` | Gemini Nano is still downloading ({pct}%). Screenshots are only checked on this laptop, so we’ll check this one as soon as it’s ready. | Gemini Nano ابھی ڈاؤن لوڈ ہو رہا ہے ({pct}%)۔ اسکرین شاٹ صرف اسی لیپ ٹاپ پر چیک ہوتے ہیں، اس لیے یہ تیار ہوتے ہی ہم اسے چیک کر دیں گے۔ |  |
+| `shot.willCheck` | We’ll check it when it’s ready | تیار ہوتے ہی ہم اسے چیک کر دیں گے |  |
+| `shot.checkWhenReady` | Check when it’s ready | تیار ہونے پر چیک کریں |  |
+| `shot.typeWhat` | Type what it says instead | اس کے بجائے لکھا ہوا ٹائپ کریں |  |
+| `shot.needDownload` | Gemini Nano needs a one-time download before screenshots can be checked on this laptop. | اسکرین شاٹ اس لیپ ٹاپ پر چیک کرنے سے پہلے Gemini Nano کو ایک بار ڈاؤن لوڈ کرنا ہو گا۔ |  |
+
+## Chrome extension
+
+### `apps/extension/src/i18n/strings.ts`
+
+#### lang
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `lang.label` | Language | زبان |  |
+
+#### card
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `card.checking.chat` | ScamShield is checking this message… | ScamShield یہ پیغام جانچ رہا ہے… |  |
+| `card.checking.email` | ScamShield is checking this email on your laptop… | ScamShield آپ کے لیپ ٹاپ پر یہ ای میل جانچ رہا ہے… |  |
+| `card.title.suspiciousLink` | Check this link first | اس لنک کی پہلے تصدیق کریں |  |
+| `card.line.fake_prize` | Real prizes never ask you to pay a fee or send a code. Don’t reply or send anything. | اصلی انعام کے لیے کبھی فیس یا کوڈ نہیں مانگا جاتا۔ جواب نہ دیں اور کچھ نہ بھیجیں۔ |  |
+| `card.line.account_blocked` | Banks and wallets never ask for your PIN or a code in a message. Don’t reply. Call the helpline printed on your card. | بینک اور موبائل والٹ کبھی میسج میں آپ کا PIN یا کوڈ نہیں مانگتے۔ جواب نہ دیں۔ اپنے کارڈ پر لکھی ہیلپ لائن پر فون کریں۔ |  |
+| `card.line.family_emergency` | Someone may be pretending to be family. Call them on the number you already have before you send any money. | ہو سکتا ہے کوئی آپ کا رشتہ دار بن کر بات کر رہا ہو۔ پیسے بھیجنے سے پہلے انہیں اُس نمبر پر فون کریں جو آپ کے پاس پہلے سے ہے۔ |  |
+| `card.line.courier_fee` | Don’t pay a delivery fee from a message. Check with the courier yourself, on their own number. | میسج دیکھ کر ڈلیوری فیس نہ دیں۔ کوریئر کمپنی سے خود اُن کے اپنے نمبر پر پتا کریں۔ |  |
+| `card.line.fake_job` | Real jobs don’t ask you to pay to start. Don’t send money or copies of your documents. | اصلی نوکری شروع کرنے کے لیے پیسے نہیں مانگے جاتے۔ نہ پیسے بھیجیں، نہ اپنے کاغذات کی کاپیاں۔ |  |
+| `card.line.fake_payment` | Don’t hand anything over until the money shows in your own bank or wallet app. | جب تک رقم آپ کی اپنی بینک یا والٹ ایپ میں نظر نہ آئے، کوئی چیز حوالے نہ کریں۔ |  |
+| `card.line.investment` | Big, sure profits are a common trick. Don’t send money. | بڑے اور پکے منافع کا وعدہ ایک عام دھوکا ہے۔ پیسے نہ بھیجیں۔ |  |
+| `card.line.phishing_link` | This link may lead to a fake website. Don’t open it or type any password or code. | یہ لنک کسی جعلی ویب سائٹ پر لے جا سکتا ہے۔ اسے نہ کھولیں، نہ کوئی پاس ورڈ یا کوڈ لکھیں۔ |  |
+| `card.line.other` | This has the signs of a scam. Don’t reply, pay or share any code. | اس میں فراڈ کی نشانیاں ہیں۔ نہ جواب دیں، نہ پیسے دیں، نہ کوئی کوڈ بتائیں۔ |  |
+| `card.line.check` | Don’t send money or codes yet. Check with the person or company yourself, on a number you already trust. | ابھی نہ پیسے بھیجیں، نہ کوئی کوڈ بتائیں۔ اُس شخص یا کمپنی سے خود اُس نمبر پر پتا کریں جس پر آپ کو پہلے سے بھروسا ہے۔ |  |
+| `card.linksOff.one` | We’ve turned off the link. | ہم نے لنک بند کر دیا ہے۔ |  |
+| `card.linksOff.many` | We’ve turned off the links. | ہم نے لنک بند کر دیے ہیں۔ |  |
+| `card.notScam.chat` | You marked this as safe. | آپ نے اسے محفوظ قرار دیا ہے۔ |  |
+| `card.notScam.linksBack` | Links are back on. | لنک دوبارہ کھل گئے ہیں۔ |  |
+| `card.loading.chat` | Asking Gemini in the cloud for more detail. Names and numbers are masked first. | مزید تفصیل کے لیے کلاؤڈ میں Gemini سے پوچھ رہے ہیں۔ نام اور نمبر پہلے چھپا دیے جاتے ہیں۔ |  |
+| `card.ask.line` | Names and numbers are masked first. | نام اور نمبر پہلے چھپا دیے جاتے ہیں۔ |  |
+| `card.ask.yes` | Send the masked copy | چھپائی ہوئی کاپی بھیجیں | Button. “Masked copy” = a copy with names and numbers hidden. |
+| `card.ask.question` | Send a masked copy to Gemini in the cloud for a second opinion? | دوسری رائے کے لیے چھپائی ہوئی کاپی کلاؤڈ میں Gemini کو بھیجیں؟ |  |
+| `card.ask.exact` | This is exactly what it will see: | اسے بالکل یہی نظر آئے گا: |  |
+| `card.region.chat` | ScamShield warning: {label} | ScamShield کی وارننگ: {label} |  |
+| `card.cloudHint` | {button} sends a masked copy to Gemini in the cloud for a second opinion. Names and numbers are hidden first. | {button} دبانے سے دوسری رائے کے لیے ایک چھپائی ہوئی کاپی کلاؤڈ میں Gemini کو جاتی ہے۔ نام اور نمبر پہلے چھپا دیے جاتے ہیں۔ | {button} is the button label, e.g. “یہ فراڈ کیوں ہے؟”, shown in bold. |
+| `card.tag.pending` | Quick check, still checking on this laptop | فوری جانچ، لیپ ٹاپ پر جانچ جاری ہے |  |
+| `card.tag.early` | Checked on this laptop, details still coming | اسی لیپ ٹاپ پر جانچا گیا، تفصیل آ رہی ہے |  |
+| `card.tag.local` | Checked on this laptop | اسی لیپ ٹاپ پر جانچا گیا | Green provenance tag. Must stay short; same words as the web app if possible. |
+| `card.tag.cloud` | Cloud, masked | کلاؤڈ، چھپا کر | Blue provenance tag: the message went to the cloud with names and numbers hidden. |
+| `card.tag.rules` | Quick check | فوری جانچ |  |
+| `card.tag.second` | Second opinion, masked | دوسری رائے، چھپا کر |  |
+| `card.opinion.offline` | You’re offline. More detail needs the internet. The check on this laptop still stands. | آپ آف لائن ہیں۔ مزید تفصیل کے لیے انٹرنیٹ چاہیے۔ لیپ ٹاپ پر ہوئی جانچ اپنی جگہ قائم ہے۔ |  |
+| `card.opinion.privacy` | We didn’t send this message for more detail because we couldn’t hide every name and number. | ہم نے یہ پیغام مزید تفصیل کے لیے نہیں بھیجا، کیونکہ ہم ہر نام اور نمبر نہیں چھپا سکے۔ |  |
+| `card.opinion.busy` | Gemini in the cloud has hit its daily limit. The check on this laptop still works. | کلاؤڈ میں Gemini کی آج کی حد پوری ہو گئی ہے۔ لیپ ٹاپ پر جانچ اب بھی کام کر رہی ہے۔ |  |
+| `card.opinion.error` | We couldn’t get more detail right now. Only masked text was sent. | ابھی مزید تفصیل نہیں مل سکی۔ صرف چھپایا ہوا متن بھیجا گیا تھا۔ |  |
+| `card.opinion.differs` | The second opinion thinks this message is {verdict}. | دوسری رائے کے مطابق یہ پیغام {verdict}۔ | {verdict} is one of the three card.opinion.verdict.* phrases (they carry the verb). |
+| `card.opinion.verdict.scam` | a scam | فراڈ ہے |  |
+| `card.opinion.verdict.suspicious` | worth checking first | پہلے تصدیق کے قابل ہے |  |
+| `card.opinion.verdict.safe` | probably safe | شاید محفوظ ہے |  |
+| `card.opinion.seeSent` | See what was sent | دیکھیں کیا بھیجا گیا |  |
+| `card.report.heading` | Report it | شکایت کہاں کریں |  |
+| `card.report.row.chat` | Report the number to PTA. | اس نمبر کی شکایت PTA کو کریں۔ |  |
+| `card.report.share` | Share a masked copy with ScamShield | چھپائی ہوئی کاپی ScamShield کو بھیجیں |  |
+| `card.noteRegion` | ScamShield note | ScamShield کا نوٹ |  |
+| `card.undo` | Undo | واپس لیں |  |
+| `card.why.scam` | Why is this a scam? | یہ فراڈ کیوں ہے؟ |  |
+| `card.why.check` | Why should I be careful? | مجھے کیوں محتاط رہنا چاہیے؟ |  |
+| `card.notScamBtn.scam` | It’s not a scam | یہ فراڈ نہیں ہے |  |
+| `card.notScamBtn.check` | It’s safe | یہ محفوظ ہے |  |
+| `card.flagsHeading` | What gave it away | کن باتوں سے پتا چلا |  |
+| `card.adviceHeading` | What the check on this laptop said | لیپ ٹاپ پر جانچ نے کیا کہا |  |
+| `card.moreHeading` | More about this warning | اس وارننگ کے بارے میں مزید |  |
+| `card.less` | Show less | کم دکھائیں |  |
+| `card.report` | Report | رپورٹ کریں |  |
+| `card.busy` | Gemini Nano is busy on this laptop, so this is a quick check only. | اس لیپ ٹاپ پر Gemini Nano مصروف ہے، اس لیے یہ صرف فوری جانچ ہے۔ |  |
+| `card.announce` | ScamShield: this message looks like a scam. | ScamShield: یہ پیغام فراڈ لگتا ہے۔ |  |
+| `card.cloudOff` | Cloud second opinions are off in this build. | اس ورژن میں کلاؤڈ سے دوسری رائے بند ہے۔ |  |
+| `card.disabledLinkTitle` | ScamShield turned off this link | ScamShield نے یہ لنک بند کر دیا ہے |  |
+
+#### email
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `email.title.fake_prize` | Fake prize email | جعلی انعام کی ای میل |  |
+| `email.title.account_blocked` | Fake account warning | اکاؤنٹ کی جعلی وارننگ |  |
+| `email.title.courier_fee` | Fake delivery fee | ڈلیوری کی جعلی فیس |  |
+| `email.title.fake_job` | Fake job offer | نوکری کی جعلی پیشکش |  |
+| `email.title.investment` | Too-good investment | ناقابلِ یقین سرمایہ کاری |  |
+| `email.title.phishing_link` | Fake login link | جعلی لاگ اِن لنک |  |
+| `email.title.family_emergency` | Family emergency request | گھر کی ایمرجنسی کے نام پر تقاضا |  |
+| `email.title.fake_payment` | Fake payment proof | ادائیگی کا جعلی ثبوت |  |
+| `email.title.other` | Scam email | فراڈ ای میل |  |
+| `email.title.suspicious` | This email has warning signs | اس ای میل میں خطرے کی نشانیاں ہیں |  |
+| `email.linksOff` | We’ve disabled the links in this email. | ہم نے اس ای میل کے لنک بند کر دیے ہیں۔ |  |
+| `email.report.row` | Report it as phishing in Gmail: open the three-dot menu next to Reply, then choose Report phishing. | Gmail میں اسے فشنگ کے طور پر رپورٹ کریں: Reply کے ساتھ تین نقطوں والا مینو کھولیں، پھر Report phishing چنیں۔ | Reply / Report phishing are Gmail’s own menu words; kept in English because most Gmail menus show them in English. |
+| `email.notScam` | Thanks. We won’t warn you about this email again. | شکریہ۔ ہم اس ای میل کے بارے میں آپ کو دوبارہ خبردار نہیں کریں گے۔ |  |
+| `email.loading` | Asking Gemini for a second opinion, with names and numbers masked… | نام اور نمبر چھپا کر Gemini سے دوسری رائے لے رہے ہیں… |  |
+| `email.paused` | Second opinions are paused right now. Your laptop’s verdict still stands. | دوسری رائے ابھی بند ہے۔ آپ کے لیپ ٹاپ کا فیصلہ اپنی جگہ قائم ہے۔ |  |
+| `email.region` | ScamShield warning | ScamShield کی وارننگ |  |
+
+#### report
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `report.err.offline` | You’re offline. Connect to the internet to share this report. | آپ آف لائن ہیں۔ یہ رپورٹ بھیجنے کے لیے انٹرنیٹ سے جڑیں۔ |  |
+| `report.err.permission` | We couldn’t share this because it may still contain private details. Hide any names or numbers and try again. | ہم یہ نہیں بھیج سکے کیونکہ اس میں ابھی بھی ذاتی تفصیلات ہو سکتی ہیں۔ کوئی نام یا نمبر چھپائیں اور دوبارہ کوشش کریں۔ |  |
+| `report.err.unauthenticated` | We couldn’t connect to ScamShield right now. Try again in a minute. | ابھی ScamShield سے رابطہ نہیں ہو سکا۔ ایک منٹ بعد دوبارہ کوشش کریں۔ |  |
+| `report.err.error` | Something went wrong while sharing. Nothing was shared. Try again. | بھیجتے وقت کچھ گڑبڑ ہو گئی۔ کچھ نہیں بھیجا گیا۔ دوبارہ کوشش کریں۔ |  |
+| `report.title` | Check what will be shared | دیکھ لیں کیا بھیجا جائے گا |  |
+| `report.hiding` | Hiding names and numbers on this laptop… | اس لیپ ٹاپ پر نام اور نمبر چھپائے جا رہے ہیں… |  |
+| `report.off.title` | Sharing reports is turned off. | رپورٹ بھیجنا بند ہے۔ |  |
+| `report.off.text` | You can turn it on in the ScamShield popup. Nothing has been shared. | آپ اسے ScamShield کے پاپ اپ میں چالو کر سکتے ہیں۔ کچھ نہیں بھیجا گیا۔ |  |
+| `report.refused` | We couldn’t prepare a safe copy of this message, so it can’t be shared. Nothing has been shared. | ہم اس پیغام کی محفوظ کاپی تیار نہیں کر سکے، اس لیے یہ نہیں بھیجا جا سکتا۔ کچھ نہیں بھیجا گیا۔ |  |
+| `report.already` | You’ve already shared this one. Thank you. | آپ یہ پہلے ہی بھیج چکے ہیں۔ شکریہ۔ |  |
+| `report.thanks` | Thank you. Your report is shared. | شکریہ۔ آپ کی رپورٹ بھیج دی گئی ہے۔ |  |
+| `report.thanksNote` | It will appear on Scams this week with the details hidden. | یہ تفصیلات چھپا کر ScamShield کے “اس ہفتے کے فراڈ” صفحے پر نظر آئے گی۔ | “Scams this week” is the name of a page on the ScamShield website. |
+| `report.sharing` | Sharing… | بھیجا جا رہا ہے… |  |
+| `report.send` | Share this report | یہ رپورٹ بھیجیں |  |
+| `report.cap` | This is all that will be shared | بس یہی بھیجا جائے گا |  |
+| `report.legend` | Blue boxes hide names, numbers and accounts. Links keep only the website name. | نیلے خانے نام، نمبر اور اکاؤنٹ چھپاتے ہیں۔ لنک میں صرف ویب سائٹ کا نام رہتا ہے۔ |  |
+| `report.truncated` | Long messages are shortened to the first part. | لمبے پیغام کا صرف پہلا حصہ رکھا جاتا ہے۔ |  |
+| `report.kind` | Kind of scam: | فراڈ کی قسم: |  |
+| `report.where` | Where you got it: | یہ کہاں ملا: |  |
+| `report.language` | Language: | زبان: |  |
+| `report.hideLabel` | Anything else to hide? | کچھ اور چھپانا ہے؟ |  |
+| `report.hidePlaceholder` | Type a name or word | کوئی نام یا لفظ لکھیں |  |
+| `report.hideBtn` | Hide it | چھپائیں |  |
+| `report.longNumber` | This still has a long number in it. Type it into “Anything else to hide?” first. | اس میں ابھی بھی ایک لمبا نمبر ہے۔ پہلے اسے “کچھ اور چھپانا ہے؟” میں لکھیں۔ |  |
+| `report.priv` | Your name, number and account are never included. Nobody can see who reported it. | آپ کا نام، نمبر اور اکاؤنٹ کبھی شامل نہیں ہوتے۔ کوئی نہیں دیکھ سکتا کہ رپورٹ کس نے کی۔ |  |
+| `report.dontShare` | Don’t share | نہ بھیجیں |  |
+
+#### link
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `link.inScamTitle` | We’ve turned off this link | ہم نے یہ لنک بند کر دیا ہے |  |
+| `link.high.title` | This link looks dangerous | یہ لنک خطرناک لگتا ہے |  |
+| `link.high.next` | Don’t open it. If it claims to be your bank or wallet, open their app yourself. | اسے نہ کھولیں۔ اگر یہ آپ کا بینک یا والٹ ہونے کا دعویٰ کرے تو اُن کی ایپ خود کھولیں۔ |  |
+| `link.check.title` | Check this link first | اس لنک کی پہلے تصدیق کریں |  |
+| `link.check.next` | Only open it if you were expecting it from someone you know. | اسے صرف تب کھولیں جب آپ کسی جاننے والے سے اسی کا انتظار کر رہے ہوں۔ |  |
+| `link.low.title` | No warning signs in this address | اس پتے میں خطرے کی کوئی نشانی نہیں |  |
+| `link.low.next` | That doesn’t prove it’s safe. Only open links you were expecting. | اس کا مطلب یہ نہیں کہ یہ ضرور محفوظ ہے۔ صرف وہی لنک کھولیں جن کا آپ کو انتظار تھا۔ |  |
+| `link.summary` | Link check: {title}. {count} | لنک کی جانچ: {title}۔ {count} |  |
+| `link.summary.none` | No warning signs. | خطرے کی کوئی نشانی نہیں۔ |  |
+| `link.summary.one` | {n} warning sign. | خطرے کی {n} نشانی۔ |  |
+| `link.summary.many` | {n} warning signs. | خطرے کی {n} نشانیاں۔ |  |
+| `link.tag.high` | Dangerous | خطرناک |  |
+| `link.tag.check` | Check first | پہلے تصدیق کریں |  |
+| `link.tag.low` | No warning signs | کوئی خطرہ نظر نہیں آیا |  |
+| `link.reason.shortener` | It’s a short link, so you can’t see where it really goes. | یہ چھوٹا لنک ہے، اس لیے پتا نہیں چلتا کہ یہ اصل میں کہاں لے جاتا ہے۔ |  |
+| `link.reason.odd_tld` | The address ends in “{d}”, an ending often seen in scam links. | یہ پتا “{d}” پر ختم ہوتا ہے، جو اکثر فراڈ لنکس میں دیکھا جاتا ہے۔ |  |
+| `link.reason.ip_host` | The address is a string of numbers, not a website name. | یہ پتا ویب سائٹ کا نام نہیں، صرف نمبروں کی لڑی ہے۔ |  |
+| `link.reason.punycode` | It uses look-alike letters that can imitate a real website. | اس میں ملتے جلتے حروف ہیں جو کسی اصلی ویب سائٹ کی نقل کر سکتے ہیں۔ |  |
+| `link.reason.mixed_script` | It mixes letters from different alphabets to look like a real name. | اصلی نام جیسا دکھنے کے لیے اس میں مختلف زبانوں کے حروف ملائے گئے ہیں۔ |  |
+| `link.reason.lookalike_brand` | It uses the name “{d}” with extra words. Scam sites copy real names like this. | اس میں “{d}” کا نام فالتو الفاظ کے ساتھ لکھا ہے۔ فراڈ ویب سائٹس اسی طرح اصلی ناموں کی نقل کرتی ہیں۔ |  |
+| `link.reason.digit_swap` | It swaps letters for numbers, like “{d}”, to look like a real name. | اصلی نام جیسا دکھنے کے لیے اس میں حروف کی جگہ نمبر لگائے گئے ہیں، جیسے “{d}”۔ |  |
+| `link.reason.scam_words` | The address has words like “{d}” that scam sites use to look official. | اس پتے میں “{d}” جیسے الفاظ ہیں جو فراڈ ویب سائٹس سرکاری دکھنے کے لیے لگاتی ہیں۔ |  |
+| `link.reason.text_mismatch` | The link shows one address but opens a different one: {d}. | لنک پر ایک پتا لکھا ہے مگر یہ کوئی اور پتا کھولتا ہے: {d}۔ |  |
+| `link.reason.at_sign` | The real address is hidden after an “@” sign. | اصل پتا “@” کے نشان کے بعد چھپا ہوا ہے۔ |  |
+| `link.reason.app_download` | It downloads an app file. Only install apps from the Play Store. | یہ ایک ایپ کی فائل ڈاؤن لوڈ کرتا ہے۔ ایپس صرف Play Store سے انسٹال کریں۔ |  |
+| `link.reason.many_subdomains` | The address has many parts, which can hide the real website. | اس پتے کے بہت سے حصے ہیں جن میں اصل ویب سائٹ چھپ سکتی ہے۔ |  |
+| `link.reason.odd_port` | The address uses an unusual port number. | یہ پتا ایک غیر معمولی پورٹ نمبر استعمال کرتا ہے۔ |  |
+| `link.reason.no_https` | The link isn’t secure (it starts with http, not https). | یہ لنک محفوظ نہیں (یہ https کے بجائے http سے شروع ہوتا ہے)۔ |  |
+| `link.reason.bad_url` | This isn’t a normal web address. | یہ عام ویب ایڈریس نہیں ہے۔ |  |
+| `link.pending` | Taking a closer look on this laptop… | اس لیپ ٹاپ پر غور سے دیکھا جا رہا ہے… |  |
+| `link.askCloud` | Ask Gemini about this address | اس پتے کے بارے میں Gemini سے پوچھیں |  |
+| `link.askHint` | Only the address {domain} is sent. Nothing from your chat. | صرف پتا {domain} بھیجا جاتا ہے۔ آپ کی چیٹ سے کچھ نہیں۔ |  |
+| `link.asking` | Asking Gemini… | Gemini سے پوچھ رہے ہیں… |  |
+| `link.cloudError` | Couldn’t reach Gemini. The check above still stands. | Gemini سے رابطہ نہیں ہو سکا۔ اوپر والی جانچ اپنی جگہ قائم ہے۔ |  |
+| `link.inMs` | in {n} ms | {n} ملی سیکنڈ میں | Latency of the on-device link check, Western digits. |
+| `link.dontOpen` | Don’t open it | نہ کھولیں |  |
+| `link.openAnyway` | Open anyway | پھر بھی کھولیں |  |
+| `link.inScamLine` | The message it came in looks like a scam. | جس پیغام میں یہ آیا وہ فراڈ لگتا ہے۔ |  |
+| `link.stillChecking` | ScamShield is still checking this message | ScamShield ابھی یہ پیغام جانچ رہا ہے |  |
+| `link.waitLine` | Wait a moment for the check to finish. Only open this link if you were expecting it. | جانچ مکمل ہونے کا تھوڑا انتظار کریں۔ یہ لنک صرف تب کھولیں جب آپ کو اس کا انتظار تھا۔ |  |
+
+#### common
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `common.tryAgain` | Try again | دوبارہ کوشش کریں |  |
+| `common.close` | Close | بند کریں |  |
+| `common.done` | Done | ٹھیک ہے |  |
+| `common.notNow` | Not now | ابھی نہیں |  |
+| `common.off` | Off | بند |  |
+| `common.next` | Next | آگے |  |
+| `common.back` | Back | پیچھے |  |
+| `common.continue` | Continue | آگے بڑھیں |  |
+| `common.downloading` | Downloading | ڈاؤن لوڈ ہو رہا ہے |  |
+| `common.downloadNano` | Download Gemini Nano | Gemini Nano ڈاؤن لوڈ کریں |  |
+| `common.downloadAria` | Gemini Nano download | Gemini Nano کی ڈاؤن لوڈ |  |
+| `common.noAccount` | No account needed. | کسی اکاؤنٹ کی ضرورت نہیں۔ |  |
+| `common.gettingReady` | Getting your private checker ready | آپ کا پرائیویٹ چیکر تیار ہو رہا ہے |  |
+| `common.dl.downloading` | Chrome is downloading Gemini Nano so messages can be checked on this laptop. This happens once. | Chrome، Gemini Nano ڈاؤن لوڈ کر رہا ہے تاکہ پیغامات اسی لیپ ٹاپ پر جانچے جا سکیں۔ یہ صرف ایک بار ہوتا ہے۔ |  |
+| `common.dl.needs` | Chrome needs to download Gemini Nano once so messages can be checked on this laptop. | پیغامات اسی لیپ ٹاپ پر جانچنے کے لیے Chrome کو ایک بار Gemini Nano ڈاؤن لوڈ کرنا ہوگا۔ |  |
+| `common.site.whatsapp.on` | Watching new messages | نئے پیغامات پر نظر ہے |  |
+| `common.site.gmail.on` | Watching your inbox | آپ کے ان باکس پر نظر ہے |  |
+| `common.largeText` | Large text | بڑے حروف |  |
+| `common.tagLocal` | Checked on this laptop | اسی لیپ ٹاپ پر جانچا گیا |  |
+
+#### popup
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `popup.tag.error` | Needs attention | توجہ چاہیے |  |
+| `popup.tag.paused` | Paused | رکا ہوا |  |
+| `popup.tag.protected` | Protected | محفوظ |  |
+| `popup.checked.offline` | checked today | آج جانچے گئے |  |
+| `popup.checked.one` | message checked today | پیغام آج جانچا گیا |  |
+| `popup.checked.many` | messages checked today | پیغام آج جانچے گئے |  |
+| `popup.scams.one` | scam caught | فراڈ پکڑا گیا |  |
+| `popup.scams.many` | scams caught | فراڈ پکڑے گئے |  |
+| `popup.secondOff` | Second opinions are off | دوسری رائے بند ہے |  |
+| `popup.second.one` | second opinion | دوسری رائے |  |
+| `popup.second.many` | second opinions | دوسری رائے |  |
+| `popup.split.aria` | {n} of {total} messages checked by Gemini Nano on this laptop, {q} {quick} on this laptop, {c} sent masked to the cloud | {total} میں سے {n} پیغام اس لیپ ٹاپ پر Gemini Nano نے جانچے، {q} {quick} اس لیپ ٹاپ پر، {c} چھپا کر کلاؤڈ کو بھیجے گئے |  |
+| `popup.quick.one` | quick check | فوری جانچ |  |
+| `popup.quick.many` | quick checks | فوری جانچیں |  |
+| `popup.keyNano` | checked on this laptop | اس لیپ ٹاپ پر جانچے گئے |  |
+| `popup.busy.one` | Gemini Nano was busy for {n} message, so it got a quick check only. | Gemini Nano {n} پیغام کے وقت مصروف تھا، اس لیے اس کی صرف فوری جانچ ہوئی۔ |  |
+| `popup.busy.many` | Gemini Nano was busy for {n} messages, so they got a quick check only. | Gemini Nano {n} پیغامات کے وقت مصروف تھا، اس لیے اُن کی صرف فوری جانچ ہوئی۔ |  |
+| `popup.comingSoon` | Coming soon | جلد آ رہا ہے |  |
+| `popup.settings` | Settings | سیٹنگز |  |
+| `popup.set.linkCheck` | Check links when I point at them | لنک پر ماؤس لاؤں تو اسے جانچیں | “Point at” = move the mouse over the link. |
+| `popup.set.linkCheck.sub` | A quick read of the address, on this laptop | اسی لیپ ٹاپ پر پتے کی فوری جانچ |  |
+| `popup.set.largeText.sub` | Bigger words here and in warnings | یہاں اور وارننگز میں بڑے الفاظ |  |
+| `popup.set.share` | Share masked reports | چھپائی ہوئی رپورٹس بھیجیں |  |
+| `popup.set.share.sub` | Only when you press Report, and only after you see it | صرف جب آپ “رپورٹ کریں” دبائیں، اور اسے دیکھنے کے بعد |  |
+| `popup.ask.title` | Ask me before using the cloud | کلاؤڈ استعمال کرنے سے پہلے مجھ سے پوچھیں |  |
+| `popup.ask.sub.always` | You see the masked text before anything is sent | کچھ بھیجنے سے پہلے آپ چھپایا ہوا متن دیکھتے ہیں |  |
+| `popup.ask.sub.never` | Masked text is sent without asking | چھپایا ہوا متن پوچھے بغیر بھیجا جاتا ہے |  |
+| `popup.ask.always` | Always ask | ہمیشہ پوچھیں |  |
+| `popup.ask.never` | Never ask | کبھی نہ پوچھیں |  |
+| `popup.family` | Family circle | فیملی سرکل | Feature name. Alternative: گھر والوں کا حلقہ. |
+| `popup.family.notLinked` | Not linked | جڑا نہیں |  |
+| `popup.family.link` | Link | جوڑیں |  |
+| `popup.family.leaveQ` | Leave {name}? | {name} چھوڑ دیں؟ |  |
+| `popup.family.thisCircle` | this family circle | یہ فیملی سرکل |  |
+| `popup.family.leaveSub` | Your family will stop getting alerts from this laptop. | آپ کے گھر والوں کو اس لیپ ٹاپ سے الرٹ آنا بند ہو جائیں گے۔ |  |
+| `popup.family.leave` | Leave | چھوڑ دیں |  |
+| `popup.family.stay` | Stay | رہنے دیں |  |
+| `popup.family.sending` | Sending alerts | الرٹ بھیج رہا ہے |  |
+| `popup.family.sendingTo` | Sending alerts to {name} | {name} کو الرٹ بھیج رہا ہے |  |
+| `popup.family.paused` | Paused | الرٹ رکے ہوئے ہیں |  |
+| `popup.family.pausedTo` | Paused to {name} | {name} کو الرٹ رکے ہوئے ہیں | English says “Paused to {name}” (alerts to that family are paused). |
+| `popup.family.leaveLink` | Leave family circle | فیملی سرکل چھوڑیں |  |
+| `popup.supported` | ScamShield works on WhatsApp Web and Gmail. | ScamShield، WhatsApp Web اور Gmail پر کام کرتا ہے۔ |  |
+| `popup.checkMessage` | Check a message | پیغام جانچیں |  |
+| `popup.dl.firstAsk` | Until it finishes, ScamShield does a quick check on this laptop. | جب تک یہ مکمل نہ ہو، ScamShield اس لیپ ٹاپ پر فوری جانچ کرتا ہے۔ |  |
+| `popup.dl.firstCloud` | You’re protected already. Until it finishes, checks use the cloud with names and numbers masked. | آپ ابھی سے محفوظ ہیں۔ جب تک یہ مکمل نہ ہو، جانچ نام اور نمبر چھپا کر کلاؤڈ میں ہوتی ہے۔ |  |
+| `popup.dl.slow` | This can take a while on a slow connection | سست انٹرنیٹ پر اس میں کچھ وقت لگ سکتا ہے |  |
+| `popup.offline.ready.b` | You’re offline. Checking still works. | آپ آف لائن ہیں۔ جانچ پھر بھی کام کر رہی ہے۔ |  |
+| `popup.offline.ready.text` | Every message is checked on this laptop. Second opinions need the internet. | ہر پیغام اسی لیپ ٹاپ پر جانچا جاتا ہے۔ دوسری رائے کے لیے انٹرنیٹ چاہیے۔ |  |
+| `popup.offline.quick.b` | You’re offline. | آپ آف لائن ہیں۔ |  |
+| `popup.offline.quick.text` | Without Gemini Nano ready, we can only do a quick check on this laptop until you’re back online. | Gemini Nano ابھی تیار نہیں، اس لیے آپ کے دوبارہ آن لائن ہونے تک ہم اس لیپ ٹاپ پر صرف فوری جانچ کر سکتے ہیں۔ |  |
+| `popup.err` | ScamShield couldn’t start its checker. | ScamShield اپنا چیکر شروع نہیں کر سکا۔ |  |
+| `popup.restart` | Restart checker | چیکر دوبارہ شروع کریں |  |
+| `popup.pausedLine` | ScamShield isn’t checking any sites. Turn one on below. | ScamShield کوئی سائٹ نہیں جانچ رہا۔ نیچے کوئی ایک چالو کریں۔ |  |
+| `popup.unavail.ask` | Gemini Nano can’t run on this laptop or this version of Chrome. ScamShield still does a quick check on this laptop, and you can ask Gemini in the cloud about a warning after you see the masked copy. | Gemini Nano اس لیپ ٹاپ یا Chrome کے اس ورژن پر نہیں چل سکتا۔ ScamShield پھر بھی اس لیپ ٹاپ پر فوری جانچ کرتا ہے، اور آپ چھپائی ہوئی کاپی دیکھنے کے بعد کسی وارننگ کے بارے میں کلاؤڈ میں Gemini سے پوچھ سکتے ہیں۔ |  |
+| `popup.unavail.cloud` | Gemini Nano can’t run on this laptop or this version of Chrome. ScamShield still checks messages in the cloud with names and numbers masked. | Gemini Nano اس لیپ ٹاپ یا Chrome کے اس ورژن پر نہیں چل سکتا۔ ScamShield پھر بھی نام اور نمبر چھپا کر کلاؤڈ میں پیغامات جانچتا ہے۔ |  |
+| `popup.getModel` | Get the on-device model | لیپ ٹاپ والا ماڈل حاصل کریں |  |
+| `popup.notRunning` | Checker not running | چیکر نہیں چل رہا |  |
+| `popup.empty` | Open WhatsApp Web or Gmail and ScamShield will start checking new messages. | WhatsApp Web یا Gmail کھولیں، ScamShield نئے پیغامات جانچنا شروع کر دے گا۔ |  |
+| `popup.tryPractice` | Try it on the practice chat | پریکٹس چیٹ پر آزمائیں |  |
+| `popup.tryPracticeNote` | (invented messages, opens in a new tab) | (فرضی پیغامات، نئے ٹیب میں کھلتا ہے) |  |
+
+#### model
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `model.ready` | Gemini Nano ready | Gemini Nano تیار ہے |  |
+| `model.downloadingPct` | Gemini Nano downloading, {pct}% | Gemini Nano ڈاؤن لوڈ ہو رہا ہے، {pct}% |  |
+| `model.downloading` | Gemini Nano downloading | Gemini Nano ڈاؤن لوڈ ہو رہا ہے |  |
+| `model.downloadable` | Gemini Nano not downloaded yet | Gemini Nano ابھی ڈاؤن لوڈ نہیں ہوا |  |
+| `model.unavailable` | Gemini Nano not available | Gemini Nano دستیاب نہیں |  |
+
+#### welcome
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `welcome.title` | Welcome to ScamShield | ScamShield میں خوش آمدید |  |
+| `welcome.stepOf` | Step {n} of 3 | 3 میں سے مرحلہ {n} | Step counter in the welcome tab header. |
+| `welcome.h1` | ScamShield checks your messages for scams, right on this laptop. | ScamShield آپ کے پیغامات میں فراڈ کی جانچ اسی لیپ ٹاپ پر کرتا ہے۔ |  |
+| `welcome.stay.b` | Stays on your laptop | آپ کے لیپ ٹاپ پر رہتا ہے |  |
+| `welcome.stay.text` | Every message is checked by Gemini Nano on this device. | ہر پیغام اسی ڈیوائس پر Gemini Nano جانچتا ہے۔ |  |
+| `welcome.ask.b` | Sent only when needed | صرف ضرورت پر بھیجا جاتا ہے |  |
+| `welcome.ask.text` | If it’s unsure, a masked copy can get a second opinion from Gemini. | اگر یقین نہ ہو تو چھپائی ہوئی کاپی پر Gemini سے دوسری رائے لی جا سکتی ہے۔ |  |
+| `welcome.masked.b` | Masked before anything leaves | کچھ بھی جانے سے پہلے چھپایا جاتا ہے |  |
+| `welcome.masked.text` | Phone numbers, CNICs, account numbers and the names we find. You can always see exactly what was sent. | فون نمبر، CNIC، اکاؤنٹ نمبر اور جو نام ہمیں ملیں۔ آپ ہمیشہ دیکھ سکتے ہیں کہ بالکل کیا بھیجا گیا۔ |  |
+| `welcome.example` | Example | مثال |  |
+| `welcome.list.cloud` | You’re protected already. Until it finishes, ScamShield does a quick check on this laptop. You can ask Gemini in the cloud about a message after you see the masked copy. | آپ ابھی سے محفوظ ہیں۔ جب تک یہ مکمل نہ ہو، ScamShield اس لیپ ٹاپ پر فوری جانچ کرتا ہے۔ چھپائی ہوئی کاپی دیکھنے کے بعد آپ کسی پیغام کے بارے میں کلاؤڈ میں Gemini سے پوچھ سکتے ہیں۔ |  |
+| `welcome.list.quick` | Until it finishes, messages get the quick look only. | جب تک یہ مکمل نہ ہو، پیغامات کی صرف فوری جانچ ہوتی ہے۔ |  |
+| `welcome.ready.h` | Your private checker is ready | آپ کا پرائیویٹ چیکر تیار ہے |  |
+| `welcome.ready.p` | Gemini Nano is ready on this laptop. | Gemini Nano اس لیپ ٹاپ پر تیار ہے۔ |  |
+| `welcome.unavail.h` | This laptop can’t run Gemini Nano | یہ لیپ ٹاپ Gemini Nano نہیں چلا سکتا |  |
+| `welcome.unavail.p` | ScamShield still protects you: the quick look runs on this laptop. For a warning, you can ask Gemini in the cloud, and you see the masked copy before anything is sent. | ScamShield پھر بھی آپ کی حفاظت کرتا ہے: فوری جانچ اسی لیپ ٹاپ پر ہوتی ہے۔ کسی وارننگ پر آپ کلاؤڈ میں Gemini سے پوچھ سکتے ہیں، اور کچھ بھی بھیجنے سے پہلے آپ چھپائی ہوئی کاپی دیکھتے ہیں۔ |  |
+| `welcome.readSent` | Read what’s sent | پڑھیں کیا بھیجا جاتا ہے |  |
+| `welcome.usually` | Usually takes a few minutes | عام طور پر چند منٹ لگتے ہیں |  |
+| `welcome.dlError` | The download stopped. Check your internet connection, then try again. | ڈاؤن لوڈ رک گیا۔ اپنا انٹرنیٹ دیکھیں، پھر دوبارہ کوشش کریں۔ |  |
+| `welcome.dlOffline` | You’re offline. The download will carry on when you’re back online. | آپ آف لائن ہیں۔ دوبارہ آن لائن ہونے پر ڈاؤن لوڈ جاری رہے گا۔ |  |
+| `welcome.perm.withheld` | Chrome isn’t letting ScamShield read {site}. Choose Allow to fix it. | Chrome، ScamShield کو {site} پڑھنے نہیں دے رہا۔ ٹھیک کرنے کے لیے “اجازت دیں” چنیں۔ |  |
+| `welcome.allow` | Allow | اجازت دیں |  |
+| `welcome.perm.declined` | ScamShield can’t watch {site} until you allow it. You can change this later in Chrome’s extension settings. | جب تک آپ اجازت نہ دیں، ScamShield {site} پر نظر نہیں رکھ سکتا۔ آپ بعد میں Chrome کی ایکسٹینشن سیٹنگز میں اسے بدل سکتے ہیں۔ |  |
+| `welcome.large.sub` | You can change this later in the ScamShield popup. | آپ بعد میں ScamShield کے پاپ اپ میں اسے بدل سکتے ہیں۔ |  |
+| `welcome.where` | Where should ScamShield watch? | ScamShield کہاں نظر رکھے؟ |  |
+| `welcome.reload` | If WhatsApp Web or Gmail is already open, reload that tab once. | اگر WhatsApp Web یا Gmail پہلے سے کھلا ہے تو وہ ٹیب ایک بار ری لوڈ کریں۔ |  |
+| `welcome.finish` | Finish | مکمل کریں |  |
+| `welcome.done.h` | You’re all set. | سب تیار ہے۔ |  |
+| `welcome.done.p` | ScamShield will put a warning under any scam message it finds. | ScamShield کو جو بھی فراڈ پیغام ملے گا، وہ اس کے نیچے وارننگ لگا دے گا۔ |  |
+| `welcome.openWhatsapp` | Open WhatsApp Web | WhatsApp Web کھولیں |  |
+| `welcome.tryPractice` | Try it on a practice chat | پریکٹس چیٹ پر آزمائیں |  |
+| `welcome.pin` | Pin ScamShield: click the puzzle piece in Chrome’s toolbar, then the pin next to ScamShield. | ScamShield کو پِن کریں: Chrome کی ٹول بار میں پزل والے نشان پر کلک کریں، پھر ScamShield کے ساتھ والی پِن پر۔ |  |
+
+#### family
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `family.err.code` | That code didn’t work. Check it with your family member, or ask them for a new one. | یہ کوڈ کام نہیں کیا۔ اپنے گھر والے سے کوڈ دوبارہ دیکھ لیں، یا نیا کوڈ مانگ لیں۔ |  |
+| `family.err.offline` | You’re offline. Try again when you’re back online. | آپ آف لائن ہیں۔ دوبارہ آن لائن ہونے پر کوشش کریں۔ |  |
+| `family.err.label` | Use up to 30 letters for the laptop’s name, without long numbers or an email address. | لیپ ٹاپ کے نام کے لیے زیادہ سے زیادہ 30 حروف لکھیں، لمبے نمبر یا ای میل ایڈریس کے بغیر۔ |  |
+| `family.err.generic` | Something went wrong. Please try again. | کچھ گڑبڑ ہو گئی۔ براہِ مہربانی دوبارہ کوشش کریں۔ |  |
+| `family.joined.h` | You’re in the {name} circle | آپ {name} کے سرکل میں شامل ہیں |  |
+| `family.joined.p` | This laptop is now in the {name} circle. | یہ لیپ ٹاپ اب {name} کے سرکل میں ہے۔ |  |
+| `family.joined.tip` | Turn alerts off or leave any time from the ScamShield popup. | الرٹ بند کرنا ہو یا سرکل چھوڑنا ہو، کسی بھی وقت ScamShield کے پاپ اپ سے کریں۔ |  |
+| `family.consent.h` | Join {name}? | {name} میں شامل ہوں؟ |  |
+| `family.consent.p` | When ScamShield catches a scam on this laptop, your family will see: | جب ScamShield اس لیپ ٹاپ پر کوئی فراڈ پکڑے گا، آپ کے گھر والے یہ دیکھیں گے: |  |
+| `family.consent.type` | The type of scam | فراڈ کی قسم |  |
+| `family.consent.snippet` | A short snippet with names and numbers hidden | نام اور نمبر چھپا کر پیغام کا ایک چھوٹا سا حصہ |  |
+| `family.consent.time` | The time | وقت |  |
+| `family.consent.label` | This laptop’s name | اس لیپ ٹاپ کا نام |  |
+| `family.consent.never` | They will never see your chats, your contacts or messages that aren’t scams. | وہ کبھی آپ کی چیٹس، آپ کے کانٹیکٹس یا وہ پیغامات نہیں دیکھیں گے جو فراڈ نہیں ہیں۔ |  |
+| `family.consent.exampleAria` | Example alert | الرٹ کی مثال |  |
+| `family.example.label` | Ammi’s laptop | امی کا لیپ ٹاپ |  |
+| `family.example.time` | at 10:42 | 10:42 بجے | Passed into the shared alert headline from core (labelsFor().alertHeadline). |
+| `family.field` | What should your family call this laptop? | آپ کے گھر والے اس لیپ ٹاپ کو کس نام سے پکاریں؟ |  |
+| `family.placeholder` | For example, Ammi’s laptop | مثلاً، امی کا لیپ ٹاپ |  |
+| `family.joinBtn` | Join and send alerts | شامل ہوں اور الرٹ بھیجیں |  |
+| `family.code.h` | Join a family circle | فیملی سرکل میں شامل ہوں |  |
+| `family.code.p` | Type the code your family member gave you. | وہ کوڈ لکھیں جو آپ کے گھر والے نے آپ کو دیا ہے۔ |  |
+| `family.code.label` | Code | کوڈ |  |

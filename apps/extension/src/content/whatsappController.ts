@@ -1,12 +1,13 @@
 // WhatsApp Web watcher: finds NEW incoming text messages, asks the service worker to check them (one at a time,
 // newest first) and shows the warning card under scam / suspicious ones. Chrome APIs are injected (testable).
 
-import type { CheckResult } from "@scamshield/core";
+import type { CheckResult, UiLang } from "@scamshield/core";
+import { t as tl } from "../i18n/strings.ts";
 import { errorCode, type CheckLateResponse, type CheckResponse, type ExplainResponse, type FeedbackResponse } from "../lib/messages.ts";
 import { WarningCard, type CardAction, type CardFocus, type CardView, type OpinionState } from "./card.ts";
 import { isReportAction, runReportAction, type ReportDeps } from "./reportFlow.ts";
 import { clearUnderline, underline } from "./highlights.ts";
-import { disableLinks, restoreLinks } from "./links.ts";
+import { disableLinks, restoreLinks, setDisabledLinkLang } from "./links.ts";
 import { PendingLinkGuard, quickScam } from "./quickLook.ts";
 import { linksToDisable, withoutLowRiskLinkFlags, withQuickFlags } from "./verdictLinks.ts";
 import { dataIdOf, findPanel, isIncoming, linksIn, messageElements, messageId, messageText, textElement } from "./whatsappSelectors.ts";
@@ -76,6 +77,7 @@ export class WhatsAppController {
   idle: Promise<void> = Promise.resolve();
 
   private large = false;
+  private lang: UiLang = "en";
 
   private linkGuard: PendingLinkGuard;
 
@@ -220,7 +222,7 @@ export class WhatsAppController {
     e.linkCount = n;
     this.underline(e);
     this.show(e, this.verdictView(e, { expanded: false, opinion: { status: "idle" } }));
-    this.announce("ScamShield: this message looks like a scam.");
+    this.announce(tl(this.lang, "card.announce"));
   }
 
   private enqueue(e: Entry) {
@@ -278,7 +280,7 @@ export class WhatsAppController {
     }
     const was = e.result?.verdict;
     this.apply(e, res, false);
-    if (res.result.verdict === "scam" && was !== "scam") this.announce("ScamShield: this message looks like a scam.");
+    if (res.result.verdict === "scam" && was !== "scam") this.announce(tl(this.lang, "card.announce"));
   }
 
   private apply(e: Entry, res: CheckResponse | CheckLateResponse, late: boolean) {
@@ -311,7 +313,7 @@ export class WhatsAppController {
     this.underline(e);
     const keep = prev && !late ? { ...(prev.report ? { report: prev.report } : {}) } : {};
     this.show(e, { ...this.verdictView(e, { expanded: prev?.expanded ?? false, opinion: prev && prev.opinion.status !== "idle" ? prev.opinion : { status: "idle" } }), ...keep });
-    if (res.result.verdict === "scam" && !e.quick && !prev) this.announce("ScamShield: this message looks like a scam.");
+    if (res.result.verdict === "scam" && !e.quick && !prev) this.announce(tl(this.lang, "card.announce"));
   }
 
   /**
@@ -362,6 +364,7 @@ export class WhatsAppController {
     if (!e.card) {
       e.card = new WarningCard(this.deps.doc, e.id, (a, data) => void this.act(e, a, data));
       e.card.setLarge(this.large);
+      e.card.setLang(this.lang);
     }
     if (el.nextElementSibling !== e.card.host) el.after(e.card.host);
     e.view = view;
@@ -440,6 +443,15 @@ export class WhatsAppController {
     }
     this.live.textContent = "";
     setTimeout(() => this.live && (this.live.textContent = text), 50);
+  }
+
+  /** UI language (Phase 9.1): switch every open card now (re-rendered in place), and new ones as they appear. */
+  setLang(lang: UiLang): void {
+    if (lang === this.lang) return;
+    this.lang = lang;
+    this.linkGuard.setLang(lang);
+    setDisabledLinkLang(lang, this.deps.doc);
+    for (const e of this.entries.values()) e.card?.setLang(lang);
   }
 
   /** Large-text mode: switch every live card now, and new ones as they appear. */

@@ -27,7 +27,7 @@
 .hcount-of{font-weight:400}
 .hlist{list-style:none}
 .hrow-item{border-bottom:1px solid var(--line)}
-.hrow{display:grid;grid-template-columns:10.25rem minmax(0,1fr) auto 1.25rem;gap:1.125rem;align-items:center;width:100%;padding:1rem 0.5rem 1rem 0;background:none;border:0;border-radius:0;text-align:left;color:inherit;font:inherit;cursor:pointer}
+.hrow{display:grid;grid-template-columns:10.25rem minmax(0,1fr) auto 1.25rem;gap:1.125rem;align-items:center;width:100%;padding:1rem 0;padding-inline-end:0.5rem;background:none;border:0;border-radius:0;text-align:start;color:inherit;font:inherit;cursor:pointer}
 .hrow:hover{background:color-mix(in srgb, var(--surface) 55%, transparent)}
 .hrow:focus-visible{outline:2px solid var(--ink);outline-offset:-2px;border-radius:0.5rem}
 .hrow.skel-row{cursor:default}
@@ -45,7 +45,7 @@
 .hrow-item.open .hrow-chev svg{transform:rotate(180deg)}
 
 /* expanded row */
-.hpanel{padding:2px 1.75rem 1.375rem 11.375rem}
+.hpanel{padding:2px 0 1.375rem;padding-inline:11.375rem 1.75rem}
 .hpanel[hidden]{display:none}
 .hpanel h3{font-family:var(--sans);font-size:0.9375rem;font-weight:600;letter-spacing:0}
 .hflags{list-style:none;margin-top:0.375rem;border-top:1px solid var(--line);max-width:42.5rem}
@@ -85,7 +85,7 @@
   /* Row stacks: stamp + category on one line, preview, then the meta line. */
   .hrow{grid-template-columns:auto minmax(0,1fr) 1.25rem;grid-template-areas:"stamp cat chev" "prev prev prev" "meta meta meta";gap:0.5rem 0.75rem;padding:0.875rem 0}
   .hrow-body{display:contents}
-  .hrow-stamp{grid-area:stamp;justify-content:flex-start;padding-left:0.25rem}
+  .hrow-stamp{grid-area:stamp;justify-content:flex-start;padding-inline-start:0.25rem}
   .hrow-cat{grid-area:cat;font-size:1.0312rem}
   .hrow-preview{grid-area:prev}
   .hrow-meta{grid-area:meta;flex-direction:row;flex-wrap:wrap;align-items:center;gap:0.25rem 0.75rem;white-space:normal}

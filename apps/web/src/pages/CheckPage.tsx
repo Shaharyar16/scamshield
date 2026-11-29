@@ -27,33 +27,25 @@ import {
 } from "../lib/checkSession";
 import { FALLBACK_COPY, canAskCloud, fallbackReason, notCheckedYet, rulesExtraSignals, type FallbackReason } from "../lib/checkOptions";
 import { getConfig, useConfig } from "../lib/config";
-import { EXAMPLES } from "../lib/examples";
+import { EXAMPLES, exampleLabelKey } from "../lib/examples";
 import { dragHasFile, imageFromDataTransfer } from "../lib/image";
 import { ScreenshotCheck } from "./check/ScreenshotCheck";
 import { markHistoryReported } from "../lib/reports";
 import { addFeedback, readSettings, removeLastFeedback } from "../lib/settings";
-import { formatLatency, headlineFor, reportLabel, signalLabels, stampFor, utf8Bytes } from "../lib/verdictLabels";
+import { reportLabel, signalLabels, utf8Bytes } from "../lib/verdictLabels";
+import { useI18n } from "../i18n";
 import { messageTextProps } from "../lib/textDirection";
 import "./check.css";
 
 const MAX_CHARS = 4000;
 const COUNTER_FROM = 3500;
-const CLOUD_PAUSED = "Second opinions are paused right now. Your laptop’s verdict still stands.";
-const EXPLAIN_HINT = "“Explain in detail” asks Gemini in the cloud. Numbers and the names we recognise are masked first.";
-const OPINION_READY_HINT = "The second opinion came from Gemini in the cloud, masked.";
-const ASK_CLOUD_LABEL = "Check with Gemini in the cloud (masked)";
-
 /** "We check with you before using the cloud" + where to change it (QA2W-P1-02: the user never "asked"; it's the default). */
 function AskFirstNote({ inResult = false }: { inResult?: boolean }) {
+  const { t, tx } = useI18n();
   return inResult ? (
-    <>
-      We check with you before using the cloud, so Gemini hasn&rsquo;t read this yet.{" "}
-      <Link to="/privacy">Change this in Privacy</Link>.
-    </>
+    <>{tx("check.askFirstResult", { link: <Link to="/privacy">{t("check.askFirstResultLink")}</Link> })}</>
   ) : (
-    <>
-      We check with you before using the cloud (<Link to="/privacy">change this in Privacy</Link>).
-    </>
+    <>{tx("check.askFirst", { link: <Link to="/privacy">{t("check.askFirstLink")}</Link> })}</>
   );
 }
 
@@ -74,6 +66,7 @@ export default function CheckPage() {
   const navigate = useNavigate();
   const online = useOnline();
   const model = useModelStatus();
+  const { t } = useI18n();
   const [draft, setDraft] = useState(session && !(new URLSearchParams(location.search).get("report") === "1") ? session.text : "");
   const [confirm, setConfirm] = useState<null | "check" | "explain">(null);
   const [reporting, setReporting] = useState(false);
@@ -158,10 +151,10 @@ export default function CheckPage() {
   const canSubmit = draft.trim().length > 0 && !tooLong;
 
   function submit(text = draft) {
-    const t = text.trim();
-    if (!t || t.length > MAX_CHARS) return;
-    setDraft(t);
-    void startCheck(t);
+    const msg = text.trim();
+    if (!msg || msg.length > MAX_CHARS) return;
+    setDraft(msg);
+    void startCheck(msg);
   }
 
   function checkAnother() {
@@ -254,24 +247,24 @@ export default function CheckPage() {
         openScreenshot(imageFromDataTransfer(e.dataTransfer));
       }}
     >
-      <h1 className="vh">Check a message</h1>
+      <h1 className="vh">{t("check.h1")}</h1>
       <div className={`check-grid${editing ? "" : " has-result"}`}>
         <section className="check-main" aria-labelledby={labelId}>
           <div className="lbl">
             {editing ? (
               <label id={labelId} htmlFor="check-text">
-                The message you got
+                {t("check.label")}
               </label>
             ) : (
               <span id={labelId} className="lbl-name">
-                The message you got
+                {t("check.label")}
               </span>
             )}
             <span id={hintId}>{editing
                 ? params.get("report") === "1"
-                  ? "Paste it here. We check it first, then show you what would be shared."
-                  : "Paste text or drop a screenshot"
-                : "Checked message"}</span>
+                  ? t("check.hintReport")
+                  : t("check.hintEdit")
+                : t("check.hintDone")}</span>
           </div>
 
           {editing ? (
@@ -291,7 +284,7 @@ export default function CheckPage() {
                   openScreenshot(f);
                 }
               }}
-              placeholder={"Paste the message here, for example: Your parcel is held at customs…"}
+              placeholder={t("check.placeholder")}
               aria-describedby={`${hintId} check-help`}
               spellCheck={false}
             />
@@ -303,15 +296,14 @@ export default function CheckPage() {
             <>
               {tooLong ? (
                 <p className="too-long" role="alert" id="check-help">
-                  That&rsquo;s a long message. We can check up to 4,000 characters. Paste the part that asks for money, codes
-                  or a link.
+                  {t("check.tooLong")}
                 </p>
               ) : (
                 <p className="counter" id="check-help" aria-live="polite">
                   {draft.length >= COUNTER_FROM
-                    ? `${draft.length.toLocaleString("en-US")} of 4,000 characters`
+                    ? t("check.counter", { n: draft.length.toLocaleString("en-US") })
                     : canSubmit
-                      ? "Press Ctrl+Enter to check."
+                      ? t("check.ctrlEnter")
                       : ""}
                 </p>
               )}
@@ -320,17 +312,17 @@ export default function CheckPage() {
                   onClick={() => submit()}
                   aria-disabled={!canSubmit}
                   disabled={tooLong}
-                  title={!draft.trim() ? "Paste a message first" : undefined}
+                  title={!draft.trim() ? t("check.pasteFirst") : undefined}
                 >
-                  Check this message
+                  {t("check.submit")}
                 </Button>
-                {!draft.trim() && <span className="row-hint">Paste a message first</span>}
+                {!draft.trim() && <span className="row-hint">{t("check.pasteFirst")}</span>}
                 <Button variant="ghost" size="sm" className="shot-btn" icon={<ImageIcon />} onClick={() => openScreenshot()}>
-                  Check a screenshot
+                  {t("check.screenshot")}
                 </Button>
               </div>
               <div className="examples">
-                <span className="examples-lbl">Try an example</span>
+                <span className="examples-lbl">{t("check.tryExample")}</span>
                 <div className="examples-row">
                   {EXAMPLES.map((ex) => (
                     <Button
@@ -342,7 +334,7 @@ export default function CheckPage() {
                         submit(ex.text);
                       }}
                     >
-                      {ex.label}
+                      {t(exampleLabelKey(ex.id))}
                     </Button>
                   ))}
                 </div>
@@ -356,11 +348,11 @@ export default function CheckPage() {
                 {/* QA1-P2-25: a safe slip has its own "Check another message"; don't show two. */}
                 {!(view.kind === "result" && view.result.verdict === "safe") && (
                   <Button variant="ghost" size="sm" onClick={checkAnother}>
-                    Check another message
+                    {t("check.another")}
                   </Button>
                 )}
                 <Button variant="ghost" size="sm" icon={<ImageIcon />} onClick={() => openScreenshot()}>
-                  Check a screenshot
+                  {t("check.screenshot")}
                 </Button>
                 {view.kind === "result" && <WhereLine result={view.result} quickOnly={view.quickOnly} />}
               </div>
@@ -369,7 +361,7 @@ export default function CheckPage() {
           )}
         </section>
 
-        <aside className="check-side" aria-label="Result" ref={asideRef} tabIndex={-1}>
+        <aside className="check-side" aria-label={t("check.resultAria")} ref={asideRef} tabIndex={-1}>
           <LiveSummary view={view} />
           {view.kind === "empty" && <EmptySlip noNano={model.status === "unavailable"} />}
           {view.kind === "pending" && (
@@ -381,40 +373,33 @@ export default function CheckPage() {
           {view.kind === "model-error" && (
             <ErrorState
               className="slip-error"
-              title={view.failedStage === "cloud" ? "We couldn’t reach Gemini in the cloud" : "We couldn’t finish this check"}
+              title={view.failedStage === "cloud" ? t("check.errCloudTitle") : t("check.errTitle")}
               onRetry={() => submit(session!.text)}
               actions={
                 <Button variant="ghost" size="sm" onClick={showQuickCheck}>
-                  Show the quick check
+                  {t("check.showQuick")}
                 </Button>
               }
             >
-              <p>
-                {view.failedStage === "cloud"
-                  ? "Only masked text was sent. Check your internet and try again."
-                  : "Something went wrong on this laptop. Nothing was sent anywhere."}
-              </p>
+              <p>{view.failedStage === "cloud" ? t("check.errCloudBody") : t("check.errBody")}</p>
             </ErrorState>
           )}
           {view.kind === "privacy" && (
             <ErrorState
               className="slip-error"
-              title="We stopped this check to protect your privacy"
+              title={t("check.privacyTitle")}
               actions={
                 <Button size="sm" onClick={showQuickCheck}>
-                  Show the quick check
+                  {t("check.showQuick")}
                 </Button>
               }
             >
-              <p>
-                We couldn&rsquo;t hide every name and number in this message, so we didn&rsquo;t send it to the cloud. Nothing
-                left your laptop.
-              </p>
+              <p>{t("check.privacyBody")}</p>
             </ErrorState>
           )}
           {view.kind === "error" && (
-            <ErrorState className="slip-error" title="We couldn’t finish this check" onRetry={() => submit(session!.text)}>
-              <p>Something went wrong on this laptop. Nothing was sent anywhere.</p>
+            <ErrorState className="slip-error" title={t("check.errTitle")} onRetry={() => submit(session!.text)}>
+              <p>{t("check.errBody")}</p>
             </ErrorState>
           )}
           {view.kind === "result" && session && (
@@ -452,7 +437,7 @@ export default function CheckPage() {
           open={confirm !== null}
           masked={maskedPreview}
           reason={session.context.askBeforeCloud ? <AskFirstNote /> : undefined}
-          confirmLabel={confirm === "explain" ? "Send it and explain" : "Send the masked copy"}
+          confirmLabel={confirm === "explain" ? t("check.sendAndExplain") : t("confirm.send")}
           onCancel={() => setConfirm(null)}
           residual={residual}
           hidden={hideDraft}
@@ -482,26 +467,27 @@ export default function CheckPage() {
  * - Errors: nothing here. Their box is an alert and its title gets focus.
  */
 function LiveSummary({ view }: { view: ReturnType<typeof deriveView> }) {
+  const { t, L, lang } = useI18n();
   let text = "";
   if (view.kind === "pending") {
-    const where = view.stage === "cloud-verdict" ? "Checking with Gemini in the cloud, masked." : "Still checking on this laptop.";
+    const where = view.stage === "cloud-verdict" ? t("live.cloudWhere") : t("live.deviceWhere");
     const q = view.quick;
-    if (!q) text = "Checking the message.";
+    if (!q) text = t("live.checking");
     else {
       const n = signalLabels(q.signals).length;
-      const signs = n === 0 ? "No obvious warning signs" : n === 1 ? "1 warning sign" : `${n} warning signs`;
-      const verdict = q.verdict === "safe" ? "nothing obvious" : stampFor(q.verdict, q.confidence).big;
-      text = `Quick check: ${verdict}. ${signs}. ${where}`;
+      const signs = n === 0 ? t("live.signs0") : n === 1 ? t("live.signs1") : t("live.signsN", { n });
+      const verdict = q.verdict === "safe" ? t("live.nothingObvious") : L.stampFor(q.verdict, q.confidence).big;
+      text = t("live.quick", { verdict, signs, where });
     }
   } else if (view.kind === "early") {
-    const st = stampFor(view.result.verdict, view.result.confidence);
-    text = `Gemini Nano on this laptop: ${st.big}. Still writing the details.`;
+    const st = L.stampFor(view.result.verdict, view.result.confidence);
+    text = t("live.early", { verdict: st.big });
   } else if (view.kind === "result") {
     const r = view.result;
-    const st = stampFor(r.verdict, r.confidence);
+    const st = L.stampFor(r.verdict, r.confidence);
     const quick = r.source === "rules" || view.quickOnly;
-    if (notCheckedYet(r, view.quickOnly)) text = "Not checked yet. The quick check found no obvious warning signs.";
-    else text = `Result: ${st.big}, ${quick ? "quick check" : st.small.toLowerCase()}.`;
+    if (notCheckedYet(r, view.quickOnly)) text = t("live.notChecked");
+    else text = t("live.result", { verdict: st.big, detail: quick ? t("live.quickDetail") : lang === "en" ? st.small.toLowerCase() : st.small });
   }
   return (
     <p className="vh" role="status" aria-live="polite">
@@ -512,18 +498,19 @@ function LiveSummary({ view }: { view: ReturnType<typeof deriveView> }) {
 
 function EmptySlip({ noNano }: { noNano: boolean }) {
   const ask = readSettings().askBeforeCloud;
+  const { t } = useI18n();
   return (
     <div className="slip slip-empty">
-      <p className="slip-empty-title">Your result will appear here.</p>
+      <p className="slip-empty-title">{t("empty.title")}</p>
       <ol className="mini-steps">
         <li>
           <span className="n" aria-hidden="true">
             1
           </span>
           <div>
-            <b>A quick check</b>
-            <span>Links, money and pressure words, spotted instantly.</span>
-            <SourceTag source="rules" label="Quick check, no AI" />
+            <b>{t("empty.step1")}</b>
+            <span>{t("empty.step1Body")}</span>
+            <SourceTag source="rules" />
           </div>
         </li>
         <li>
@@ -533,18 +520,15 @@ function EmptySlip({ noNano }: { noNano: boolean }) {
           {noNano ? (
             // QA2W-P2-09: don't promise an on-device verdict on a browser that can't run Gemini Nano.
             <div>
-              <b>A verdict from Gemini, masked</b>
-              <span>
-                This browser can&rsquo;t run Gemini Nano, so numbers and recognised names are masked first
-                {ask ? ", and we check with you before anything is sent." : ", then Gemini in the cloud reads it."}
-              </span>
+              <b>{t("empty.step2Cloud")}</b>
+              <span>{ask ? t("empty.step2CloudAsk") : t("empty.step2CloudAuto")}</span>
               <SourceTag source="cloud" />
             </div>
           ) : (
             <div>
-              <b>A verdict on this laptop</b>
-              <span>Gemini Nano reads the whole message. Nothing is sent.</span>
-              <SourceTag source="on-device" label="On this laptop" />
+              <b>{t("empty.step2")}</b>
+              <span>{t("empty.step2Body")}</span>
+              <SourceTag source="on-device" label={t("source.onThisLaptop")} />
             </div>
           )}
         </li>
@@ -553,8 +537,8 @@ function EmptySlip({ noNano }: { noNano: boolean }) {
             3
           </span>
           <div>
-            <b>{noNano ? "A second opinion, if you want one" : "The cloud, only if needed"}</b>
-            <span>{noNano ? "Gemini explains what’s going on, still masked." : "Numbers and recognised names are masked first."}</span>
+            <b>{noNano ? t("empty.step3Cloud") : t("empty.step3")}</b>
+            <span>{noNano ? t("empty.step3CloudBody") : t("empty.step3Body")}</span>
             <SourceTag source="cloud" />
           </div>
         </li>
@@ -564,9 +548,9 @@ function EmptySlip({ noNano }: { noNano: boolean }) {
 }
 
 const QUICK_TITLE = {
-  scam: "This looks like a scam at first glance.",
-  suspicious: "This has some warning signs.",
-  safe: "Nothing obvious at first glance.",
+  scam: "quick.scam",
+  suspicious: "quick.suspicious",
+  safe: "quick.safe",
 } as const;
 
 function PendingSlip({
@@ -583,19 +567,12 @@ function PendingSlip({
   headingRef: Ref<HTMLHeadingElement>;
 }) {
   const elapsed = useElapsed(session.startedAt, true);
+  const { t, L, lang } = useI18n();
   const cloud = stage === "cloud-verdict";
   const onDevice = stage === "on-device" || (!stage && modelReady);
-  const line = cloud
-    ? "Masking names and numbers, then checking with Gemini in the cloud…"
-    : onDevice
-      ? "Reading it on this laptop with Gemini Nano…"
-      : "Getting the check ready…";
+  const line = cloud ? t("pending.cloud") : onDevice ? t("pending.device") : t("pending.starting");
   const slowNote =
-    onDevice && elapsed >= 12
-      ? "The first check after Chrome starts can take about half a minute. Later checks are faster."
-      : cloud && elapsed >= 10
-        ? "Gemini in the cloud can take a little while to answer."
-        : null;
+    onDevice && elapsed >= 12 ? t("pending.slowDevice") : cloud && elapsed >= 10 ? t("pending.slowCloud") : null;
   const status = (
     // Not a live region (QA6-P1-03): the page's LiveSummary announces each stage once, and the seconds are hidden.
     <div className="pending-box">
@@ -606,44 +583,38 @@ function PendingSlip({
         <span>
           {line}{" "}
           <b className="elapsed" aria-hidden="true">
-            {elapsed} s
+            {t("pending.seconds", { s: elapsed })}
           </b>
         </span>
       </div>
       {slowNote && <p className="pending-note">{slowNote}</p>}
       <div className="pending-foot">
-        {cloud ? <SourceTag source="cloud" /> : onDevice ? <SourceTag source="on-device" label="On this laptop" /> : <span />}
+        {cloud ? <SourceTag source="cloud" /> : onDevice ? <SourceTag source="on-device" label={t("source.onThisLaptop")} /> : <span />}
         {quick && (
           <Button variant="text" size="sm" onClick={stopWaiting}>
-            Stop waiting and keep the quick check
+            {t("pending.stop")}
           </Button>
         )}
       </div>
     </div>
   );
 
-  if (!quick) return <SkeletonSlip status={line} tag={<SourceTag source="on-device" label="On this laptop" />} />;
-  const st = stampFor(quick.verdict, quick.confidence);
-  const labels = signalLabels(quick.signals);
+  if (!quick) return <SkeletonSlip status={line} tag={<SourceTag source="on-device" label={t("source.onThisLaptop")} />} />;
+  const st = L.stampFor(quick.verdict, quick.confidence);
+  const labels = signalLabels(quick.signals, lang);
   return (
-    <article className={`slip ${quick.verdict === "safe" ? "neutral" : st.tone} slip-quick`} aria-busy="true" aria-label="Quick check, still checking">
+    <article className={`slip ${quick.verdict === "safe" ? "neutral" : st.tone} slip-quick`} aria-busy="true" aria-label={t("pending.aria")}>
       <div className="quick-head">
         {/* No green stamp before a model has read it (QA2W-P1-01). */}
         {quick.verdict !== "safe" && <Stamp variant={variantFor(quick.verdict)} size="sm" />}
-        <SourceTag source="rules" label="Quick check, no AI" />
+        <SourceTag source="rules" />
       </div>
       <h2 ref={headingRef} tabIndex={-1}>
-        {QUICK_TITLE[quick.verdict]}
+        {t(QUICK_TITLE[quick.verdict])}
       </h2>
-      <p className="quick-sub">
-        {cloud
-          ? "This is a quick check for warning signs. Gemini in the cloud is reading the masked message now."
-          : onDevice
-            ? "This is a quick check for warning signs. Gemini Nano is reading the whole message now."
-            : "This is a quick check for warning signs. The full check is starting."}
-      </p>
+      <p className="quick-sub">{cloud ? t("pending.subCloud") : onDevice ? t("pending.subDevice") : t("pending.subStarting")}</p>
       {labels.length > 0 && (
-        <ul className="signals" aria-label="Warning signs spotted">
+        <ul className="signals" aria-label={t("pending.signsAria")}>
           {labels.map((l) => (
             <li key={l}>{l}</li>
           ))}
@@ -660,6 +631,7 @@ function PendingSlip({
  */
 function EarlySlip({ session, result, animate, headingRef }: { session: CheckSession; result: CheckResult; animate: boolean; headingRef: Ref<HTMLHeadingElement> }) {
   const elapsed = useElapsed(session.startedAt, true);
+  const { t, L } = useI18n();
   const safe = result.verdict === "safe";
   return (
     <VerdictSlip
@@ -676,14 +648,10 @@ function EarlySlip({ session, result, animate, headingRef }: { session: CheckSes
                 <i />
               </span>
               <span>
-                <b>Checked on this laptop in {formatLatency(result.latencyMs)}.</b>{" "}
-                {safe
-                  ? "Gemini Nano is still writing its reasons."
-                  : result.redFlags.length
-                    ? "Gemini Nano is still writing its warning signs and advice. The signs below are from the quick check until then."
-                    : "Gemini Nano is still writing its warning signs and advice."}{" "}
+                <b>{t("early.checked", { t: L.formatLatencyIn(result.latencyMs) })}</b>{" "}
+                {safe ? t("early.safe") : result.redFlags.length ? t("early.withQuick") : t("early.plain")}{" "}
                 <b className="elapsed" aria-hidden="true">
-                  {elapsed} s
+                  {t("pending.seconds", { s: elapsed })}
                 </b>
               </span>
             </div>
@@ -729,24 +697,25 @@ function ResultSlip({
   onReport: () => void;
 }) {
   const ctx = { ...session.context, offline: session.context.offline || !online };
+  const { t, lang } = useI18n();
   const reason = quickOnly ? null : fallbackReason(result, session.context);
   const isRules = result.source === "rules";
   const ordinary = reason === "ordinary";
   // Rules' warning signs with a quote are numbered by <VerdictSlip>; the rest (no quote) are listed after, unnumbered.
-  const labels = isRules && !ordinary && result.verdict !== "safe" ? rulesExtraSignals(result) : [];
+  const labels = isRules && !ordinary && result.verdict !== "safe" ? rulesExtraSignals(result, lang) : [];
   const config = useConfig();
   const opinionElapsed = useElapsed(session.opinionStartedAt, session.opinionState === "loading");
 
   const notices: ReactNode[] = [];
   if (quickOnly) {
     notices.push(
-      <Notice key="q" tone="amber" title="This is the quick check only.">
-        The full check didn&rsquo;t finish, so this is based on the warning signs we spotted.
+      <Notice key="q" tone="amber" title={t("result.quickOnlyTitle")}>
+        {t("result.quickOnlyBody")}
       </Notice>,
     );
   } else if (reason && reason !== "ordinary" && reason !== "model_error") {
     notices.push(
-      <Notice key="f" tone="amber" title="This was a quick check only.">
+      <Notice key="f" tone="amber" title={t("result.fallbackTitle")}>
         <FallbackCopy reason={reason} />
       </Notice>,
     );
@@ -754,16 +723,16 @@ function ResultSlip({
     notices.push(
       <Notice key="c" tone="cloud">
         {session.context.modelStatus === "downloading" || session.context.modelStatus === "downloadable"
-          ? "Gemini Nano is still downloading, so this check used Gemini in the cloud. Numbers and the names we recognised were masked first."
-          : "This browser can’t run Gemini Nano, so we checked in the cloud with numbers and recognised names masked."}
+          ? t("result.cloudDownloading")
+          : t("result.cloudNoNano")}
       </Notice>,
     );
   } else if (result.source === "on-device" && session.context.offline) {
-    notices.push(<Notice key="o">You&rsquo;re offline. This check ran on your laptop.</Notice>);
+    notices.push(<Notice key="o">{t("result.offline")}</Notice>);
   }
   // Signs with no quote: after the numbered list when there is one, else as the list itself (older core results).
   const extraList = labels.length ? (
-    <ul key="s" className={`signals${result.redFlags.length ? " signals-after" : ""}`} aria-label={result.redFlags.length ? "Also spotted" : "Warning signs spotted"}>
+    <ul key="s" className={`signals${result.redFlags.length ? " signals-after" : ""}`} aria-label={result.redFlags.length ? t("result.alsoSpotted") : t("pending.signsAria")}>
       {labels.map((l) => (
         <li key={l}>{l}</li>
       ))}
@@ -772,11 +741,9 @@ function ResultSlip({
   if (extraList && !result.redFlags.length) notices.push(extraList);
   if (session.opinionState === "loading" && session.opinionAuto) {
     notices.push(
-      <Notice key="op" tone="cloud" title="Getting a second opinion.">
-        {result.language === "urdu" || result.language === "other"
-          ? "Gemini Nano works best with English, so we’re also asking Gemini in the cloud, with numbers and recognised names masked."
-          : "Gemini Nano wasn’t sure, so we’re also asking Gemini in the cloud, with numbers and recognised names masked."}{" "}
-        <b className="elapsed">{opinionElapsed} s</b>
+      <Notice key="op" tone="cloud" title={t("result.opinionTitle")}>
+        {result.language === "urdu" || result.language === "other" ? t("result.opinionLanguage") : t("result.opinionUnsure")}{" "}
+        <b className="elapsed">{t("pending.seconds", { s: opinionElapsed })}</b>
       </Notice>,
     );
   }
@@ -790,7 +757,7 @@ function ResultSlip({
     <>
       {askCloud && (
         <Button size="sm" icon={<CloudIcon />} onClick={onAskCloud}>
-          {ASK_CLOUD_LABEL}
+          {t("check.askCloud")}
         </Button>
       )}
       {showExplain && (
@@ -800,17 +767,17 @@ function ResultSlip({
           onClick={onExplain}
           disabled={(ctx.offline || cloudPaused) && !opinionReady}
         >
-          {opinionReady ? "Read the second opinion" : "Explain in detail"}
+          {opinionReady ? t("result.readOpinion") : t("result.explain")}
         </Button>
       )}
       {result.verdict !== "safe" && config.communityEnabled && session.feedback?.kind !== "not_scam" && (
         <Button variant="ghost" size="sm" onClick={onReport}>
-          {reportLabel(result.verdict)}
+          {reportLabel(result.verdict, lang)}
         </Button>
       )}
       {(result.verdict === "safe" || (!askCloud && !showExplain)) && (
         <Button variant="ghost" size="sm" onClick={onCheckAnother}>
-          Check another message
+          {t("check.another")}
         </Button>
       )}
       {!session.feedback && (
@@ -823,7 +790,7 @@ function ResultSlip({
             setFeedback(fb);
           }}
         >
-          {result.verdict === "safe" ? "It’s a scam" : "It’s not a scam"}
+          {result.verdict === "safe" ? t("result.isScam") : t("result.notScam")}
         </Button>
       )}
     </>
@@ -831,18 +798,18 @@ function ResultSlip({
 
   const hint = askCloud ? (
     <details className="would-send">
-      <summary>See what would be sent</summary>
+      <summary>{t("result.seeWouldSend")}</summary>
       <div className="box cloud">
         <MaskedText text={maskedPreview} />
       </div>
     </details>
   ) : showExplain ? (
-    opinionReady ? OPINION_READY_HINT : cloudPaused ? CLOUD_PAUSED : ctx.offline ? "Needs the internet." : EXPLAIN_HINT
+    opinionReady ? t("check.opinionReadyHint") : cloudPaused ? t("check.cloudPaused") : ctx.offline ? t("result.needsInternet") : t("check.explainHint")
   ) : undefined;
 
   const footer = session.feedback ? (
     <p className="feedback-line" role="status">
-      Thanks for telling us. This note stays on your laptop.{" "}
+      {t("result.thanks")}{" "}
       <button
         type="button"
         className="link-btn"
@@ -851,7 +818,7 @@ function ResultSlip({
           setFeedback(undefined);
         }}
       >
-        Undo
+        {t("result.undo")}
       </button>
     </p>
   ) : undefined;
@@ -875,7 +842,7 @@ function ResultSlip({
       result={result}
       message={session.text}
       animateStamp={animate}
-      stampLabel={ordinary || quickOnly || isRules ? "Quick check" : undefined}
+      stampLabel={ordinary || quickOnly || isRules ? t("result.quickStamp") : undefined}
       headingRef={headingRef}
       notice={notices.length ? <div className="notices">{notices}</div> : undefined}
       afterFlags={extraList && result.redFlags.length ? extraList : undefined}
@@ -887,7 +854,8 @@ function ResultSlip({
 }
 
 function FallbackCopy({ reason }: { reason: Exclude<FallbackReason, "ordinary" | "model_error"> }) {
-  return reason === "ask" ? <AskFirstNote inResult /> : <>{FALLBACK_COPY[reason]}</>;
+  const { t } = useI18n();
+  return reason === "ask" ? <AskFirstNote inResult /> : <>{t(FALLBACK_COPY[reason])}</>;
 }
 
 /**
@@ -913,16 +881,15 @@ function NotCheckedSlip({
   onCheckAnother: () => void;
 }) {
   const headingId = useId();
+  const { t } = useI18n();
   const why = reason && reason !== "ordinary" && reason !== "model_error" ? reason : null;
   return (
     <article className="slip neutral slip-unchecked" aria-labelledby={headingId}>
-      <span className="tag neutral unchecked-tag">Not checked yet</span>
+      <span className="tag neutral unchecked-tag">{t("unchecked.tag")}</span>
       <h2 id={headingId} ref={headingRef} tabIndex={-1}>
-        We haven&rsquo;t checked this with Gemini yet
+        {t("unchecked.title")}
       </h2>
-      <p className="unchecked-lead">
-        The quick check didn&rsquo;t spot the usual warning signs, but it doesn&rsquo;t read the message the way Gemini does.
-      </p>
+      <p className="unchecked-lead">{t("unchecked.lead")}</p>
       {why && (
         <div className="notices">
           <Notice tone="amber">
@@ -931,22 +898,22 @@ function NotCheckedSlip({
         </div>
       )}
       <div className="do">
-        <h3>Until it&rsquo;s checked</h3>
-        <p>Don&rsquo;t send money, codes or your details.</p>
+        <h3>{t("unchecked.untilTitle")}</h3>
+        <p>{t("unchecked.untilBody")}</p>
       </div>
       <div className="acts">
         {askCloud && (
           <Button size="sm" icon={<CloudIcon />} onClick={onAskCloud}>
-            {ASK_CLOUD_LABEL}
+            {t("check.askCloud")}
           </Button>
         )}
         <Button variant="ghost" size="sm" onClick={onCheckAnother}>
-          Check another message
+          {t("check.another")}
         </Button>
         {askCloud && (
           <div className="hint">
             <details className="would-send">
-              <summary>See what would be sent</summary>
+              <summary>{t("result.seeWouldSend")}</summary>
               <div className="box cloud">
                 <MaskedText text={maskedPreview} />
               </div>
@@ -955,7 +922,7 @@ function NotCheckedSlip({
         )}
       </div>
       <div className="slip-meta">
-        <span>Where this was checked</span>
+        <span>{t("slip.where")}</span>
         <SourceTag source="rules" latencyMs={result.latencyMs} />
       </div>
     </article>
@@ -963,31 +930,33 @@ function NotCheckedSlip({
 }
 
 function WhereLine({ result, quickOnly }: { result: CheckResult; quickOnly: boolean }) {
-  const s = formatLatency(result.latencyMs);
+  const { t, L } = useI18n();
+  const s = L.formatLatencyIn(result.latencyMs);
   if (result.source === "cloud")
     return (
       <span className="where">
         <CloudIcon stroke="#2F6DB5" />
-        Checked in the cloud in {s}. Numbers and the names we recognised were masked first.
+        {t("where.cloud", { t: s })}
       </span>
     );
   if (result.source === "on-device" && !quickOnly)
     return (
       <span className="where">
         <LaptopIcon stroke="#1E7A4C" />
-        Checked on this laptop in {s}. Nothing was sent.
+        {t("where.device", { t: s })}
       </span>
     );
   return (
     <span className="where">
       <QuickIcon />
-      Checked instantly on this laptop. Nothing was sent.
+      {t("where.instant")}
     </span>
   );
 }
 
 function Provenance({ result, quickOnly }: { result: CheckResult; quickOnly: boolean }) {
   const isRules = result.source === "rules" || quickOnly;
+  const { t, L } = useI18n();
   const count =
     result.verdict === "safe" ? 0 : isRules ? result.redFlags.length + rulesExtraSignals(result).length : result.redFlags.length;
   const sent = result.source === "cloud" && result.sentToCloud !== undefined ? result.sentToCloud : undefined;
@@ -995,20 +964,20 @@ function Provenance({ result, quickOnly }: { result: CheckResult; quickOnly: boo
     <div className="prov">
       <div>
         <b>{count}</b>
-        <span>{count === 1 ? "warning sign found in the message" : "warning signs found in the message"}</span>
+        <span>{count === 1 ? t("prov.sign1") : t("prov.signN")}</span>
       </div>
       <div>
         {sent === undefined ? (
           <>
-            <b>0 bytes</b>
-            <span>sent to any server for this check</span>
+            <b>{t("prov.zeroBytes")}</b>
+            <span>{t("prov.zeroBytesSub")}</span>
           </>
         ) : (
           <>
-            <b>{utf8Bytes(sent).toLocaleString("en-US")} bytes</b>
-            <span>of masked text sent to Gemini</span>
+            <b>{t("prov.bytes", { n: utf8Bytes(sent).toLocaleString("en-US") })}</b>
+            <span>{t("prov.bytesSub")}</span>
             <details className="sent-details">
-              <summary>See what was sent</summary>
+              <summary>{t("prov.seeSent")}</summary>
               <div className="box cloud">
                 <MaskedText text={sent} />
               </div>
@@ -1017,11 +986,11 @@ function Provenance({ result, quickOnly }: { result: CheckResult; quickOnly: boo
         )}
       </div>
       <div>
-        <b>{isRules ? "Instant" : formatLatency(result.latencyMs)}</b>
-        <span>{isRules ? "quick check, no AI" : result.source === "cloud" ? "to check, in the cloud" : "to check, on this laptop"}</span>
+        <b>{isRules ? t("prov.instant") : L.formatLatency(result.latencyMs)}</b>
+        <span>{isRules ? t("prov.rulesSub") : result.source === "cloud" ? t("prov.cloudSub") : t("prov.deviceSub")}</span>
       </div>
       <p className="every-step">
-        <Link to="/under-the-hood">See every step of this check</Link>
+        <Link to="/under-the-hood">{t("prov.everyStep")}</Link>
       </p>
     </div>
   );

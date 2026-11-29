@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { Button } from "../../components/Button";
+import { useT } from "../../i18n";
 
 export interface DeleteAllDialogProps {
   open: boolean;
@@ -14,6 +15,7 @@ export interface DeleteAllDialogProps {
 export function DeleteAllDialog({ open, count, onConfirm, onClose, onClosed }: DeleteAllDialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const keepRef = useRef<HTMLButtonElement>(null);
+  const t = useT();
   useEffect(() => {
     const d = ref.current;
     if (!d) return;
@@ -39,14 +41,14 @@ export function DeleteAllDialog({ open, count, onConfirm, onClose, onClosed }: D
         onClose();
       }}
     >
-      <h2 id="hist-del-title">{count === 1 ? "Delete your 1 check?" : `Delete all ${count} checks?`}</h2>
-      <p id="hist-del-body">This removes your history from this laptop. It can&rsquo;t be undone.</p>
+      <h2 id="hist-del-title">{count === 1 ? t("hist.delTitle1") : t("hist.delTitleN", { n: count })}</h2>
+      <p id="hist-del-body">{t("hist.delBody")}</p>
       <div className="hist-dialog-acts">
         <Button variant="ghost" className="danger" onClick={onConfirm}>
-          Delete all checks
+          {t("hist.deleteAll")}
         </Button>
         <Button ref={keepRef} onClick={onClose}>
-          Keep them
+          {t("hist.keep")}
         </Button>
       </div>
     </dialog>

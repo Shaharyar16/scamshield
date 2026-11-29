@@ -1,4 +1,4 @@
-// Typed access to chrome.storage.local["settings"] (large-text.md section 4). Only booleans are stored.
+// Typed access to chrome.storage.local["settings"] (large-text.md section 4). Booleans plus the UI language ("en" / "ur").
 
 import { settingsFrom, SETTINGS_KEY, type Settings } from "./stats.ts";
 

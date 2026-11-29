@@ -1,5 +1,5 @@
 import { Fragment, useMemo } from "react";
-import { splitMasked } from "@scamshield/core";
+import { useI18n } from "../i18n";
 
 /**
  * Masked text exactly as it was (or would be) sent, with placeholders as readable chips:
@@ -8,9 +8,11 @@ import { splitMasked } from "@scamshield/core";
  * interpreted as HTML.
  */
 export function MaskedText({ text }: { text: string }) {
-  const parts = useMemo(() => splitMasked(text), [text]);
+  const { L } = useI18n();
+  const parts = useMemo(() => L.splitMasked(text), [text, L]);
   return (
-    <span className="masked-text">
+    // The masked copy is the text exactly as sent (usually English or Roman Urdu): keep its own direction.
+    <span className="masked-text" dir="auto">
       {parts.map((p, i) =>
         p.placeholder ? (
           <span key={i} className="mask" data-kind={p.placeholder.kind.toLowerCase()}>

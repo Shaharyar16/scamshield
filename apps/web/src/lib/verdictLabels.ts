@@ -1,7 +1,9 @@
 // Plain-language labels for verdicts and categories.
 // Same names and copy as the planned `packages/core/src/labels.ts` (docs/features/check-message.md §4).
 // TODO(web): when core exports labels.ts, re-export from "@scamshield/core" and delete the copies here.
-import type { CheckResult, ScamCategory, Verdict } from "@scamshield/core";
+import { CORE_STRINGS, labelsFor, type CheckResult, type ScamCategory, type UiLang, type Verdict } from "@scamshield/core";
+import { translate } from "../i18n/translate";
+import type { StringKey } from "../i18n/strings";
 
 export type Tone = "red" | "amber" | "green";
 
@@ -109,13 +111,20 @@ export const SIGNAL_LABEL: Record<string, string> = {
   lookalike_domain: "The link looks like a fake copy of a real website.",
 };
 
-/** Plain list of what stage 0 noticed, skipping ids with no wording (e.g. safety_notice, keyword:*). */
-export function signalLabels(signals: readonly string[]): string[] {
+/** Plain list of what stage 0 noticed, skipping ids with no wording (e.g. safety_notice, keyword:*). Urdu wording comes from core. */
+export function signalLabels(signals: readonly string[], lang: UiLang = "en"): string[] {
   const out: string[] = [];
   const specificLink = signals.some((s) => s === "short_link" || s === "suspicious_domain" || s === "lookalike_domain");
+  const ur = lang === "ur" ? labelsFor("ur") : null;
   for (const s of signals) {
     if (s === "has_link" && specificLink) continue;
-    const label = s.startsWith("keyword:") ? `Uses the phrase “${s.slice(8)}”.` : SIGNAL_LABEL[s];
+    const label = ur
+      ? s.startsWith("keyword:") || (SIGNAL_LABEL[s] && s in CORE_STRINGS.ur.SIGNAL_LABEL)
+        ? ur.signalLabel(s)
+        : undefined
+      : s.startsWith("keyword:")
+        ? `Uses the phrase “${s.slice(8)}”.`
+        : SIGNAL_LABEL[s];
     if (label && !out.includes(label)) out.push(label);
   }
   return out;
@@ -139,7 +148,7 @@ export function placeholderLabel(token: string): string {
 }
 
 /** Footer on /check/explain, built only from what was really masked. Null when nothing was masked. */
-export function formatSwapFooter(counts: Partial<Record<string, number>>): string | null {
+export function formatSwapFooter(counts: Partial<Record<string, number>>, lang: UiLang = "en"): string | null {
   const order = ["PERSON", "PHONE", "CNIC", "ACCOUNT", "CARD", "EMAIL", "IBAN"];
   const parts: string[] = [];
   let total = 0;
@@ -147,10 +156,14 @@ export function formatSwapFooter(counts: Partial<Record<string, number>>): strin
     const n = counts[k] ?? 0;
     if (!n) continue;
     total += n;
-    const word = KIND_WORD[k][1];
-    parts.push(`${n} ${n === 1 ? word : `${word}s`}`);
+    const word = lang === "ur" ? translate("ur", `swap.kind.${k}` as StringKey) : KIND_WORD[k][1];
+    parts.push(lang === "ur" ? `${n} ${word}` : `${n} ${n === 1 ? word : `${word}s`}`);
   }
   if (!parts.length) return null;
+  if (lang === "ur") {
+    const list = parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join("، ")} ${translate("ur", "swap.and")} ${parts[parts.length - 1]}`;
+    return translate("ur", "swap.footer", { list });
+  }
   const list = parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}`;
   return `${list} ${total === 1 ? "was" : "were"} swapped back in on your laptop. Gemini only ever saw placeholders.`;
 }
@@ -168,35 +181,65 @@ const LINK_SIGNALS = new Set(["has_link", "low_risk_link", "short_link", "suspic
  * A details request with no link is filed under "fake website" by the rules; "don't open the link" would be wrong there.
  * Safe results keep their own short line.
  */
-export function headlineFor(r: Pick<CheckResult, "verdict" | "category" | "advice"> & { signals?: readonly string[] }): string {
+export function headlineFor(r: Pick<CheckResult, "verdict" | "category" | "advice"> & { signals?: readonly string[] }, lang: UiLang = "en"): string {
   if (r.verdict === "safe") return r.advice;
   const hasLink = (r.signals ?? []).some((s) => LINK_SIGNALS.has(s));
+  if (lang === "ur") {
+    const L = labelsFor("ur");
+    if (r.category === "phishing_link" && r.signals && !hasLink) return L.defaultNextStep(r.verdict) ?? r.advice;
+    return L.nextStepFor(r) ?? r.advice;
+  }
   if (r.category === "phishing_link" && r.signals && !hasLink) return DEFAULT_NEXT_STEP[r.verdict] ?? r.advice;
   return nextStepFor(r) ?? r.advice;
 }
 
 /** Report button label: a "Check first" result isn't called a scam (QA3-P2-06). */
-export function reportLabel(verdict: Verdict): string {
-  return verdict === "scam" ? "Report this scam" : "Report this message";
+export function reportLabel(verdict: Verdict, lang: UiLang = "en"): string {
+  return translate(lang, verdict === "scam" ? "report.thisScam" : "report.thisMessage");
 }
 
-const REPORT_PTA = "Report the sender’s number to PTA if it came by SMS or WhatsApp.";
-const REPORT_BANK = "Call your bank or wallet on the helpline printed on your card.";
-const REPORT_BLOCK = "Block the sender.";
+const REPORT_PTA = "report.stepPta";
+const REPORT_BANK = "report.stepBank";
+const REPORT_BLOCK = "report.stepBlock";
 
 /**
  * "Report it" rows on the second opinion (QA4-P2-05): hand-written and generic per category. The model's own
  * `reportTo` list is ignored, because it names agencies and remits we can't check (no invented facts in UI copy).
  */
-export const REPORT_STEPS_BY_CATEGORY: Partial<Record<ScamCategory, string[]>> = {
+const REPORT_KEYS_BY_CATEGORY: Partial<Record<ScamCategory, StringKey[]>> = {
   account_blocked: [REPORT_BANK, REPORT_PTA],
   phishing_link: [REPORT_BANK, REPORT_PTA],
-  fake_prize: [REPORT_PTA, "If you shared a code or your CNIC, call your bank or wallet on the number printed on your card."],
-  family_emergency: [REPORT_PTA, "Tell your family about the message, so they don’t fall for it either."],
-  fake_payment: ["Tell the marketplace or app where you listed the item.", REPORT_PTA],
-  fake_job: ["Report the advert on the site or app where you saw it.", REPORT_PTA],
+  fake_prize: [REPORT_PTA, "report.stepPrize"],
+  family_emergency: [REPORT_PTA, "report.stepFamily"],
+  fake_payment: ["report.stepMarketplace", REPORT_PTA],
+  fake_job: ["report.stepAdvert", REPORT_PTA],
 };
 
-export function reportStepsFor(category: ScamCategory): string[] {
-  return REPORT_STEPS_BY_CATEGORY[category] ?? [REPORT_PTA, REPORT_BLOCK];
+/** English rows (kept for tests and callers that don't pass a language). */
+export const REPORT_STEPS_BY_CATEGORY: Partial<Record<ScamCategory, string[]>> = Object.fromEntries(
+  Object.entries(REPORT_KEYS_BY_CATEGORY).map(([c, keys]) => [c, keys.map((k) => translate("en", k))]),
+);
+
+export function reportStepsFor(category: ScamCategory, lang: UiLang = "en"): string[] {
+  return (REPORT_KEYS_BY_CATEGORY[category] ?? [REPORT_PTA, REPORT_BLOCK]).map((k) => translate(lang, k));
+}
+
+let EN_REASON_ID: Map<string, string> | null = null;
+
+/**
+ * Warning-sign text in the UI language. Rules (and model flags that core `reconcileFlags` matched to a rule) carry
+ * core's fixed English sentence; in Urdu that sentence is swapped for core's Urdu one. Anything else is a model's own
+ * words and is shown as returned.
+ */
+export function localFlagReason(reason: string, lang: UiLang): string {
+  if (lang === "en") return reason;
+  if (!EN_REASON_ID) {
+    EN_REASON_ID = new Map();
+    for (const [id, text] of Object.entries(CORE_STRINGS.en.SIGNAL_LABEL)) EN_REASON_ID.set(text, id);
+    for (const [id, text] of Object.entries(SIGNAL_LABEL)) if (!EN_REASON_ID.has(text)) EN_REASON_ID.set(text, id);
+  }
+  const id = EN_REASON_ID.get(reason);
+  if (id) return labelsFor(lang).signalLabel(id);
+  const kw = /^Contains “(.+)”, a word seen in recent scams\.$/.exec(reason) ?? /^Uses the phrase “(.+)”\.$/.exec(reason);
+  return kw ? labelsFor(lang).signalLabel(`keyword:${kw[1]}`) : reason;
 }

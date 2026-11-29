@@ -11,8 +11,8 @@
 .cm-recent-head p{font-size:0.9062rem;color:var(--ink-2);margin-top:0.25rem;max-width:38.75rem}
 
 .cm-table{width:100%;border-collapse:collapse;margin-top:1.125rem}
-.cm-table th{text-align:left;font-weight:500;font-size:0.8438rem;color:var(--ink-2);padding:0.625rem 0.75rem 0.625rem 0;border-bottom:1px solid var(--line-2)}
-.cm-table td{padding:1rem 0.75rem 1rem 0;border-bottom:1px solid var(--line);vertical-align:top;font-size:0.9375rem}
+.cm-table th{text-align:start;font-weight:500;font-size:0.8438rem;color:var(--ink-2);padding:0.625rem 0;padding-inline-end:0.75rem;border-bottom:1px solid var(--line-2)}
+.cm-table td{padding:1rem 0 1rem;padding-inline:0 0.75rem;border-bottom:1px solid var(--line);vertical-align:top;font-size:0.9375rem}
 .cm-table td.cm-kind b{display:block;font-family:var(--serif);font-size:1.0625rem;font-weight:700}
 .cm-table td.cm-kind span{font-size:0.8125rem;color:var(--ink-2)}
 .cm-table td.cm-ex{color:var(--ink-2);font-size:0.9062rem;max-width:26.25rem;line-height:1.55;overflow-wrap:anywhere}
@@ -22,7 +22,7 @@
 .cm-table td.cm-n small{display:block;font-family:var(--sans);font-size:0.7812rem;font-weight:500}
 /* "reports" and ", " are read by screen readers on desktop and shown on phones. */
 .cm-table td.cm-n .n-unit,.cm-table td.cm-n .n-sep{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.cm-table td.cm-sp{padding-right:0}
+.cm-table td.cm-sp{padding-inline-end:0}
 .cm-table td.cm-site,.cm-table td.cm-date{color:var(--ink-2);font-size:0.9062rem;white-space:nowrap}
 .cm-table.recent td.cm-kind span{color:var(--ink-2)}
 .cm .t-up{color:var(--red)}
@@ -46,7 +46,7 @@ svg.spark.same{color:var(--ink-3)}
 .cm-hb{margin-top:1rem;list-style:none}
 .cm-hb li{display:grid;grid-template-columns:7.5rem 1fr 2.5rem;gap:0.625rem;align-items:center;font-size:0.8438rem;margin:0.5625rem 0;color:var(--ink-2)}
 .cm-hb i{display:block;height:0.625rem;border-radius:0.3125rem;background:var(--ink);min-width:0.25rem}
-.cm-hb b{font-weight:600;color:var(--ink);text-align:right}
+.cm-hb b{font-weight:600;color:var(--ink);text-align:end}
 
 /* loading skeleton */
 .cm-skel{margin-top:1.125rem}
@@ -87,7 +87,7 @@ svg.spark.same{color:var(--ink-3)}
   .cm-table td.cm-n small{display:inline;font-size:0.9375rem}
   .cm-table td.cm-sp{margin-top:0.75rem;align-self:center}
   .cm-table td.cm-site{margin-top:0.625rem}
-  .cm-table td.cm-date{margin-top:0.625rem;text-align:right}
+  .cm-table td.cm-date{margin-top:0.625rem;text-align:end}
   .cm-skel-row{grid-template-columns:1fr 6rem}
   .cm-skel-row > div:nth-child(-n+2){grid-column:1 / -1}
   .cm-skel-head{display:none}

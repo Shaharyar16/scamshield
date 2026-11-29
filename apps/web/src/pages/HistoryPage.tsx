@@ -25,24 +25,45 @@ import {
   type SourceFilter,
   type VerdictFilter,
 } from "./history/format";
+import { useI18n, type StringKey, type TFn } from "../i18n";
 import "./history/history.css";
 
 type Status = "loading" | "ready" | "unavailable";
 
+/** Copy keys (i18n/strings.ts). */
 const COPY = {
-  title: "Your past checks",
-  sub: "Saved only on this laptop. Nothing here is sent anywhere.",
-  emptyTitle: "No checks yet",
-  emptyBody: "Messages you check here, and warnings from the ScamShield extension, will show up here. They stay on this laptop.",
-  filteredEmpty: "No checks match these filters.",
-  unavailable: "History can’t be saved in this browser window. Checks still work, they just won’t be remembered.",
-  deleted: "Your history was deleted.",
-  deletedOne: "The check was deleted.",
-} as const;
+  title: "hist.title",
+  sub: "hist.sub",
+  emptyTitle: "hist.emptyTitle",
+  emptyBody: "hist.emptyBody",
+  filteredEmpty: "hist.filteredEmpty",
+  unavailable: "hist.unavailable",
+  deleted: "hist.deleted",
+  deletedOne: "hist.deletedOne",
+} as const satisfies Record<string, StringKey>;
+
+/** Filter chip labels in the UI language (format.ts keeps the English ones). */
+const OPTION_KEY: Record<string, StringKey> = {
+  all: "hist.opt.all",
+  any: "hist.opt.any",
+  "on-device": "hist.opt.thisLaptop",
+  cloud: "source.cloud",
+  rules: "result.quickStamp",
+  anywhere: "hist.opt.anywhere",
+  web: "hist.site.web",
+};
+function localOptions<T extends string>(opts: readonly { id: T; label: string }[], t: TFn, L: ReturnType<typeof useI18n>["L"]) {
+  const verdicts: Record<string, true> = { scam: true, suspicious: true, safe: true };
+  return opts.map((o) => ({
+    id: o.id,
+    label: verdicts[o.id] ? L.verdictStamp(o.id as "scam") : OPTION_KEY[o.id] ? t(OPTION_KEY[o.id]) : o.label,
+  }));
+}
 
 function RowsSkeleton() {
+  const { t } = useI18n();
   return (
-    <ul className="hlist" aria-busy="true" aria-label="Loading your past checks">
+    <ul className="hlist" aria-busy="true" aria-label={t("hist.loadingAria")}>
       {[0, 1, 2].map((i) => (
         <li className="hrow-item" key={i}>
           <div className="hrow skel-row" aria-hidden="true">
@@ -64,6 +85,7 @@ function RowsSkeleton() {
 
 export default function HistoryPage() {
   const [params, setParams] = useSearchParams();
+  const { t, L } = useI18n();
   const [status, setStatus] = useState<Status>("loading");
   const [records, setRecords] = useState<HistoryRecord[]>([]);
   const [openId, setOpenId] = useState<string | null>(null);
@@ -169,7 +191,7 @@ export default function HistoryPage() {
     await deleteAll();
     setConfirming(false);
     setOpenId(null);
-    setAnnounce(COPY.deleted);
+    setAnnounce(t(COPY.deleted));
     // The list and its buttons are gone: focus goes to the page title once the dialog has closed.
     focusAfterDialog.current = "title";
   }
@@ -177,7 +199,7 @@ export default function HistoryPage() {
   async function removeOne(id: string) {
     await deleteOne(id);
     setOpenId(null);
-    setAnnounce(COPY.deletedOne);
+    setAnnounce(t(COPY.deletedOne));
     countRef.current?.focus();
   }
 
@@ -186,22 +208,22 @@ export default function HistoryPage() {
     content = <RowsSkeleton />;
   } else if (status === "unavailable") {
     content = (
-      <EmptyState icon={<InboxIcon />} title="History is off in this window">
-        <p>{COPY.unavailable}</p>
+      <EmptyState icon={<InboxIcon />} title={t("hist.unavailableTitle")}>
+        <p>{t(COPY.unavailable)}</p>
       </EmptyState>
     );
   } else if (records.length === 0) {
     content = (
       <EmptyState
         icon={<InboxIcon />}
-        title={COPY.emptyTitle}
+        title={t(COPY.emptyTitle)}
         actions={
           <Button to="/check" size="sm">
-            Check a message
+            {t("nav.check")}
           </Button>
         }
       >
-        <p>{COPY.emptyBody}</p>
+        <p>{t(COPY.emptyBody)}</p>
       </EmptyState>
     );
   } else {
@@ -218,20 +240,21 @@ export default function HistoryPage() {
             aria-controls="hist-filter-groups"
             onClick={() => setFiltersOpen((o) => !o)}
           >
-            {filtersOpen ? "Hide filters" : activeFilters ? `Show filters (${activeFilters} on)` : "Show filters"}
+            {filtersOpen ? t("hist.hideFilters") : activeFilters ? t("hist.showFiltersOn", { n: activeFilters }) : t("hist.showFilters")}
           </Button>
           <div className="hfilter-groups" id="hist-filter-groups" data-open={filtersOpen || undefined}>
-            <ChipGroup label="Verdict" showLabel options={VERDICT_OPTIONS} value={verdict} onChange={(v) => setParam("verdict", v, "all")} />
-            <ChipGroup label="Where checked" showLabel options={SOURCE_OPTIONS} value={source} onChange={(v) => setParam("source", v, "any")} />
-            <ChipGroup label="Site" showLabel options={SITE_OPTIONS} value={site} onChange={(v) => setParam("site", v, "anywhere")} />
+            <ChipGroup label={t("hist.groupVerdict")} showLabel options={localOptions(VERDICT_OPTIONS, t, L)} value={verdict} onChange={(v) => setParam("verdict", v, "all")} />
+            <ChipGroup label={t("hist.groupSource")} showLabel options={localOptions(SOURCE_OPTIONS, t, L)} value={source} onChange={(v) => setParam("source", v, "any")} />
+            <ChipGroup label={t("hist.groupSite")} showLabel options={localOptions(SITE_OPTIONS, t, L)} value={site} onChange={(v) => setParam("site", v, "anywhere")} />
           </div>
           <div className="hsearch">
-            <label htmlFor="hist-q">Search your checks</label>
+            <label htmlFor="hist-q">{t("hist.searchLabel")}</label>
             <input
               ref={searchRef}
               id="hist-q"
               type="search"
-              placeholder="Search"
+              dir="auto"
+              placeholder={t("hist.searchPlaceholder")}
               autoComplete="off"
               value={q}
               onChange={(e) => setParam("q", e.target.value, "")}
@@ -241,8 +264,8 @@ export default function HistoryPage() {
 
         <div className="hlist-head">
           <p className="hcount" ref={countRef} tabIndex={-1} aria-live="polite">
-            {shown.length === 1 ? "1 check" : `${shown.length} checks`}
-            {shown.length !== records.length && <span className="hcount-of"> of {records.length}</span>}
+            {shown.length === 1 ? t("hist.count1") : t("hist.countN", { n: shown.length })}
+            {shown.length !== records.length && <span className="hcount-of">{t("hist.countOf", { n: records.length })}</span>}
           </p>
           <Button
             ref={deleteAllRef}
@@ -251,7 +274,7 @@ export default function HistoryPage() {
             disabled={records.length === 0}
             onClick={() => setConfirming(true)}
           >
-            Delete all checks
+            {t("hist.deleteAll")}
           </Button>
         </div>
 
@@ -271,23 +294,23 @@ export default function HistoryPage() {
         ) : q.trim() ? (
           <EmptyState
             tone="plain"
-            title={`Nothing matches “${q.trim()}”.`}
+            title={t("hist.noMatch", { q: q.trim() })}
             actions={
               <Button variant="ghost" size="sm" onClick={clearFilters}>
-                Clear filters
+                {t("hist.clearFilters")}
               </Button>
             }
           >
-            <p>Names and numbers are hidden in your history, so try a word from the message instead.</p>
+            <p>{t("hist.noMatchBody")}</p>
           </EmptyState>
         ) : (
           <EmptyState
             tone="plain"
-            title={COPY.filteredEmpty}
+            title={t(COPY.filteredEmpty)}
             actions={
               chipFiltered && (
                 <Button variant="ghost" size="sm" onClick={clearFilters}>
-                  Clear filters
+                  {t("hist.clearFilters")}
                 </Button>
               )
             }
@@ -301,11 +324,11 @@ export default function HistoryPage() {
     <div className="page hist">
       <header className="hist-head">
         <h1 ref={titleRef} tabIndex={-1}>
-          {COPY.title}
+          {t(COPY.title)}
         </h1>
         <p className="sub where hist-where">
           <LaptopIcon />
-          {COPY.sub}
+          {t(COPY.sub)}
         </p>
       </header>
       {content}

@@ -2,31 +2,30 @@ import { Link } from "react-router";
 import { Mark } from "../components/Brand";
 import { REPO_URL } from "../lib/links";
 import { useNav } from "../hooks/useNav";
+import { useT } from "../i18n";
 
 export function Footer() {
   const nav = useNav();
+  const t = useT();
   return (
     <footer className="site-foot">
       <div className="in">
         <div>
           <Mark />
-          <p>
-            Checks messages for scams with Gemini Nano on your own laptop. Only masked text is ever sent to Gemini in the
-            cloud, and only when it&rsquo;s needed.
-          </p>
-          <p>ScamShield is open source (Apache-2.0). Built with Firebase AI Logic and Gemini Nano.</p>
+          <p>{t("shell.footer1")}</p>
+          <p>{t("shell.footer2")}</p>
         </div>
-        <nav aria-label="More pages">
+        <nav aria-label={t("shell.navMore")}>
           <ul>
             {[...nav.main, ...nav.more].map((n) => (
               <li key={n.to}>
-                <Link to={n.to}>{n.label}</Link>
+                <Link to={n.to}>{t(n.label)}</Link>
               </li>
             ))}
             <li>
               <a href={REPO_URL} target="_blank" rel="noreferrer">
-                View the code on GitHub
-                <span className="vh"> (opens in a new tab)</span>
+                {t("shell.viewCode")}
+                <span className="vh">{t("shell.opensNewTab")}</span>
               </a>
             </li>
           </ul>

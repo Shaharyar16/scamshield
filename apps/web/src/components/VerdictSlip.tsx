@@ -1,7 +1,8 @@
 import { useId, useMemo, type ReactNode, type Ref } from "react";
 import type { CheckResult } from "@scamshield/core";
 import { numberFlags } from "../lib/flagSegments";
-import { CATEGORY_LABEL, headlineFor, stampFor } from "../lib/verdictLabels";
+import { headlineFor, localFlagReason } from "../lib/verdictLabels";
+import { useI18n } from "../i18n";
 import { Meter } from "./Meter";
 import { SourceTag } from "./SourceTag";
 import { Stamp, variantFor } from "./Stamp";
@@ -54,7 +55,8 @@ export function VerdictSlip({
   className,
 }: VerdictSlipProps) {
   const headingId = useId();
-  const stamp = stampFor(result.verdict, result.confidence);
+  const { t, L, lang } = useI18n();
+  const stamp = L.stampFor(result.verdict, result.confidence);
   // A "safe" verdict has no warning signs to number (the model sometimes explains safety as a "flag").
   const numbered = useMemo(
     () => (result.verdict === "safe" ? [] : numberFlags(message ?? "", result.redFlags)),
@@ -62,42 +64,42 @@ export function VerdictSlip({
   );
   // One plain next step per verdict (QA3-P1-03): the heading is the hand-written step for this kind of scam.
   // No second "What to do" box unless a page passes one.
-  const heading = curly(title ?? headlineFor(result));
+  const heading = curly(title ?? headlineFor(result, lang));
   const doText = curly(whatToDo ?? "");
   const isSafe = result.verdict === "safe";
 
   return (
     <article className={`slip ${stamp.tone}${className ? ` ${className}` : ""}`} aria-labelledby={headingId}>
       <Stamp variant={variantFor(result.verdict)} label={stampLabel ?? stamp.small} animate={animateStamp} />
-      <div className="kind">{CATEGORY_LABEL[result.category]}</div>
+      <div className="kind">{L.categoryLabel(result.category)}</div>
       <h2 id={headingId} ref={headingRef} tabIndex={-1}>
         {heading}
       </h2>
       {/* Rules-only scores are rough: no "how sure" meter for them. */}
       {!isSafe && result.source !== "rules" && (
         // A "Check first" result never reads "Very sure": that sounds like a sure scam (QA4-P1-01).
-        <Meter value={result.confidence} tone={stamp.tone} valueLabel={result.verdict === "suspicious" ? "Not sure, check first" : undefined} />
+        <Meter value={result.confidence} tone={stamp.tone} valueLabel={result.verdict === "suspicious" ? t("meter.notSureCheckFirst") : undefined} />
       )}
       {notice}
       {numbered.length > 0 ? (
-        <ol className="flags" aria-label="Warning signs">
+        <ol className="flags" aria-label={t("slip.warningSigns")}>
           {numbered.map((f) => (
             <li key={f.n}>
               <b aria-hidden="true">{f.n}</b>
               <span>
-                <span className="vh">Warning sign {f.n}: </span>
-                {curly(f.flag.reason)}
+                <span className="vh">{t("slip.warningSignN", { n: f.n })}</span>
+                {curly(localFlagReason(f.flag.reason, lang))}
               </span>
             </li>
           ))}
         </ol>
       ) : (
-        isSafe && <p className="slip-none">We didn&rsquo;t find anything that looks like a scam.</p>
+        isSafe && <p className="slip-none">{t("slip.none")}</p>
       )}
       {afterFlags}
       {doText && (
         <div className="do">
-          <h3>What to do</h3>
+          <h3>{t("slip.whatToDo")}</h3>
           <p>{doText}</p>
         </div>
       )}
@@ -109,7 +111,7 @@ export function VerdictSlip({
       )}
       {footer}
       <div className="slip-meta">
-        <span>Where this was checked</span>
+        <span>{t("slip.where")}</span>
         <SourceTag source={result.source} latencyMs={result.latencyMs} />
       </div>
     </article>

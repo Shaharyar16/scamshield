@@ -138,7 +138,7 @@ describe("card markup", () => {
     const ready = cardMarkup(verdict(result("scam"), { expanded: true, opinion: { status: "ready", opinion } }));
     expect(ready).toContain("This is a fake BISP prize.");
     expect(ready).toContain("Second opinion, masked");
-    expect(ready).toContain('<span class="mask">Phone 1</span>');
+    expect(ready).toContain('<bdi class="mask">Phone 1</bdi>');
     expect(ready).toContain("Report the number to PTA");
     expect(ready).toContain("Show less");
     expect(cardMarkup(verdict(result("scam"), { expanded: true, opinion: { status: "error", code: "offline" } }))).toContain("You’re offline.");
@@ -153,7 +153,7 @@ describe("card markup", () => {
 
   it("not-scam note and escaping", () => {
     expect(cardMarkup({ kind: "not-scam", linksRestored: true, result: result("scam") })).toContain("You marked this as safe. Links are back on.");
-    expect(maskedHtml("<b>[PERSON_2]</b>")).toBe('&lt;b&gt;<span class="mask">Person 2</span>&lt;/b&gt;');
+    expect(maskedHtml("<b>[PERSON_2]</b>")).toBe('&lt;b&gt;<bdi class="mask">Person 2</bdi>&lt;/b&gt;');
     expect(cardMarkup(verdict(result("scam", { advice: "<img src=x onerror=alert(1)>" })))).not.toContain("<img");
   });
 

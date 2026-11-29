@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import type { Verdict } from "@scamshield/core";
-import { VERDICT_STAMP, VERDICT_TONE } from "../lib/verdictLabels";
+import { VERDICT_TONE } from "../lib/verdictLabels";
+import { useI18n } from "../i18n";
 
 export type StampVariant = "scam" | "check" | "safe";
 export type StampSize = "sm" | "md" | "lg";
@@ -28,7 +29,8 @@ export interface StampProps {
 /** The verdict stamp: rotated, double border, ink-grain mask. The one loud element on any screen. */
 export function Stamp({ variant, size = "md", label, animate = false, rotate, className }: StampProps) {
   const verdict = VARIANT_VERDICT[variant];
-  const word = VERDICT_STAMP[verdict];
+  const { t, L } = useI18n();
+  const word = L.verdictStamp(verdict);
   const tone = TONE_CLASS[VERDICT_TONE[verdict]];
   const showLabel = !!label && size !== "sm";
   const cls = ["stamp", tone, size === "sm" ? "mini" : size === "lg" ? "lg" : "", animate ? "lands" : "", className ?? ""]
@@ -36,7 +38,7 @@ export function Stamp({ variant, size = "md", label, animate = false, rotate, cl
     .join(" ");
   const style = rotate !== undefined ? ({ "--stamp-rot": `${rotate}deg` } as CSSProperties) : undefined;
   return (
-    <span className={cls} style={style} role="img" aria-label={`Verdict: ${word}${label ? `. ${label}` : ""}`}>
+    <span className={cls} style={style} role="img" aria-label={label ? t("stamp.ariaWithLabel", { word, label }) : t("stamp.aria", { word })}>
       <span className="big" aria-hidden="true">
         {word}
       </span>

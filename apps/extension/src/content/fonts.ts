@@ -7,6 +7,8 @@ import bitter900 from "@fontsource/bitter/files/bitter-latin-900-normal.woff2?ur
 import fira400 from "@fontsource/fira-sans/files/fira-sans-latin-400-normal.woff2?url";
 import fira500 from "@fontsource/fira-sans/files/fira-sans-latin-500-normal.woff2?url";
 import fira600 from "@fontsource/fira-sans/files/fira-sans-latin-600-normal.woff2?url";
+import type { UiLang } from "@scamshield/core";
+import { ensureUrduFont } from "../i18n/urduFont.ts";
 
 const FACES: [family: string, weight: number, url: string][] = [
   ["ScamShield Bitter", 700, bitter700],
@@ -32,4 +34,9 @@ export function injectPageStyles(doc: Document): void {
     `\n${FLAG_UNDERLINE_FORCED_CSS}` +
     `\nscamshield-card{display:block}`;
   (doc.head ?? doc.documentElement).appendChild(style);
+}
+
+/** Urdu mode (Phase 9.1): the bundled Nastaliq font, added to the page only once Urdu is chosen. */
+export function injectUrduPageFont(doc: Document, lang: UiLang): void {
+  ensureUrduFont(doc, lang, (u) => chrome.runtime.getURL(u.replace(/^\//, "")));
 }

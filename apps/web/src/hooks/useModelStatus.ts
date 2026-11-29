@@ -86,7 +86,7 @@ function subscribe(cb: () => void) {
 export async function startDownload(): Promise<void> {
   const LM = (globalThis as { LanguageModel?: LanguageModelLike }).LanguageModel;
   if (!LM) {
-    set({ status: "unavailable", error: "This browser can’t run Gemini Nano." });
+    set({ status: "unavailable", error: "model.errUnsupported" });
     return;
   }
   if (downloading) return;
@@ -117,10 +117,10 @@ export async function startDownload(): Promise<void> {
       progress: null,
       error:
         name === "NotAllowedError"
-          ? "Chrome needs a click to start the download. Press the button again."
+          ? "model.errGesture"
           : name === "QuotaExceededError"
-            ? "There isn’t enough free space on this laptop for the model."
-            : "The download didn’t start. Try again in a moment.",
+            ? "model.errQuota"
+            : "model.errFailed",
     });
   }
   await refresh();

@@ -1,10 +1,11 @@
 // The warning card (design: .guard in docs/design/04-chat.html; copy: docs/features/whatsapp-warning.md §2).
 // `cardMarkup(view)` is pure (unit-tested); `WarningCard` owns a closed shadow root and wires the buttons.
 
-import { LANGUAGE_LABEL, SITE_LABEL, splitMasked, type CheckResult, type SecondOpinion } from "@scamshield/core";
+import { labelsFor, UI_LANG_META, type CheckResult, type SecondOpinion, type UiLang } from "@scamshield/core";
 import type { ErrorCode, ReportPreview } from "../lib/messages.ts";
-import { CLOUD_BUILD, CLOUD_OFF_COPY } from "../lib/build.ts";
-import { CATEGORY_LABEL, verdictTitle } from "../lib/labels.ts";
+import { CLOUD_BUILD } from "../lib/build.ts";
+import { categoryLabelFor, flagReasonFor, verdictTitleFor } from "../lib/labels.ts";
+import { t, tr, type StringKey } from "../i18n/strings.ts";
 import { CARD_CSS } from "./cardStyles.ts";
 
 export type OpinionState =
@@ -66,34 +67,14 @@ export type CardAction =
 /** Where to put focus after a render. */
 export type CardFocus = CardAction | "report-section" | "report-title" | "report-input" | "more" | "opinion";
 
-/** Gmail titles (gmail.md section 2). */
-const EMAIL_TITLE: Record<CheckResult["category"], string> = {
-  fake_prize: "Fake prize email", account_blocked: "Fake account warning", courier_fee: "Fake delivery fee",
-  fake_job: "Fake job offer", investment: "Too-good investment", phishing_link: "Fake login link",
-  family_emergency: "Family emergency request", fake_payment: "Fake payment proof", other: "Scam email", none: "Scam email",
-};
-
 /**
  * The card's one line: our own plain copy per category (QA1-P1-12). Gemini Nano's own advice and red-flag
  * reasons are shown only inside "Why is this a scam?". No facts we can't stand behind.
  */
-const SCAM_LINE: Record<CheckResult["category"], string> = {
-  fake_prize: "Real prizes never ask you to pay a fee or send a code. Don’t reply or send anything.",
-  account_blocked: "Banks and wallets never ask for your PIN or a code in a message. Don’t reply. Call the helpline printed on your card.",
-  family_emergency: "Someone may be pretending to be family. Call them on the number you already have before you send any money.",
-  courier_fee: "Don’t pay a delivery fee from a message. Check with the courier yourself, on their own number.",
-  fake_job: "Real jobs don’t ask you to pay to start. Don’t send money or copies of your documents.",
-  fake_payment: "Don’t hand anything over until the money shows in your own bank or wallet app.",
-  investment: "Big, sure profits are a common trick. Don’t send money.",
-  phishing_link: "This link may lead to a fake website. Don’t open it or type any password or code.",
-  other: "This has the signs of a scam. Don’t reply, pay or share any code.",
-  none: "This has the signs of a scam. Don’t reply, pay or share any code.",
-};
-const CHECK_LINE = "Don’t send money or codes yet. Check with the person or company yourself, on a number you already trust.";
-
-/** One plain next step for the card body. */
-export function cardLine(r: Pick<CheckResult, "verdict" | "category">): string {
-  return r.verdict === "scam" ? SCAM_LINE[r.category] : CHECK_LINE;
+export function cardLine(r: Pick<CheckResult, "verdict" | "category">, lang: UiLang = "en"): string {
+  if (r.verdict !== "scam") return t(lang, "card.line.check");
+  const cat = r.category === "none" ? "other" : r.category;
+  return t(lang, `card.line.${cat}` as StringKey);
 }
 
 interface Copy {
@@ -111,46 +92,54 @@ interface Copy {
   region(label: string): string;
 }
 
-const COPY: Record<CardVariant, Copy> = {
-  chat: {
-    checking: "ScamShield is checking this message\u2026",
-    title: (r) => verdictTitle(r),
-    body: (r, off, n = 1) => `${cardLine(r)}${r.verdict === "scam" && off ? (n > 1 ? " We\u2019ve turned off the links." : " We\u2019ve turned off the link.") : ""}`,
-    reportRows: ["Report the number to PTA."],
-    notScam: (restored) => `You marked this as safe.${restored ? " Links are back on." : ""}`,
-    loading: "Asking Gemini in the cloud for more detail. Names and numbers are masked first.",
-    ask: { line: "Names and numbers are masked first.", yes: "Send the masked copy", no: "Not now" },
+/** Card copy for a variant in a language (strings in src/i18n/strings.ts). */
+function copyFor(variant: CardVariant, lang: UiLang): Copy {
+  const s = tr(lang);
+  const ask = { line: s("card.ask.line"), yes: s("card.ask.yes"), no: s("common.notNow") };
+  const join = (a: string, b: string) => `${a} ${b}`;
+  if (variant === "email")
+    return {
+      checking: s("card.checking.email"),
+      title: (r) => {
+        if (r.verdict !== "scam") return s("email.title.suspicious");
+        const cat = r.category === "none" ? "other" : r.category;
+        return s(`email.title.${cat}` as StringKey);
+      },
+      body: (r, off) => (r.verdict === "scam" && off ? join(cardLine(r, lang), s("email.linksOff")) : cardLine(r, lang)),
+      // An email has no number to report (QA2-P2-03).
+      reportRows: [s("email.report.row")],
+      notScam: () => s("email.notScam"),
+      loading: s("email.loading"),
+      ask,
+      paused: s("email.paused"),
+      region: () => s("email.region"),
+    };
+  return {
+    checking: s("card.checking.chat"),
+    title: (r) => verdictTitleFor(lang, r),
+    body: (r, off, n = 1) =>
+      r.verdict === "scam" && off ? join(cardLine(r, lang), s(n > 1 ? "card.linksOff.many" : "card.linksOff.one")) : cardLine(r, lang),
+    reportRows: [s("card.report.row.chat")],
+    notScam: (restored) => (restored ? join(s("card.notScam.chat"), s("card.notScam.linksBack")) : s("card.notScam.chat")),
+    loading: s("card.loading.chat"),
+    ask,
     paused: "",
-    region: (label) => `ScamShield warning: ${label}`,
-  },
-  email: {
-    checking: "ScamShield is checking this email on your laptop\u2026",
-    title: (r) => (r.verdict === "scam" ? EMAIL_TITLE[r.category] : "This email has warning signs"),
-    body: (r, off) => {
-      const text = cardLine(r);
-      return `${text}${r.verdict === "scam" && off ? " We\u2019ve disabled the links in this email." : ""}`;
-    },
-    // An email has no number to report (QA2-P2-03).
-    reportRows: ["Report it as phishing in Gmail: open the three-dot menu next to Reply, then choose Report phishing."],
-    notScam: () => "Thanks. We won\u2019t warn you about this email again.",
-    loading: "Asking Gemini for a second opinion, with names and numbers masked\u2026",
-    ask: { line: "Names and numbers are masked first.", yes: "Send the masked copy", no: "Not now" },
-    paused: "Second opinions are paused right now. Your laptop\u2019s verdict still stands.",
-    region: () => "ScamShield warning",
-  },
-};
+    region: (label) => s("card.region.chat", { label }),
+  };
+}
 
 /**
  * Ask-before-cloud: one button, and (when known) exactly the masked text a tap would send, so nothing leaves
  * this laptop before the user has seen it (QA1-P0-01).
  */
-function askBlock(c: Copy, preview?: string): string {
+function askBlock(c: Copy, lang: UiLang, preview?: string): string {
+  const s = tr(lang);
   // QA4-P2-07: the same question the web app asks, inline. Nothing leaves this laptop until "Send the masked copy".
-  const yes = `<button class="btn" data-action="ask">Send the masked copy</button>`;
-  const no = `<button class="btn ghost" data-action="less">${c.ask.no ?? "Not now"}</button>`;
+  const yes = `<button class="btn" data-action="ask">${c.ask.yes}</button>`;
+  const no = `<button class="btn ghost" data-action="less">${c.ask.no ?? s("common.notNow")}</button>`;
   const box = preview
-    ? `<p class="note" id="ss-ask-q">${CLOUD_SMALL}Send a masked copy to Gemini in the cloud for a second opinion? This is exactly what it will see:</p><div class="sent ask-preview" aria-describedby="ss-ask-q">${maskedChips(preview)}</div>`
-    : `<p class="note" id="ss-ask-q">${CLOUD_SMALL}Send a masked copy to Gemini in the cloud for a second opinion? ${c.ask.line}</p>`;
+    ? `<p class="note" id="ss-ask-q">${CLOUD_SMALL}${s("card.ask.question")} ${s("card.ask.exact")}</p><div class="sent ask-preview" dir="auto" aria-describedby="ss-ask-q">${maskedChips(preview, lang)}</div>`
+    : `<p class="note" id="ss-ask-q">${CLOUD_SMALL}${s("card.ask.question")} ${c.ask.line}</p>`;
   return `<div class="opinion ask" role="group" aria-labelledby="ss-ask-q">${box}<div class="acts" style="margin-top:0">${yes}${no}</div></div>`;
 }
 
@@ -158,8 +147,7 @@ function askBlock(c: Copy, preview?: string): string {
  * Asking is off: say once, under the buttons, that this button sends a masked copy to the cloud (QA4-P2-07). It
  * names the button (QA5-P2-03) and the button points back at it with aria-describedby.
  */
-const cloudHint = (button: string) =>
-  `<b>${button}</b> sends a masked copy to Gemini in the cloud for a second opinion. Names and numbers are hidden first.`;
+const cloudHint = (button: string, lang: UiLang) => t(lang, "card.cloudHint", { button: `<b>${button}</b>` });
 
 const esc = (s: string) =>
   s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] as string);
@@ -169,166 +157,178 @@ const CLOUD_SMALL = `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="cur
 const CLOUD = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6.1 9.5 4.25 4.25 0 0 0 7 18z"/></svg>`;
 
 /** Stage-0 card while the on-device check runs (QA2-P1-01). */
-const PENDING_TAG = `<span class="tag neutral pending" role="status"><span class="dot" aria-hidden="true"></span>Quick check, still checking on this laptop</span>`;
+const pendingTag = (lang: UiLang) => `<span class="tag neutral pending" role="status"><span class="dot" aria-hidden="true"></span>${t(lang, "card.tag.pending")}</span>`;
 /** Phase 8: Gemini Nano's verdict is in; its red flags and advice are still being written (result.partial). */
-const EARLY_TAG = `<span class="tag local pending" role="status">${LAPTOP}Checked on this laptop, details still coming</span>`;
+const earlyTag = (lang: UiLang) => `<span class="tag local pending" role="status">${LAPTOP}${t(lang, "card.tag.early")}</span>`;
 
-export function sourceTag(source: CheckResult["source"]): string {
-  if (source === "on-device") return `<span class="tag local">${LAPTOP}Checked on this laptop</span>`;
-  if (source === "cloud") return `<span class="tag cloud">${CLOUD}Cloud, masked</span>`;
-  return `<span class="tag neutral">Quick check</span>`;
+export function sourceTag(source: CheckResult["source"], lang: UiLang = "en"): string {
+  if (source === "on-device") return `<span class="tag local">${LAPTOP}${t(lang, "card.tag.local")}</span>`;
+  if (source === "cloud") return `<span class="tag cloud">${CLOUD}${t(lang, "card.tag.cloud")}</span>`;
+  return `<span class="tag neutral">${t(lang, "card.tag.rules")}</span>`;
 }
 
-const PH_LABEL: Record<string, string> = { PERSON: "Person", PHONE: "Phone", CNIC: "CNIC", ACCOUNT: "Account", CARD: "Card", EMAIL: "Email", IBAN: "IBAN" };
-/** Escapes masked text and turns [PHONE_1]-style placeholders into .mask chips ("Phone 1"). */
-export function maskedHtml(masked: string): string {
-  return esc(masked).replace(/\[(PERSON|PHONE|CNIC|ACCOUNT|CARD|EMAIL|IBAN)_(\d+)\]/g, (_m, k: string, n: string) => `<span class="mask">${PH_LABEL[k]} ${n}</span>`);
+/** Escapes masked text and turns [PHONE_1]-style placeholders into .mask chips ("Phone 1" / "فون 1"), isolated with <bdi>. */
+export function maskedHtml(masked: string, lang: UiLang = "en"): string {
+  const L = labelsFor(lang);
+  return esc(masked).replace(/\[(PERSON|PHONE|CNIC|ACCOUNT|CARD|EMAIL|IBAN)_(\d+)\]/g, (m: string) => `<bdi class="mask">${esc(L.placeholderLabel(m))}</bdi>`);
 }
 
-function opinionBlock(v: Extract<CardView, { kind: "verdict" }>, c: Copy): string {
+function opinionBlock(v: Extract<CardView, { kind: "verdict" }>, c: Copy, lang: UiLang): string {
+  const s = tr(lang);
   // A release built without cloud says so plainly instead of "paused".
-  const pausedCopy = CLOUD_BUILD ? c.paused : CLOUD_OFF_COPY;
+  const pausedCopy = CLOUD_BUILD ? c.paused : s("card.cloudOff");
   const paused = pausedCopy ? `<p class="note" role="status">${pausedCopy}</p>` : "";
   if (!v.cloudEnabled) return paused;
   const o = v.opinion;
-  if (o.status === "idle") return v.askBeforeCloud ? askBlock(c, v.cloudPreview) : "";
+  if (o.status === "idle") return v.askBeforeCloud ? askBlock(c, lang, v.cloudPreview) : "";
   if (o.status === "loading") return `<div class="loading" role="status"><span class="dot"></span>${c.loading}</div>`;
   if (o.status === "error") {
     if (o.code === "cloud_disabled") return paused;
-    if (o.code === "offline") return `<p class="note" role="status">You’re offline. More detail needs the internet. The check on this laptop still stands.</p>`;
-    if (o.code === "privacy") return `<p class="note" role="status">We didn’t send this message for more detail because we couldn’t hide every name and number.</p>`;
-    if (o.code === "ask_first") return askBlock(c, v.cloudPreview);
+    if (o.code === "offline") return `<p class="note" role="status">${s("card.opinion.offline")}</p>`;
+    if (o.code === "privacy") return `<p class="note" role="status">${s("card.opinion.privacy")}</p>`;
+    if (o.code === "ask_first") return askBlock(c, lang, v.cloudPreview);
     // Out of quota even after the fast-model retry: say so plainly, no "Try again" (it would fail the same way).
-    if (o.code === "busy") return `<p class="note" role="status">Gemini in the cloud has hit its daily limit. The check on this laptop still works.</p>`;
-    return `<div class="opinion"><p class="note" role="status">We couldn’t get more detail right now. Only masked text was sent.</p><div class="acts" style="margin-top:0"><button class="btn ghost" data-action="retry">Try again</button></div></div>`;
+    if (o.code === "busy") return `<p class="note" role="status">${s("card.opinion.busy")}</p>`;
+    return `<div class="opinion"><p class="note" role="status">${s("card.opinion.error")}</p><div class="acts" style="margin-top:0"><button class="btn ghost" data-action="retry">${s("common.tryAgain")}</button></div></div>`;
   }
   const op = o.opinion;
-  const VERDICT_WORD = { scam: "a scam", suspicious: "worth checking first", safe: "probably safe" } as const;
-  const differs = op.verdict !== v.result.verdict ? `<p>The second opinion thinks this message is ${VERDICT_WORD[op.verdict]}.</p>` : "";
-  const steps = op.steps.length ? `<ol class="steps">${op.steps.map((s) => `<li><span>${esc(s)}</span></li>`).join("")}</ol>` : "";
+  const differs = op.verdict !== v.result.verdict
+    ? `<p>${s("card.opinion.differs", { verdict: s(`card.opinion.verdict.${op.verdict}` as StringKey) })}</p>`
+    : "";
+  // Model output: shown as returned, in its own direction (dir="auto").
+  const steps = op.steps.length ? `<ol class="steps">${op.steps.map((x) => `<li><span dir="auto">${esc(x)}</span></li>`).join("")}</ol>` : "";
   return `<div class="opinion">
-    <div class="head"><span class="tag cloud">${CLOUD}Second opinion, masked</span></div>
-    <b>${esc(op.title)}</b>
+    <div class="head"><span class="tag cloud">${CLOUD}${s("card.tag.second")}</span></div>
+    <b dir="auto">${esc(op.title)}</b>
     ${differs}
-    ${op.explanation ? `<p>${esc(op.explanation)}</p>` : ""}
+    ${op.explanation ? `<p dir="auto">${esc(op.explanation)}</p>` : ""}
     ${steps}
-    <details><summary>See what was sent</summary><div class="sent">${maskedHtml(op.maskedPayload)}</div></details>
+    <details><summary>${s("card.opinion.seeSent")}</summary><div class="sent" dir="auto">${maskedHtml(op.maskedPayload, lang)}</div></details>
   </div>`;
 }
 
-function reportBlock(v: Extract<CardView, { kind: "verdict" }>, c: Copy): string {
+function reportBlock(v: Extract<CardView, { kind: "verdict" }>, c: Copy, lang: UiLang): string {
+  const s = tr(lang);
   const rows = v.opinion.status === "ready" && v.opinion.opinion.reportTo.length ? v.opinion.opinion.reportTo : c.reportRows;
-  const share = v.reportable !== false ? `<div class="share"><button class="btn ghost" data-action="report">Share a masked copy with ScamShield</button></div>` : "";
+  const share = v.reportable !== false ? `<div class="share"><button class="btn ghost" data-action="report">${s("card.report.share")}</button></div>` : "";
   // A plain list: these are things to do yourself, not buttons (QA2-P2-03).
-  return `<div class="report" id="ss-report"><h4>Report it</h4><ul class="report-list">${rows.map((r) => `<li>${esc(r)}</li>`).join("")}</ul>${share}</div>`;
+  return `<div class="report" id="ss-report"><h4>${s("card.report.heading")}</h4><ul class="report-list">${rows.map((r) => `<li dir="auto">${esc(r)}</li>`).join("")}</ul>${share}</div>`;
 }
 
 /** Masked text with .mask chips for every placeholder (core splitMasked; labels "Person 1", "Link: x.top"). */
-export function maskedChips(masked: string): string {
-  return splitMasked(masked)
-    .map((p) => (p.placeholder ? `<span class="mask" aria-label="${esc(`${p.placeholder.label}, ${p.placeholder.aria}`)}">${esc(p.placeholder.label)}</span>` : esc(p.text)))
+export function maskedChips(masked: string, lang: UiLang = "en"): string {
+  return labelsFor(lang)
+    .splitMasked(masked)
+    .map((p) => (p.placeholder ? `<bdi class="mask" aria-label="${esc(`${p.placeholder.label}, ${p.placeholder.aria}`)}">${esc(p.placeholder.label)}</bdi>` : esc(p.text)))
     .join("");
 }
 
-const REPORT_ERROR: Record<ReportError, string> = {
-  offline: "You’re offline. Connect to the internet to share this report.",
-  "permission-denied": "We couldn’t share this because it may still contain private details. Hide any names or numbers and try again.",
-  unauthenticated: "We couldn’t connect to ScamShield right now. Try again in a minute.",
-  error: "Something went wrong while sharing. Nothing was shared. Try again.",
+const REPORT_ERROR_KEY: Record<ReportError, StringKey> = {
+  offline: "report.err.offline",
+  "permission-denied": "report.err.permission",
+  unauthenticated: "report.err.unauthenticated",
+  error: "report.err.error",
 };
 
 /** report-flow.md section 2, extension variant (inline in the card; "Where you got it" is set from the site). */
-export function reportPanel(r: ReportState): string {
-  const title = (t: string) => `<h4 id="ss-rp-title" tabindex="-1">${t}</h4>`;
+export function reportPanel(r: ReportState, lang: UiLang = "en"): string {
+  const s = tr(lang);
+  const L = labelsFor(lang);
+  const title = (x: string) => `<h4 id="ss-rp-title" tabindex="-1">${x}</h4>`;
   const close = (label: string) => `<div class="acts"><button class="btn ghost" data-action="report-cancel">${label}</button></div>`;
   const wrap = (inner: string, extra = "") => `<div class="rp${extra}" id="ss-report-panel" role="group" aria-labelledby="ss-rp-title">${inner}</div>`;
   switch (r.status) {
     case "closed":
       return "";
     case "loading":
-      return wrap(`${title("Check what will be shared")}<div class="loading" role="status"><span class="dot"></span>Hiding names and numbers on this laptop…</div>`);
+      return wrap(`${title(s("report.title"))}<div class="loading" role="status"><span class="dot"></span>${s("report.hiding")}</div>`);
     case "off":
-      return wrap(`${title("Sharing reports is turned off.")}<p class="note" role="status">You can turn it on in the ScamShield popup. Nothing has been shared.</p>${close("Close")}`);
+      return wrap(`${title(s("report.off.title"))}<p class="note" role="status">${s("report.off.text")}</p>${close(s("common.close"))}`);
     case "refused":
-      return wrap(`${title("Check what will be shared")}<p class="note" role="status">We couldn’t prepare a safe copy of this message, so it can’t be shared. Nothing has been shared.</p>${close("Close")}`);
+      return wrap(`${title(s("report.title"))}<p class="note" role="status">${s("report.refused")}</p>${close(s("common.close"))}`);
     case "failed":
-      return wrap(`${title("Check what will be shared")}<p class="note" role="status">${REPORT_ERROR.error}</p><div class="acts"><button class="btn" data-action="report-retry">Try again</button><button class="btn ghost" data-action="report-cancel">Close</button></div>`);
+      return wrap(`${title(s("report.title"))}<p class="note" role="status">${s("report.err.error")}</p><div class="acts"><button class="btn" data-action="report-retry">${s("common.tryAgain")}</button><button class="btn ghost" data-action="report-cancel">${s("common.close")}</button></div>`);
     case "done":
       return wrap(
         r.already
-          ? `${title("You’ve already shared this one. Thank you.")}${close("Done")}`
-          : `${title("Thank you. Your report is shared.")}<p class="note">It will appear on Scams this week with the details hidden.</p>${close("Done")}`,
+          ? `${title(s("report.already"))}${close(s("common.done"))}`
+          : `${title(s("report.thanks"))}<p class="note">${s("report.thanksNote")}</p>${close(s("common.done"))}`,
         " done",
       ).replace('role="group"', 'role="status" aria-live="polite"');
   }
   const p = r.preview;
   const blocked = p.hasLongNumber || !r.online || !!r.sending;
-  const status = !r.online ? REPORT_ERROR.offline : r.error ? REPORT_ERROR[r.error] : "";
+  const status = !r.online ? s("report.err.offline") : r.error ? s(REPORT_ERROR_KEY[r.error]) : "";
   const send = r.sending
-    ? `<button class="btn" data-action="report-send" disabled aria-busy="true">Sharing…</button>`
+    ? `<button class="btn" data-action="report-send" disabled aria-busy="true">${s("report.sharing")}</button>`
     : r.error && r.error !== "offline"
-      ? `<button class="btn" data-action="report-send"${blocked ? " disabled" : ""}>Try again</button>`
-      : `<button class="btn" data-action="report-send"${blocked ? " disabled" : ""}>Share this report</button>`;
+      ? `<button class="btn" data-action="report-send"${blocked ? " disabled" : ""}>${s("common.tryAgain")}</button>`
+      : `<button class="btn" data-action="report-send"${blocked ? " disabled" : ""}>${s("report.send")}</button>`;
   return wrap(`<div class="rp-scroll">
-      ${title("Check what will be shared")}
-      <p class="cap">${CLOUD}This is all that will be shared</p>
-      <div class="box cloud">${maskedChips(p.maskedText)}</div>
-      <p class="legend">Blue boxes hide names, numbers and accounts. Links keep only the website name.</p>
-      ${p.truncated ? `<p class="legend">Long messages are shortened to the first part.</p>` : ""}
+      ${title(s("report.title"))}
+      <p class="cap">${CLOUD}${s("report.cap")}</p>
+      <div class="box cloud" dir="auto">${maskedChips(p.maskedText, lang)}</div>
+      <p class="legend">${s("report.legend")}</p>
+      ${p.truncated ? `<p class="legend">${s("report.truncated")}</p>` : ""}
       <dl class="rows">
-        <div><dt>Kind of scam:</dt><dd>${esc(CATEGORY_LABEL[p.category])}</dd></div>
-        <div><dt>Where you got it:</dt><dd>${esc(p.site === "whatsapp" ? SITE_LABEL.whatsapp : SITE_LABEL.gmail)}</dd></div>
-        <div><dt>Language:</dt><dd>${esc(LANGUAGE_LABEL[p.language])}</dd></div>
+        <div><dt>${s("report.kind")}</dt><dd>${esc(categoryLabelFor(lang, p.category))}</dd></div>
+        <div><dt>${s("report.where")}</dt><dd>${esc(L.siteLabel(p.site === "whatsapp" ? "whatsapp" : "gmail"))}</dd></div>
+        <div><dt>${s("report.language")}</dt><dd>${esc(L.languageLabel(p.language))}</dd></div>
       </dl>
       <form class="hide" data-form="report-hide">
-        <label for="ss-hide">Anything else to hide?</label>
-        <div class="hide-row"><input id="ss-hide" name="word" type="text" maxlength="60" autocomplete="off" spellcheck="false" placeholder="Type a name or word"><button class="btn ghost" type="submit">Hide it</button></div>
+        <label for="ss-hide">${s("report.hideLabel")}</label>
+        <div class="hide-row"><input id="ss-hide" name="word" type="text" maxlength="60" autocomplete="off" spellcheck="false" dir="auto" placeholder="${esc(s("report.hidePlaceholder"))}"><button class="btn ghost" type="submit">${s("report.hideBtn")}</button></div>
       </form>
-      ${p.hasLongNumber ? `<p class="warn" role="alert">This still has a long number in it. Type it into “Anything else to hide?” first.</p>` : ""}
-      <p class="priv">Your name, number and account are never included. Nobody can see who reported it.</p>
+      ${p.hasLongNumber ? `<p class="warn" role="alert">${s("report.longNumber")}</p>` : ""}
+      <p class="priv">${s("report.priv")}</p>
     </div>
     <p class="note rp-status" role="status" aria-live="polite">${status}</p>
-    <div class="acts rp-acts">${send}<button class="btn ghost" data-action="report-cancel">Don’t share</button></div>`);
+    <div class="acts rp-acts">${send}<button class="btn ghost" data-action="report-cancel">${s("report.dontShare")}</button></div>`);
 }
 
-export function cardMarkup(view: CardView): string {
+export function cardMarkup(view: CardView, lang: UiLang = "en"): string {
+  const s = tr(lang);
   const variant = view.variant ?? "chat";
-  const c = COPY[variant];
-  const wrap = `<div class="wrap ${variant}">`;
+  const c = copyFor(variant, lang);
+  const meta = UI_LANG_META[lang];
+  const wrap = `<div class="wrap ${variant}" dir="${meta.dir}" lang="${meta.lang}">`;
   if (view.kind === "checking")
     return `${wrap}<div class="checking" role="status"><span class="dot" aria-hidden="true"></span>${c.checking}</div></div>`;
 
   if (view.kind === "not-scam")
-    return `${wrap}<div class="collapsed" role="region" aria-label="ScamShield note"><span>${c.notScam(view.linksRestored)}</span><button class="btn text" data-action="undo">Undo</button></div></div>`;
+    return `${wrap}<div class="collapsed" role="region" aria-label="${s("card.noteRegion")}"><span>${c.notScam(view.linksRestored)}</span><button class="btn text" data-action="undo">${s("card.undo")}</button></div></div>`;
 
   const r = view.result;
   const scam = r.verdict === "scam";
-  const label = scam ? "Scam" : "Check first";
+  // The stamp word comes from core (labelsFor): "Scam" / "Check first", "فراڈ" / "پہلے تصدیق کریں".
+  const label = labelsFor(lang).verdictStamp(scam ? "scam" : "suspicious");
   const title = c.title(r);
   const text = c.body(r, view.linksOff, view.linkCount);
   const pending = !!view.pending;
-  const why = scam ? "Why is this a scam?" : "Why should I be careful?";
-  const notScam = scam ? "It’s not a scam" : "It’s safe";
-  const secondTag = view.opinion.status === "ready" ? `<span class="tag cloud">${CLOUD}Second opinion, masked</span>` : "";
+  const why = scam ? s("card.why.scam") : s("card.why.check");
+  const notScam = scam ? s("card.notScamBtn.scam") : s("card.notScamBtn.check");
+  const secondTag = view.opinion.status === "ready" ? `<span class="tag cloud">${CLOUD}${s("card.tag.second")}</span>` : "";
+  // Red flags: rule labels in the UI language; a reason in the model's own words and the quote (message text) keep
+  // their own direction (dir="auto" on the row, <bdi> around the quote).
   const flags = r.redFlags.length
-    ? `<h4 id="ss-more-h" tabindex="-1">What gave it away</h4><ol class="flags">${r.redFlags.map((f) => `<li><span>${esc(f.reason)} <span class="quote">“${esc(f.quote)}”</span></span></li>`).join("")}</ol>`
+    ? `<h4 id="ss-more-h" tabindex="-1">${s("card.flagsHeading")}</h4><ol class="flags">${r.redFlags.map((f) => `<li><span dir="auto"><span class="reason">${esc(flagReasonFor(lang, f.reason))}</span> <bdi class="quote">“${esc(f.quote)}”</bdi></span></li>`).join("")}</ol>`
     : "";
   // Gemini Nano's own advice: only here, under its own heading, never as the card's main line (QA1-P1-12),
   // and not once a second opinion is shown (one plain set of next steps, QA2-P2-04). Not for rules results.
   const advice = r.source !== "rules" && !r.partial && view.opinion.status !== "ready" && r.advice && r.advice.trim() !== text.trim()
-    ? `<div class="advice"><h4${flags ? "" : ' id="ss-more-h" tabindex="-1"'}>What the check on this laptop said</h4><p class="note">${esc(r.advice)}</p></div>`
+    ? `<div class="advice"><h4${flags ? "" : ' id="ss-more-h" tabindex="-1"'}>${s("card.adviceHeading")}</h4><p class="note" dir="auto">${esc(r.advice)}</p></div>`
     : "";
   const report = view.reportable !== false ? (view.report ?? { status: "closed" }) : ({ status: "closed" } as const);
   // Only when the button itself would call the cloud (asking is off, nothing fetched yet).
   const hint = !pending && !view.expanded && view.cloudEnabled && !view.askBeforeCloud && view.opinion.status === "idle";
   const reporting = report.status !== "closed";
   // While Gemini Nano is still checking: only the rules' red flags, no cloud, no report yet.
-  const opinion = pending ? "" : `<div id="ss-opinion" tabindex="-1" aria-live="polite">${opinionBlock(view, c)}</div>`;
+  const opinion = pending ? "" : `<div id="ss-opinion" tabindex="-1" aria-live="polite">${opinionBlock(view, c, lang)}</div>`;
   const more = view.expanded && !reporting
-    ? `<div class="more" id="ss-more">${flags || advice || pending ? "" : '<span id="ss-more-h" tabindex="-1" class="sr">More about this warning</span>'}${flags}${advice}${opinion}${pending ? "" : reportBlock(view, c)}<div><button class="btn ghost" data-action="less">Show less</button></div></div>`
+    ? `<div class="more" id="ss-more">${flags || advice || pending ? "" : `<span id="ss-more-h" tabindex="-1" class="sr">${s("card.moreHeading")}</span>`}${flags}${advice}${opinion}${pending ? "" : reportBlock(view, c, lang)}<div><button class="btn ghost" data-action="less">${s("card.less")}</button></div></div>`
     : "";
   const reportBtn = !pending && view.reportable !== false
-    ? `<button class="btn ghost" data-action="report" aria-expanded="${reporting}" aria-controls="ss-report-panel">Report</button>`
+    ? `<button class="btn ghost" data-action="report" aria-expanded="${reporting}" aria-controls="ss-report-panel">${s("card.report")}</button>`
     : "";
 
   return `${wrap}<div class="guard${scam ? "" : " amber"}" role="region" aria-label="${c.region(label)}">
@@ -336,15 +336,15 @@ export function cardMarkup(view: CardView): string {
     <div>
       <h3>${esc(title)}</h3>
       <p>${esc(text)}</p>
-      ${view.timedOut ? `<p class="note busy">Gemini Nano is busy on this laptop, so this is a quick check only.</p>` : ""}
+      ${view.timedOut ? `<p class="note busy">${s("card.busy")}</p>` : ""}
       <div class="acts">
         <button class="btn" data-action="explain" aria-expanded="${view.expanded && !reporting}" aria-controls="ss-more"${hint ? ' aria-describedby="ss-cloud-hint"' : ""}>${why}</button>
         ${reportBtn}
         ${pending ? "" : `<button class="btn ghost" data-action="not-scam">${notScam}</button>`}
       </div>
-      ${hint ? `<p class="note hint" id="ss-cloud-hint">${CLOUD_SMALL}${cloudHint(esc(why))}</p>` : ""}
-      ${more}${reportPanel(report)}
-      <div class="meta"><span>ScamShield</span><span class="tags">${pending ? (r.partial && r.source === "on-device" ? EARLY_TAG : PENDING_TAG) : sourceTag(r.source)}${secondTag}</span></div>
+      ${hint ? `<p class="note hint" id="ss-cloud-hint">${CLOUD_SMALL}${cloudHint(esc(why), lang)}</p>` : ""}
+      ${more}${reportPanel(report, lang)}
+      <div class="meta"><span>ScamShield</span><span class="tags">${pending ? (r.partial && r.source === "on-device" ? earlyTag(lang) : pendingTag(lang)) : sourceTag(r.source, lang)}${secondTag}</span></div>
     </div>
   </div></div>`;
 }
@@ -356,12 +356,15 @@ export class WarningCard {
   readonly host: HTMLElement;
   private root: ShadowRoot;
   private view: CardView = { kind: "checking" };
+  private lang: UiLang = "en";
+  private rendered = false;
 
   constructor(doc: Document, id: string, private onAction: (a: CardAction, data?: string) => void, variant: CardVariant = "chat") {
     this.host = doc.createElement(CARD_TAG);
     this.host.setAttribute("data-ss-for", id);
     this.host.setAttribute("data-variant", variant);
     this.root = this.host.attachShadow({ mode: "closed" });
+    this.applyLang();
     this.root.addEventListener("click", (e) => {
       const btn = (e.target as Element).closest<HTMLElement>("[data-action]");
       if (btn && !(btn as HTMLButtonElement).disabled) this.onAction(btn.dataset.action as CardAction);
@@ -394,16 +397,48 @@ export class WarningCard {
     else delete this.host.dataset.text;
   }
 
+  /**
+   * UI language (Phase 9.1). The card's direction follows the ScamShield setting, never the page: the host always
+   * carries its own dir + lang, so an RTL WhatsApp page can't flip an English card (or the other way round).
+   * An open card re-renders at once.
+   */
+  setLang(lang: UiLang) {
+    if (lang === this.lang) return;
+    this.lang = lang;
+    this.applyLang();
+    if (this.rendered) this.render(this.view);
+  }
+
+  get language(): UiLang {
+    return this.lang;
+  }
+
+  /** Where the page puts things (LTR or RTL), so the card sits under the bubble whatever its own direction. */
+  private syncPageDir() {
+    const parent = this.host.parentElement;
+    const win = this.host.ownerDocument.defaultView;
+    const dir = parent && win ? win.getComputedStyle(parent).direction : "";
+    if (dir === "ltr" || dir === "rtl") this.host.dataset.pageDir = dir;
+  }
+
+  private applyLang() {
+    const meta = UI_LANG_META[this.lang];
+    this.host.setAttribute("dir", meta.dir);
+    this.host.setAttribute("lang", meta.lang);
+  }
+
   get state(): CardView {
     return this.view;
   }
 
   render(view: CardView, focus?: CardFocus) {
     this.view = view;
+    this.rendered = true;
+    this.syncPageDir();
     // Re-rendering replaces the shadow content; keep keyboard focus where it was (QA2-P1-03).
     const active = this.root.activeElement as HTMLElement | null;
     const keep = active ? (active.id ? `#${active.id}` : active.dataset.action ? `[data-action="${active.dataset.action}"]` : null) : null;
-    this.root.innerHTML = `<style>${CARD_CSS}</style>${cardMarkup(view)}`;
+    this.root.innerHTML = `<style>${CARD_CSS}</style>${cardMarkup(view, this.lang)}`;
     if (!focus && keep) {
       (this.root.querySelector<HTMLElement>(keep) ?? this.root.querySelector<HTMLElement>('[data-action="explain"]'))?.focus();
       return;

@@ -15,6 +15,29 @@ export const FORCED_COLORS_CSS = `@media (forced-colors:active){
 .mask{border:1px solid CanvasText}
 }`;
 
+
+/* Urdu mode (Phase 9.1): host dir="rtl" lang="ur". Bundled Noto Nastaliq Urdu (Arabic script only, see
+   i18n/urduFont.ts); Latin, brand names and digits keep Fira Sans. Nastaliq is tall, so lines get ~2x height and
+   fixed-height controls grow instead of clipping. Arabic script must never get letter-spacing or uppercase. */
+export const URDU_CARD_CSS = `
+:host([lang="ur"]){--sans:'ScamShield Nastaliq','ScamShield Fira Sans','Fira Sans',system-ui,sans-serif;--serif:'ScamShield Nastaliq','ScamShield Bitter','Bitter',Georgia,serif}
+:host([lang="ur"]) .wrap{line-height:2}
+:host([lang="ur"]) h3,:host([lang="ur"]) h4{line-height:1.9;letter-spacing:0}
+:host([lang="ur"]) .guard h3{font-size:calc(17*var(--u))}
+:host([lang="ur"]) .guard p,:host([lang="ur"]) .opinion p,:host([lang="ur"]) .note{line-height:2.05}
+:host([lang="ur"]) .btn{height:auto;min-height:calc(36*var(--u));padding-block:calc(3*var(--u)) calc(5*var(--u));line-height:1.9}
+:host([lang="ur"]) .tag{height:auto;min-height:calc(26*var(--u));padding-block:calc(1*var(--u)) calc(3*var(--u));line-height:1.8}
+:host([lang="ur"]) .meta .tag{height:auto;min-height:calc(24*var(--u))}
+:host([lang="ur"]) .stamp{letter-spacing:0;text-transform:none;line-height:1.55;font-weight:700}
+:host([lang="ur"]) .stamp.mini{padding:calc(1*var(--u)) calc(10*var(--u)) calc(3*var(--u))}
+:host([lang="ur"]) .stamp.mini .big{font-size:calc(20*var(--u))}
+:host([lang="ur"]) .guard{grid-template-columns:auto 1fr}
+:host([lang="ur"]) .more ol li::before{line-height:1}
+:host([lang="ur"]) .mask{font-family:'ScamShield Nastaliq','ScamShield Fira Sans','Fira Sans',system-ui,sans-serif;line-height:1.6;padding:calc(2*var(--u)) calc(5*var(--u)) calc(4*var(--u))}
+:host([lang="ur"]) .rp input{height:auto;min-height:calc(36*var(--u))}
+:host([lang="ur"]) details summary{line-height:2}
+`;
+
 export const CARD_CSS = `
 :host{all:initial;display:block;color-scheme:light;font-size:16px;--u:1px;margin:calc(2*var(--u)) 0 calc(8*var(--u));
   --paper:#EEF1EC;--surface:#FFFFFF;--sunk:#E4E8E2;--ink:#1B2A35;--ink-2:#4A5A66;--ink-3:#5D6973;--line:#D3D9D3;--line-2:#C2CAC3;
@@ -27,13 +50,13 @@ h3,h4{font-family:var(--serif);font-weight:700;line-height:1.15;letter-spacing:-
 button{font-family:var(--sans)}
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 
-.checking{display:inline-flex;align-items:center;gap:calc(8*var(--u));font-size:calc(12.5*var(--u));color:var(--ink-2);padding:calc(2*var(--u)) calc(4*var(--u))}
+.checking{display:flex;width:fit-content;align-items:center;gap:calc(8*var(--u));font-size:calc(12.5*var(--u));color:var(--ink-2);padding:calc(2*var(--u)) calc(4*var(--u))}
 .checking .dot{width:calc(7*var(--u));height:calc(7*var(--u));border-radius:50%;background:var(--ink-3);animation:pulse 1.2s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.3}}
 
-.guard{background:var(--surface);border:1px solid var(--red-line);border-left:5px solid var(--red);border-radius:calc(4*var(--u)) calc(12*var(--u)) calc(12*var(--u)) calc(12*var(--u));
+.guard{background:var(--surface);border:1px solid var(--red-line);border-inline-start:5px solid var(--red);border-radius:calc(12*var(--u));border-start-start-radius:calc(4*var(--u));
   padding:calc(16*var(--u)) calc(18*var(--u)) calc(14*var(--u));display:grid;grid-template-columns:calc(110*var(--u)) 1fr;gap:calc(14*var(--u));box-shadow:0 6px 18px rgba(27,42,53,.10);animation:fade .15s ease-out}
-.guard.amber{border-color:#F1DDA8;border-left-color:var(--amber-ink)}
+.guard.amber{border-color:#F1DDA8;border-inline-start-color:var(--amber-ink)}
 @keyframes fade{from{opacity:0}}
 .guard .stamp{align-self:start;justify-self:start;margin-top:calc(4*var(--u))}
 .guard h3{font-size:calc(18*var(--u))}
@@ -79,7 +102,7 @@ button{font-family:var(--sans)}
 .quote{color:var(--ink-2);font-style:italic}
 .report{display:grid;gap:calc(4*var(--u));font-size:calc(14*var(--u))}
 .report h4{margin-bottom:calc(2*var(--u))}
-.report-list{list-style:disc;padding-left:calc(20*var(--u));display:grid;gap:calc(2*var(--u));color:var(--ink-2)}
+.report-list{list-style:disc;padding-inline-start:calc(20*var(--u));display:grid;gap:calc(2*var(--u));color:var(--ink-2)}
 .report .share{padding:0;background:none;margin-top:calc(4*var(--u))}
 
 /* Report flow (report-flow.md): grows the card downward, max 360px, buttons stay visible. */
@@ -111,7 +134,7 @@ button{font-family:var(--sans)}
 details{font-size:calc(13.5*var(--u));color:var(--ink-2)}
 details summary{cursor:pointer;font-weight:500;color:var(--ink)}
 details .sent{margin-top:calc(6*var(--u));padding:calc(10*var(--u)) calc(12*var(--u));border:1px dashed #9DB9DD;border-radius:calc(10*var(--u));background:var(--surface);color:var(--ink);line-height:1.7}
-.opinion .note .ic,.note.hint .ic{width:calc(14*var(--u));height:calc(14*var(--u));vertical-align:-2px;margin-right:calc(5*var(--u));color:var(--cloud)}
+.opinion .note .ic,.note.hint .ic{width:calc(14*var(--u));height:calc(14*var(--u));vertical-align:-2px;margin-inline-end:calc(5*var(--u));color:var(--cloud)}
 .note.hint{margin:calc(10*var(--u)) 0 0}
 .note.hint b{color:var(--ink);font-weight:600}
 .ask-preview{padding:calc(10*var(--u)) calc(12*var(--u));border:1px dashed #9DB9DD;border-radius:calc(10*var(--u));background:var(--cloud-wash);color:var(--ink);font-size:calc(14*var(--u));line-height:1.7;max-height:calc(160*var(--u));overflow-y:auto;overflow-wrap:anywhere}
@@ -120,7 +143,7 @@ details .sent{margin-top:calc(6*var(--u));padding:calc(10*var(--u)) calc(12*var(
 .loading .dot{flex:none;width:calc(8*var(--u));height:calc(8*var(--u));margin-top:calc(7*var(--u));border-radius:50%;background:var(--cloud);animation:pulse 1.2s ease-in-out infinite}
 
 .collapsed{display:flex;align-items:center;gap:calc(10*var(--u));flex-wrap:wrap;font-size:calc(13.5*var(--u));color:var(--ink-2);background:var(--surface);
-  border:1px solid var(--line);border-radius:calc(4*var(--u)) calc(12*var(--u)) calc(12*var(--u)) calc(12*var(--u));padding:calc(8*var(--u)) calc(12*var(--u));width:fit-content;max-width:100%}
+  border:1px solid var(--line);border-radius:calc(12*var(--u));border-start-start-radius:calc(4*var(--u));padding:calc(8*var(--u)) calc(12*var(--u));width:fit-content;max-width:100%}
 
 /* Headings and regions that receive focus from code (not interactive): no box on arrival (QA2-P2-01). */
 [tabindex="-1"]:focus{outline:none}
@@ -131,11 +154,20 @@ details .sent{margin-top:calc(6*var(--u));padding:calc(10*var(--u)) calc(12*var(
 @container (max-width:420px){.guard{grid-template-columns:1fr}}
 :host([data-variant="email"]){margin:calc(8*var(--u)) 0 calc(16*var(--u))}
 .wrap.email{width:100%;max-width:calc(640*var(--u))}
-.email .guard,.email .collapsed{border-radius:calc(12*var(--u))}
+.email .guard,.email .collapsed{border-radius:calc(12*var(--u));border-start-start-radius:calc(12*var(--u))}
 @container (max-width:560px){.email .guard{grid-template-columns:1fr}}
 .wrap{container-type:inline-size}
 @media (max-width:420px){.guard{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 ${FORCED_COLORS_CSS}
 :host([data-text="large"]){font-size:20px;--u:1.25px}
+${URDU_CARD_CSS}
+/* The card's content follows the ScamShield language, but its place follows the page: under an incoming bubble
+   on the left of an LTR page even when the card itself is RTL (host data-page-dir, set from the page). */
+:host([data-page-dir="ltr"]) .wrap,:host([data-page-dir="ltr"]) .collapsed,:host([data-page-dir="ltr"]) .checking{margin-left:0;margin-right:auto}
+:host([data-page-dir="rtl"]) .wrap,:host([data-page-dir="rtl"]) .collapsed,:host([data-page-dir="rtl"]) .checking{margin-right:0;margin-left:auto}
+:host([data-page-dir="ltr"]) .chat .guard,:host([data-page-dir="ltr"]) .chat .collapsed{border-radius:calc(12*var(--u));border-top-left-radius:calc(4*var(--u))}
+:host([data-page-dir="rtl"]) .chat .guard,:host([data-page-dir="rtl"]) .chat .collapsed{border-radius:calc(12*var(--u));border-top-right-radius:calc(4*var(--u))}
+:host([lang="ur"]){--u:1.0625px}
+:host([lang="ur"][data-text="large"]){--u:1.33px}
 `;

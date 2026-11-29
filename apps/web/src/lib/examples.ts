@@ -1,5 +1,8 @@
 // "Try an example" messages. All invented (from packages/core/test/fixtures/messages.json, ids noted);
-// every 7+ digit number has a 0000 block.
+// every 7+ digit number has a 0000 block. The messages stay in English in the Urdu UI (they are sample inputs);
+// only the button labels are translated (exampleLabelKey).
+import type { StringKey } from "../i18n/strings";
+
 export interface Example {
   id: string;
   label: string;
@@ -33,3 +36,17 @@ export const EXAMPLES: Example[] = [
     text: "Salam beta, dinner is at Khala's house tonight at 8. Please pick up the sweets from the bakery on your way.",
   },
 ];
+
+const LABEL_KEY: Record<string, StringKey> = {
+  s01: "example.bisp",
+  s03: "example.blocked",
+  s04: "example.family",
+  s06: "example.courier",
+  dinner: "example.ordinary",
+  ordinary: "example.ordinary",
+};
+
+/** Button label key for an example id (falls back to the ordinary-message label). */
+export function exampleLabelKey(id: string): StringKey {
+  return LABEL_KEY[id] ?? "example.ordinary";
+}

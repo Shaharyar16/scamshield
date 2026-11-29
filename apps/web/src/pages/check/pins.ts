@@ -1,5 +1,5 @@
 // Where to draw the screenshot findings (QA5-P2-02). Pure helpers, no React.
-import { SCREENSHOT_AREA_LABEL, type ScreenshotArea, type ScreenshotFinding } from "@scamshield/core";
+import { SCREENSHOT_AREA_LABEL, labelsFor, type ScreenshotArea, type ScreenshotFinding, type UiLang } from "@scamshield/core";
 
 export type Box = readonly [number, number, number, number]; // x, y, w, h in % of the picture
 
@@ -34,9 +34,10 @@ export function findingValue(f: Pick<ScreenshotFinding, "area" | "finding">): st
 }
 
 /** Short label for a pin chip: the area plus the value when there is one, e.g. "Time 14:72". */
-export function findingLabel(f: Pick<ScreenshotFinding, "area" | "finding">): string {
+export function findingLabel(f: Pick<ScreenshotFinding, "area" | "finding">, lang: UiLang = "en"): string {
   const v = findingValue(f);
-  return v ? `${SCREENSHOT_AREA_LABEL[f.area]} ${v}` : SCREENSHOT_AREA_LABEL[f.area];
+  const area = lang === "en" ? SCREENSHOT_AREA_LABEL[f.area] : labelsFor(lang).screenshotAreaLabel(f.area);
+  return v ? `${area} ${v}` : area;
 }
 
 export interface PlacedFinding {

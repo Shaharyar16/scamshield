@@ -1,0 +1,97 @@
+/* Urdu UI (Phase 9.1): <html lang="ur" dir="rtl">, set by src/i18n/lang.ts.
+   Layout mirrors through CSS logical properties everywhere else (margin-inline, inset-inline, text-align:start).
+   This file only holds what Urdu needs on top: the Nastaliq font, taller lines (Nastaliq has deep descenders and
+   tall ascenders), no letter-spacing (it breaks Arabic-script joining), controls that grow instead of clipping,
+   and the few things that must stay left-to-right (numbers, links, code, masked chips). */
+
+/* ---------- language switch (shown in both languages) ---------- */
+.lang-switch{display:inline-flex;align-items:stretch;border:1px solid var(--line-2);border-radius:0.4375rem;overflow:hidden;flex:none;background:transparent}
+.lang-switch button{background:transparent;border:0;margin:0;padding:0 0.625rem;min-height:2.25rem;font:inherit;font-size:0.875rem;font-weight:500;color:var(--ink-2);cursor:pointer;line-height:1.2;white-space:nowrap}
+.lang-switch button + button{border-inline-start:1px solid var(--line-2)}
+.lang-switch button:hover{background:rgba(27,42,53,.05);color:var(--ink)}
+.lang-switch button[aria-pressed="true"]{background:var(--ink);color:#fff;cursor:default}
+.lang-switch button:focus-visible{outline:2px solid var(--ink);outline-offset:-4px;border-radius:0.375rem}
+.lang-switch button[aria-pressed="true"]:focus-visible{outline-color:#fff}
+/* "اردو" always in Nastaliq (also on the English page), so the choice reads as Urdu at a glance. */
+.lang-switch button:lang(ur){font-family:'Noto Nastaliq Urdu',system-ui,sans-serif;font-size:0.9375rem;line-height:1.9;font-weight:400}
+.lang-switch button:lang(en){font-family:'Fira Sans',system-ui,sans-serif;letter-spacing:0}
+/* Top bar: below 480px it lives only in the menu (the bar holds the mark and the menu button). */
+@media (max-width:480px){ .bar .bar-lang{display:none} }
+@media (forced-colors: active){ .lang-switch button[aria-pressed="true"]{border:2px solid CanvasText} }
+
+/* ---------- direction ---------- */
+[dir="rtl"] .flip-rtl{transform:scaleX(-1)}
+[dir="rtl"] .row-toggle svg:not(.rot){transform:scaleX(-1)}
+[dir="rtl"] .report-sheet{animation-name:rs-in-rtl}
+@keyframes rs-in-rtl{from{transform:translateX(-1.5rem);opacity:0}to{transform:none;opacity:1}}
+/* Things that are always left-to-right inside Urdu text. */
+html[dir="rtl"] code,html[dir="rtl"] kbd,html[dir="rtl"] .ltr{direction:ltr;unicode-bidi:isolate}
+html[dir="rtl"] .mark{direction:ltr}
+
+/* ---------- font and rhythm ---------- */
+html:lang(ur){
+  --sans:'Noto Nastaliq Urdu','Fira Sans',system-ui,sans-serif;
+  --serif:'Noto Nastaliq Urdu','Bitter',Georgia,serif;
+  font-size:106.25%; /* 17px: Nastaliq reads small at the same px as Fira Sans */
+}
+html[data-text="large"]:lang(ur){font-size:132.8125%} /* 125% x 1.0625 */
+html:lang(ur) body{line-height:2}
+/* Letter-spacing splits joined Urdu letters apart. */
+:lang(ur),:lang(ur) *{letter-spacing:0!important}
+/* !important: page CSS tunes Latin line-heights (1.04-1.55) that would make Nastaliq lines collide. */
+html:lang(ur) :is(h1,h2,h3){line-height:1.7!important}
+html:lang(ur) :is(p,li,dd,dt,label,td,th,figcaption,blockquote,summary,legend){line-height:1.95!important}
+/* The serif headline weights (800/900) don't exist in Nastaliq; 700 is its boldest. */
+html:lang(ur) :is(h1,h2,h3,.mark,.stamp .big){font-weight:700}
+
+/* ---------- controls grow instead of clipping ---------- */
+html:lang(ur) .btn{height:auto;min-height:2.75rem;line-height:1.7;padding-block:0.25rem}
+html:lang(ur) .btn.sm{min-height:2.25rem;padding-block:0.125rem}
+html:lang(ur) .tag{height:auto;min-height:1.625rem;line-height:1.75;padding-block:0}
+html:lang(ur) .chip{height:auto;min-height:2.25rem;line-height:1.7}
+html:lang(ur) .nav{align-items:center}
+html:lang(ur) .nav a,html:lang(ur) .more-btn{line-height:2}
+html:lang(ur) .nav a.on::after{bottom:0.25rem}
+html:lang(ur) .more-btn.on::after{bottom:0.125rem}
+html:lang(ur) .bar{min-height:4.25rem}
+html:lang(ur) .sheet-menu nav a{line-height:1.8}
+html:lang(ur) .opt b,html:lang(ur) .opt label span{line-height:1.9}
+html:lang(ur) .mask{line-height:1.9;padding-block:0}
+html:lang(ur) .kind,html:lang(ur) .sure,html:lang(ur) .where,html:lang(ur) .slip-meta{line-height:1.9}
+
+/* ---------- the stamp ----------
+   Same rotated double border and ink grain. Nastaliq needs more room above and below the word. */
+html:lang(ur) .stamp{line-height:1.5;padding:0.25rem 1.375rem 0.625rem}
+html:lang(ur) .stamp .big{font-size:2.5rem;line-height:1.55}
+html:lang(ur) .stamp .small{line-height:1.7;margin-top:0}
+html:lang(ur) .stamp.lg .big{font-size:3.25rem}
+html:lang(ur) .stamp.mini{padding:0 0.625rem 0.25rem}
+html:lang(ur) .stamp.mini .big{font-size:1rem;line-height:1.75}
+html:lang(ur) .slip .stamp.green:not(.mini):not(.lg) .big,html:lang(ur) .slip .stamp.amber:not(.mini):not(.lg) .big{font-size:2rem}
+@media (max-width:560px){ html:lang(ur) .stamp:not(.mini):not(.lg) .big{font-size:2rem} html:lang(ur) .stamp.lg .big{font-size:2.5rem} }
+@media (max-width:400px){ html:lang(ur) .stamp:not(.mini):not(.lg) .big,html:lang(ur) .slip .stamp.green:not(.mini):not(.lg) .big,html:lang(ur) .slip .stamp.amber:not(.mini):not(.lg) .big{font-size:1.625rem} }
+
+/* ---------- message text ----------
+   The pasted message keeps its own direction (dir="auto" on .msg-text); flag numbers sit after the quote either way. */
+html:lang(ur) .msg{line-height:1.9}
+html:lang(ur) textarea,html:lang(ur) input{line-height:1.8}
+html:lang(ur) textarea::placeholder,html:lang(ur) input::placeholder{font-family:var(--sans)}
+
+/* ---------- page-specific sizes (Nastaliq is tall: smaller display sizes, more leading) ---------- */
+html:lang(ur) .hero h1{font-size:3.375rem;line-height:1.65;word-spacing:normal;max-width:34rem}
+@media (max-width:640px){ html:lang(ur) .hero h1{font-size:2.25rem} }
+html:lang(ur) .page-head h1{font-size:2.125rem;line-height:1.7}
+@media (max-width:760px){ html:lang(ur) .page-head h1{font-size:1.625rem} }
+
+/* Top bar with the language switch: tighter gaps between 1241px and 1440px so everything fits on one row (both languages). */
+@media (max-width:1440px){ .bar{gap:1.5rem} .bar .end{gap:0.75rem} .bar .nav{gap:1.5rem} }
+html:lang(ur) .slip h2{font-size:1.4375rem;max-width:27rem}
+@media (max-width:560px){ html:lang(ur) .slip h2{font-size:1.25rem} }
+html:lang(ur) .mask{unicode-bidi:isolate}
+html:lang(ur) .explain-head h1{font-size:2.125rem;line-height:1.7}
+@media (max-width:760px){ html:lang(ur) .explain-head h1{font-size:1.625rem} }
+html:lang(ur) .privacy-page h1{font-size:2.5rem}
+@media (max-width:760px){ html:lang(ur) .privacy-page h1{font-size:1.75rem} }
+/* Inner page titles: one calm size for Nastaliq (it reads larger than Bitter at the same px). */
+html:lang(ur) .page h1{font-size:2.125rem}
+@media (max-width:760px){ html:lang(ur) .page h1{font-size:1.625rem} }

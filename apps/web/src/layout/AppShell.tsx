@@ -5,28 +5,30 @@ import { ErrorState, Skeleton } from "../components/States";
 import { initRemoteConfig } from "../lib/remoteConfig";
 import { Footer } from "./Footer";
 import { TopBar } from "./TopBar";
+import { tNow, useI18n, type StringKey } from "../i18n";
 
-const TITLES: Record<string, string> = {
-  "/": "ScamShield: know it’s a scam before you reply",
-  "/check": "Check a message · ScamShield",
-  "/check/explain": "Second opinion · ScamShield",
-  "/history": "History · ScamShield",
-  "/community": "Scams this week · ScamShield",
-  "/privacy": "Privacy · ScamShield",
-  "/under-the-hood": "Under the hood · ScamShield",
-  "/practice": "Spot the scam · ScamShield",
-  "/family": "Family circle · ScamShield",
-  "/judges": "For judges · ScamShield",
-  "/dev/components": "Components · ScamShield",
+const TITLES: Record<string, StringKey> = {
+  "/": "title.home",
+  "/check": "title.check",
+  "/check/explain": "title.explain",
+  "/history": "title.history",
+  "/community": "title.community",
+  "/privacy": "title.privacy",
+  "/under-the-hood": "title.uth",
+  "/practice": "title.practice",
+  "/family": "title.family",
+  "/judges": "title.judges",
+  "/dev/components": "title.components",
 };
 
 function RouteLoading() {
+  const { t } = useI18n();
   return (
     // At least a screen tall, so the footer starts below the fold and doesn't jump when the page arrives (QA2W-P2-19, CLS).
     <div className="page route-fallback" aria-busy="true">
       <div className="route-loading">
         <span className="vh" role="status">
-          Loading the page
+          {t("shell.loadingPage")}
         </span>
         <Skeleton width="55%" height={40} />
         <Skeleton width="80%" />
@@ -41,8 +43,11 @@ function useFocusOnNavigate() {
   const { pathname } = useLocation();
   // Compare with the previous path (not a "first run" flag), so StrictMode's double effect run doesn't steal focus on load.
   const prev = useRef(pathname);
+  const { lang } = useI18n();
   useEffect(() => {
-    document.title = TITLES[pathname] ?? "Page not found · ScamShield";
+    document.title = tNow(TITLES[pathname] ?? "title.notFound");
+  }, [pathname, lang]);
+  useEffect(() => {
     if (prev.current === pathname) return;
     prev.current = pathname;
     document.getElementById("main")?.focus({ preventScroll: true });
@@ -60,6 +65,7 @@ function useRemoteConfigStart() {
 
 function Frame({ children }: { children: ReactNode }) {
   useRemoteConfigStart();
+  const { t } = useI18n();
   return (
     <>
       <a
@@ -73,7 +79,7 @@ function Frame({ children }: { children: ReactNode }) {
           main?.scrollIntoView();
         }}
       >
-        Skip to content
+        {t("shell.skip")}
       </a>
       <TopBar />
       <main id="main" className="app-main" tabIndex={-1}>
@@ -100,25 +106,22 @@ export function AppShell() {
 export function RouteError() {
   const err = useRouteError();
   const is404 = isRouteErrorResponse(err) && err.status === 404;
+  const { t } = useI18n();
   if (import.meta.env.DEV && !is404) console.error(err);
   return (
     <Frame>
       <div className="page">
         <ErrorState
-          title={is404 ? "We couldn’t find that page" : "This page didn’t load"}
+          title={is404 ? t("shell.err404Title") : t("shell.errTitle")}
           onRetry={is404 ? undefined : () => window.location.reload()}
-          retryLabel="Reload the page"
+          retryLabel={t("shell.reload")}
           actions={
             <Button to="/" variant="ghost" size="sm">
-              Go to the home page
+              {t("shell.goHome")}
             </Button>
           }
         >
-          <p>
-            {is404
-              ? "The link may be old or mistyped."
-              : "Something went wrong while opening this page. Nothing you pasted was sent anywhere."}
-          </p>
+          <p>{is404 ? t("shell.err404Body") : t("shell.errBody")}</p>
         </ErrorState>
       </div>
     </Frame>

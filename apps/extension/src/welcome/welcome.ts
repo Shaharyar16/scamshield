@@ -5,6 +5,9 @@ import "../lib/base.css";
 import "./welcome.css";
 import { send, type Site } from "../lib/messages.ts";
 import { applyTextSize, setSettings } from "../lib/settings.ts";
+import { applyPageLang } from "../i18n/langSwitch.ts";
+import { t } from "../i18n/strings.ts";
+import { isUiLang } from "@scamshield/core";
 import { onDeviceStatus, startModelDownload } from "../lib/model.ts";
 import { DOWNLOAD_KEY, ONBOARDING_KEY, onboardingFrom, SETTINGS_KEY, settingsFrom, siteToggles, SITES_KEY, type OnboardingStep } from "../lib/stats.ts";
 import { PRACTICE_CHAT_URL, WEB_CHECK_URL, WEB_PRIVACY_URL, WHATSAPP_URL } from "../lib/urls.ts";
@@ -32,6 +35,7 @@ function emulate(x: WelcomeState): WelcomeState {
   if (q.has("progress")) y.progress = Number(q.get("progress"));
   if (perm) y.perms = { ...y.perms, whatsapp: perm };
   if (q.has("large")) y.largeText = true;
+  if (q.get("lang") === "ur") y.lang = "ur";
   const fam = q.get("family");
   if (fam === "consent") y = { ...y, view: "family", family: { stage: "consent", code: "K7Q4MP", label: "Ammi\u2019s laptop", familyName: "Khan family" } };
   if (fam === "joined") y = { ...y, view: "family", family: { stage: "joined", code: "K7Q4MP", label: "Ammi\u2019s laptop", familyName: "Khan family" } };
@@ -62,6 +66,7 @@ async function load() {
     ...s, step, model, online: navigator.onLine, progress: s.downloading ? s.progress : saved,
     cloudWhileDownloading: settingsFrom(local[SETTINGS_KEY]).cloudWhileDownloading,
     largeText: settingsFrom(local[SETTINGS_KEY]).largeText,
+    lang: settingsFrom(local[SETTINGS_KEY]).uiLang,
     view: s.view ?? (location.hash === "#family" ? "family" : "steps"),
     family: s.family ?? (location.hash === "#family" ? { stage: "code", code: "", label: "" } : undefined),
     sites: siteToggles(sync[SITES_KEY]),
@@ -71,12 +76,14 @@ async function load() {
 
 function render(focus = false) {
   applyTextSize(document, !!s.largeText);
+  applyPageLang(document, s.lang ?? "en");
+  document.title = t(s.lang ?? "en", "welcome.title");
   root.innerHTML = welcomeHtml(s);
   if (!focus) return;
   const h = document.getElementById("step-heading");
   h?.focus();
   const live = document.getElementById("live");
-  if (live) live.textContent = `${s.step === "done" ? "" : `Step ${s.step} of 3. `}${h?.textContent ?? ""}`;
+  if (live) live.textContent = `${s.step === "done" ? "" : `${t(s.lang ?? "en", "welcome.stepOf", { n: s.step })}. `}${h?.textContent ?? ""}`;
 }
 
 async function go(step: OnboardingStep) {
@@ -139,6 +146,13 @@ async function familyAction(act: string) {
 
 root.addEventListener("click", async (e) => {
   const t = e.target as HTMLElement;
+  // "English | اردو": stored with the other settings; storage.onChanged re-renders (typed family fields are kept in state).
+  const langBtn = t.closest<HTMLElement>("[data-lang]");
+  if (langBtn) {
+    const lang = langBtn.dataset.lang;
+    if (isUiLang(lang) && lang !== s.lang) await setSettings({ uiLang: lang });
+    return;
+  }
   const famAct = t.closest<HTMLElement>("[data-act^='family-']")?.dataset.act;
   if (famAct) return familyAction(famAct);
   const settingKey = (t.closest<HTMLElement>("[data-setting]") ?? t.closest<HTMLElement>("[data-setting-row]"))?.dataset;

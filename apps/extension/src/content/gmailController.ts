@@ -1,13 +1,13 @@
 // Gmail watcher (gmail.md): checks each OPENED email once (by data-message-id), shows the email card above the
 // body for scam / suspicious results, and disables links in scams. Chrome APIs are injected (testable).
 
-import type { CheckResult } from "@scamshield/core";
+import type { CheckResult, UiLang } from "@scamshield/core";
 import { errorCode, type CheckLateResponse, type CheckResponse, type ExplainResponse, type FeedbackResponse } from "../lib/messages.ts";
 import { WarningCard, type CardAction, type CardFocus, type CardView, type OpinionState } from "./card.ts";
 import { isReportAction, runReportAction, type ReportDeps } from "./reportFlow.ts";
 import { accountEmail, findBody, linksInBody, openedEmails, SEL } from "./gmailSelectors.ts";
 import { clearUnderline, underline } from "./highlights.ts";
-import { disableLinks, restoreLinks } from "./links.ts";
+import { disableLinks, restoreLinks, setDisabledLinkLang } from "./links.ts";
 import { linksToDisable, withoutLowRiskLinkFlags, withQuickFlags } from "./verdictLinks.ts";
 import { PendingLinkGuard, quickScam } from "./quickLook.ts";
 
@@ -60,6 +60,7 @@ export class GmailController {
   private enabled = false;
 
   private large = false;
+  private lang: UiLang = "en";
 
   private linkGuard: PendingLinkGuard;
 
@@ -275,6 +276,7 @@ export class GmailController {
     if (!e.card) {
       e.card = new WarningCard(this.deps.doc, `gmail:${e.messageId}`, (a, data) => void this.act(e, a, data), "email");
       e.card.setLarge(this.large);
+      e.card.setLang(this.lang);
     }
     if (body.previousElementSibling !== e.card.host) body.before(e.card.host);
     e.view = { ...view, variant: "email" };
@@ -337,6 +339,15 @@ export class GmailController {
     const now = cur();
     if (!now) return;
     this.show(e, { ...now, opinion: res.ok ? { status: "ready", opinion: res.opinion } : { status: "error", code: errorCode(res.error) } });
+  }
+
+  /** UI language (Phase 9.1): switch every open card now (re-rendered in place), and new ones as they appear. */
+  setLang(lang: UiLang): void {
+    if (lang === this.lang) return;
+    this.lang = lang;
+    this.linkGuard.setLang(lang);
+    setDisabledLinkLang(lang, this.deps.doc);
+    for (const e of this.entries.values()) e.card?.setLang(lang);
   }
 
   /** Large-text mode: switch every live card now, and new ones as they appear. */

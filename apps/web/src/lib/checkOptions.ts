@@ -1,6 +1,7 @@
 // Builds core CheckOptions from config (Remote Config later), user settings, model status and connectivity,
 // and explains rules-only results in plain words.
-import { signalLabel, type CheckOptions, type CheckResult } from "@scamshield/core";
+import { signalLabel, type CheckOptions, type CheckResult, type UiLang } from "@scamshield/core";
+import type { StringKey } from "../i18n/strings";
 import { signalLabels } from "./verdictLabels";
 import type { AppConfig } from "./config";
 import type { Settings } from "./settings";
@@ -63,12 +64,13 @@ export function fallbackReason(result: CheckResult, ctx: CheckContext): Fallback
   }
 }
 
-export const FALLBACK_COPY: Record<Exclude<FallbackReason, "ordinary" | "model_error">, string> = {
-  offline: "You’re offline, so we could only do a quick check.",
-  downloading: "Gemini Nano is still downloading on this laptop.",
-  ask: "We check with you before using the cloud. Gemini hasn’t read this yet.",
-  timeout: "Gemini Nano took too long on this laptop, so this is the quick check.",
-  cloud_disabled: "Cloud checks are switched off right now.",
+/** Keys in i18n/strings.ts. */
+export const FALLBACK_COPY: Record<Exclude<FallbackReason, "ordinary" | "model_error">, StringKey> = {
+  offline: "fallback.offline",
+  downloading: "fallback.downloading",
+  ask: "fallback.ask",
+  timeout: "fallback.timeout",
+  cloud_disabled: "fallback.cloudDisabled",
 };
 
 /** Can the user ask for a (masked) cloud check from this fallback? */
@@ -89,7 +91,7 @@ export function notCheckedYet(result: Pick<CheckResult, "source" | "verdict" | "
  * Warning signs the rules spotted that have no quote in the message (so they can't be underlined or numbered),
  * as plain labels. Quoted ones are `result.redFlags`, numbered like model flags (QA2W-P1-03).
  */
-export function rulesExtraSignals(result: Pick<CheckResult, "signals" | "redFlags">): string[] {
+export function rulesExtraSignals(result: Pick<CheckResult, "signals" | "redFlags">, lang: UiLang = "en"): string[] {
   const quoted = new Set(result.redFlags.map((f) => f.reason));
   const covered = new Set(
     (result.signals ?? []).filter((id) => quoted.has(signalLabel(id))),
@@ -97,5 +99,14 @@ export function rulesExtraSignals(result: Pick<CheckResult, "signals" | "redFlag
   const rest = (result.signals ?? []).filter((id) => !covered.has(id));
   // A specific link sign that is already underlined makes the generic "contains a link" redundant.
   const linkShown = [...covered].some((id) => id === "short_link" || id === "suspicious_domain" || id === "lookalike_domain" || id === "has_link");
-  return signalLabels(linkShown ? rest.filter((id) => id !== "has_link") : rest).filter((l) => !quoted.has(l));
+  const ids = linkShown ? rest.filter((id) => id !== "has_link") : rest;
+  if (lang === "en") return signalLabels(ids).filter((l) => !quoted.has(l));
+  // Compare in English (flag reasons are English fixed texts), then word the rest in the UI language.
+  return signalLabels(
+    ids.filter((id) => {
+      const en = signalLabels([id])[0];
+      return !en || !quoted.has(en);
+    }),
+    lang,
+  );
 }

@@ -1,11 +1,12 @@
 import type { Source } from "@scamshield/core";
-import { formatLatency } from "../lib/verdictLabels";
 import { CloudIcon, LaptopIcon, QuickIcon } from "./Icons";
+import { useI18n, type StringKey } from "../i18n";
 
-export const SOURCE_LABEL: Record<Source, string> = {
-  "on-device": "Checked on this laptop",
-  cloud: "Cloud, masked",
-  rules: "Quick check, no AI",
+/** Tag labels (keys in i18n/strings.ts). */
+export const SOURCE_LABEL: Record<Source, StringKey> = {
+  "on-device": "source.onDevice",
+  cloud: "source.cloud",
+  rules: "source.rules",
 };
 
 const SOURCE_CLASS: Record<Source, string> = { "on-device": "local", cloud: "cloud", rules: "neutral" };
@@ -23,11 +24,12 @@ export interface SourceTagProps {
 /** Shows where a check ran. Every verdict carries one. */
 export function SourceTag({ source, latencyMs, label, className }: SourceTagProps) {
   const Icon = SOURCE_ICON[source];
-  const latency = latencyMs !== undefined ? formatLatency(latencyMs) : "";
+  const { t, L } = useI18n();
+  const latency = latencyMs !== undefined ? L.formatLatency(latencyMs) : "";
   return (
     <span className={`tag ${SOURCE_CLASS[source]}${className ? ` ${className}` : ""}`}>
       <Icon />
-      {label ?? SOURCE_LABEL[source]}
+      {label ?? t(SOURCE_LABEL[source])}
       {latency && <span className="tag-lat">&middot; {latency}</span>}
     </span>
   );

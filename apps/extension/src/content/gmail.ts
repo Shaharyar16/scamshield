@@ -2,7 +2,7 @@
 // opened emails; the text goes only to the extension's own service worker -> offscreen document.
 
 import { send } from "../lib/messages.ts";
-import { injectPageStyles } from "./fonts.ts";
+import { injectPageStyles, injectUrduPageFont } from "./fonts.ts";
 import { GmailController } from "./gmailController.ts";
 import { SEL } from "./gmailSelectors.ts";
 import { LinkWatcher } from "./linkWatcher.ts";
@@ -18,6 +18,10 @@ const state = watchSiteState("gmail", (s) => {
   } else controller.stop();
   controller.setLarge(s.settings.largeText);
   links.setLarge(s.settings.largeText);
+  // Phase 9.1: the card language follows the ScamShield setting (live, from storage.onChanged), not the page.
+  injectUrduPageFont(document, s.settings.uiLang);
+  controller.setLang(s.settings.uiLang);
+  links.setLang(s.settings.uiLang);
   if (s.enabled && s.settings.linkCheck) links.start();
   else links.stop();
 });

@@ -10,7 +10,7 @@
 .explain-boxes .box{padding:1.125rem 1.25rem;font-size:0.9688rem;line-height:1.7;margin-top:1.25rem}
 .explain-boxes .box.nothing{background:var(--paper);border:1px dashed var(--line-2);color:var(--ink-2)}
 .explain-boxes .box.nothing .cap{color:var(--ink-2)}
-.arrow{display:flex;align-items:center;gap:0.625rem;font-size:0.8438rem;color:var(--ink-2);margin:0.75rem 0 -0.5rem 1.25rem}
+.arrow{display:flex;align-items:center;gap:0.625rem;font-size:0.8438rem;color:var(--ink-2);margin:0.75rem 0 -0.5rem;margin-inline:1.25rem 0}
 .arrow svg{width:1.125rem;height:1.125rem}
 .legend{margin-top:1rem;font-size:0.8438rem;color:var(--ink-2);display:flex;gap:1.125rem;flex-wrap:wrap}
 .legend .pii,.legend .mask{font-size:0.8125rem}
@@ -26,7 +26,7 @@
 ol.steps{list-style:none;margin-top:0.625rem;counter-reset:s}
 ol.steps li{counter-increment:s;display:grid;grid-template-columns:2.125rem 1fr;padding:0.5625rem 0;font-size:0.9688rem;border-top:1px solid var(--line)}
 ol.steps li::before{content:counter(s);width:1.5rem;height:1.5rem;border-radius:50%;background:var(--ink);color:#fff;font-size:0.8125rem;font-weight:600;display:grid;place-items:center;margin-top:1px}
-.report-rows{list-style:disc;margin-top:0.5rem;padding-left:1.25rem}
+.report-rows{list-style:disc;margin-top:0.5rem;padding-inline-start:1.25rem}
 .report-rows li{padding:0.25rem 0;font-size:0.9688rem;color:var(--ink-2)}
 .report-rows li::marker{color:var(--ink-3)}
 .report{display:flex;gap:0.625rem;margin-top:1rem;flex-wrap:wrap}

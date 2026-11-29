@@ -5,11 +5,14 @@ import "../lib/base.css";
 import "./popup.css";
 import { send, type StatusResponse } from "../lib/messages.ts";
 import { startModelDownload } from "../lib/model.ts";
-import { formatCount, plural } from "../lib/labels.ts";
+import { formatCount } from "../lib/labels.ts";
+import { plural, tr } from "../i18n/strings.ts";
+import { applyPageLang, langSwitchHtml } from "../i18n/langSwitch.ts";
+import { isUiLang, type UiLang } from "@scamshield/core";
 import { currentStats, dayKey, ONBOARDING_KEY, onboardingFrom, siteToggles, SETTINGS_KEY, settingsFrom, SITES_KEY, STATS_KEY, type DailyStats, type Settings, type SiteToggles } from "../lib/stats.ts";
 import { FAMILY_KEY, familyFrom, type FamilyState } from "../lib/family.ts";
 import { applyTextSize, setSettings } from "../lib/settings.ts";
-import { CLOUD_BUILD, CLOUD_OFF_COPY } from "../lib/build.ts";
+import { CLOUD_BUILD } from "../lib/build.ts";
 import { PRACTICE_CHAT_URL, WEB_CHECK_URL, WELCOME_PATH } from "../lib/urls.ts";
 import { emptyLines, modelFooter, popupState, splitWidths, type PopupState } from "./state.ts";
 
@@ -68,11 +71,12 @@ async function activeTabSupported(): Promise<boolean> {
   }
 }
 
-/** Dev builds only: ?emulate=offline|downloading|downloadable|unavailable|error|paused|empty|cloud-off&progress=0.62&large=1&family=linked&settings=open */
+/** Dev builds only: ?emulate=offline|downloading|downloadable|unavailable|error|paused|empty|cloud-off&progress=0.62&large=1&family=linked&settings=open&lang=ur */
 function emulate(x: Model): Model {
   if (!DEV) return x;
   const q = new URLSearchParams(location.search);
   if (q.has("large")) x = { ...x, settings: { ...x.settings, largeText: true } };
+  if (q.get("lang") === "ur") x = { ...x, settings: { ...x.settings, uiLang: "ur" } };
   if (q.get("settings") === "open") settingsOpen = true;
   if (q.get("family") === "linked") x = { ...x, family: { familyId: "demo", familyName: "Khan family", deviceLabel: "Ammi’s laptop", joinedAt: 0, alertsEnabled: true } };
   const e = q.get("emulate");
@@ -94,49 +98,62 @@ function emulate(x: Model): Model {
 
 // ---------- render ----------
 
-function header(state: PopupState): string {
+/** The UI language of this render (settings.uiLang, live via storage.onChanged). */
+const langOf = (x: Model): UiLang => x.settings.uiLang;
+
+function header(state: PopupState, lang: UiLang): string {
+  const s = tr(lang);
   const tag =
-    state === "error" ? `<span class="tag red">Needs attention</span>`
-    : state === "paused" ? `<span class="tag neutral">Paused</span>`
+    state === "error" ? `<span class="tag red">${s("popup.tag.error")}</span>`
+    : state === "paused" ? `<span class="tag neutral">${s("popup.tag.paused")}</span>`
     : state.startsWith("setup") ? ""
-    : `<span class="tag local">Protected</span>`;
+    : `<span class="tag local">${s("popup.tag.protected")}</span>`;
   return `<div class="ph"><div class="mark">${SEAL}ScamShield</div>${tag}</div>`;
 }
 
+/** "Language: English | اردو", always visible (not inside the collapsed Settings). */
+function langRow(x: Model): string {
+  return `<div class="site lang-row"><div id="lang-label">${tr(langOf(x))("lang.label")}</div>${langSwitchHtml(langOf(x))}</div>`;
+}
+
 function today(x: Model, offline: boolean): string {
+  const lang = langOf(x);
   const s = x.stats;
-  const checkedLabel = offline ? "checked today" : plural(s.checkedToday, "message checked today", "messages checked today");
+  const checkedLabel = offline ? tr(lang)("popup.checked.offline") : plural(lang, s.checkedToday, "popup.checked.one", "popup.checked.many");
   const scams = s.checkedToday > 0
-    ? `<div><span class="big red">${formatCount(s.scamsToday)}</span><span>${plural(s.scamsToday, "scam caught", "scams caught")}</span></div>`
+    ? `<div><span class="big red">${formatCount(s.scamsToday)}</span><span>${plural(lang, s.scamsToday, "popup.scams.one", "popup.scams.many")}</span></div>`
     : "";
   return `<div class="today"><div><span class="big">${formatCount(s.checkedToday)}</span><span>${checkedLabel}</span></div>${scams}</div>`;
 }
 
 function split(x: Model, offline: boolean): string {
+  const lang = langOf(x);
+  const t = tr(lang);
   const s = x.stats;
   const w = splitWidths(s);
-  if (!w) return emptyLines(PRACTICE_CHAT_URL);
+  if (!w) return emptyLines(PRACTICE_CHAT_URL, lang);
   const cloudOn = x.status.ok ? x.status.cloudEnabled : true;
   const [n, q, c] = w;
   const right = offline
     ? "" // "{waiting} waiting for internet": no offline queue yet, so waiting is always 0 (hidden)
-    : !cloudOn ? (s.cloud > 0 ? "" : `<span>${CLOUD_BUILD ? "Second opinions are off" : CLOUD_OFF_COPY}</span>`)
-    : `<span class="k-cloud"><b>${formatCount(s.cloud)}</b> ${plural(s.cloud, "second opinion", "second opinions")}</span>`;
+    : !cloudOn ? (s.cloud > 0 ? "" : `<span>${CLOUD_BUILD ? t("popup.secondOff") : t("card.cloudOff")}</span>`)
+    : `<span class="k-cloud"><b>${formatCount(s.cloud)}</b> ${plural(lang, s.cloud, "popup.second.one", "popup.second.many")}</span>`;
   // Honest split (QA3-P2-10): Gemini Nano verdicts, quick checks (rules only) and masked cloud checks.
   const total = s.rules + s.onDevice + s.cloud;
-  const label = `${s.onDevice} of ${total} messages checked by Gemini Nano on this laptop, ${s.rules} quick ${plural(s.rules, "check", "checks")} on this laptop, ${s.cloud} sent masked to the cloud`;
+  const label = t("popup.split.aria", { n: s.onDevice, total, q: s.rules, quick: plural(lang, s.rules, "popup.quick.one", "popup.quick.many"), c: s.cloud });
   const busyCount = s.busy + s.errors;
   const busy = busyCount > 0
-    ? `<p class="busy">Gemini Nano was busy for ${formatCount(busyCount)} ${plural(busyCount, "message", "messages")}, so ${busyCount === 1 ? "it" : "they"} got a quick check only.</p>`
+    ? `<p class="busy">${plural(lang, busyCount, "popup.busy.one", "popup.busy.many", { n: formatCount(busyCount) })}</p>`
     : "";
   return `<div class="split"><div class="barx" role="img" aria-label="${label}"><i style="width:${n}%"></i><s style="width:${q}%"></s><u style="width:${c}%"></u></div>
-    <div class="key"><span class="k-nano"><b>${formatCount(s.onDevice)}</b> checked on this laptop</span><span class="k-quick"><b>${formatCount(s.rules)}</b> ${plural(s.rules, "quick check", "quick checks")}</span>${right}</div>${busy}</div>`;
+    <div class="key"><span class="k-nano"><b>${formatCount(s.onDevice)}</b> ${t("popup.keyNano")}</span><span class="k-quick"><b>${formatCount(s.rules)}</b> ${plural(lang, s.rules, "popup.quick.one", "popup.quick.many")}</span>${right}</div>${busy}</div>`;
 }
 
 function sitesList(x: Model): string {
+  const t = tr(langOf(x));
   const row = (site: "whatsapp" | "gmail", name: string, onText: string, disabled = false) => {
     const on = x.sites[site] && !disabled;
-    const sub = disabled ? "Coming soon" : on ? onText : "Off";
+    const sub = disabled ? t("popup.comingSoon") : on ? onText : t("common.off");
     return `<div class="site" data-site="${disabled ? "" : site}"><div id="site-${site}">${name}<span>${sub}</span></div>
       <button class="toggle" role="switch" aria-checked="${on}" aria-labelledby="site-${site}" data-switch="${site}"${disabled ? " disabled" : ""}></button></div>`;
   };
@@ -144,12 +161,12 @@ function sitesList(x: Model): string {
     `<div class="site setting" data-setting-row="${key}"><div id="set-${key}">${name}<span>${sub}</span></div>
       <button class="toggle" role="switch" aria-checked="${x.settings[key]}" aria-labelledby="set-${key}" data-setting="${key}"></button></div>`;
   // QA1-P1-13: settings live in one compact, collapsible section so the popup stays within Chrome's 600px.
-  return `<div class="sites">${row("whatsapp", "WhatsApp Web", "Watching new messages")}${row("gmail", "Gmail", "Watching your inbox")}</div>
-    <details class="settings"${settingsOpen ? " open" : ""}><summary>Settings</summary>
+  return `<div class="sites">${row("whatsapp", "WhatsApp Web", t("common.site.whatsapp.on"))}${row("gmail", "Gmail", t("common.site.gmail.on"))}${langRow(x)}</div>
+    <details class="settings"${settingsOpen ? " open" : ""}><summary>${t("popup.settings")}</summary>
     ${askRow(x)}
-    ${setting("linkCheck", "Check links when I point at them", "A quick read of the address, on this laptop")}
-    ${setting("largeText", "Large text", "Bigger words here and in warnings")}
-    ${setting("shareReports", "Share masked reports", "Only when you press Report, and only after you see it")}
+    ${setting("linkCheck", t("popup.set.linkCheck"), t("popup.set.linkCheck.sub"))}
+    ${setting("largeText", t("common.largeText"), t("popup.set.largeText.sub"))}
+    ${setting("shareReports", t("popup.set.share"), t("popup.set.share.sub"))}
     ${familyRow(x)}</details>`;
 }
 
@@ -159,59 +176,70 @@ function sitesList(x: Model): string {
  * send without asking (the card then says so next to the button).
  */
 function askRow(x: Model): string {
+  const t = tr(langOf(x));
   const v = x.settings.askBeforeCloud === false ? "never" : "always";
   const opt = (value: string, label: string) => `<option value="${value}"${v === value ? " selected" : ""}>${label}</option>`;
-  const sub = v === "always" ? "You see the masked text before anything is sent" : "Masked text is sent without asking";
-  return `<div class="site setting ask-row"><label for="ask-cloud">Ask me before using the cloud<span>${sub}</span></label>
-    <select id="ask-cloud" data-ask-cloud>${opt("always", "Always ask")}${opt("never", "Never ask")}</select></div>`;
+  const sub = v === "always" ? t("popup.ask.sub.always") : t("popup.ask.sub.never");
+  return `<div class="site setting ask-row"><label for="ask-cloud">${t("popup.ask.title")}<span>${sub}</span></label>
+    <select id="ask-cloud" data-ask-cloud>${opt("always", t("popup.ask.always"))}${opt("never", t("popup.ask.never"))}</select></div>`;
 }
 
 /** family-circle.md: "Family circle: Not linked / Link", "Sending alerts" (toggle), "Paused", "Leave family circle". */
 function familyRow(x: Model): string {
+  const t = tr(langOf(x));
   const f = x.family;
-  if (!f) return `<div class="site family-row"><div>Family circle<span>Not linked</span></div><button class="btn sm ghost" data-act="family-link">Link</button></div>`;
+  if (!f) return `<div class="site family-row"><div>${t("popup.family")}<span>${t("popup.family.notLinked")}</span></div><button class="btn sm ghost" data-act="family-link">${t("popup.family.link")}</button></div>`;
   if (x.confirmLeave)
-    return `<div class="site family-row"><div>Leave ${f.familyName || "this family circle"}?<span>Your family will stop getting alerts from this laptop.</span></div>
-      <span class="acts"><button class="btn sm" data-act="family-leave-yes">Leave</button> <button class="btn sm ghost" data-act="family-leave-no">Stay</button></span></div>`;
-  return `<div class="site family-row" data-family-row><div id="fam-label">Family circle<span>${f.alertsEnabled ? "Sending alerts" : "Paused"}${f.familyName ? ` to ${f.familyName}` : ""}. <button class="link" data-act="family-leave">Leave family circle</button></span></div>
+    return `<div class="site family-row"><div>${t("popup.family.leaveQ", { name: f.familyName ? `<bdi>${escHtml(f.familyName)}</bdi>` : t("popup.family.thisCircle") })}<span>${t("popup.family.leaveSub")}</span></div>
+      <span class="acts"><button class="btn sm" data-act="family-leave-yes">${t("popup.family.leave")}</button> <button class="btn sm ghost" data-act="family-leave-no">${t("popup.family.stay")}</button></span></div>`;
+  const name = f.familyName ? `<bdi>${escHtml(f.familyName)}</bdi>` : "";
+  const status = f.alertsEnabled
+    ? (name ? t("popup.family.sendingTo", { name }) : t("popup.family.sending"))
+    : (name ? t("popup.family.pausedTo", { name }) : t("popup.family.paused"));
+  return `<div class="site family-row" data-family-row><div id="fam-label">${t("popup.family")}<span>${status}. <button class="link" data-act="family-leave">${t("popup.family.leaveLink")}</button></span></div>
     <button class="toggle" role="switch" aria-checked="${f.alertsEnabled}" aria-labelledby="fam-label" data-act="family-toggle"></button></div>`;
 }
 
+const escHtml = (v: string) => v.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] as string);
+
 function footer(x: Model, left: string, right: string): string {
-  const note = x.onSupportedSite ? "" : `<p class="info">ScamShield works on WhatsApp Web and Gmail.</p>`;
+  const note = x.onSupportedSite ? "" : `<p class="info">${tr(langOf(x))("popup.supported")}</p>`;
   return `${note}<div class="pf"><span>${left}</span>${right}</div>`;
 }
 
-const checkLink = `<button class="link" data-act="open-web">Check a message</button>`;
+const checkLink = (lang: UiLang) => `<button class="link" data-act="open-web">${tr(lang)("popup.checkMessage")}</button>`;
 /** large-text.md: the hosted app matches the extension's text size once via ?text=. */
 const webUrl = (x: Model) => `${WEB_CHECK_URL}?text=${x.settings.largeText ? "large" : "normal"}`;
 
 function setupView(x: Model, state: PopupState): string {
+  const t = tr(langOf(x));
   const status = x.status.ok ? x.status : null;
   const progress = x.liveProgress ?? (status?.downloadProgress !== undefined && status.downloadProgress < 1 ? status.downloadProgress : undefined);
   const downloading = state === "setup-downloading" || x.downloading;
   const pct = progress !== undefined ? Math.round(progress * 100) : undefined;
   const bar = downloading
-    ? `<div class="prog${pct === undefined ? " indeterminate" : ""}" role="progressbar" aria-label="Gemini Nano download"${pct !== undefined ? ` aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"` : ""}><i${pct !== undefined ? ` style="width:${pct}%"` : ""}></i></div>
-       <div class="pk"><span>Downloading</span><span>${pct !== undefined ? `${pct}%` : ""}</span></div>`
-    : `<div class="acts"><button class="btn sm" data-act="download">Download Gemini Nano</button></div>`;
-  const first = x.askBeforeCloud
-    ? "Until it finishes, ScamShield does a quick check on this laptop."
-    : "You’re protected already. Until it finishes, checks use the cloud with names and numbers masked.";
+    ? `<div class="prog${pct === undefined ? " indeterminate" : ""}" role="progressbar" aria-label="${t("common.downloadAria")}"${pct !== undefined ? ` aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"` : ""}><i${pct !== undefined ? ` style="width:${pct}%"` : ""}></i></div>
+       <div class="pk"><span>${t("common.downloading")}</span><span>${pct !== undefined ? `${pct}%` : ""}</span></div>`
+    : `<div class="acts"><button class="btn sm" data-act="download">${t("common.downloadNano")}</button></div>`;
+  const first = x.askBeforeCloud ? t("popup.dl.firstAsk") : t("popup.dl.firstCloud");
   // (askBeforeCloud is true unless the user chose "don't ask": the default asks first while Nano is missing.)
-  return `${header(state)}<div class="pb dl">
-      <h3>Getting your private checker ready</h3>
-      <p>${downloading ? "Chrome is downloading Gemini Nano so messages can be checked on this laptop. This happens once." : "Chrome needs to download Gemini Nano once so messages can be checked on this laptop."}</p>
+  return `${header(state, langOf(x))}<div class="pb dl">
+      <h3>${t("common.gettingReady")}</h3>
+      <p>${downloading ? t("common.dl.downloading") : t("common.dl.needs")}</p>
       ${bar}
-      <ul><li>${TICK}<span>${first}</span></li><li>${TICK}<span>No account needed.</span></li></ul>
+      <ul><li>${TICK}<span>${first}</span></li><li>${TICK}<span>${t("common.noAccount")}</span></li></ul>
+      <div class="sites">${langRow(x)}</div>
     </div>
-    <div class="pf"><span>This can take a while on a slow connection</span><button class="link" data-act="continue">Continue</button></div>`;
+    <div class="pf"><span>${t("popup.dl.slow")}</span><button class="link" data-act="continue">${t("common.continue")}</button></div>`;
 }
 
 function render() {
   if (!m) return;
   const x = m;
+  const lang = langOf(x);
+  const t = tr(lang);
   applyTextSize(document, x.settings.largeText);
+  applyPageLang(document, lang);
   const state = popupState(x);
   root.dataset.state = state;
   if (state === "setup-downloadable" || state === "setup-downloading") {
@@ -224,24 +252,22 @@ function render() {
   let body = "";
   if (state === "offline") {
     banner = nanoReady
-      ? `<div class="banner" role="status"><b>You’re offline. Checking still works.</b>Every message is checked on this laptop. Second opinions need the internet.</div>`
-      : `<div class="banner" role="status"><b>You’re offline.</b>Without Gemini Nano ready, we can only do a quick check on this laptop until you’re back online.</div>`;
+      ? `<div class="banner" role="status"><b>${t("popup.offline.ready.b")}</b>${t("popup.offline.ready.text")}</div>`
+      : `<div class="banner" role="status"><b>${t("popup.offline.quick.b")}</b>${t("popup.offline.quick.text")}</div>`;
   }
   if (state === "error") {
-    body = `<div class="err"><p>ScamShield couldn’t start its checker.</p><button class="btn sm" data-act="restart">Restart checker</button></div>`;
+    body = `<div class="err"><p>${t("popup.err")}</p><button class="btn sm" data-act="restart">${t("popup.restart")}</button></div>`;
   } else if (state === "paused") {
-    body = `<p class="line">ScamShield isn’t checking any sites. Turn one on below.</p>`;
+    body = `<p class="line">${t("popup.pausedLine")}</p>`;
   } else {
     body = today(x, state === "offline") + split(x, state === "offline");
     if (state === "unavailable")
-      body += `<p class="note">${x.askBeforeCloud
-        ? "Gemini Nano can’t run on this laptop or this version of Chrome. ScamShield still does a quick check on this laptop, and you can ask Gemini in the cloud about a warning after you see the masked copy."
-        : "Gemini Nano can’t run on this laptop or this version of Chrome. ScamShield still checks messages in the cloud with names and numbers masked."}</p>`;
+      body += `<p class="note">${x.askBeforeCloud ? t("popup.unavail.ask") : t("popup.unavail.cloud")}</p>`;
   }
   const left = status
-    ? status.model === "downloadable" ? `<button class="link" data-act="download">Get the on-device model</button>` : modelFooter(status.model, status.downloadProgress)
-    : "Checker not running";
-  root.innerHTML = `${header(state)}${banner}<div class="pb">${body}${sitesList(x)}</div>${footer(x, left, checkLink)}`;
+    ? status.model === "downloadable" ? `<button class="link" data-act="download">${t("popup.getModel")}</button>` : modelFooter(status.model, status.downloadProgress, lang)
+    : t("popup.notRunning");
+  root.innerHTML = `${header(state, lang)}${banner}<div class="pb">${body}${sitesList(x)}</div>${footer(x, left, checkLink(lang))}`;
 }
 
 // ---------- events ----------
@@ -259,6 +285,13 @@ root.addEventListener("toggle", (e) => {
 
 root.addEventListener("click", async (e) => {
   const t = e.target as HTMLElement;
+  // "English | اردو": stored with the other settings; storage.onChanged re-renders here and in every open card.
+  const langBtn = t.closest<HTMLElement>("[data-lang]");
+  if (langBtn && m) {
+    const lang = langBtn.dataset.lang;
+    if (isUiLang(lang) && lang !== m.settings.uiLang) await setSettings({ uiLang: lang });
+    return;
+  }
   const setting = (t.closest<HTMLElement>("[data-setting]") ?? t.closest<HTMLElement>("[data-setting-row]"))?.dataset;
   const key = (setting?.setting ?? setting?.settingRow) as "linkCheck" | "largeText" | "shareReports" | undefined;
   if (key && m) {

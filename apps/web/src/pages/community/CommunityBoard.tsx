@@ -1,5 +1,6 @@
 import { useMemo, type ReactNode } from "react";
-import { COMMUNITY_LABEL, SITE_LABEL, truncateMasked, type CommunityRow, type ReportLite } from "@scamshield/core";
+import { truncateMasked, type CommunityRow, type ReportLite, type UiLang } from "@scamshield/core";
+import { translate, useI18n, type StringKey } from "../../i18n";
 import { Button } from "../../components/Button";
 import { ChartIcon, CheckIcon } from "../../components/Icons";
 import { MaskedText } from "../../components/MaskedText";
@@ -9,7 +10,6 @@ import {
   FILTERS,
   applyFilter,
   formatReportDate,
-  reportsWord,
   summarizeRecent,
   summarizeWindow,
   type BoardMode,
@@ -27,21 +27,47 @@ function urduLang(text: string): "ur" | undefined {
   return letters > 0 && arabic * 2 > letters ? "ur" : undefined;
 }
 
+/** Copy keys (i18n/strings.ts). */
 export const COMMUNITY_COPY = {
-  title: "Scams going around this week",
-  titleRecent: "Scams people have reported",
-  sub: "Shared by ScamShield users with names, numbers and accounts masked. Show this to your parents.",
-  recentHeading: "Most recent reports",
-  recentNote: "Only a few reports arrived in the last two weeks, so these are the latest ones, with the day each was shared.",
-  empty: "No scams reported in the last two weeks",
-  emptyBody: "That’s good news, but stay careful.",
-  offlineBanner: "You’re offline. Showing the reports we loaded earlier.",
-  offlineEmpty: "The scams board needs the internet. Checking messages still works on this laptop.",
-  error: "We couldn’t load the scams board. Try again in a minute.",
-  off: "The scams board is turned off for now. Checking messages still works.",
-  reportTitle: "Got one we haven’t seen?",
-  reportBody: "Share it and ScamShield hides names, numbers and accounts on your laptop first. Your own name and number are never included.",
-} as const;
+  title: "cm.title",
+  titleRecent: "cm.titleRecent",
+  sub: "cm.sub",
+  recentHeading: "cm.recentHeading",
+  recentNote: "cm.recentNote",
+  empty: "cm.empty",
+  emptyBody: "cm.emptyBody",
+  offlineBanner: "cm.offlineBanner",
+  offlineEmpty: "cm.offlineEmpty",
+  error: "cm.error",
+  off: "cm.off",
+  reportTitle: "cm.reportTitle",
+  reportBody: "cm.reportBody",
+} as const satisfies Record<string, StringKey>;
+
+/** Core's English trend line ("up 40%", "down from 3", …) in the UI language. */
+function trendText(text: string, lang: UiLang): string {
+  if (lang === "en") return text;
+  if (text === "new this week") return translate(lang, "cm.trendNew");
+  if (text === "same as last week") return translate(lang, "cm.trendSame");
+  let m = /^(up|down) (\d+)%$/.exec(text);
+  if (m) return translate(lang, m[1] === "up" ? "cm.trendUpPct" : "cm.trendDownPct", { p: m[2] });
+  m = /^(up|down) from (\d+)$/.exec(text);
+  if (m) return translate(lang, m[1] === "up" ? "cm.trendUpFrom" : "cm.trendDownFrom", { n: m[2] });
+  return text;
+}
+
+type Filter = (typeof FILTERS)[number];
+/** Filter chip label: brand names stay as they are, the rest come from i18n/strings.ts. */
+function localFilterLabel(f: Filter, lang: UiLang): string {
+  const key = `cm.f.${f.id}` as StringKey;
+  return f.id === "all" || f.id === "email" || f.id === "roman_urdu" ? translate(lang, key) : f.label;
+}
+function localFilterName(f: Filter | undefined, lang: UiLang): string {
+  if (!f) return "";
+  return f.id === "email" || f.id === "roman_urdu" ? translate(lang, `cm.fe.${f.id}` as StringKey) : f.emptyName;
+}
+
+const reportsWord = (n: number, lang: UiLang) => (n === 1 ? translate(lang, "cm.report1") : translate(lang, "cm.reportN", { n }));
 
 export interface CommunityBoardProps {
   status: FeedStatus | "off";
@@ -56,10 +82,8 @@ export interface CommunityBoardProps {
   tz?: number;
 }
 
-function seedNote(n: number): string {
-  return n === 1
-    ? "Includes 1 example report added by the ScamShield team to show how the board works."
-    : `Includes ${n} example reports added by the ScamShield team to show how the board works.`;
+function seedNote(n: number, lang: UiLang): string {
+  return n === 1 ? translate(lang, "cm.seed1") : translate(lang, "cm.seedN", { n });
 }
 
 function example(text: string): string {
@@ -73,33 +97,35 @@ function trendClass(t: CommunityRow["trend"]): string {
 /** "Where they arrive" horizontal bars. Bars are decoration; the label and percent carry the meaning. */
 function WhereTheyArrive({ sites }: { sites: { site: ReportLite["site"]; count: number; percent: number }[] }) {
   const top = Math.max(1, ...sites.map((s) => s.count));
+  const { t, L, lang } = useI18n();
   return (
     <div className="cm-card">
-      <h2 id="cm-where">Where they arrive</h2>
+      <h2 id="cm-where">{t("cm.where")}</h2>
       {sites.length ? (
         <ul className="cm-hb" aria-labelledby="cm-where">
           {sites.map((s) => (
             <li key={s.site}>
-              <span>{SITE_LABEL[s.site]}</span>
+              <span>{L.siteLabel(s.site)}</span>
               <i aria-hidden="true" style={{ width: `${(s.count / top) * 100}%` }} />
               <b>{s.percent}%</b>
-              <span className="vh">, {reportsWord(s.count)}</span>
+              <span className="vh">, {reportsWord(s.count, lang)}</span>
             </li>
           ))}
         </ul>
       ) : (
-        <p>No reports to count yet.</p>
+        <p>{t("cm.noCount")}</p>
       )}
     </div>
   );
 }
 
 function ReportCard() {
+  const { t } = useI18n();
   return (
     <div className="cm-card">
-      <h2>{COMMUNITY_COPY.reportTitle}</h2>
-      <p>{COMMUNITY_COPY.reportBody}</p>
-      <Button to="/check?report=1">Report a scam</Button>
+      <h2>{t(COMMUNITY_COPY.reportTitle)}</h2>
+      <p>{t(COMMUNITY_COPY.reportBody)}</p>
+      <Button to="/check?report=1">{t("cm.reportButton")}</Button>
     </div>
   );
 }
@@ -117,20 +143,21 @@ function Quote({ text }: { text: string }) {
 }
 
 function WindowTable({ rows }: { rows: CommunityRow[] }) {
+  const { t, L, lang } = useI18n();
   return (
     <table className="cm-table">
-      <caption className="vh">Scams reported in the last 7 days</caption>
+      <caption className="vh">{t("cm.caption")}</caption>
       <thead>
         <tr>
-          <th scope="col">Scam</th>
-          <th scope="col">What it looks like</th>
-          <th scope="col">Reports</th>
-          <th scope="col">This week</th>
+          <th scope="col">{t("cm.colScam")}</th>
+          <th scope="col">{t("cm.colLooks")}</th>
+          <th scope="col">{t("cm.colReports")}</th>
+          <th scope="col">{t("cm.colWeek")}</th>
         </tr>
       </thead>
       <tbody>
         {rows.map((r) => {
-          const label = COMMUNITY_LABEL[r.category];
+          const label = L.communityLabel(r.category);
           return (
             <tr key={r.category}>
               <td className="cm-kind">
@@ -142,11 +169,11 @@ function WindowTable({ rows }: { rows: CommunityRow[] }) {
               </td>
               <td className="cm-n">
                 {r.thisWeek}
-                <span className="n-unit">{r.thisWeek === 1 ? " report" : " reports"}</span>
+                <span className="n-unit">{r.thisWeek === 1 ? t("cm.unit1") : t("cm.unitN")}</span>
                 <span className="n-sep" aria-hidden="true">
-                  ,{" "}
+                  {lang === "ur" ? "، " : ", "}
                 </span>
-                <small className={trendClass(r.trend)}>{r.trendText}</small>
+                <small className={trendClass(r.trend)}>{trendText(r.trendText, lang)}</small>
               </td>
               <td className="cm-sp">
                 <Sparkline daily={r.daily} trend={r.trend} />
@@ -160,32 +187,33 @@ function WindowTable({ rows }: { rows: CommunityRow[] }) {
 }
 
 function RecentTable({ items, now }: { items: ReportLite[]; now: number }) {
+  const { t, L, lang } = useI18n();
   return (
     <table className="cm-table recent">
-      <caption className="vh">The most recent reports, newest first</caption>
+      <caption className="vh">{t("cm.captionRecent")}</caption>
       <thead>
         <tr>
-          <th scope="col">Scam</th>
-          <th scope="col">What it looks like</th>
-          <th scope="col">Where</th>
-          <th scope="col">Shared</th>
+          <th scope="col">{t("cm.colScam")}</th>
+          <th scope="col">{t("cm.colLooks")}</th>
+          <th scope="col">{t("cm.colWhere")}</th>
+          <th scope="col">{t("cm.colShared")}</th>
         </tr>
       </thead>
       <tbody>
         {items.map((r, i) => {
-          const label = COMMUNITY_LABEL[r.category];
+          const label = L.communityLabel(r.category);
           return (
             <tr key={`${r.createdAtMs}-${i}`}>
               <td className="cm-kind">
                 <b>{label.title}</b>
-                <span>{r.seed ? "Example report from the ScamShield team" : label.subtitle}</span>
+                <span>{r.seed ? t("cm.seedRow") : label.subtitle}</span>
               </td>
               <td className="cm-ex">
                 <Quote text={r.maskedText} />
               </td>
-              <td className="cm-site">{SITE_LABEL[r.site]}</td>
+              <td className="cm-site">{L.siteLabel(r.site)}</td>
               <td className="cm-date">
-                <time dateTime={new Date(r.createdAtMs).toISOString()}>{formatReportDate(r.createdAtMs, now)}</time>
+                <time dateTime={new Date(r.createdAtMs).toISOString()}>{formatReportDate(r.createdAtMs, now, lang)}</time>
               </td>
             </tr>
           );
@@ -247,7 +275,9 @@ export function CommunityBoard({ status, mode, reports, offline, now, filter, on
   const win = useMemo(() => (mode === "window" ? summarizeWindow(filtered, now, tz) : null), [mode, filtered, now, tz]);
   const recent = useMemo(() => (mode === "recent" ? summarizeRecent(filtered) : null), [mode, filtered]);
   const isRecent = status === "ready" && mode === "recent" && reports.length > 0;
-  const filterName = FILTERS.find((f) => f.id === filter)?.emptyName ?? "";
+  const { t, lang } = useI18n();
+  const filterName = localFilterName(FILTERS.find((f) => f.id === filter), lang);
+  const filterOptions = useMemo(() => FILTERS.map((f) => ({ id: f.id, label: localFilterLabel(f, lang) })), [lang]);
 
   let body: ReactNode;
   let aside: ReactNode = <ReportCard />;
@@ -255,7 +285,7 @@ export function CommunityBoard({ status, mode, reports, offline, now, filter, on
 
   if (status === "off") {
     body = (
-      <EmptyState icon={<ChartIcon />} title={COMMUNITY_COPY.off} actions={<Button to="/check" size="sm">Check a message</Button>} />
+      <EmptyState icon={<ChartIcon />} title={t(COMMUNITY_COPY.off)} actions={<Button to="/check" size="sm">{t("nav.check")}</Button>} />
     );
     aside = null;
   } else if (status === "loading") {
@@ -267,25 +297,25 @@ export function CommunityBoard({ status, mode, reports, offline, now, filter, on
       </>
     );
   } else if (status === "error") {
-    body = <ErrorState title={COMMUNITY_COPY.error} onRetry={onRetry} />;
+    body = <ErrorState title={t(COMMUNITY_COPY.error)} onRetry={onRetry} />;
   } else if (status === "offline-empty") {
     body = (
       <EmptyState
         icon={<ChartIcon />}
-        title="You’re offline"
+        title={t("cm.offlineTitle")}
         actions={
           <Button to="/check" size="sm">
-            Check a message
+            {t("nav.check")}
           </Button>
         }
       >
-        <p>{COMMUNITY_COPY.offlineEmpty}</p>
+        <p>{t(COMMUNITY_COPY.offlineEmpty)}</p>
       </EmptyState>
     );
   } else if (reports.length === 0) {
     body = (
-      <EmptyState icon={<CheckIcon />} title={COMMUNITY_COPY.empty} actions={<Button to="/check?report=1" size="sm">Report a scam</Button>}>
-        <p>{COMMUNITY_COPY.emptyBody}</p>
+      <EmptyState icon={<CheckIcon />} title={t(COMMUNITY_COPY.empty)} actions={<Button to="/check?report=1" size="sm">{t("cm.reportButton")}</Button>}>
+        <p>{t(COMMUNITY_COPY.emptyBody)}</p>
       </EmptyState>
     );
   } else {
@@ -296,26 +326,26 @@ export function CommunityBoard({ status, mode, reports, offline, now, filter, on
       <>
         {isRecent && (
           <div className="cm-recent-head">
-            <h2>{COMMUNITY_COPY.recentHeading}</h2>
-            <p>{COMMUNITY_COPY.recentNote}</p>
+            <h2>{t(COMMUNITY_COPY.recentHeading)}</h2>
+            <p>{t(COMMUNITY_COPY.recentNote)}</p>
           </div>
         )}
         {win ? <WindowTable rows={win.rows.filter((r) => r.thisWeek > 0)} /> : <RecentTable items={recent!.items} now={now} />}
-        {seedCount > 0 && <p className="cm-seed">{seedNote(seedCount)}</p>}
+        {seedCount > 0 && <p className="cm-seed">{seedNote(seedCount, lang)}</p>}
       </>
     ) : (
       <EmptyState
         tone="plain"
         title={
           filter === "all"
-            ? "No scams reported this week. That’s good news, but stay careful."
+            ? t("cm.noneThisWeek")
             : mode === "recent"
-              ? `No recent reports from ${filterName}.`
-              : `No reports from ${filterName} this week.`
+              ? t("cm.noRecentFrom", { name: filterName })
+              : t("cm.noWeekFrom", { name: filterName })
         }
         actions={
           <Button variant="ghost" size="sm" onClick={() => onFilter("all")}>
-            Show all
+            {t("cm.showAll")}
           </Button>
         }
       />
@@ -331,18 +361,18 @@ export function CommunityBoard({ status, mode, reports, offline, now, filter, on
   return (
     <div className="page cm">
       <section className="cm-main" aria-busy={status === "loading" ? true : undefined} aria-labelledby="cm-title">
-        <h1 id="cm-title">{isRecent ? COMMUNITY_COPY.titleRecent : COMMUNITY_COPY.title}</h1>
-        <p className="sub">{COMMUNITY_COPY.sub}</p>
+        <h1 id="cm-title">{isRecent ? t(COMMUNITY_COPY.titleRecent) : t(COMMUNITY_COPY.title)}</h1>
+        <p className="sub">{t(COMMUNITY_COPY.sub)}</p>
         {offline && (
           <p className="cm-banner" role="status">
-            {COMMUNITY_COPY.offlineBanner}
+            {t(COMMUNITY_COPY.offlineBanner)}
           </p>
         )}
         {(showFilters || status === "loading") && (
           <ChipGroup
             className="cm-filters"
-            label="Show reports from"
-            options={FILTERS}
+            label={t("cm.filterLabel")}
+            options={filterOptions}
             value={filter}
             onChange={onFilter}
           />

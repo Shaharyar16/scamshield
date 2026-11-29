@@ -1,5 +1,5 @@
 import { sparklinePoints, type CommunityRow } from "@scamshield/core";
-import { sparkLabel } from "../../lib/community";
+import { useT } from "../../i18n";
 
 /** 96×30 line of reports per day (oldest left, today right). Red for up/new, green for down, grey for same. */
 /**
@@ -14,8 +14,9 @@ export function smoothDaily(daily: readonly number[]): number[] {
 }
 
 export function Sparkline({ daily, trend }: { daily: readonly number[]; trend: CommunityRow["trend"] }) {
+  const t = useT();
   return (
-    <svg className={`spark ${trend}`} viewBox="0 0 96 30" role="img" aria-label={sparkLabel(daily)}>
+    <svg className={`spark ${trend}`} viewBox="0 0 96 30" role="img" aria-label={t("cm.spark", { list: daily.join(", ") })}>
       <polyline fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" points={sparklinePoints(smoothDaily(daily))} />
     </svg>
   );

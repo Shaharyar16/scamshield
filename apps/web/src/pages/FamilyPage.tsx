@@ -19,6 +19,7 @@ import { readLocalFamily } from "../lib/familyDocs";
 import { ConfirmDialog, CreateView, DeviceView, FamilyError, FamilyHeader, GuardianView, JoinFlow, SignedOutView } from "./family/FamilyViews";
 import { FamilyExample } from "./family/FamilyExample";
 import { useFamily } from "./family/useFamily";
+import { useI18n } from "../i18n";
 import "./family/family.css";
 
 // Dev only: every state with invented sample data (?preview=dashboard etc.). Not in the production bundle.
@@ -40,6 +41,7 @@ export default function FamilyPage() {
 
 function FamilyLive({ onExample }: { onExample: () => void }) {
   const f = useFamily();
+  const { t } = useI18n();
   const [joining, setJoining] = useState(false);
   const [justJoined, setJustJoined] = useState(false);
   const [signing, setSigning] = useState(false);
@@ -92,7 +94,7 @@ function FamilyLive({ onExample }: { onExample: () => void }) {
       setCode({ code: r.code, expiresAtMs: r.expiresAtMs });
     } catch (e) {
       console.warn("Family: create failed", (e as { code?: string }).code ?? e);
-      setCreateError("We couldn’t create your family circle. Check your connection and try again.");
+      setCreateError(t("fam.createError"));
     } finally {
       setCreating(false);
     }
@@ -113,9 +115,9 @@ function FamilyLive({ onExample }: { onExample: () => void }) {
   const email = f.user?.email;
   const signedInLine = f.view === "guardian" || f.view === "create" ? (
     <p className="fam-who">
-      Signed in{email ? ` as ${email}` : " with Google"}.{" "}
+      {email ? t("fam.signedInAs", { email }) : t("fam.signedInGoogle")}{" "}
       <Button variant="text" size="sm" onClick={() => void signOutGoogle()}>
-        Sign out
+        {t("fam.signOut")}
       </Button>
     </p>
   ) : null;
@@ -172,7 +174,7 @@ function FamilyLive({ onExample }: { onExample: () => void }) {
     body = (
       <DeviceView
         familyName={f.family.name}
-        label={f.family.labels[f.user.uid] ?? "This laptop"}
+        label={f.family.labels[f.user.uid] ?? t("fam.thisLaptop")}
         alertsEnabled={alertsOn}
         justJoined={justJoined}
         onToggle={(on) => {
@@ -190,10 +192,10 @@ function FamilyLive({ onExample }: { onExample: () => void }) {
       {body}
       <ConfirmDialog
         open={!!removing}
-        title={`Remove ${removing?.label ?? "this laptop"}?`}
-        body="It will stop sending alerts to this family circle."
-        confirmLabel="Remove laptop"
-        cancelLabel="Keep it"
+        title={t("fam.removeTitle", { label: removing?.label ?? t("fam.thisLaptop") })}
+        body={t("fam.removeBody")}
+        confirmLabel={t("fam.removeConfirm")}
+        cancelLabel={t("fam.keep")}
         onCancel={() => setRemoving(null)}
         onConfirm={() => {
           const r = removing;
@@ -203,10 +205,10 @@ function FamilyLive({ onExample }: { onExample: () => void }) {
       />
       <ConfirmDialog
         open={leaving}
-        title={`Leave ${f.family?.name ?? "the family circle"}?`}
-        body="Your family will stop getting alerts from this laptop."
-        confirmLabel="Leave"
-        cancelLabel="Stay"
+        title={t("fam.leaveTitle", { name: f.family?.name ?? t("fam.theCircle") })}
+        body={t("fam.leaveBody")}
+        confirmLabel={t("fam.leave")}
+        cancelLabel={t("fam.stay")}
         onCancel={() => setLeaving(false)}
         onConfirm={() => {
           setLeaving(false);

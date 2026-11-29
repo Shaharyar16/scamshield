@@ -1,18 +1,20 @@
 import { Button } from "../components/Button";
 import { AlertIcon } from "../components/Icons";
 import { PlaceholderPage } from "./PlaceholderPage";
+import { useT } from "../i18n";
 
 export default function NotFoundPage() {
+  const t = useT();
   return (
     <PlaceholderPage
-      title="We couldn’t find that page"
+      title={t("notFound.title")}
       icon={<AlertIcon />}
-      emptyTitle="This link doesn’t go anywhere"
-      emptyBody="It may be old or mistyped. You can start again from the home page or check a message straight away."
+      emptyTitle={t("notFound.emptyTitle")}
+      emptyBody={t("notFound.emptyBody")}
       actions={
         <>
-          <Button to="/check" size="sm">Check a message</Button>
-          <Button to="/" variant="ghost" size="sm">Go to the home page</Button>
+          <Button to="/check" size="sm">{t("nav.check")}</Button>
+          <Button to="/" variant="ghost" size="sm">{t("shell.goHome")}</Button>
         </>
       }
     />

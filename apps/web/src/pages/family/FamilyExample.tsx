@@ -5,21 +5,22 @@ import { Button } from "../../components/Button";
 import { BackIcon } from "../../components/Icons";
 import { EXAMPLE_CODE, EXAMPLE_FAMILY, exampleAlerts } from "./exampleData";
 import { FamilyHeader, GuardianView } from "./FamilyViews";
+import { useT } from "../../i18n";
 
 export function FamilyExample({ onBack }: { onBack: () => void }) {
   const [now] = useState(() => Date.now());
   const bannerRef = useRef<HTMLDivElement>(null);
+  const t = useT();
   useEffect(() => bannerRef.current?.focus(), []);
   return (
     <div className="page fam">
       <FamilyHeader />
-      <div className="fam-example-banner" role="note" tabIndex={-1} ref={bannerRef} aria-label="Example dashboard">
+      <div className="fam-example-banner" role="note" tabIndex={-1} ref={bannerRef} aria-label={t("fam.exampleAria")}>
         <div>
-          <b>Example — not real alerts.</b> This is what your dashboard looks like once a parent’s laptop is linked. The
-          family, laptops and messages are made up.
+          <b>{t("fam.exampleBold")}</b> {t("fam.exampleBody")}
         </div>
         <Button variant="ghost" size="sm" icon={<BackIcon />} onClick={onBack}>
-          Back to family circle
+          {t("fam.back")}
         </Button>
       </div>
       <GuardianView

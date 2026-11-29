@@ -1,7 +1,8 @@
 // Link check card + click guard (link-check.md section 3). Pure markup (unit-tested) and two shadow-DOM hosts.
 // All sizes are em from the host's font-size, so large-text mode (host data-text="large") scales everything.
 
-import { LINK_CARD, linkReasonText, type LinkCheck } from "@scamshield/core";
+import { UI_LANG_META, type LinkCheck, type LinkReason, type UiLang } from "@scamshield/core";
+import { t, tr, type StringKey } from "../i18n/strings.ts";
 
 export type CloudState = { status: "hidden" } | { status: "idle" } | { status: "loading" } | { status: "error"; busy?: boolean } | { status: "done"; sent: string };
 
@@ -18,40 +19,59 @@ const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&
 const LAPTOP = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/></svg>`;
 const CLOUD = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6.1 9.5 4.25 4.25 0 0 0 7 18z"/></svg>`;
 
-export function linkTitle(v: LinkView): string {
-  return v.inScam ? "We’ve turned off this link" : LINK_CARD[v.check.risk].title;
+/** Link reason in the UI language (English matches core's linkReasonText; a test keeps them equal). */
+export function linkReason(r: { id: LinkReason; detail?: string }, lang: UiLang = "en"): string {
+  return t(lang, `link.reason.${r.id}` as StringKey, { d: r.detail ?? "" });
+}
+
+/** Card title and next step per risk (English matches core's LINK_CARD). */
+export function linkCardCopy(risk: LinkCheck["risk"], lang: UiLang = "en"): { title: string; next: string } {
+  return { title: t(lang, `link.${risk}.title` as StringKey), next: t(lang, `link.${risk}.next` as StringKey) };
+}
+
+export function linkTitle(v: LinkView, lang: UiLang = "en"): string {
+  return v.inScam ? t(lang, "link.inScamTitle") : linkCardCopy(v.check.risk, lang).title;
 }
 
 /** Screen-reader summary (aria-describedby can't cross the shadow boundary). */
-export function linkSummary(v: LinkView): string {
+export function linkSummary(v: LinkView, lang: UiLang = "en"): string {
   const n = v.check.reasons.length;
-  return `Link check: ${linkTitle(v).toLowerCase()}. ${n === 0 ? "No warning signs." : `${n} warning ${n === 1 ? "sign" : "signs"}.`}`;
+  const title = lang === "en" ? linkTitle(v, lang).toLowerCase() : linkTitle(v, lang);
+  const count = n === 0 ? t(lang, "link.summary.none") : t(lang, n === 1 ? "link.summary.one" : "link.summary.many", { n });
+  return t(lang, "link.summary", { title, count });
 }
 
-export function linkCardMarkup(v: LinkView, mode: "hover" | "guard"): string {
+/** Wrapper that gives the card its own direction and language, whatever the page uses. */
+const dirAttrs = (lang: UiLang) => `dir="${UI_LANG_META[lang].dir}" lang="${UI_LANG_META[lang].lang}"`;
+
+export function linkCardMarkup(v: LinkView, mode: "hover" | "guard", lang: UiLang = "en"): string {
+  const s = tr(lang);
   const c = v.check;
-  const tag = c.risk === "high" ? `<span class="tag red">Dangerous</span>` : c.risk === "check" ? `<span class="tag amber">Check first</span>` : `<span class="tag local">No warning signs</span>`;
-  const reasons = c.reasons.slice(0, 3).map((r) => `<li>${esc(linkReasonText(r))}</li>`).join("");
-  const model = c.modelReason ? `<p class="model">${esc(c.modelReason)}</p>` : "";
-  const pending = v.modelPending ? `<p class="pending" role="status">Taking a closer look on this laptop…</p>` : "";
+  const copy = linkCardCopy(c.risk, lang);
+  const tag = c.risk === "high" ? `<span class="tag red">${s("link.tag.high")}</span>` : c.risk === "check" ? `<span class="tag amber">${s("link.tag.check")}</span>` : `<span class="tag local">${s("link.tag.low")}</span>`;
+  const reasons = c.reasons.slice(0, 3).map((r) => `<li>${esc(linkReason(r, lang))}</li>`).join("");
+  // Model / cloud output: shown as returned, in its own direction.
+  const model = c.modelReason ? `<p class="model" dir="auto">${esc(c.modelReason)}</p>` : "";
+  const pending = v.modelPending ? `<p class="pending" role="status">${s("link.pending")}</p>` : "";
   // A cloud answer replaces the next-step line.
-  const next = c.source === "cloud" ? "" : `<p class="next">${esc(LINK_CARD[c.risk].next)}</p>`;
+  const next = c.source === "cloud" ? "" : `<p class="next">${esc(copy.next)}</p>`;
+  const domain = (d: string) => `<bdi dir="ltr">${esc(d)}</bdi>`;
   let cloud = "";
   if (v.cloud.status === "idle")
-    cloud = `<div class="cloud"><button class="btn ghost" data-act="ask-cloud">Ask Gemini about this address</button><p class="hint">Only the address ${esc(c.domain)} is sent. Nothing from your chat.</p></div>`;
-  else if (v.cloud.status === "loading") cloud = `<p class="hint" role="status">Asking Gemini…</p>`;
-  else if (v.cloud.status === "error" && v.cloud.busy) cloud = `<p class="hint" role="status">Gemini in the cloud has hit its daily limit. The check on this laptop still works.</p>`;
-  else if (v.cloud.status === "error") cloud = `<p class="hint" role="status">Couldn’t reach Gemini. The check above still stands.</p>`;
+    cloud = `<div class="cloud"><button class="btn ghost" data-act="ask-cloud">${s("link.askCloud")}</button><p class="hint">${t(lang, "link.askHint", { domain: domain(c.domain) })}</p></div>`;
+  else if (v.cloud.status === "loading") cloud = `<p class="hint" role="status">${s("link.asking")}</p>`;
+  else if (v.cloud.status === "error" && v.cloud.busy) cloud = `<p class="hint" role="status">${s("card.opinion.busy")}</p>`;
+  else if (v.cloud.status === "error") cloud = `<p class="hint" role="status">${s("link.cloudError")}</p>`;
   const where = c.source === "cloud"
-    ? `<span class="tag cloud">${CLOUD}Cloud, masked</span>`
-    : `<span class="tag local">${LAPTOP}Checked on this laptop</span><span>in ${Math.max(1, c.latencyMs)} ms</span>`;
+    ? `<span class="tag cloud">${CLOUD}${s("card.tag.cloud")}</span>`
+    : `<span class="tag local">${LAPTOP}${s("card.tag.local")}</span><span>${s("link.inMs", { n: Math.max(1, c.latencyMs) })}</span>`;
   const guardActs = mode === "guard"
-    ? `<div class="acts"><button class="btn" data-act="stay" autofocus>Don’t open it</button><button class="btn ghost" data-act="open">Open anyway</button></div>`
+    ? `<div class="acts"><button class="btn" data-act="stay" autofocus>${s("link.dontOpen")}</button><button class="btn ghost" data-act="open">${s("link.openAnyway")}</button></div>`
     : "";
-  return `<div class="card ${c.risk}${mode === "guard" ? " guard" : ""}">
-    <div class="head"><h2 id="ss-link-title">${esc(linkTitle(v))}</h2>${tag}</div>
-    ${c.domain ? `<p class="domain">${esc(c.domain)}</p>` : ""}
-    ${v.inScam ? `<p class="line">The message it came in looks like a scam.</p>` : ""}
+  return `<div class="card ${c.risk}${mode === "guard" ? " guard" : ""}" ${dirAttrs(lang)}>
+    <div class="head"><h2 id="ss-link-title">${esc(linkTitle(v, lang))}</h2>${tag}</div>
+    ${c.domain ? `<p class="domain" dir="ltr">${esc(c.domain)}</p>` : ""}
+    ${v.inScam ? `<p class="line">${s("link.inScamLine")}</p>` : ""}
     ${reasons ? `<ul>${reasons}</ul>` : ""}
     ${pending}${model}${next}${cloud}${guardActs}
     <div class="meta">${where}</div>
@@ -59,12 +79,13 @@ export function linkCardMarkup(v: LinkView, mode: "hover" | "guard"): string {
 }
 
 /** Click guard for a link in a message that is still being checked (QA2-P1-01). Esc / default = don't open. */
-export function pendingGuardMarkup(domain: string): string {
-  return `<div class="card check guard">
-    <div class="head"><h2 id="ss-link-title">ScamShield is still checking this message</h2></div>
-    ${domain ? `<p class="domain">${esc(domain)}</p>` : ""}
-    <p class="next">Wait a moment for the check to finish. Only open this link if you were expecting it.</p>
-    <div class="acts"><button class="btn" data-act="stay" autofocus>Don’t open it</button><button class="btn ghost" data-act="open">Open anyway</button></div>
+export function pendingGuardMarkup(domain: string, lang: UiLang = "en"): string {
+  const s = tr(lang);
+  return `<div class="card check guard" ${dirAttrs(lang)}>
+    <div class="head"><h2 id="ss-link-title">${s("link.stillChecking")}</h2></div>
+    ${domain ? `<p class="domain" dir="ltr">${esc(domain)}</p>` : ""}
+    <p class="next">${s("link.waitLine")}</p>
+    <div class="acts"><button class="btn" data-act="stay" autofocus>${s("link.dontOpen")}</button><button class="btn ghost" data-act="open">${s("link.openAnyway")}</button></div>
   </div>`;
 }
 
@@ -73,10 +94,10 @@ export const LINK_CSS = `
 :host([data-text="large"]){font-size:20px}
 *{box-sizing:border-box;margin:0;padding:0}
 .card{font-family:'ScamShield Fira Sans','Fira Sans',system-ui,sans-serif;color:#1B2A35;line-height:1.45;width:min(20em,calc(100vw - 16px));
-  background:#fff;border:1px solid #D3D9D3;border-left:5px solid #1E7A4C;border-radius:.75em;padding:.875em 1em .75em;
+  background:#fff;border:1px solid #D3D9D3;border-inline-start:5px solid #1E7A4C;border-radius:.75em;padding:.875em 1em .75em;
   box-shadow:0 6px 18px rgba(27,42,53,.10);display:grid;gap:.5em;animation:fade .12s ease-out}
 :host([data-text="large"]) .card{width:min(20em,calc(100vw - 16px))}
-.card.high{border-left-color:#C4162A} .card.check{border-left-color:#E3A21A}
+.card.high{border-inline-start-color:#C4162A} .card.check{border-inline-start-color:#E3A21A}
 @keyframes fade{from{opacity:0}}
 .head{display:flex;justify-content:space-between;align-items:flex-start;gap:.625em}
 h2{font-family:'ScamShield Bitter','Bitter',Georgia,serif;font-weight:700;font-size:1.0625em;line-height:1.2;letter-spacing:-.01em}
@@ -84,7 +105,7 @@ h2{font-family:'ScamShield Bitter','Bitter',Georgia,serif;font-weight:700;font-s
 .line,.next,.model{font-size:.875em}
 .next{color:#1B2A35}
 .model{color:#1B2A35;background:#EEF1EC;border-radius:.5em;padding:.375em .625em}
-ul{list-style:disc;padding-left:1.125em;display:grid;gap:.25em;font-size:.875em;color:#4A5A66}
+ul{list-style:disc;padding-inline-start:1.125em;display:grid;gap:.25em;font-size:.875em;color:#4A5A66}
 .pending,.hint{font-size:.8125em;color:#4A5A66}
 .cloud{display:grid;gap:.375em}
 .tag{display:inline-flex;align-items:center;gap:.375em;height:1.625em;padding:0 .625em;border-radius:.8125em;font-size:.75em;font-weight:500;white-space:nowrap;flex:none}
@@ -103,7 +124,18 @@ dialog::backdrop{background:rgba(27,42,53,.4)}
 .card.guard{width:min(25em,calc(100vw - 16px))}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+:host([lang="ur"]) .card{font-family:'ScamShield Nastaliq','ScamShield Fira Sans','Fira Sans',system-ui,sans-serif;line-height:2}
+:host([lang="ur"]) h2{font-family:'ScamShield Nastaliq','ScamShield Bitter','Bitter',Georgia,serif;line-height:1.9;letter-spacing:0}
+:host([lang="ur"]) .tag{height:auto;min-height:1.625em;line-height:1.8;padding-block:.0625em .1875em}
+:host([lang="ur"]) .btn{line-height:1.9;padding-block:.125em .25em}
+:host([lang="ur"]) .card{width:min(22em,calc(100vw - 16px))}
+:host([lang="ur"]) .card.guard{width:min(26em,calc(100vw - 16px))}
 `;
+
+function setHostLang(host: HTMLElement, lang: UiLang) {
+  host.setAttribute("dir", UI_LANG_META[lang].dir);
+  host.setAttribute("lang", UI_LANG_META[lang].lang);
+}
 
 /** Floating hover card. One per page; fixed position next to the link. */
 export class LinkCardHost {
@@ -111,6 +143,8 @@ export class LinkCardHost {
   private root: ShadowRoot;
   private body: HTMLElement;
   private live: HTMLElement;
+
+  private lang: UiLang = "en";
 
   constructor(private doc: Document, onAction: (act: string) => void) {
     this.host = doc.createElement("scamshield-link-card");
@@ -130,14 +164,21 @@ export class LinkCardHost {
     else delete this.host.dataset.text;
   }
 
+  /** UI language: the host carries its own dir + lang (never the page's). */
+  setLang(lang: UiLang) {
+    this.lang = lang;
+    setHostLang(this.host, lang);
+  }
+
   get open(): boolean {
     return this.host.style.display !== "none";
   }
 
   show(v: LinkView, anchor: Element) {
     if (!this.host.isConnected) this.doc.body.appendChild(this.host);
-    this.body.innerHTML = linkCardMarkup(v, "hover");
-    const summary = linkSummary(v);
+    setHostLang(this.host, this.lang);
+    this.body.innerHTML = linkCardMarkup(v, "hover", this.lang);
+    const summary = linkSummary(v, this.lang);
     if (this.live.textContent !== summary) this.live.textContent = summary;
     this.host.style.display = "block";
     this.place(anchor);
@@ -175,6 +216,7 @@ export class LinkCardHost {
 export class LinkGuard {
   readonly host: HTMLElement;
   private root: ShadowRoot;
+  private lang: UiLang = "en";
 
   constructor(private doc: Document) {
     this.host = doc.createElement("scamshield-link-guard");
@@ -186,18 +228,24 @@ export class LinkGuard {
     else delete this.host.dataset.text;
   }
 
+  setLang(lang: UiLang) {
+    this.lang = lang;
+    setHostLang(this.host, lang);
+  }
+
   /** Resolves true for "Open anyway", false for "Don't open it" / Esc. */
   ask(v: LinkView): Promise<boolean> {
-    return this.show(linkCardMarkup(v, "guard"));
+    return this.show(linkCardMarkup(v, "guard", this.lang));
   }
 
   /** Same dialog for a link in a message ScamShield hasn't finished checking. */
   askPending(domain: string): Promise<boolean> {
-    return this.show(pendingGuardMarkup(domain));
+    return this.show(pendingGuardMarkup(domain, this.lang));
   }
 
   private show(markup: string): Promise<boolean> {
     if (!this.host.isConnected) this.doc.body.appendChild(this.host);
+    setHostLang(this.host, this.lang);
     this.root.innerHTML = `<style>${LINK_CSS}</style><dialog aria-labelledby="ss-link-title">${markup}</dialog>`;
     const dialog = this.root.querySelector("dialog") as HTMLDialogElement;
     return new Promise((resolve) => {

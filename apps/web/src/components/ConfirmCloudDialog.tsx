@@ -2,6 +2,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { Button } from "./Button";
 import { CloudIcon } from "./Icons";
 import { MaskedText } from "./MaskedText";
+import { useT } from "../i18n";
 
 export interface ConfirmCloudDialogProps {
   open: boolean;
@@ -24,7 +25,7 @@ export function ConfirmCloudDialog({
   open,
   masked,
   reason,
-  confirmLabel = "Send the masked copy",
+  confirmLabel,
   onConfirm,
   onCancel,
   residual = [],
@@ -32,6 +33,7 @@ export function ConfirmCloudDialog({
   onToggleHide,
 }: ConfirmCloudDialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
+  const t = useT();
   const sendRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     const d = ref.current;
@@ -54,25 +56,25 @@ export function ConfirmCloudDialog({
         onCancel();
       }}
     >
-      <h2 id="confirm-cloud-title">Send a masked copy to Gemini?</h2>
+      <h2 id="confirm-cloud-title">{t("confirm.title")}</h2>
       <p>
-        {reason ? <>{reason} </> : null}Your laptop has replaced every number and the names it recognised with placeholders. Check for any name it missed. This is exactly what
-        Gemini in the cloud would see:
+        {reason ? <>{reason} </> : null}
+        {t("confirm.body")}
       </p>
       <div className="box cloud">
         <div className="cap">
           <CloudIcon />
-          Would be sent to Gemini
+          {t("confirm.wouldBeSent")}
         </div>
         <MaskedText text={masked} />
       </div>
       {residual.length > 0 && onToggleHide && <ResidualNames words={residual} hidden={hidden} onToggle={onToggleHide} />}
       <div className="confirm-acts">
         <Button ref={sendRef} icon={<CloudIcon />} onClick={onConfirm}>
-          {confirmLabel}
+          {confirmLabel ?? t("confirm.send")}
         </Button>
         <Button variant="ghost" onClick={onCancel}>
-          Don&rsquo;t send
+          {t("confirm.dontSend")}
         </Button>
       </div>
     </dialog>
@@ -92,21 +94,22 @@ export function ResidualNames({
   hidden: readonly string[];
   onToggle: (word: string) => void;
 }) {
+  const t = useT();
   const isHidden = (w: string) => hidden.some((h) => h.toLowerCase() === w.toLowerCase());
   const shown = words.filter((w) => !isHidden(w));
   return (
     <div className="residual">
       <p className="residual-lead">
-        {shown.length > 0 ? "These words might be names. They’ll be sent as shown." : "These words will be hidden before anything is sent."}
+        {shown.length > 0 ? t("residual.shown") : t("residual.allHidden")}
       </p>
       <ul className="residual-list">
         {words.map((w) => {
           const on = isHidden(w);
           return (
             <li key={w}>
-              <span className={on ? "mask" : "residual-word"}>{w}</span>
+              <span className={on ? "mask" : "residual-word"} dir="auto">{w}</span>
               <button type="button" className="link-btn" aria-pressed={on} onClick={() => onToggle(w)}>
-                {on ? "Show it" : "Hide it"}
+                {on ? t("residual.show") : t("residual.hide")}
                 <span className="vh"> ({w})</span>
               </button>
             </li>
