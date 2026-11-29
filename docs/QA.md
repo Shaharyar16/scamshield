@@ -121,6 +121,18 @@ Owners: `web-check-side` (/check, /check/explain, report sheet, screenshot check
     3. Delete the test family docs from Firestore before recording the video.
   - **Fixed: 2026-11-29 (extension):** the link check, large text, share-reports and family rows live in one collapsible "Settings" section (closed by default, so the popup fits in 600px); extra bottom padding keeps the last row clear of the sticky footer. The test family docs were deleted earlier; screenshots re-shot with the invented "Khan family" (`ext-popup-normal.png`, `ext-popup-family-settings.png`, `ext-popup-large.png`).
 
+
+### QA round 1 — axe
+
+Automated with `e2e/a11y.spec.ts` (`pnpm e2e`, @axe-core/playwright 4.14.1): every route at 1280 and 390 px, WCAG 2.0/2.1 A + AA tags, failing on serious or critical violations. Routes: /, /check (empty and a stubbed cloud result), /check/explain, /history (empty, and the dev `?demo=1` list with an expanded row), /community, /privacy, /under-the-hood, /practice (intro, question + feedback), /family (signed out), /family?example=1, 404. Result 2026-11-29: 26 pass, 2 marked `test.fixme` (below).
+
+- [ ] **QA1-AXE-01** (web-check-side, shared component): `color-contrast` [serious] on `.tag-lat`, the latency inside the cloud `SourceTag` ("Cloud, masked · 14.8 s") on the /check result, at 1280 and 390 px. Cause: `.tag .tag-lat{font-weight:400;opacity:.85}` in `apps/web/src/styles/components.css`. The blue `--cloud` on `--cloud-wash` is about 4.5:1, so any fade drops it below AA. Fix: remove `opacity:.85` (keep `font-weight:400` for the quieter look). Then remove `fixme` from the "check /check (cloud result)" case in `e2e/a11y.spec.ts`.
+- [x] **QA1-AXE-02** (web-pages): /history list `color-contrast` [serious] on the amber "Check first" mini stamp, plus `.tag-lat` inside expanded rows.
+  - **Fixed (web-pages):** history mini stamps use the text-safe `--amber` at 19px/900 (large text, about 3.7:1 against a 3:1 threshold), and history tags show latency without the fade (page CSS). The stamp column is 164px.
+- [x] **QA1-AXE-03** (web-pages): /history `label-content-name-mismatch` [serious] on every row button (the `aria-label` didn't contain the visible preview and time text).
+  - **Fixed (web-pages):** no `aria-label`. The name now comes from the visible text ("Verdict: Scam. Fake prize message. Today, 10:42, WhatsApp, Checked on this laptop"), and the long masked preview is the button's description (`aria-describedby`).
+- Observation (core, not axe): a real dev check stored the history preview "…Hand the Rs 1,450 fee to Zorawar at the gate…". The name "Zorawar" was not caught by `detectNames`, so it stayed in the local-only preview. It is not a cloud leak, but worth adding to the core name list or to the residual-name heuristics.
+
 ### P2: polish
 
 - [x] **QA1-P2-14** (web-check-side, web-pages): Mask chips leave a visible gap before punctuation ("Person 1 . My phone", "Phone 1 . I'm"). Evidence: `qa-explain-error429-1440.png`, community rows. Fix: no margin on the chip's right side, or `margin-inline:0 .1em`, and no whitespace in the JSX around the chip.

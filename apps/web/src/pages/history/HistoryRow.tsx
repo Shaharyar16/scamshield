@@ -6,7 +6,7 @@ import { SourceTag } from "../../components/SourceTag";
 import { Stamp, variantFor } from "../../components/Stamp";
 import { CloudIcon } from "../../components/Icons";
 import type { HistoryRecord } from "../../lib/history";
-import { HISTORY_SITE_LABEL, SOURCE_PHRASE, VERDICT_WORD, formatCheckTime } from "./format";
+import { HISTORY_SITE_LABEL, formatCheckTime } from "./format";
 
 export interface HistoryRowProps {
   record: HistoryRecord;
@@ -24,7 +24,6 @@ export function HistoryRow({ record: r, now, open, onToggle, onDelete }: History
   const time = formatCheckTime(r.createdAt, now);
   const site = HISTORY_SITE_LABEL[r.site] ?? "This website";
   const category = CATEGORY_LABEL[r.category] ?? "Ordinary message";
-  const name = `${VERDICT_WORD[r.verdict]}. ${category}. ${time.replace(",", "")}, ${site}, ${SOURCE_PHRASE[r.source]}.`;
   const advice = r.advice || DEFAULT_NEXT_STEP[r.verdict] || "";
 
   return (
@@ -34,26 +33,31 @@ export function HistoryRow({ record: r, now, open, onToggle, onDelete }: History
         className="hrow"
         aria-expanded={open}
         aria-controls={panelId}
-        aria-label={name}
         aria-describedby={previewId}
         onClick={onToggle}
       >
         <span className="hrow-stamp">
           <Stamp variant={variantFor(r.verdict)} size="sm" />
+          <span className="vh">. </span>
         </span>
         <span className="hrow-body">
           {/* The amber stamp alone is low contrast: say it in text too (QA1-P2-30). */}
           <span className="hrow-cat">
             {r.verdict === "suspicious" && <span className="hrow-verdict">Check first</span>}
             {category}
+            <span className="vh">. </span>
           </span>
-          <span className="hrow-preview" id={previewId} dir="auto">
+          {/* The name comes from the visible text (axe label-content-name-mismatch); the long preview is read as
+              the description instead of being part of the name. */}
+          <span className="hrow-preview" id={previewId} dir="auto" aria-hidden="true">
             <MaskedText text={r.preview} />
           </span>
         </span>
-        <span className="hrow-meta" aria-hidden="true">
+        <span className="hrow-meta">
           <span className="hrow-time">{time}</span>
+          <span className="vh">, </span>
           <span className="hrow-site">{site}</span>
+          <span className="vh">, </span>
           {r.source === "rules" ? <span className="hrow-quick">Quick look</span> : <SourceTag source={r.source} />}
         </span>
         <span className="hrow-chev" aria-hidden="true">

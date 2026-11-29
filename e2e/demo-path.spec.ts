@@ -7,64 +7,8 @@
 //   any request to a Gemini endpoint that isn't stubbed fails the test.
 // - Every request body sent to the cloud is recorded and checked: it must never contain fixture PII.
 // - Firestore reads (the community board) are real.
-import { expect, test, type Page, type Route } from "@playwright/test";
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
-
-interface Fixture { id: string; text: string; pii?: string[] }
-const fixtures: Fixture[] = JSON.parse(readFileSync(resolve(process.cwd(), "packages/core/test/fixtures/messages.json"), "utf8"));
-const S04 = fixtures.find((f) => f.id === "s04")!; // "Ammi, it's me Bilal… new number 0321 0000917… send Rs 35,000 to 0110 0000 4455…"
-const ALL_PII = fixtures.flatMap((f) => f.pii ?? []);
-const norm = (s: string) => s.replace(/[\s.\-]/g, "").toLowerCase();
-
-/** Canned stage-1 verdict. Quotes are real substrings of s04 so the UI can underline them. */
-const VERDICT = {
-  verdict: "scam",
-  confidence: 0.93,
-  category: "family_emergency",
-  redFlags: [
-    { quote: "this is my new number", reason: "A new number asking for money is a common trick." },
-    { quote: "Don't call", reason: "They don't want you to check with the real person." },
-  ],
-  advice: "Call your family member on the number you already have before you send anything.",
-  names: [],
-  language: "en",
-};
-
-/** Canned second opinion. [PERSON_1] must be swapped back to the real name on the client only. */
-const OPINION = {
-  verdict: "scam",
-  confidence: 0.95,
-  category: "family_emergency",
-  title: "Someone is pretending to be [PERSON_1]",
-  explanation: "A new number, an urgent money request and a request not to call are the usual signs of this scam.",
-  steps: ["Don't send money.", "Call [PERSON_1] on the old number you already have.", "Block the new number."],
-  reportTo: ["Report the number to PTA."],
-};
-
-const geminiResponse = (obj: unknown) => ({
-  candidates: [{ content: { role: "model", parts: [{ text: JSON.stringify(obj) }] }, finishReason: "STOP", index: 0 }],
-  usageMetadata: { promptTokenCount: 100, candidatesTokenCount: 50, totalTokenCount: 150 },
-});
-
-interface CloudCall { url: string; body: string; kind: "verdict" | "opinion" }
-
-async function stubCloud(page: Page, calls: CloudCall[], delayMs = 1500) {
-  const handler = async (route: Route) => {
-    const req = route.request();
-    const body = req.postData() ?? "";
-    if (!/:generateContent|:streamGenerateContent/.test(req.url())) return route.fulfill({ status: 404, body: "{}" });
-    // Second opinions carry the second-opinion schema (it has "title"/"explanation"); stage-1 carries the verdict schema.
-    const kind: CloudCall["kind"] = /"explanation"/.test(body) && /"reportTo"/.test(body) ? "opinion" : "verdict";
-    calls.push({ url: req.url(), body, kind });
-    // A short delay so the "quick look" state is visible, like a real network call.
-    await new Promise((r) => setTimeout(r, delayMs));
-    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(geminiResponse(kind === "opinion" ? OPINION : VERDICT)) });
-  };
-  await page.route(/firebasevertexai\.googleapis\.com/, handler);
-  // Belt and braces: the Gemini Developer API host must never be reached for real either.
-  await page.route(/generativelanguage\.googleapis\.com/, handler);
-}
+import { expect, test } from "@playwright/test";
+import { ALL_PII, S04, hideNano, norm, stubCloud, type CloudCall } from "./helpers";
 
 test.describe.configure({ mode: "serial" });
 
@@ -76,13 +20,7 @@ test("demo path: landing → check → second opinion → history → community 
   });
 
   // Hide Gemini Nano so the run is deterministic (MCP/automation browsers report it unavailable anyway).
-  await page.addInitScript(() => {
-    try {
-      Object.defineProperty(window, "LanguageModel", { value: undefined, configurable: true, writable: true });
-    } catch {
-      /* ignore */
-    }
-  });
+  await hideNano(page);
   await stubCloud(page, calls);
 
   // ---- Landing → try box ----
@@ -186,13 +124,7 @@ test("demo path: landing → check → second opinion → history → community 
 
 test("an ordinary message is answered on this laptop with zero cloud calls", async ({ page }) => {
   const calls: CloudCall[] = [];
-  await page.addInitScript(() => {
-    try {
-      Object.defineProperty(window, "LanguageModel", { value: undefined, configurable: true, writable: true });
-    } catch {
-      /* ignore */
-    }
-  });
+  await hideNano(page);
   await stubCloud(page, calls, 0);
   await page.goto("/");
   await page.getByRole("button", { name: "Ordinary message" }).click();
