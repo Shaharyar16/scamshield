@@ -2,10 +2,10 @@
 
 _Rewrite this whole file at the end of every session. Written for a FRESH session that has read only CLAUDE.md._
 
-**Last updated:** 2026-11-30 04:30 PKT by the orchestrator (Claude Code, Opus), during the overnight run while the human sleeps. Deadline: **Tue Dec 1, 03:00 PKT**. **Feature freeze: Mon 16:00 PKT. Nothing new after 14:00**; 14:00–16:00 only fixes, screenshots, docs accuracy, final release + deploy, full gates. **No real cloud calls from Mon 12:00 PKT** unless the human asks. The human is away: never ask, log under "Needs human".
+**Last updated:** 2026-11-30 06:00 PKT by the orchestrator (Claude Code, Opus), during the overnight run while the human sleeps. Deadline: **Tue Dec 1, 03:00 PKT**. **Feature freeze: Mon 16:00 PKT. Nothing new after 14:00**; 14:00–16:00 only fixes, screenshots, docs accuracy, final release + deploy, full gates. **No real cloud calls from Mon 12:00 PKT** unless the human asks. The human is away: never ask, log under "Needs human".
 
 ## Current state
-- **Latest release v1.0.10** (04:20), released and web deployed. Assets: scamshield-android-lite.apk (03e65b18…), scamshield-android.apk (dc7eaf5b…), scamshield-extension.zip 1.0.10 (31a5d1aa…). All three latest/download links were checked.
+- **Latest release v1.0.11** (06:00), with the web deployed (PWA). Assets: scamshield-android-lite.apk (ed92c0b2…), scamshield-android.apk (8f4780e6…), scamshield-extension.zip 1.0.11 (446e6eff…). All three latest/download links were checked. v1.0.10 (04:20) had the overnight features; v1.0.11 adds the Nastaliq fixes and the PWA.
 - **Done tonight:**
   - 2a chat-list row markers (extension);
   - 9.2b learned check (gate CLOSED, evaluation only, all 3 surfaces);
@@ -18,11 +18,10 @@ _Rewrite this whole file at the end of every session. Written for a FRESH sessio
 - **Real cloud calls since Nov 29 12:40:** 3 (none tonight).
 
 ## Next (in order)
-1. 9.1c Nastaliq clipping audit: web 390 px + Android, normal + large text; fix with line-height/padding, never smaller fonts.
-2. 9.5 PWA only if everything is done by 12:00.
-3. When the human reports real WhatsApp / phone results: fix fast (chat-list selectors from probe 1, Gmail from probe 2), then the final release.
-4. 14:00–16:00: final screenshots, README/SUBMISSION/judges accuracy, final release + deploy, full gates.
-5. The human's phone (SM-G610F, serial 52035f5df05ba343): when connected, run `adb -s 52035f5df05ba343 install -r apps/android/release/scamshield-android.apk` (full) and launch it.
+1. Phase 9 is COMPLETE (9.1c + 9.5 done). The PWA service worker is apps/web/public/sw.js: network-first app shell, static pages never replace the shell.
+2. When the human reports real WhatsApp / phone results: fix fast (chat-list selectors from probe 1, Gmail from probe 2), then the final release.
+3. 14:00–16:00: final screenshots, README/SUBMISSION/judges accuracy, final release + deploy, full gates.
+4. The human's phone (SM-G610F, serial 52035f5df05ba343): when connected, run `adb -s 52035f5df05ba343 install -r apps/android/release/scamshield-android.apk` (full) and launch it.
 
 ## Open P2s
 - QA7 01/02/04/07/09/10.

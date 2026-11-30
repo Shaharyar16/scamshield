@@ -1,7 +1,8 @@
 # Morning notes (Mon 30 Nov)
 
-## Shipped overnight: v1.0.10 (released 04:20 PKT, web deployed)
-- Release: https://github.com/Shaharyar16/scamshield/releases/tag/v1.0.10. Web: https://scamshield-drgth.web.app
+## Shipped overnight: v1.0.10 (04:20) and **v1.0.11 (06:00, latest)**, web deployed
+- Release: https://github.com/Shaharyar16/scamshield/releases/tag/v1.0.11. Web: https://scamshield-drgth.web.app
+- **v1.0.11:** Urdu Nastaliq clipping fixed everywhere (web, extension card/popup/chat-list marker, Android top bar/chips) at normal and large text. The web app is installable (PWA) and /check opens offline.
 - **WhatsApp Web, before you open the chat:** unread chats whose preview looks like a scam get a small "Looks like a scam" marker in the chat list.
   - Checked on the laptop only.
   - Built without your probe, using ordered fallbacks. If the real layout doesn't match, it does nothing and the popup says "chat list not recognised".
@@ -18,7 +19,7 @@
 
 ## REAL-WORLD TEST CHECKLIST
 
-### WhatsApp Web (extension 1.0.10)
+### WhatsApp Web (extension 1.0.11)
 1. Download https://github.com/Shaharyar16/scamshield/releases/latest/download/scamshield-extension.zip and unzip it over the old folder. In `chrome://extensions`, click **Reload** on ScamShield, then reload the WhatsApp Web tab.
 2. **Popup:** check two lines:
    - "WhatsApp Web: chat found · …";
@@ -39,7 +40,7 @@
 4. Check the home screen banner "Going around this week", then **Try it with a sample scam**, then share a WhatsApp message to ScamShield.
 
 ### Full APK via adb (SMS warnings)
-- Plug in over USB with USB debugging on and tell me; I run `adb install -r` (it keeps your 1.0.9 history).
+- Plug in over USB with USB debugging on and tell me; I run `adb install -r` (it keeps your history).
 - Or yourself: `adb install -r scamshield-android.apk`. Then turn on Privacy → "Check incoming text messages" and text the phone an invented scam.
 
 ### Gmail probe
@@ -100,6 +101,6 @@ Open one email thread in Gmail and paste probe 2 into the DevTools console. Send
 4. **Revoke after judging:** the App Check debug tokens (README / PROGRESS "Needs human").
 
 ## What's left before the freeze (16:00)
-- 9.1c Nastaliq clipping audit (web 390 px + Android, normal + large text).
-- 9.5 PWA only if everything is done by 12:00.
+- Phase 9 is complete (9.1c Nastaliq audit and 9.5 PWA done too).
+- Waiting on your real-world results: I fix whatever they show, then make the final release.
 - Nothing new after 14:00. 14:00–16:00: fixes, screenshots, docs accuracy, final release + deploy, full gates.
