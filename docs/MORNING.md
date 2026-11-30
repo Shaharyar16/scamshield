@@ -1,6 +1,6 @@
 # Morning notes (Mon 30 Nov)
 
-## Shipped overnight: v1.0.10 (04:20), v1.0.11 (06:00) and **v1.0.12 (06:50, latest)**, web deployed
+## Shipped overnight: v1.0.10 (04:20), v1.0.11 (06:00) and **v1.0.12 (06:15, latest)**, web deployed
 - Release: https://github.com/Shaharyar16/scamshield/releases/tag/v1.0.12. Web: https://scamshield-drgth.web.app
 - **v1.0.12:** in Urdu mode, "Explain in detail" asks Gemini to answer in everyday Urdu (still masked). In the extension popup, the WhatsApp lines show only while WhatsApp is open, and each message counts once a day.
 - **v1.0.11:** Urdu Nastaliq clipping fixed everywhere (web, extension card/popup/chat-list marker, Android top bar/chips) at normal and large text. The web app is installable (PWA) and /check opens offline.

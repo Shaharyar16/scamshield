@@ -45,7 +45,7 @@ Newest entries at the bottom. One line per finished task: `YYYY-MM-DD HH:MM — 
 
 - 2026-11-30 04:20–06:00 — **v1.0.10 released** (overnight features; Android upgrade over 1.0.9 keeps history, emulator-verified) and **v1.0.11 released** (latest): 9.1c Urdu Nastaliq clipping fixes on web/extension/Android (line-height/padding only), 9.5 PWA (manifest, icons, hand-written SW; fixed: static pages could replace the cached app shell). Web deployed twice (sw.js no-cache, manifest-src in CSP). Gates: core 247, web 161, extension 273, e2e 64/64, Android parity + JVM. Phase 9 complete. 0 real cloud calls.
 
-- 2026-11-30 06:50 — **v1.0.12 released** (latest) + web deployed: QA8B-P2-09 fixed (the second opinion prompt asks for everyday Urdu when the UI is Urdu; core replyLang, Kotlin parity; web/extension/Android pass it; not yet verified with real Gemini, 0 real cloud calls); extension popup diagnostics only while a WhatsApp tab is open, and daily counters count each message once (re-checks after a reload no longer inflate them). Gates: core 248, web 161, extension 282, parity current, Android :core + full unit tests green.
+- 2026-11-30 06:15 — **v1.0.12 released** (latest) + web deployed: QA8B-P2-09 fixed (the second opinion prompt asks for everyday Urdu when the UI is Urdu; core replyLang, Kotlin parity; web/extension/Android pass it; not yet verified with real Gemini, 0 real cloud calls); extension popup diagnostics only while a WhatsApp tab is open, and daily counters count each message once (re-checks after a reload no longer inflate them). Gates: core 248, web 161, extension 282, parity current, Android :core + full unit tests green.
 
 ## Decisions
 (Record every decision made without the human: what, why, alternatives.)
