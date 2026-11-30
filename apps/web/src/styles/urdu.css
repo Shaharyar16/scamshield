@@ -111,3 +111,24 @@ html:lang(ur) .privacy-page h1{font-size:2.5rem}
 /* Inner page titles: one calm size for Nastaliq (it reads larger than Bitter at the same px). */
 html:lang(ur) .page h1{font-size:2.125rem}
 @media (max-width:760px){ html:lang(ur) .page h1{font-size:1.625rem} }
+
+/* ---------- 9.1c clipping audit (390 + 1280 px, normal + large text) ----------
+   Found with a per-word ink check (canvas actualBoundingBox vs. clipping ancestors, borders and neighbouring blocks),
+   then confirmed by eye. Only line-height, padding and min-height; never smaller type. */
+/* Tags: the tail of "کم" (latency) dipped 2-3px below the pill. */
+html:lang(ur) .tag{padding-block:1.05em 0.3em}
+/* Numbered red flags: tall letters (کچھ, کسی) touched the row line above. */
+html:lang(ur) .flags li{padding-block:0.875rem 0.625rem}
+/* History: the 2-line clamp (overflow:hidden, line-height 1.5) cut the top off the mask chips in the preview. */
+html:lang(ur) .hrow-preview{line-height:1.9;padding-top:0.5em}
+html:lang(ur) .hrow-cat{line-height:1.75}
+/* Practice: the two-line step titles ("خطرے کی نشانیاں دیکھیں") collided at line-height 1.3. */
+html:lang(ur) .pr-steps b{line-height:2}
+html:lang(ur) .pr-steps span{line-height:1.95}
+/* Pasted-message "from" line and the screenshot check's stacked stamp words (1.05 for the two-line Latin stamp). */
+html:lang(ur) .msg .from{line-height:1.9}
+html:lang(ur) .shot-side .verdict .stamp .big{line-height:1.5}
+/* Privacy: two notes in a row; the alef of "ایکسٹینشن" touched the line above. */
+html:lang(ur) .set > div > p + p{padding-top:0.3125rem}
+/* Verdict slip: the category line's descenders (پیسوں) touched the next-step headline below it. */
+html:lang(ur) .slip .kind + h2{padding-top:0.3125rem}
