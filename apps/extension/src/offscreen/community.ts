@@ -32,7 +32,7 @@ export function reportsFromDocs(docs: readonly ReportDocLike[]): ReportLite[] {
 
 /** Category counts only, in aggregateReports' order. */
 export function waveRowsFromReports(reports: readonly ReportLite[], now: number, tzOffsetMinutes: number): WaveRow[] {
-  return aggregateReports(reports, now, tzOffsetMinutes).rows.map((r) => ({ category: r.category, thisWeek: r.thisWeek, lastWeek: r.lastWeek }));
+  return aggregateReports(reports.filter((r) => !r.seed), now, tzOffsetMinutes).rows.map((r) => ({ category: r.category, thisWeek: r.thisWeek, lastWeek: r.lastWeek }));
 }
 
 export const localTzOffset = () => -new Date().getTimezoneOffset();

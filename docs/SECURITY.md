@@ -38,7 +38,7 @@ ScamShield reads people's private chats so that it can warn them about scams. Th
 - **Firestore rules.** See `firestore.rules`. There are 99 rules test cases in `scripts/rules-tests/README.md`; all of them passed on the emulator.
 - **Web hosting headers** (`firebase.json`, added in this pass): a Content Security Policy plus `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy` and `Cross-Origin-Opener-Policy`. See below.
 - **Extension.**
-  - Permissions: only `storage` and `offscreen`.
+  - Permissions: only `storage`, `offscreen` and `notifications` (`notifications` is for a background scam alert with fixed text and no message content, with an off switch).
   - Host access: only `https://web.whatsapp.com/*` and `https://mail.google.com/*`.
   - It uses the MV3 default extension CSP (no remote code, no `eval`). Fonts are self-hosted.
   - Inference runs in an offscreen document, never in the page.

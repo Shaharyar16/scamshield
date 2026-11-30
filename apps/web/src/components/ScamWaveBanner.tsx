@@ -74,7 +74,7 @@ export function ScamWaveBanner() {
     const cfg = { enabled, minReports, category };
     loadReports()
       .then((reports) => {
-        if (live) setWave(pickScamWave(aggregateReports(reports, Date.now(), localTzOffset()), cfg));
+        if (live) setWave(pickScamWave(aggregateReports(reports.filter((r) => !r.seed), Date.now(), localTzOffset()), cfg));
       })
       .catch(() => {
         // Offline or blocked: a forced wave can still show without counts.

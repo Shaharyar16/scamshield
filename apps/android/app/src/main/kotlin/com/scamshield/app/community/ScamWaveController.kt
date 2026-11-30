@@ -96,7 +96,7 @@ class ScamWaveController(
             val last = try {
                 withTimeoutOrNull(timeoutMs) {
                     source.observe(now)
-                        .onEach { if (it is BoardEvent.Data) { pick(aggregateReports(it.reports, now, tzOffsetMinutes(now)).rows); got = true } }
+                        .onEach { if (it is BoardEvent.Data) { pick(aggregateReports(it.reports.filter { r -> !r.seed }, now, tzOffsetMinutes(now)).rows); got = true } }
                         .first { it is BoardEvent.Failed || (it is BoardEvent.Data && !it.fromCache) }
                 }
             } catch (e: CancellationException) {

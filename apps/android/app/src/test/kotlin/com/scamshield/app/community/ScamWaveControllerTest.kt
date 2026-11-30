@@ -83,6 +83,15 @@ class ScamWaveControllerTest {
         assertTrue(ui.wave.category != ScamCategory.OTHER)
     }
 
+    @Test fun seededExampleReportsNeverMakeAWave() = run { scope ->
+        // QA10-P1-04: the board's seeded examples are labelled there; the banner must not count them as real reports.
+        val source = FakeSource(listOf(BoardEvent.Data(courierWave.map { it.copy(seed = true) }, fromCache = false)))
+        val c = controller(scope, source)
+        c.setConfig(SCAM_WAVE_DEFAULTS, community = true)
+        advanceUntilIdle()
+        assertEquals(null, c.state.value)
+    }
+
     @Test fun remoteConfigSwitchesItOffAndOnWithoutARelease() = run { scope ->
         val source = FakeSource(listOf(BoardEvent.Data(courierWave, fromCache = false)))
         val c = controller(scope, source)

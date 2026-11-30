@@ -6,7 +6,7 @@ import { allowed, handleRequest, RC_KEY, type HandlerDeps } from "../src/backgro
 import { parseRequest, type OffscreenRequest, type RemoteValues, type WaveRow } from "../src/lib/messages.ts";
 import { freshCache, loadScamWave, WAVE_CACHE_KEY, WAVE_TTL_MS } from "../src/lib/scamWave.ts";
 import { StatsStore, type KV } from "../src/lib/stats.ts";
-import { createWaveReader, reportsFromDocs, WAVE_READ_LIMIT, WAVE_WINDOW_MS, type ReportDocLike } from "../src/offscreen/community.ts";
+import { createWaveReader, reportsFromDocs, waveRowsFromReports, WAVE_READ_LIMIT, WAVE_WINDOW_MS, type ReportDocLike } from "../src/offscreen/community.ts";
 import { createOffscreenHandler } from "../src/offscreen/handler.ts";
 import { waveBannerHtml } from "../src/popup/waveBanner.ts";
 import { parseRemoteValues, REMOTE_DEFAULTS } from "../src/lib/remoteValues.ts";
@@ -171,5 +171,15 @@ describe("popup banner markup", () => {
     expect(waveBannerHtml(wave, "en", { ...o, hidden: key })).toBe("");
     expect(waveBannerHtml(null, "en", o)).toBe("");
     expect(waveBannerHtml(wave, "en", { ...o, hidden: key, now: NOW + 7 * DAY })).not.toBe("");
+  });
+});
+
+describe("seeded example reports never make a wave (QA10-P1-04)", () => {
+  it("counts only real reports", () => {
+    const base = { maskedText: "x", site: "whatsapp" as const, language: "en" as const };
+    const reports = [0, 1, 2, 3].map((d) => ({ ...base, category: "fake_prize" as const, createdAtMs: NOW - d * DAY, seed: true }));
+    reports.push({ ...base, category: "fake_prize" as const, createdAtMs: NOW, seed: false });
+    const rows = waveRowsFromReports(reports, NOW, 0);
+    expect(rows).toEqual([{ category: "fake_prize", thisWeek: 1, lastWeek: 0 }]);
   });
 });

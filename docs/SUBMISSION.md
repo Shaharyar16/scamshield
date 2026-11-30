@@ -3,7 +3,7 @@
 Draft text for Devpost, the 3-minute video script, and testing instructions for judges.
 Before submitting, check every number here against `README.md` and `docs/modules/core.md`. Don't add claims that aren't in those files.
 
-- **Judges, start here:** https://scamshield-drgth.web.app/judges (a 2-minute guided tour, with or without Gemini Nano)
+- **Judges, start here:** https://scamshield-drgth.web.app/judges (a guided tour, with or without Gemini Nano; steps 1 to 3 take 2 minutes)
 - **Hosted demo:** https://scamshield-drgth.web.app
 - **Repository:** https://github.com/Shaharyar16/scamshield (Apache-2.0)
 - **Track:** Web/Chrome (a web app and a Chrome extension, one codebase)
@@ -34,7 +34,7 @@ The obvious fix, a cloud AI that reads every incoming message, asks people to ha
 
 ### What it does
 
-ScamShield is a web app and a Chrome extension.
+ScamShield is a web app, a Chrome extension and an Android app for phones without Nano.
 
 - **On WhatsApp Web and Gmail,** the extension reads each new incoming message **on the laptop** with Gemini Nano. It puts a calm warning card on scams (under a chat message, above an email): a "SCAM" or "Check first" stamp, the suspicious words underlined, the scam's links disabled, and one plain next step. Ordinary messages and harmless links are left alone. Practice pages with invented messages let anyone try it without a WhatsApp or Gmail account.
 - **On the web app,** you paste a message (or a payment screenshot) and get the same verdict:
@@ -46,7 +46,7 @@ ScamShield is a web app and a Chrome extension.
   - The page then shows "Stayed on your laptop" next to "Sent to Gemini", so you can see what the cloud saw (`[PERSON_1]`, `[PHONE_1]`).
   - The real names are put back into the answer on the laptop.
 - **Screenshots never leave the laptop.** The payment-screenshot check runs only on Gemini Nano, because images can't be masked.
-- **For judges** (`/judges`) is a 2-minute guided tour that adapts to whether the browser has Gemini Nano.
+- **For judges** (`/judges`) is a guided tour (steps 1 to 3 take 2 minutes) that adapts to whether the browser has Gemini Nano.
 - **Under the hood** is a page for the curious (and for judges). It logs every check:
   - which stage it reached;
   - the Firebase AI Logic inference mode;
@@ -87,6 +87,17 @@ We read the `@firebase/ai` source before choosing these modes. We found that `PR
 
 Anything that can reach the cloud is masked on the laptop and passes a `containsPii` guard first. A unit test fails if any fixture's names or numbers ever appear in a hybrid or cloud prompt.
 
+**Built during the hackathon (days 2 and 3):**
+
+- Android app, full and lite, with the same masking rules and parity tests against core.
+- Urdu mode on all three surfaces, with right-to-left layout.
+- Read this to me: every verdict can be read aloud.
+- Ask family before you pay: a masked summary shared in one tap.
+- Scam waves: a "Going around this week" banner, controlled by Remote Config.
+- WhatsApp chat-list markers for unread chats that look like scams.
+- The learned check, for evaluation only (docs/eval/LEARNED.md); it never changes a verdict.
+- The installable web app (PWA), with `/check` working offline.
+
 **Other Firebase pieces:**
 
 - **Structured output on both sides from one schema:** `responseConstraint` on the device, `responseJsonSchema` in the cloud.
@@ -99,15 +110,15 @@ Anything that can reach the cloud is masked on the laptop and passes a `contains
 **Testing and measurement.**
 
 - **Fixtures:** 120 invented, labelled messages in English, Roman Urdu and Urdu script.
-- **Automated tests:** 466 unit tests (core 168, web 136, extension 162) and 40 Playwright end-to-end tests. The end-to-end tests walk the judge demo path and check every cloud request body for fixture PII, and axe accessibility tests cover every route. Six independent QA rounds checked the product against the designs, the privacy rule and the hackathon requirements.
+- **Automated tests:** about 690 web, core and extension unit tests (core 248, web 161, extension 282), 64 Playwright end-to-end tests, and on Android 63+ `:core` tests, about 199 JVM app tests and parity goldens (120 fixtures and 271 red-team messages). The end-to-end tests walk the judge demo path and check every cloud request body for fixture PII, and axe accessibility tests cover every route. Ten independent QA rounds checked the product against the designs, the privacy rule and the hackathon requirements.
 - **Real Gemini Nano:** a harness drives real Chrome to run all 120 fixtures through Gemini Nano with the shipped prompt (v7), with every cloud endpoint blocked (0 cloud attempts).
   - On a CPU-only laptop, Nano plus calibration got the direction right on 120 of 120 messages, with 0 safe messages called a scam (the first run, with prompt v3, had 114/120 and 5).
-  - Median 13.3 s, p90 25.5 s on-device. The rules were tuned on these fixtures, so real-world numbers will be lower.
+  - Streamed, the verdict is on screen at a median of 6.1 s (p90 8.3 s); the full answer with red flags takes a median of 12.3 s. Before streaming it was 13.3 s / 25.5 s. The rules were tuned on these fixtures, so real-world numbers will be lower.
 - **Lighthouse:** 100 for accessibility, best practices and SEO on the landing page and `/check`.
 
 ### Challenges we ran into
 
-- **Nano on a CPU-only laptop is slow.** A text check takes about 20 s to a minute on our test laptop, and the SDK opens a new session per call. Instead of hiding this, we show the instant stage-0 quick look while Nano reads, with an honest "Reading it on this laptop… 12 s" line and a **Stop waiting and keep the quick check** button. After 90 s the check falls back to the quick check by itself, never to the cloud. We also warm the model up when the message box gets focus, and keep the prompt short.
+- **Nano on a CPU-only laptop is slow.** On our test laptop the verdict appears at a median of 6.1 s (p90 8.3 s) because we stream it, but the full answer takes about 12 s, and the SDK opens a new session per call. Instead of hiding this, we show the instant stage-0 quick look while Nano reads, with an honest "Reading it on this laptop… 12 s" line and a **Stop waiting and keep the quick check** button. After 90 s the check falls back to the quick check by itself, never to the cloud. We also warm the model up when the message box gets focus, and keep the prompt short.
 - **Small models over-flag.** "Can you call me when you're free? Need to discuss the plan for Eid." came back as "Check first", and genuine messages like "paid you back" or "your card was used for Rs 1,250" came back as scam. We added a calibration step that checks the model's verdict against the stage-0 evidence and never moves a verdict up:
   - a message that only reports money that already moved is not a scam;
   - a genuine "never share this code" notice is at most "check first";
@@ -132,7 +143,7 @@ Anything that can reach the cloud is masked on the laptop and passes a `contains
 ### What's next
 
 - Check the selectors against live WhatsApp Web and Gmail sessions, then publish to the Chrome Web Store.
-- Measure on GPU laptops, and stream on-device output to cut the perceived wait.
+- Measure on GPU laptops.
 - Add Urdu-script support on the device as Chrome's on-device languages expand.
 - Use a small on-device model for name detection, so masking doesn't depend on rules.
 - Sync settings and history between the web app and the extension, on the device only.
@@ -217,12 +228,12 @@ The same Firebase AI Logic hybrid API runs both paths. Total length is **2:50 at
 
 Paste this into Devpost's "Testing instructions" field.
 
-> **Start here: https://scamshield-drgth.web.app/judges.** A 2-minute guided tour that works with or without Gemini Nano. Use desktop Chrome 139 or newer.
+> **Start here: https://scamshield-drgth.web.app/judges.** A guided tour (steps 1 to 3 take 2 minutes) that works with or without Gemini Nano. Use desktop Chrome 139 or newer.
 >
 > **Want to explore more? Web app:** open https://scamshield-drgth.web.app/check. The chip in the top bar says whether this browser has Gemini Nano. Tapping an example checks it straight away.
 >
 > *With Gemini Nano ("Gemini Nano ready"):*
-> 1. Tap **Family emergency**. The quick look shows at once, then Nano's verdict in about 20 s to a minute (faster with a GPU): "Checked on this laptop", 0 bytes sent. **Stop waiting and keep the quick check** is always there.
+> 1. Tap **Family emergency**. The quick look shows at once, then Nano's verdict in a few seconds (about 6 s median on our test laptop): "Checked on this laptop", 0 bytes sent. **Stop waiting and keep the quick check** is always there.
 > 2. Tap **Explain in detail**, read the masked copy, tap **Send it and explain**.
 >
 > *Without Gemini Nano (most browsers; "not on this laptop" or "downloading"):*

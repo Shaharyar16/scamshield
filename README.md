@@ -4,7 +4,7 @@
 
 Built for Google's **#BuildHybridAI 2026** hackathon (Web/Chrome track) with **Firebase AI Logic hybrid inference**. One Firebase project and one privacy design run on **three surfaces**: the web app, the Chrome extension, and an Android app.
 
-- **Judges, start here:** https://scamshield-drgth.web.app/judges is a 2-minute guided tour that works with or without Gemini Nano.
+- **Judges, start here:** https://scamshield-drgth.web.app/judges is a guided tour (steps 1 to 3 take 2 minutes) that works with or without Gemini Nano.
 - **Hosted demo:** https://scamshield-drgth.web.app
 - **Chrome extension:** [download `scamshield-extension.zip`](https://github.com/Shaharyar16/scamshield/releases/latest/download/scamshield-extension.zip) (v1.0.12), then follow [Try it](#try-it). You don't need a WhatsApp or Gmail account: it runs on a hosted [practice chat](https://scamshield-drgth.web.app/try/chat.html) and [practice inbox](https://scamshield-drgth.web.app/try/email.html).
 - **Android app:** [download `scamshield-android-lite.apk`](https://github.com/Shaharyar16/scamshield/releases/latest/download/scamshield-android-lite.apk) (v1.0.12, Android 8+). It installs straight from a phone browser and checks anything you paste or share to it. The [full version](https://github.com/Shaharyar16/scamshield/releases/latest/download/scamshield-android.apk) also warns about incoming scam texts; it installs from a computer (see [Android app](#android-app)). On phones with Gemini Nano the check runs on the phone; on budget phones without Nano it masks names and numbers on the phone first, then asks cloud Gemini.
@@ -110,6 +110,7 @@ We use three inference modes on purpose. Each one gets a different kind of text:
 | `cloud_model_fast` / `cloud_model_deep` | `gemini-3.5-flash-lite` | Cloud model names for the masked hybrid verdict and the second opinion |
 | `prompt_version` | `v7` | Shows when the prompts and the config are out of step |
 | `community_enabled` | `true` | Shows or hides the community board and the report buttons |
+| `scam_wave_enabled` / `scam_wave_min_reports` / `scam_wave_category` | see template | Turns the scam wave banner on or off, sets its report threshold, or forces a known wave |
 
 The web app listens for real-time updates. For example, publishing `community_enabled=false` removed the nav item and the report button within about 10 seconds, with no reload (screenshots: `docs/screenshots/rc-before.png`, `rc-community-off.png`). If a cloud call hits the daily quota (HTTP 429), it is retried once with the fast model (`apps/web/src/lib/cloudFallback.ts`).
 
@@ -136,6 +137,7 @@ The label at the end of each line says where the work happens:
 - **Check a message (`/check`):** paste a message and get a verdict slip with a stamp, red flags underlined and numbered, a confidence meter, one next step, and a tag showing where it ran plus the latency. It shows the instant quick look while Nano reads, and has loading, empty, error and offline states. *on-device (masked cloud if Nano isn't available)*
 - **Second opinion (`/check/explain`):** puts "Stayed on your laptop" next to "Sent to Gemini", with the masked values shown as chips, then the cloud explanation, numbered steps and who to report to. Real names are swapped back in locally. *masked cloud*
 - **Landing (`/`):** a stamped example, the three-step pipeline, the privacy promise and a live "try it" box.
+- **Installable web app (PWA):** you can install it from the browser, and `/check` works offline with the quick look.
 
 **Tier 2: the full product**
 
@@ -144,7 +146,7 @@ The label at the end of each line says where the work happens:
 - **Scams this week (`/community`):** a live Firestore board of masked reports: category, masked example, count, trend sparkline and where they arrive. It is seeded with 52 invented example reports, which are labelled as examples.
 - **Report flow:** shows a masked preview, lets you hide any extra word, then writes to Firestore after you confirm. Security rules check the write.
 - **Privacy and settings (`/privacy`):** what stays, what is sent only when needed, and what is never sent. Toggles: ask before using the cloud, use the cloud while Nano downloads, share masked reports, larger text.
-- **For judges (`/judges`):** a 2-minute guided tour in five steps. It adapts to whether this browser has Gemini Nano.
+- **For judges (`/judges`):** a guided tour (steps 1 to 3 take 2 minutes). It adapts to whether this browser has Gemini Nano.
 - **Under the hood (`/under-the-hood`):** built for judges. It shows Nano's status, the App Check mode, live Remote Config values, and a log of every check: the furthest stage reached, the SDK mode, `inferenceSource`, latency, bytes sent and the masked payload. It also has "Try a sample" buttons.
 
 **Tier 3: standout features**
@@ -221,7 +223,7 @@ Kotlin and Jetpack Compose. It uses the same Firebase project, the same Firebase
 
 | Under the hood | Scams this week |
 |---|---|
-| ![The Under the hood page: Gemini Nano ready, App Check with reCAPTCHA Enterprise, Remote Config with seven live keys (prompt_version v7, both cloud models gemini-3.5-flash-lite), the hybrid routing steps, and the log of recent checks.](docs/screenshots/readme/under-the-hood-1280.png) | ![The community board: masked example reports by category, with counts, trends and where they arrive.](docs/screenshots/readme/community-1280.png) |
+| ![The Under the hood page: Gemini Nano ready, App Check with reCAPTCHA Enterprise, Remote Config with its live keys (prompt_version v7, both cloud models gemini-3.5-flash-lite), the hybrid routing steps, and the log of recent checks.](docs/screenshots/readme/under-the-hood-1280.png) | ![The community board: masked example reports by category, with counts, trends and where they arrive.](docs/screenshots/readme/community-1280.png) |
 
 More screenshots are in [`docs/screenshots/`](docs/screenshots).
 
@@ -315,7 +317,7 @@ We had no GPU laptop to measure, so we don't quote a GPU number.
 
 ## Try it
 
-**Start with the 2-minute tour: https://scamshield-drgth.web.app/judges.** It works with or without Gemini Nano. Use desktop Chrome 139 or newer.
+**Start with the guided tour (steps 1 to 3 take 2 minutes): https://scamshield-drgth.web.app/judges.** It works with or without Gemini Nano. Use desktop Chrome 139 or newer.
 
 ### Web app, step by step
 
@@ -323,7 +325,7 @@ Open https://scamshield-drgth.web.app/check. The chip in the top bar says whethe
 
 **With Gemini Nano** ("Gemini Nano ready"):
 
-1. Tap **Family emergency**. The quick look shows at once, and Nano's verdict follows in about 20 s to a minute: "Checked on this laptop", 0 bytes sent.
+1. Tap **Family emergency**. The quick look shows at once, and Nano's verdict follows in a few seconds (about 6 s median on our test laptop): "Checked on this laptop", 0 bytes sent.
 2. Tap **Explain in detail**, read the masked copy, then tap **Send it and explain**.
 
 **Without Gemini Nano** (most browsers; the chip says "not on this laptop" or "downloading"):
@@ -429,9 +431,9 @@ pnpm check            # typecheck + test + build
 pnpm e2e              # Playwright: the judge demo path + axe accessibility on every route
 ```
 
-Test counts at submission time: core 168, web 136, extension 162, plus 40 Playwright end-to-end tests.
+Test counts at submission time: core 248, web 161, extension 282, plus 64 Playwright end-to-end tests. Android has 63+ tests in `:core` and about 199 JVM tests in the app, plus parity goldens (120 fixtures and 271 red-team messages).
 
-**Core engine** ([`packages/core/test`](packages/core/test), 168 tests):
+**Core engine** ([`packages/core/test`](packages/core/test), 248 tests):
 
 - `pnpm --filter @scamshield/core test` runs the tests with Vitest. `test:node` runs the same tests under plain Node, with no test framework.
 - `pnpm --filter @scamshield/core accuracy` prints the stage-0 confusion matrix, precision and recall, and masking recall. It **exits 1 below 90% right-direction or on any PII leak.**
@@ -470,7 +472,7 @@ Test counts at submission time: core 168, web 136, extension 162, plus 40 Playwr
 - **App Check:** reCAPTCHA Enterprise on the hosted site, and **enforced on Firebase AI Logic**. The extension release has its own debug token, which can be revoked on its own.
 - **Firestore rules:** deny by default, with exact field sets and a "looks masked" check on public text. An audit found no major issues, and all 99 emulator test cases pass.
 - **Hosting:** a Content Security Policy plus `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy` and `Cross-Origin-Opener-Policy`.
-- **Extension:** only the `storage` and `offscreen` permissions. Host access is limited to WhatsApp Web, Gmail and the practice pages. It has no `externally_connectable`, and it escapes every string before building card HTML.
+- **Extension:** only the `storage`, `offscreen` and `notifications` permissions (`notifications` is for a background scam alert with fixed text and no message content, and it has an off switch). Host access is limited to WhatsApp Web, Gmail and the practice pages. It has no `externally_connectable`, and it escapes every string before building card HTML.
 - **Model output:** prompt-injection defences. Answers must match a schema, red-flag quotes must really appear in the message, and phone numbers or links that the model invents are removed.
 
 ## Project structure
@@ -482,7 +484,7 @@ packages/core/          Detection engine. Pure TypeScript, zero runtime dependen
   src/router.ts           The hybrid pipeline: checkMessage, secondOpinion, escalation, calibration
   src/schema.ts, prompts.ts  JSON schemas and prompts (on-device and cloud)
   src/screenshot.ts, links.ts, practice.ts, family.ts, report.ts, community.ts
-  test/                   120 invented fixtures and 168 tests
+  test/                   120 invented fixtures and 248 tests
 apps/web/               React 19 + Vite web app (Firebase Hosting)
   src/lib/firebase.ts     Firebase AI Logic adapters, App Check, anonymous auth
   src/lib/remoteConfig.ts Live Remote Config
@@ -513,7 +515,7 @@ Everything in this repository was built during the hackathon, Nov 28 to 30, 2026
   - Checked every `firebase/ai` API name against the 13.4.0 typings and source.
   - Found the `PREFER_ON_DEVICE` fallback behaviour and moved raw text to `ONLY_ON_DEVICE`, with the availability and `inferenceSource` guards.
 - **Core engine:**
-  - Grew from a few tests to 168 tests and 120 invented fixtures in English, Roman Urdu and Urdu script.
+  - Grew from a few tests to 248 tests and 120 invented fixtures in English, Roman Urdu and Urdu script.
   - Added local name detection (made stronger after QA found missed names), the 7+ digit catch-all mask, calibration against false alarms, language reconciliation, an on-device time limit with a rules fallback, and stripping of model-invented phone numbers and short codes.
   - Added the Tier 2 and 3 logic (screenshots, links, practice, family alerts, reports, community aggregation).
   - Built a real-Gemini-Nano evaluation harness: a full 120-fixture run, then a targeted re-run after the calibration fixes.
@@ -530,6 +532,15 @@ Everything in this repository was built during the hackathon, Nov 28 to 30, 2026
   - The WhatsApp Web card and the popup.
   - The welcome tab, the Gmail card, link hover checks, live Remote Config, larger text, family alerts and the report flow.
   - Release packaging (v1.0.12 zip on GitHub Releases) and hosted practice pages for trying it.
+  - **Days 2 and 3, the rest of the product:**
+    - Android app, full and lite (Kotlin and Compose), with the same masking rules and parity tests against core.
+    - Urdu mode on the web app, the extension and Android, with right-to-left layout.
+    - Read this to me: every verdict can be read aloud.
+    - Ask family before you pay: a masked summary shared in one tap.
+    - Scam waves: a "Going around this week" banner, controlled by Remote Config.
+    - WhatsApp chat-list markers for unread chats that look like scams.
+    - The learned check, for evaluation only; it never changes a verdict ([`docs/eval/LEARNED.md`](docs/eval/LEARNED.md)).
+    - The installable web app (PWA), with `/check` working offline.
 - **Security and hosting:**
   - Hardened and audited Firestore rules (99 emulator cases).
   - reCAPTCHA Enterprise App Check with AI Logic enforcement on.
@@ -539,14 +550,14 @@ Everything in this repository was built during the hackathon, Nov 28 to 30, 2026
   - Playwright end-to-end tests for the demo path, with PII checks on every cloud request.
   - axe accessibility tests on every route.
   - Lighthouse 100 for accessibility, best practices and SEO on `/` and `/check`.
-  - Six independent QA rounds ([`docs/QA.md`](docs/QA.md), [`docs/QA-round2-web.md`](docs/QA-round2-web.md)) with screenshots at desktop and phone widths. Their findings were fed back into the build.
+  - Ten independent QA rounds ([`docs/QA.md`](docs/QA.md), [`docs/QA-round2-web.md`](docs/QA-round2-web.md)) with screenshots at desktop and phone widths. Their findings were fed back into the build.
 
 ## Known limitations
 
 - **Real WhatsApp Web and Gmail:** the content scripts were checked against pages that copy WhatsApp Web's and Gmail's structure (the local mocks and the hosted practice pages), with real Gemini Nano, but not yet against a live logged-in WhatsApp Web or Gmail session. Their markup can change.
 - **First-time Nano download:** we haven't yet tested the first Gemini Nano download in a fresh Chrome profile (the development profile already had the model).
-- **Slow without a strong GPU:** on-device checks take about 20 s to a minute on our CPU-only laptop. The instant quick look and **Stop waiting and keep the quick check** cover the wait, but it is still slow.
-- **Over-flagging:** Nano tends to flag "suspicious" messages as scams. Calibration removed the safe→scam cases in the targeted re-run, but the full set hasn't been re-run with the shipped prompt v7 (see [Accuracy and performance](#accuracy-and-performance)).
+- **Slow without a strong GPU:** on our CPU-only laptop the verdict appears at a median of 6.1 s (p90 8.3 s), and the red flags and advice take about 12 s (p90 27 s). The instant quick look and **Stop waiting and keep the quick check** cover the wait.
+- **Over-flagging:** Nano tends to flag "suspicious" messages as scams. Calibration removed the safe→scam cases in the targeted re-run. The full set has been re-run with the shipped prompt v7 (see [Accuracy and performance](#accuracy-and-performance)).
 - **Urdu script uses the cloud:** the on-device session is English text, so Urdu-script messages get a masked cloud second opinion. Roman Urdu stays on-device.
 - **Cloud quota:** the free tier of the Gemini Developer API has a small daily quota. Cloud model names live in Remote Config and fall back to `gemini-3.5-flash-lite` on HTTP 429, but a busy day can still use it up. On-device checks are not affected.
 - **Masking:** masking is rule-based and can miss an unusual name (see [Privacy](#privacy)).

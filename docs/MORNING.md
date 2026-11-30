@@ -96,6 +96,7 @@ Open one email thread in Gmail and paste probe 2 into the DevTools console. Send
 ```
 
 ## What needs you
+- **App Check, 1 minute (important):** in your normal Chrome, open https://scamshield-drgth.web.app/check, DevTools → Network, type `exchangeRecaptcha` in the filter, reload. It should be **200**. QA's automated browser got 403 (probably a bot score); if you also get 403, tell me.
 0. **One real cloud check in Urdu** (before 12:00 if you want it, or I can do it if you say so): switch the web app to اردو, check a scam, and tap "تفصیل سے سمجھائیں". The answer should be in Urdu. It is unverified with real Gemini; the prompt change is unit-tested only.
 1. The checklist above (WhatsApp Web with your friend; the phone).
 2. The Urdu review: docs/URDU_REVIEW.md. The PRIORITY section first; it now includes "Ask family" and the scam-wave banner.
