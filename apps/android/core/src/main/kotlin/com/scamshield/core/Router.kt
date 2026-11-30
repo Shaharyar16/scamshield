@@ -340,7 +340,7 @@ suspend fun secondOpinion(message: String, first: CheckResult, names: List<Strin
     val t0 = now()
     val r = maskText(message, names, opts.extraNames)
     if (containsPii(r.masked, r.map)) throw PrivacyViolation("Masking failed; refusing to send to the cloud.")
-    val res = models.runCloud(secondOpinionPrompt(r.masked, first.verdict.wire, first.category.wire), SchemaRef.SECOND_OPINION)
+    val res = models.runCloud(secondOpinionPrompt(r.masked, first.verdict.wire, first.category.wire, opts.replyLang), SchemaRef.SECOND_OPINION)
     val raw = parseJson(res.text).obj()
     val v = normalizeVerdict(JsonObject(raw.filterKeys { it == "verdict" || it == "confidence" || it == "category" }), message)
     val steps = raw.strings("steps")

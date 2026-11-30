@@ -208,6 +208,8 @@ export interface CheckOptions {
    * makes "scam", never lowers a verdict and never touches a model verdict.
    */
   learnedBlend?: boolean;
+  /** Language the cloud second opinion writes in: the UI language ("ur" = everyday Urdu). Default "en". */
+  replyLang?: "en" | "ur";
   /**
    * Phase 8. Called at most once, as soon as Gemini Nano's streamed answer holds verdict, confidence and category
    * (seconds before the red flags and advice). The result has `partial: true`. Needs `runOnDeviceStream`; only on

@@ -47,7 +47,13 @@ ${message}
 """`;
 }
 
-export function secondOpinionPrompt(maskedMessage: string, firstVerdict: string, category: string): string {
+/** How the second opinion's words are written: plain English, or everyday Urdu for an Urdu-mode user (QA8B-P2-09). */
+export const SECOND_OPINION_LANGUAGE: Record<"en" | "ur", string> = {
+  en: "Then explain in plain English, for an older parent:",
+  ur: "Then explain for an older parent, writing title, explanation, steps and reportTo in simple everyday Urdu (Urdu script, the words people actually say). Keep words people already say in English as they are: WhatsApp, link, OTP, CNIC, JazzCash, Easypaisa, SMS, PIN, app, bank. Keep placeholders exactly as written:",
+};
+
+export function secondOpinionPrompt(maskedMessage: string, firstVerdict: string, category: string, replyLang: "en" | "ur" = "en"): string {
   return `You are a calm fraud-prevention adviser helping families in Pakistan.
 A message was checked on the user's device and judged "${firstVerdict}" (category: ${category}).
 Personal details were replaced with placeholders like [PERSON_1], [PHONE_1], [ACCOUNT_1], [HIDDEN_1] before it reached you. Keep placeholders exactly as written when you refer to them.
@@ -56,7 +62,7 @@ Give your own judgement first (you may disagree with the first check):
 - verdict: scam, suspicious or safe; confidence: 0 to 1.
 - category (first that fits):
 ${CATEGORY_GUIDE}
-Then explain in plain English, for an older parent:
+${SECOND_OPINION_LANGUAGE[replyLang === "ur" ? "ur" : "en"]}
 - title: name the scam in a short sentence, e.g. 'This is a "family emergency" scam.'
 - explanation: 2-3 sentences on how the scam works and the giveaway in this message.
 - steps: 3-4 short, concrete steps to stay safe, in order.

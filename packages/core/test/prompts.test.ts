@@ -1,6 +1,6 @@
 import { verdictPrompt, secondOpinionPrompt, warmupPrompt, CATEGORY_GUIDE, PROMPT_VERSION } from "../src/prompts.ts";
 import { CATEGORIES } from "../src/schema.ts";
-import { assert, test } from "./harness.ts";
+import { assert, eq, test } from "./harness.ts";
 
 test("prompts: verdict prompt is short (Nano re-reads it every call)", () => {
   const p = verdictPrompt("", []);
@@ -22,4 +22,12 @@ test("prompts: message and signals are embedded; warmup prompt is tiny and has n
   assert(p.includes('"""\nhello [PHONE_1]\n"""'), "message block");
   assert(p.includes("urgency, prize"), "signals");
   assert(warmupPrompt.length < 60, "warmup is tiny");
+});
+
+test("second opinion: replies in the UI language (QA8B-P2-09)", () => {
+  const en = secondOpinionPrompt("Pay [PHONE_1] now", "scam", "courier_fee");
+  const ur = secondOpinionPrompt("Pay [PHONE_1] now", "scam", "courier_fee", "ur");
+  assert(en.includes("Then explain in plain English, for an older parent:"), "en default");
+  assert(ur.includes("simple everyday Urdu") && !ur.includes("in plain English"), "ur");
+  eq(en, secondOpinionPrompt("Pay [PHONE_1] now", "scam", "courier_fee", "en"), "explicit en is the default");
 });

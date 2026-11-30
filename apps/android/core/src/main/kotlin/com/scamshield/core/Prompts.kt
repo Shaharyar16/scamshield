@@ -40,7 +40,13 @@ $TQ
 $message
 $TQ"""
 
-fun secondOpinionPrompt(maskedMessage: String, firstVerdict: String, category: String): String = """You are a calm fraud-prevention adviser helping families in Pakistan.
+/** How the second opinion's words are written (TS SECOND_OPINION_LANGUAGE, QA8B-P2-09). */
+val SECOND_OPINION_LANGUAGE: Map<UiLang, String> = mapOf(
+    UiLang.EN to "Then explain in plain English, for an older parent:",
+    UiLang.UR to "Then explain for an older parent, writing title, explanation, steps and reportTo in simple everyday Urdu (Urdu script, the words people actually say). Keep words people already say in English as they are: WhatsApp, link, OTP, CNIC, JazzCash, Easypaisa, SMS, PIN, app, bank. Keep placeholders exactly as written:",
+)
+
+fun secondOpinionPrompt(maskedMessage: String, firstVerdict: String, category: String, replyLang: UiLang = UiLang.EN): String = """You are a calm fraud-prevention adviser helping families in Pakistan.
 A message was checked on the user's device and judged "$firstVerdict" (category: $category).
 Personal details were replaced with placeholders like [PERSON_1], [PHONE_1], [ACCOUNT_1], [HIDDEN_1] before it reached you. Keep placeholders exactly as written when you refer to them.
 
@@ -48,7 +54,7 @@ Give your own judgement first (you may disagree with the first check):
 - verdict: scam, suspicious or safe; confidence: 0 to 1.
 - category (first that fits):
 $CATEGORY_GUIDE
-Then explain in plain English, for an older parent:
+${SECOND_OPINION_LANGUAGE.getValue(replyLang)}
 - title: name the scam in a short sentence, e.g. 'This is a "family emergency" scam.'
 - explanation: 2-3 sentences on how the scam works and the giveaway in this message.
 - steps: 3-4 short, concrete steps to stay safe, in order.

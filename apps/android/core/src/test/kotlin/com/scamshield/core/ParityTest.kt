@@ -29,6 +29,15 @@ class ParityTest {
     private val entries: List<JsonObject> by lazy { golden.getValue("fixtures").jsonArray.map { it.jsonObject } }
 
     @Test
+    fun secondOpinionPromptInUrdu() {
+        // QA8B-P2-09: the cloud second opinion answers in the UI language; same prompt bytes as TS.
+        assertEquals(
+            golden.getValue("secondOpinionPromptUr").jsonPrimitive.content,
+            secondOpinionPrompt("Pay [PHONE_1] to [PERSON_1] now", "scam", "courier_fee", UiLang.UR),
+        )
+    }
+
+    @Test
     fun goldenCoversEveryFixtureWithTheSameText() {
         val fixtures = Fixtures.all
         assertEquals("fixture count (regenerate the golden: node --experimental-strip-types apps/android/tools/parity-golden.ts)", fixtures.size, entries.size)

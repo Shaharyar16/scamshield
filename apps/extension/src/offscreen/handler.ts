@@ -112,7 +112,8 @@ export function createOffscreenHandler(deps: OffscreenDeps) {
   const capacity = deps.capacity ?? 200;
   const online = deps.online ?? (() => (typeof navigator === "undefined" ? true : navigator.onLine));
   const opts = (s?: CheckSettings, extra: CheckOptions = {}): CheckOptions => ({
-    ...CONFIG_DEFAULTS, ...deps.config?.(), ...(s?.askBeforeCloud !== false ? { askBeforeCloud: true } : {}), ...extra, // null = ask (audit L3)
+    ...CONFIG_DEFAULTS, ...deps.config?.(), ...(s?.askBeforeCloud !== false ? { askBeforeCloud: true } : {}),
+    ...(s?.uiLang === "ur" ? { replyLang: "ur" as const } : {}), ...extra, // null = ask (audit L3)
   });
   let linkBusy = false;
   const now = deps.now ?? Date.now;

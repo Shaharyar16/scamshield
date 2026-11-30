@@ -318,7 +318,7 @@ describe("popup diagnostic line", () => {
     expect(diagLine({ chat: true, incoming: 4, lastCheck: at, at }, "en")).toBe("WhatsApp Web: chat found · 4 incoming seen · last check 10:42");
     expect(diagLine({ chat: true, incoming: 0, lastCheck: null, at }, "en")).toBe("WhatsApp Web: chat found · 0 incoming seen · no check yet");
     expect(diagLine({ chat: false, incoming: 0, lastCheck: null, at }, "en")).toBe("WhatsApp Web: no chat open");
-    expect(diagLine(null, "en")).toBe("WhatsApp Web: not open yet");
+    expect(diagLine(null, "en")).toBe("WhatsApp Web: not open");
     const ur = diagLine({ chat: true, incoming: 4, lastCheck: at, at }, "ur");
     expect(ur).toMatch(/[؀-ۿ]/);
     expect(ur).toContain("10:42");

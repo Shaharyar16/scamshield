@@ -9,7 +9,7 @@ import {
   type Request,
   type ResponseFor,
 } from "../lib/messages.ts";
-import { addBusy, addError, addNotScam, lateUpgrade, addResult, removeNotScam, SETTINGS_KEY, settingsFrom, shiftToCloud, type KV, type SiteToggles, type StatsStore } from "../lib/stats.ts";
+import { addError, addNotScam, countCheck, countLate, removeNotScam, SETTINGS_KEY, settingsFrom, shiftToCloud, type KV, type SiteToggles, type StatsStore } from "../lib/stats.ts";
 import { ALERT_LOG_KEY, ALERT_QUEUE_KEY, FAMILY_KEY, familyFrom, mayAlert, pruneLog, pruneQueue, type AlertLogEntry, type FamilyState, type QueuedAlert } from "../lib/family.ts";
 import { loadScamWave } from "../lib/scamWave.ts";
 import { DIAG_KEY, diagFrom, handleBgAlert, LIST_DIAG_KEY, listDiagFrom, type AlertText, type TabInfo } from "./alerts.ts";
@@ -107,10 +107,10 @@ async function route(req: Request, deps: HandlerDeps, ctx: RequestContext): Prom
       });
     }
     case "site-diag":
-      await deps.session?.set({ [DIAG_KEY]: diagFrom(req, (deps.now ?? Date.now)()) });
+      await deps.session?.set({ [DIAG_KEY]: diagFrom(req, (deps.now ?? Date.now)(), ctx.tab?.id) });
       return { ok: true };
     case "list-diag":
-      await deps.session?.set({ [LIST_DIAG_KEY]: listDiagFrom(req, (deps.now ?? Date.now)()) });
+      await deps.session?.set({ [LIST_DIAG_KEY]: listDiagFrom(req, (deps.now ?? Date.now)(), ctx.tab?.id) });
       return { ok: true };
     case "preview-check": {
       // whatsapp-warning.md 2a: on this laptop only. Not counted in the popup stats (the full check counts it when
@@ -134,7 +134,8 @@ async function route(req: Request, deps: HandlerDeps, ctx: RequestContext): Prom
         res = { ok: false, error: errorMessage(e) };
       }
       // A Nano timeout still counts the (rules) result, and as "busy" so the popup can say so (QA3-P2-10).
-      await deps.stats.update((s) => (res.ok ? (res.timedOut ? addBusy(addResult(s, res.result)) : addResult(s, res.result)) : addError(s)));
+      // Each message counts once a day: a repeat check of the same id (page reload, chat reopened) adds nothing.
+      await deps.stats.update((s) => (res.ok ? countCheck(s, req.id, res.result, { timedOut: !!res.timedOut, late: "late" in res && !!res.late }) : addError(s)));
       if (!res.ok) return res;
       // The masked alert never goes back to the content script.
       if ("alert" in res && res.alert && family?.alertsEnabled && !req.practice) {
@@ -151,7 +152,7 @@ async function route(req: Request, deps: HandlerDeps, ctx: RequestContext): Prom
       // Gemini Nano answered after the timeout: hand the on-device verdict to the card and fix the counts.
       const res = await deps.toOffscreen({ target: "offscreen", type: "offscreen:check-late", id: req.id }).catch((e: unknown) => ({ ok: false as const, error: errorMessage(e) }));
       if (!res.ok) return res;
-      await deps.stats.update((s) => lateUpgrade(s, res.replaced, res.result));
+      await deps.stats.update((s) => countLate(s, req.id, res.replaced, res.result));
       return { ok: true, result: res.result, ...(res.askFirst ? { askFirst: true, ...(res.cloudPreview ? { cloudPreview: res.cloudPreview } : {}) } : {}) };
     }
     case "explain":

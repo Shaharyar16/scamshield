@@ -165,4 +165,6 @@ data class CheckOptions(
      * the ship-gate result recorded in model.json (currently false: information only). Never makes "scam".
      */
     val learnedBlend: Boolean? = null,
+    /** Language the cloud second opinion writes in (the UI language). */
+    val replyLang: UiLang = UiLang.EN,
 )

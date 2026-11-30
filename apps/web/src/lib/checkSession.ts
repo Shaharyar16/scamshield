@@ -3,6 +3,7 @@
 //   Only the CURRENT check is kept; starting a new one (or "Check another message") replaces/clears it.
 // - Never written to localStorage, the URL or any server.
 // - Stale async results are ignored by comparing the check id (new check, or "Stop waiting").
+import { getLang } from "../i18n/lang";
 import { CloudQuotaExhausted, isDailyQuota } from "./cloudFallback";
 import {
   CloudDisabled,
@@ -328,7 +329,8 @@ export function startOpinion(options: { auto?: boolean; userConfirmed?: boolean;
     patch(id, { opinionState: "error", opinionError: "offline" });
     return Promise.resolve();
   }
-  const opts: CheckOptions = { ...s.opts, ...(options.userConfirmed ? { userConfirmed: true } : {}) };
+  // The second opinion answers in the UI language (QA8B-P2-09); the prompt is masked either way.
+  const opts: CheckOptions = { ...s.opts, replyLang: getLang(), ...(options.userConfirmed ? { userConfirmed: true } : {}) };
   const hidden = [...new Set([...(s.hidden ?? []), ...(options.extraNames ?? [])])];
   if (hidden.length) patch(id, { hidden });
   patch(id, { opinionState: "loading", opinionError: undefined, opinionStartedAt: Date.now(), opinionAuto: !!options.auto });

@@ -17,7 +17,7 @@ import { PRACTICE_CHAT_URL, WEB_CHECK_URL, WEB_COMMUNITY_URL, WELCOME_PATH } fro
 import { WAVE_HIDDEN_KEY } from "../lib/scamWave.ts";
 import { waveBannerHtml } from "./waveBanner.ts";
 import { emptyLines, modelFooter, popupState, splitWidths, type PopupState } from "./state.ts";
-import { DIAG_KEY, diagLine, LIST_DIAG_KEY, listDiagLine, listDiagStored, siteDiagFrom, type ListDiag, type SiteDiag } from "../background/alerts.ts";
+import { DIAG_KEY, diagLine, LIST_DIAG_KEY, listDiagLine, listDiagStored, siteDiagFrom, waTabOpen, type ListDiag, type SiteDiag } from "../background/alerts.ts";
 
 const DEV = import.meta.env.MODE === "development";
 const DISMISS_KEY = "popupSetupDismissed";
@@ -60,18 +60,21 @@ let wave: ScamWave | null = null;
 // ---------- data ----------
 
 async function load(): Promise<Model> {
-  const [status, local, sync, onSupportedSite, session] = await Promise.all([
+  const [status, local, sync, onSupportedSite, session, waOpen] = await Promise.all([
     send({ type: "status" }).catch((e: unknown): StatusResponse => ({ ok: false, error: String(e) })),
     chrome.storage.local.get([STATS_KEY, DISMISS_KEY, SETTINGS_KEY, FAMILY_KEY, WAVE_HIDDEN_KEY]),
     chrome.storage.sync.get(SITES_KEY),
     activeTabSupported(),
     chrome.storage.session.get([DIAG_KEY, LIST_DIAG_KEY]).catch(() => ({} as Record<string, unknown>)),
+    waTabOpen((q) => chrome.tabs.query(q)),
   ]);
   return {
     status, stats: currentStats(local[STATS_KEY], dayKey()), sites: siteToggles(sync[SITES_KEY]), online: navigator.onLine,
     setupDismissed: local[DISMISS_KEY] === true, askBeforeCloud: settingsFrom(local[SETTINGS_KEY]).askBeforeCloud !== false,
     settings: settingsFrom(local[SETTINGS_KEY]), family: familyFrom(local[FAMILY_KEY]),
-    onSupportedSite, downloading: false, diag: siteDiagFrom(session[DIAG_KEY]), listDiag: listDiagStored(session[LIST_DIAG_KEY]),
+    onSupportedSite, downloading: false,
+    // The WhatsApp lines only while a WhatsApp tab is open (stale after it closes or navigates away).
+    diag: waOpen ? siteDiagFrom(session[DIAG_KEY]) : null, listDiag: waOpen ? listDiagStored(session[LIST_DIAG_KEY]) : null,
     waveHidden: typeof local[WAVE_HIDDEN_KEY] === "string" ? (local[WAVE_HIDDEN_KEY] as string) : null,
   };
 }
@@ -412,7 +415,7 @@ async function refresh() {
 
 chrome.storage.onChanged.addListener((changes) => {
   if (RC_KEY in changes) void loadWave();
-  if (WAVE_HIDDEN_KEY in changes || DIAG_KEY in changes || STATS_KEY in changes || SITES_KEY in changes || DISMISS_KEY in changes || SETTINGS_KEY in changes || FAMILY_KEY in changes) void refresh();
+  if (WAVE_HIDDEN_KEY in changes || DIAG_KEY in changes || LIST_DIAG_KEY in changes || STATS_KEY in changes || SITES_KEY in changes || DISMISS_KEY in changes || SETTINGS_KEY in changes || FAMILY_KEY in changes) void refresh();
 });
 addEventListener("online", () => void refresh());
 addEventListener("offline", () => void refresh());

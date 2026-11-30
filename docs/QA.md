@@ -84,7 +84,7 @@ None.
 
 - [x] **QA8B-P2-08 — Under the hood "This phone" values wrap onto two lines** ("اس فون پر نہیں (UNAVAILABLE)"). Fix: give the value column more width or stack label above value in Urdu. Fixed: in Urdu, Under the hood rows stack label above value, so the value has the full width.
 
-- [ ] **QA8B-P2-09 — Cloud second-opinion language could not be verified.**
+- [x] **QA8B-P2-09 — Cloud second-opinion language could not be verified.** Fixed 2026-11-30: the prompt now asks for everyday Urdu when the UI is Urdu (core replyLang; web, extension and Android pass it; Kotlin parity).
   - Where: Explain screen. The fake cloud answers in English, so I cannot tell whether the real prompt asks Gemini to answer in the UI language.
   - Why: for an Urdu-mode user the second opinion is the key text; an English headline and steps under an Urdu stamp and Urdu "اب کیا کریں" heading looks unfinished.
   - Fix: confirm the cloud prompt carries the UI language (as on web and extension) and that `forContent` picks direction and font by script. Not a defect if already done; needs one look with real cloud by the owner.

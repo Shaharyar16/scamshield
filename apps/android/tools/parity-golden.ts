@@ -15,7 +15,7 @@ import { fileURLToPath } from "node:url";
 import {
   analyzeHeuristics, rulesVerdict, stage0Verdict, findLinks, domainOf, analyzeLink, detectNames, maskText, redact,
   residualNameRisk, looksMaskedForUpload, truncateMasked, containsPii, unmask,
-  checkMessage, secondOpinion, shouldEscalate, rulesOnlyVerdict, stripUnverifiedContacts, tidySentence, PROMPT_VERSION,
+  checkMessage, secondOpinion, shouldEscalate, rulesOnlyVerdict, stripUnverifiedContacts, tidySentence, PROMPT_VERSION, secondOpinionPrompt,
 } from "../../../packages/core/src/index.ts";
 import type { CheckResult, ModelAdapters } from "../../../packages/core/src/index.ts";
 
@@ -190,7 +190,8 @@ async function build() {
       names: detectNames(f.text), mask: redaction(maskText(f.text)),
     };
   });
-  return `{"promptVersion":${JSON.stringify(PROMPT_VERSION)},"keywords":${JSON.stringify(KEYWORDS)},"fixtures":[\n${out.map((e) => JSON.stringify(e)).join(",\n")}\n],"redteam":[\n${rt.map((e) => JSON.stringify(e)).join(",\n")}\n]}\n`;
+  const urduPrompt = secondOpinionPrompt("Pay [PHONE_1] to [PERSON_1] now", "scam", "courier_fee", "ur");
+  return `{"promptVersion":${JSON.stringify(PROMPT_VERSION)},"secondOpinionPromptUr":${JSON.stringify(urduPrompt)},"keywords":${JSON.stringify(KEYWORDS)},"fixtures":[\n${out.map((e) => JSON.stringify(e)).join(",\n")}\n],"redteam":[\n${rt.map((e) => JSON.stringify(e)).join(",\n")}\n]}\n`;
 }
 
 const text = await build();

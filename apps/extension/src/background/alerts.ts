@@ -61,14 +61,18 @@ export interface SiteDiag {
   lastCheck: number | null;
   /** When the content script last reported. */
   at: number;
+  /** The tab that reported (so closing it clears the line). */
+  tabId?: number;
 }
-export const diagFrom = (req: SiteDiagRequest, now: number): SiteDiag => ({ chat: req.chat, incoming: req.incoming, lastCheck: req.lastCheck, at: now });
+export const diagFrom = (req: SiteDiagRequest, now: number, tabId?: number): SiteDiag => ({
+  chat: req.chat, incoming: req.incoming, lastCheck: req.lastCheck, at: now, ...(tabId !== undefined ? { tabId } : {}),
+});
 
 export function siteDiagFrom(stored: unknown): SiteDiag | null {
   if (typeof stored !== "object" || stored === null) return null;
   const d = stored as Partial<SiteDiag>;
   if (typeof d.chat !== "boolean" || typeof d.incoming !== "number" || typeof d.at !== "number") return null;
-  return { chat: d.chat, incoming: d.incoming, lastCheck: typeof d.lastCheck === "number" ? d.lastCheck : null, at: d.at };
+  return { chat: d.chat, incoming: d.incoming, lastCheck: typeof d.lastCheck === "number" ? d.lastCheck : null, at: d.at, ...(typeof d.tabId === "number" ? { tabId: d.tabId } : {}) };
 }
 
 const hhmm = (ms: number) => {
@@ -76,7 +80,7 @@ const hhmm = (ms: number) => {
   return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
 };
 
-/** "WhatsApp Web: chat found · 4 incoming seen · last check 10:42" (or "no chat open" / "not open yet"). */
+/** "WhatsApp Web: chat found · 4 incoming seen · last check 10:42" (or "no chat open" / "not open"). */
 export function diagLine(d: SiteDiag | null, lang: UiLang): string {
   if (!d) return t(lang, "popup.diag.notOpen");
   if (!d.chat) return t(lang, "popup.diag.noChat");
@@ -95,14 +99,17 @@ export interface ListDiag {
   /** Rows showing a ScamShield marker right now. */
   marked: number;
   at: number;
+  tabId?: number;
 }
-export const listDiagFrom = (req: ListDiagRequest, now: number): ListDiag => ({ found: req.found, rows: req.rows, marked: req.marked, at: now });
+export const listDiagFrom = (req: ListDiagRequest, now: number, tabId?: number): ListDiag => ({
+  found: req.found, rows: req.rows, marked: req.marked, at: now, ...(tabId !== undefined ? { tabId } : {}),
+});
 
 export function listDiagStored(stored: unknown): ListDiag | null {
   if (typeof stored !== "object" || stored === null) return null;
   const d = stored as Partial<ListDiag>;
   if (typeof d.found !== "boolean" || typeof d.rows !== "number" || typeof d.marked !== "number" || typeof d.at !== "number") return null;
-  return { found: d.found, rows: d.rows, marked: d.marked, at: d.at };
+  return { found: d.found, rows: d.rows, marked: d.marked, at: d.at, ...(typeof d.tabId === "number" ? { tabId: d.tabId } : {}) };
 }
 
 /** "WhatsApp Web: chat list found · 12 rows · 1 marked" / "WhatsApp Web: chat list not recognised"; null = no report yet. */
@@ -110,4 +117,39 @@ export function listDiagLine(d: ListDiag | null, lang: UiLang): string | null {
   if (!d) return null;
   if (!d.found) return t(lang, "popup.diag.listNone");
   return [t(lang, "popup.diag.list"), t(lang, "popup.diag.rows", { n: d.rows }), t(lang, "popup.diag.marked", { n: d.marked })].join(" · ");
+}
+
+// ---------- only while a WhatsApp tab is open ----------
+
+/**
+ * Pages the WhatsApp content script runs on (manifest content_scripts). chrome.tabs.query({ url }) honours these with
+ * our host permissions, no "tabs" permission needed; tab.url is re-checked because Chrome ignores the filter (and
+ * hides tab.url) for any URL we have no access to.
+ */
+export const WA_TAB_PATTERNS = ["https://web.whatsapp.com/*", "https://scamshield-drgth.web.app/try/chat.html*"];
+export const isWaTabUrl = (url: string | undefined): boolean =>
+  /^https:\/\/(web\.whatsapp\.com\/|scamshield-drgth\.web\.app\/try\/chat\.html)/.test(url ?? "");
+
+/** Some open tab is WhatsApp Web (or the practice chat). Errors count as "no". */
+export async function waTabOpen(query: (q: { url: string[] }) => Promise<Array<{ url?: string }>>): Promise<boolean> {
+  try {
+    return (await query({ url: WA_TAB_PATTERNS })).some((tab) => isWaTabUrl(tab.url));
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * The tab that last reported closed, or navigated somewhere that isn't WhatsApp: drop its diagnostic lines.
+ * `url` is the new URL when Chrome shows it to us (undefined = closed). Returns whether anything was cleared.
+ */
+export async function clearDiagForTab(session: { get(k: string[]): Promise<Record<string, unknown>>; set(items: Record<string, unknown>): Promise<void> }, tabId: number, url?: string): Promise<boolean> {
+  if (url !== undefined && isWaTabUrl(url)) return false;
+  const stored = await session.get([DIAG_KEY, LIST_DIAG_KEY]);
+  const clear: Record<string, unknown> = {};
+  if (siteDiagFrom(stored[DIAG_KEY])?.tabId === tabId) clear[DIAG_KEY] = null;
+  if (listDiagStored(stored[LIST_DIAG_KEY])?.tabId === tabId) clear[LIST_DIAG_KEY] = null;
+  if (Object.keys(clear).length === 0) return false;
+  await session.set(clear);
+  return true;
 }

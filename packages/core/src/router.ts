@@ -375,7 +375,7 @@ export async function secondOpinion(message: string, first: CheckResult, names: 
   const t0 = now();
   const r = maskText(message, names, opts.extraNames ?? []);
   if (containsPii(r.masked, r.map)) throw new PrivacyViolation("Masking failed; refusing to send to the cloud.");
-  const res = await models.runCloud(secondOpinionPrompt(r.masked, first.verdict, first.category), secondOpinionSchema);
+  const res = await models.runCloud(secondOpinionPrompt(r.masked, first.verdict, first.category, opts.replyLang), secondOpinionSchema);
   const raw = parseJson<RawVerdict & { title?: string; explanation?: string; steps?: unknown[]; reportTo?: unknown[] }>(res.text);
   const v = normalizeVerdict({ verdict: raw.verdict, confidence: raw.confidence, category: raw.category }, message);
   const strings = (xs: unknown[] | undefined) => (Array.isArray(xs) ? xs : []).filter((x): x is string => typeof x === "string");

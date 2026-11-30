@@ -20,6 +20,13 @@ export interface DailyStats {
   errors: number;
   /** Gemini Nano didn't answer in time, so the message got a quick check only (QA3-P2-10). */
   busy: number;
+  /**
+   * Message ids already counted today (the content script's hashed ids, never text), so a message checked again
+   * (page reload, the chat reopened in a new tab) counts once. Newest last, capped.
+   */
+  counted?: string[];
+  /** Counted ids still waiting for Gemini Nano's late answer: only these may be moved by lateUpgrade. */
+  lateIds?: string[];
 }
 
 /** Local-only user settings (the Tier 2 privacy page writes these too). */
@@ -137,6 +144,31 @@ export function lateUpgrade(s: DailyStats, from: Pick<CheckResult, "verdict" | "
     busy: dec(s.busy, true),
   };
   return addResult(minus, to);
+}
+
+const COUNTED_MAX = 1000;
+const LATE_MAX = 50;
+
+/**
+ * A finished check of message `id`: counted once per day. A repeat check of the same message leaves the numbers
+ * as they are (its first verdict stays counted). `late` = Gemini Nano is still working on it (check-late follows).
+ */
+export function countCheck(s: DailyStats, id: string, r: Pick<CheckResult, "verdict" | "source">, opts: { timedOut?: boolean; late?: boolean } = {}): DailyStats {
+  const counted = s.counted ?? [];
+  if (counted.includes(id)) return s;
+  const next = opts.timedOut ? addBusy(addResult(s, r)) : addResult(s, r);
+  return {
+    ...next,
+    counted: [...counted, id].slice(-COUNTED_MAX),
+    ...(opts.late ? { lateIds: [...(s.lateIds ?? []), id].slice(-LATE_MAX) } : {}),
+  };
+}
+
+/** The late Gemini Nano answer for `id`: moves the count only if that check was counted as waiting for it. */
+export function countLate(s: DailyStats, id: string, from: Pick<CheckResult, "verdict" | "source">, to: Pick<CheckResult, "verdict" | "source">): DailyStats {
+  const late = s.lateIds ?? [];
+  if (!late.includes(id)) return s;
+  return { ...lateUpgrade(s, from, to), lateIds: late.filter((x) => x !== id) };
 }
 
 export function addNotScam(s: DailyStats): DailyStats {

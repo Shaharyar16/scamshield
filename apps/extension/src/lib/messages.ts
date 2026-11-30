@@ -214,6 +214,8 @@ export type ErrorCode =
 export interface CheckSettings {
   /** null / undefined = automatic: ask first while Gemini Nano isn't available. */
   askBeforeCloud?: boolean | null;
+  /** UI language: the cloud second opinion answers in it (QA8B-P2-09). Background sends the whole Settings object. */
+  uiLang?: "en" | "ur";
 }
 
 export type Failure = { ok: false; error: string };

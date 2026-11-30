@@ -5,7 +5,7 @@
 import { errorMessage, parseRequest, type OffscreenRequest, type OffscreenResponseFor } from "../lib/messages.ts";
 import { DEFAULT_SITES, DOWNLOAD_KEY, SETTINGS_KEY, settingsFrom, SITES_KEY, siteToggles, StatsStore, type KV } from "../lib/stats.ts";
 import { allowed, handleRequest, type HandlerDeps, type SenderKind } from "./handler.ts";
-import { ALERT_ID_PREFIX, parseAlertId } from "./alerts.ts";
+import { ALERT_ID_PREFIX, clearDiagForTab, parseAlertId } from "./alerts.ts";
 
 const OFFSCREEN_PATH = "src/offscreen/offscreen.html";
 const WELCOME_PATH = "src/welcome/index.html";
@@ -106,6 +106,13 @@ chrome.notifications.onClicked.addListener((id) => {
 });
 
 // ---------- events ----------
+
+// The popup's WhatsApp lines belong to the tab that reported them: drop them when it closes or leaves WhatsApp.
+// (changeInfo.url is only shown for URLs we have access to; the popup also checks for an open WhatsApp tab.)
+chrome.tabs.onRemoved.addListener((tabId) => void clearDiagForTab(chrome.storage.session, tabId).catch(() => undefined));
+chrome.tabs.onUpdated.addListener((tabId, changeInfo) => {
+  if (changeInfo.url !== undefined) void clearDiagForTab(chrome.storage.session, tabId, changeInfo.url).catch(() => undefined);
+});
 
 function senderKind(sender: chrome.runtime.MessageSender): SenderKind {
   const origin = chrome.runtime.getURL("");

@@ -439,7 +439,7 @@ class CheckController(
         val id = ++opinionId
         _state.update { it.copy(opinion = OpinionUi.Loading(clock(), preview), autoOpinion = auto) }
         // The gate was checked above (consent, Remote Config, online); core re-checks it with userConfirmed.
-        val opts = options(confirmed = true, s).copy(askBeforeCloud = s.askBeforeCloud, userConfirmed = true)
+        val opts = options(confirmed = true, s).copy(askBeforeCloud = s.askBeforeCloud, userConfirmed = true, replyLang = com.scamshield.app.i18n.AppLang.current)
         opinionJob = scope.launch {
             val next: OpinionUi = try {
                 val op = secondOpinion(s.text, first, s.names, tracked, opts)
