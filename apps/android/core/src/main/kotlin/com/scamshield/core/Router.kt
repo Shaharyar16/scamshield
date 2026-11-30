@@ -345,15 +345,23 @@ suspend fun secondOpinion(message: String, first: CheckResult, names: List<Strin
     val v = normalizeVerdict(JsonObject(raw.filterKeys { it == "verdict" || it == "confidence" || it == "category" }), message)
     val steps = raw.strings("steps")
     val reportTo = raw.strings("reportTo")
-    return SecondOpinion(
-        verdict = v.verdict,
-        confidence = v.confidence,
-        category = v.category,
-        // Unmask on the phone, then drop contact details the model added that weren't in the user's message.
+    // Unmask on the phone, then drop contact details the model added that weren't in the user's message.
+    var text = UrduReplyFields(
         title = stripUnverifiedContacts(unmask(raw.str("title") ?: "", r.map), message).ifEmpty { "Here’s what we found." },
         explanation = stripUnverifiedContacts(unmask(raw.str("explanation") ?: "", r.map), message),
         steps = stripUnverifiedList(steps.map { unmask(it, r.map) }, message).take(5),
         reportTo = reportToOrGeneric(stripUnverifiedList(reportTo.map { unmask(it, r.map) }, message).take(3), reportTo.size),
+    )
+    // Urdu reader: never Roman Urdu, English or an internal id (real-world QA 2026-11-30, UrduReply.kt).
+    if (opts.replyLang == UiLang.UR) text = guardUrduReply(text, v.verdict, v.category, r.map.values.toList())
+    return SecondOpinion(
+        verdict = v.verdict,
+        confidence = v.confidence,
+        category = v.category,
+        title = text.title,
+        explanation = text.explanation,
+        steps = text.steps,
+        reportTo = text.reportTo,
         maskedPayload = r.masked,
         stage = 2,
         latencyMs = jsRound(now() - t0),

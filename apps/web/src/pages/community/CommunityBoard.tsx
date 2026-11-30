@@ -297,7 +297,11 @@ export function CommunityBoard({ status, mode, reports, offline, now, filter, on
       </>
     );
   } else if (status === "error") {
-    body = <ErrorState title={t(COMMUNITY_COPY.error)} onRetry={onRetry} />;
+    body = (
+      <ErrorState title={t(COMMUNITY_COPY.error)} onRetry={onRetry}>
+        <p>{t("cm.blockedHint")}</p>
+      </ErrorState>
+    );
   } else if (status === "offline-empty") {
     body = (
       <EmptyState

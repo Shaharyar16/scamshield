@@ -16,6 +16,7 @@ import { localTzOffset } from "../lib/community";
 
 const DISMISS_KEY = "scamshield.scamWave.hidden";
 const DAY = 86_400_000;
+const WAVE_TIMEOUT_MS = 10_000;
 
 function hiddenKey(): string | null {
   try {
@@ -72,7 +73,11 @@ export function ScamWaveBanner() {
     }
     let live = true;
     const cfg = { enabled, minReports, category };
-    loadReports()
+    // An ad blocker can block Firestore without an error (the SDK keeps retrying): give up quietly after 10 s.
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const timeout = new Promise<never>((_, reject) => (timer = setTimeout(() => reject(new Error("timeout")), WAVE_TIMEOUT_MS)));
+    Promise.race([loadReports(), timeout])
+      .finally(() => clearTimeout(timer))
       .then((reports) => {
         if (live) setWave(pickScamWave(aggregateReports(reports.filter((r) => !r.seed), Date.now(), localTzOffset()), cfg));
       })
@@ -82,6 +87,7 @@ export function ScamWaveBanner() {
       });
     return () => {
       live = false;
+      clearTimeout(timer);
     };
   }, [enabled, minReports, category, config.communityEnabled]);
 

@@ -14,8 +14,13 @@ export interface FamilyState {
   /** Ids of alerts that arrived while the page was open (for the highlight + live region). */
   freshIds: Set<string>;
   offline: boolean;
+  /** Still loading after STUCK_MS while online: Firestore (or sign-in) is blocked, usually by an ad blocker. */
+  blocked: boolean;
   retry: () => void;
 }
+
+/** An ad blocker that blocks Firestore never errors (the SDK keeps retrying), so a timer ends the wait. */
+const STUCK_MS = 12_000;
 
 export function useFamily(): FamilyState {
   const [user, setUser] = useState<User | null>(null);
@@ -97,7 +102,17 @@ export function useFamily(): FamilyState {
     );
   }, [familyId, isOwner, attempt]);
 
-  const view = familyView({ authReady, isGoogle: isGoogleUser(user), uid, family: fam?.family ?? null, familyLoaded, error });
+  const rawView = familyView({ authReady, isGoogle: isGoogleUser(user), uid, family: fam?.family ?? null, familyLoaded, error });
+  const [stuck, setStuck] = useState(false);
+  const loading = rawView === "loading";
+  useEffect(() => {
+    setStuck(false);
+    if (!loading) return;
+    const timer = window.setTimeout(() => setStuck(navigator.onLine !== false), STUCK_MS);
+    return () => window.clearTimeout(timer);
+  }, [loading, attempt]);
+  const blocked = stuck && loading;
+  const view: FamilyView = blocked ? "error" : rawView;
   return {
     view,
     user,
@@ -107,6 +122,7 @@ export function useFamily(): FamilyState {
     alertsLoaded,
     freshIds,
     offline: !online || (fromCache && familyLoaded && !!fam),
+    blocked,
     retry: () => setAttempt((n) => n + 1),
   };
 }

@@ -2,7 +2,7 @@
 
 _Rewrite this whole file at the end of every session. Written for a FRESH session that has read only CLAUDE.md._
 
-**Last updated:** 2026-11-30 06:35 PKT by the orchestrator (Claude Code, Opus), during the overnight run while the human sleeps. Deadline: **Tue Dec 1, 03:00 PKT**. **Feature freeze: Mon 16:00 PKT. Nothing new after 14:00**; 14:00–16:00 only fixes, screenshots, docs accuracy, final release + deploy, full gates. **No real cloud calls from Mon 12:00 PKT** unless the human asks. The human is away: never ask, log under "Needs human".
+**Last updated:** 2026-11-30 10:55 PKT by the orchestrator (Claude Code, Opus), during the overnight run while the human sleeps. Deadline: **Tue Dec 1, 03:00 PKT**. **Feature freeze: Mon 16:00 PKT. Nothing new after 14:00**; 14:00–16:00 only fixes, screenshots, docs accuracy, final release + deploy, full gates. **No real cloud calls from Mon 12:00 PKT** unless the human asks. The human is away: never ask, log under "Needs human".
 
 ## Current state
 - **Latest release v1.0.12** (06:15), web deployed. Assets: scamshield-android-lite.apk (15cdbe40…), scamshield-android.apk (f79eb1ec…), scamshield-extension.zip 1.0.12 (ca50198f…). v1.0.12 = second opinion in the UI language (QA8B-P2-09) + popup diagnostics/counters. v1.0.11 = All three latest/download links were checked. Nastaliq fixes + PWA. v1.0.10 (04:20) = the overnight features.
@@ -15,10 +15,11 @@ _Rewrite this whole file at the end of every session. Written for a FRESH sessio
   - video script on the J7 Prime;
   - docs/MORNING.md written: checklist, probes, needs-you list.
 - **Gates:** core 247, web 151, extension 272, e2e 60/60, Android :core 63 / full 198 / lite 199 + parity (8 generators). Android 1.0.10 upgrades over 1.0.9 with history kept (Room v2 migration, emulator-verified).
-- **Real cloud calls since Nov 29 12:40:** 3 (none tonight).
+- **Real cloud calls since Nov 29 12:40:** 3 by the orchestrator (none tonight); the human made a few at 10:37 on the hosted site.
+- **Gates 10:55:** core 253, web 162, extension 283, Android :core parity 8/8, e2e ad-blocker 3/3.
 
 ## Next (in order)
-0. **Unreleased on main since v1.0.12 (web already deployed):** QA10 fixes. Scam waves exclude seeded example reports (extension + Android need the final release); docs numbers, permissions and the built-during list. QA round 10 (final, Opus) is in docs/QA.md: P1-01 App Check is a human check; the P2s are open.
+0. **Unreleased on main since v1.0.12 (web already deployed):** real-world fixes 10:55 (Urdu second opinion guard `packages/core/src/urduReply.ts` + Kotlin `UrduReply.kt`; ad-blocker calm failures, e2e/ad-blocker.spec.ts; docs/QA.md "Real-world retest"). The human verifies Urdu with ONE real call. Also QA10 fixes. Scam waves exclude seeded example reports (extension + Android need the final release); docs numbers, permissions and the built-during list. QA round 10 (final, Opus) is in docs/QA.md: P1-01 App Check is a human check; the P2s are open.
 1. Phase 9 is COMPLETE (9.1c + 9.5 done). The PWA service worker is apps/web/public/sw.js: network-first app shell, static pages never replace the shell.
 2. When the human reports real WhatsApp / phone results: fix fast (chat-list selectors from probe 1, Gmail from probe 2), then the final release.
 3. 14:00–16:00: final screenshots, README/SUBMISSION/judges accuracy, final release + deploy, full gates.

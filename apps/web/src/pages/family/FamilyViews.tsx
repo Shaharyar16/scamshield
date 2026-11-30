@@ -699,17 +699,23 @@ export function FamilyHeader({ children }: { children?: ReactNode }) {
   );
 }
 
-export function FamilyError({ onBack }: { onBack: () => void }) {
+/** `blocked`: the server never answered while online (an ad blocker blocking Firestore, usually). */
+export function FamilyError({ onBack, blocked = false }: { onBack: () => void; blocked?: boolean }) {
   const { t } = useI18n();
   return (
     <div className="state-box card error fam-errbox" role="alert">
       <span className="state-icon">
         <PeopleIcon />
       </span>
-      <h2>{t(FAMILY_COPY.error)}</h2>
+      <h2>{t(blocked ? "fam.blockedTitle" : FAMILY_COPY.error)}</h2>
+      {blocked && (
+        <div className="state-body">
+          <p>{t("fam.blockedHint")}</p>
+        </div>
+      )}
       <div className="state-acts">
         <Button size="sm" onClick={onBack}>
-          {t("fam.back")}
+          {t(blocked ? "state.tryAgain" : "fam.back")}
         </Button>
       </div>
     </div>

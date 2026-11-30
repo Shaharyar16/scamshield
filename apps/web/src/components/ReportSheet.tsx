@@ -26,6 +26,7 @@ export const REPORT_COPY = {
   successBody: "rs.successBody",
   already: "rs.already",
   offline: "rs.offline",
+  blocked: "rs.blocked",
   denied: "rs.denied",
   signedOut: "rs.signedOut",
   error: "rs.error",
@@ -127,8 +128,11 @@ export function ReportSheet({ open, text, names, hidden: hiddenBefore, result, o
   }
 
   const statusKey =
-    phase === "offline" || (!online && !done)
+    !online && !done
       ? REPORT_COPY.offline
+      : phase === "offline"
+        ? // Timed out while the browser says it is online: usually an ad blocker blocking Firestore.
+          REPORT_COPY.blocked
       : phase === "permission-denied"
         ? REPORT_COPY.denied
         : phase === "unauthenticated"
@@ -139,7 +143,7 @@ export function ReportSheet({ open, text, names, hidden: hiddenBefore, result, o
               ? REPORT_COPY.already
               : null;
   const status = statusKey ? t(statusKey) : "";
-  const retry = phase === "unauthenticated" || phase === "error";
+  const retry = phase === "unauthenticated" || phase === "error" || (phase === "offline" && online);
 
   return (
     <dialog

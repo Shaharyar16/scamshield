@@ -8,10 +8,12 @@ import { maskText, unmask, containsPii } from "./redact.ts";
 import { detectNames, mergeNames } from "./names.ts";
 import { signalLabel, nextStepFor } from "./labels.ts";
 import { stripUnverifiedContacts, stripUnverifiedList, GENERIC_REPORT_TO } from "./sanitize.ts";
+import { guardUrduReply } from "./urduReply.ts";
 import { verdictPrompt, secondOpinionPrompt } from "./prompts.ts";
 import { verdictSchema, secondOpinionSchema, CATEGORIES } from "./schema.ts";
 
-export class PrivacyViolation extends Error {}
+export { PrivacyViolation } from "./errors.ts";
+import { PrivacyViolation } from "./errors.ts";
 
 interface RawVerdict {
   verdict?: string; confidence?: number; category?: string;
@@ -379,16 +381,24 @@ export async function secondOpinion(message: string, first: CheckResult, names: 
   const raw = parseJson<RawVerdict & { title?: string; explanation?: string; steps?: unknown[]; reportTo?: unknown[] }>(res.text);
   const v = normalizeVerdict({ verdict: raw.verdict, confidence: raw.confidence, category: raw.category }, message);
   const strings = (xs: unknown[] | undefined) => (Array.isArray(xs) ? xs : []).filter((x): x is string => typeof x === "string");
-  return {
-    verdict: v.verdict,
-    confidence: v.confidence,
-    category: v.category,
-    // Unmask on the client, then drop phone numbers / short codes / URLs / emails the model added
-    // that weren't in the user's message: we can't verify them.
+  // Unmask on the client, then drop phone numbers / short codes / URLs / emails the model added
+  // that weren't in the user's message: we can't verify them.
+  let text = {
     title: stripUnverifiedContacts(unmask(raw.title ?? "", r.map), message) || "Here’s what we found.",
     explanation: stripUnverifiedContacts(unmask(raw.explanation ?? "", r.map), message),
     steps: stripUnverifiedList(strings(raw.steps).map((s) => unmask(s, r.map)), message).slice(0, 5),
     reportTo: reportToOrGeneric(stripUnverifiedList(strings(raw.reportTo).map((s) => unmask(s, r.map)), message).slice(0, 3), strings(raw.reportTo).length),
+  };
+  // Urdu reader: never Roman Urdu, English or an internal id (real-world QA 2026-11-30, urduReply.ts).
+  if (opts.replyLang === "ur") {
+    const { title, explanation, steps, reportTo } = guardUrduReply({ ...text, verdict: v.verdict, category: v.category }, Object.values(r.map));
+    text = { title, explanation, steps, reportTo };
+  }
+  return {
+    verdict: v.verdict,
+    confidence: v.confidence,
+    category: v.category,
+    ...text,
     maskedPayload: r.masked,
     stage: 2,
     latencyMs: Math.round(now() - t0),

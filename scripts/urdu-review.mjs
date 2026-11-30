@@ -42,6 +42,7 @@ const SOURCES = [
   { surface: "Shared (core): Read this to me", file: "packages/core/src/spoken.ts", kind: "ts", load: (m) => m.spokenUrduReview() },
   { surface: "Shared (core): Ask family before you pay", file: "packages/core/src/askFamily.ts", kind: "ts", load: (m) => m.askFamilyUrduReview() },
   { surface: "Shared (core): Scam-wave banner", file: "packages/core/src/scamWave.ts", kind: "ts", load: (m) => m.scamWaveUrduReview() },
+  { surface: "Shared (core): Urdu second-opinion fallback", file: "packages/core/src/urduReply.ts", kind: "ts", load: (m) => m.urduReplyUrduReview() },
   { surface: "Chrome extension", file: "apps/extension/src/i18n/strings.ts", kind: "ts", load: (m) => ({ en: m.STRINGS.en, ur: m.STRINGS.ur, notes: m.UR_NOTES }) },
   { surface: "Android app", file: "apps/android/app/src/main/kotlin/com/scamshield/app/i18n/Strings.kt", kind: "kotlin" },
 ];

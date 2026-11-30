@@ -14,7 +14,7 @@ Every Urdu text ScamShield shows is below, next to the English it translates, gr
 - Right-to-left layout and the Urdu font are handled separately in each app; this file is only about the words. Tables here may show the Urdu column left-aligned; that is normal.
 - Model prompts and the AI's own answers are not translated, so they are not listed.
 
-**2239 Urdu strings** across 8 files.
+**2249 Urdu strings** across 9 files.
 
 ## PRIORITY — review these first
 
@@ -1402,6 +1402,7 @@ Source: `apps/android/app/src/main/kotlin/com/scamshield/app/i18n/Strings.kt`
 | `rs.successBody` | It will appear on Scams this week with the details hidden. | یہ “اس ہفتے کے فراڈ” میں تفصیلات چھپا کر نظر آئے گی۔ |  |
 | `rs.already` | You’ve already shared this one. Thank you. | آپ یہ پہلے ہی شیئر کر چکے ہیں۔ شکریہ۔ |  |
 | `rs.offline` | You’re offline. Connect to the internet to share this report. | آپ کا انٹرنیٹ بند ہے۔ یہ رپورٹ شیئر کرنے کے لیے انٹرنیٹ سے جڑیں۔ |  |
+| `rs.blocked` | We couldn’t reach ScamShield to share this. An ad blocker may be blocking it. Nothing was shared. | یہ رپورٹ شیئر نہیں ہو سکی۔ ہو سکتا ہے کوئی ایڈ بلاکر اسے روک رہا ہو۔ کچھ بھی شیئر نہیں ہوا۔ |  |
 | `rs.denied` | We couldn’t share this because it may still contain private details. Hide any names or numbers and try again. | ہم اسے شیئر نہیں کر سکے کیونکہ اس میں ابھی بھی کوئی ذاتی تفصیل ہو سکتی ہے۔ کوئی نام یا نمبر چھپائیں اور دوبارہ کوشش کریں۔ |  |
 | `rs.signedOut` | We couldn’t connect to ScamShield right now. Try again in a minute. | ابھی ScamShield سے رابطہ نہیں ہو سکا۔ ایک منٹ بعد دوبارہ کوشش کریں۔ |  |
 | `rs.error` | Something went wrong while sharing. Nothing was shared. Try again. | شیئر کرتے ہوئے کچھ گڑبڑ ہو گئی۔ کچھ بھی شیئر نہیں ہوا۔ دوبارہ کوشش کریں۔ |  |
@@ -1431,6 +1432,7 @@ Source: `apps/android/app/src/main/kotlin/com/scamshield/app/i18n/Strings.kt`
 | `privacy.saved` | Saved | محفوظ ہو گیا |  |
 | `privacy.choices` | Your choices | آپ کی مرضی |  |
 | `privacy.choicesBody` | Change these any time. They’re saved in this browser, for this website. | یہ جب چاہیں بدلیں۔ یہ اسی براؤزر میں، اسی ویب سائٹ کے لیے محفوظ ہوتی ہیں۔ |  |
+| `privacy.offline` | Works offline once opened: with Gemini Nano, checks stay fully on this laptop. | ایک بار کھولنے کے بعد یہ انٹرنیٹ کے بغیر بھی چلتا ہے: Gemini Nano کے ساتھ جانچ پوری طرح اسی لیپ ٹاپ پر ہوتی ہے۔ |  |
 | `privacy.extNote` | The ScamShield extension keeps its own copy of these choices for now. | ScamShield ایکسٹینشن فی الحال ان کی اپنی الگ کاپی رکھتی ہے۔ |  |
 | `privacy.extNotify` | The extension asks for Chrome’s “notifications” permission for one thing: if a scam arrives while WhatsApp Web is in a background tab, it shows “A new WhatsApp message looks like a scam. Open WhatsApp to see why.” It never shows the message, the sender or any name. You can turn it off in the extension’s popup. | ایکسٹینشن Chrome سے “notifications” کی اجازت صرف ایک کام کے لیے مانگتی ہے: اگر WhatsApp Web پیچھے والے ٹیب میں ہو اور کوئی فراڈ پیغام آئے تو یہ دکھاتی ہے “WhatsApp کا ایک نیا پیغام فراڈ لگتا ہے۔ وجہ جاننے کے لیے WhatsApp کھولیں۔” اس میں نہ پیغام ہوتا ہے، نہ بھیجنے والا، نہ کوئی نام۔ آپ اسے ایکسٹینشن کے پاپ اپ میں بند کر سکتے ہیں۔ |  |
 | `privacy.storageWarn` | We couldn’t save your choices in this browser. They’ll go back to the defaults when you close this tab. | ہم آپ کی پسند اس براؤزر میں محفوظ نہیں کر سکے۔ یہ ٹیب بند کرنے پر سب پہلے جیسا ہو جائے گا۔ |  |
@@ -1504,7 +1506,7 @@ Source: `apps/android/app/src/main/kotlin/com/scamshield/app/i18n/Strings.kt`
 | `judges.s6Shot` | Check a payment screenshot | ادائیگی کا اسکرین شاٹ چیک کریں |  |
 | `judges.s6ShotNote` | Only ever on this laptop. Without Gemini Nano, open the example result. | ہمیشہ صرف اسی لیپ ٹاپ پر۔ Gemini Nano کے بغیر مثال والا نتیجہ کھولیں۔ |  |
 | `judges.s6PracticeNote` | Practice messages for older relatives, made on this laptop. | بزرگوں کے لیے مشق کے پیغامات، اسی لیپ ٹاپ پر بنے ہوئے۔ |  |
-| `judges.s6CommunityNote` | Masked reports people chose to share. | چھپائی ہوئی رپورٹیں جو لوگوں نے خود شیئر کیں۔ |  |
+| `judges.s6CommunityNote` | Masked reports people chose to share. If an ad blocker is on, the board may not load. | چھپائی ہوئی رپورٹیں جو لوگوں نے خود شیئر کیں۔ اگر ایڈ بلاکر چل رہا ہو تو ہو سکتا ہے یہ فہرست نہ کھلے۔ |  |
 | `judges.s6Family` | Family circle example | گھر والوں کے حلقے کی مثال |  |
 | `judges.s6FamilyNote` | What a family member sees when a parent’s laptop blocks a scam. | جب امی ابو کا لیپ ٹاپ کوئی فراڈ روکتا ہے تو گھر کے کسی فرد کو کیا نظر آتا ہے۔ |  |
 | `judges.s6TextNote` | Makes every page bigger and easier to read. | ہر صفحہ بڑا اور پڑھنے میں آسان کر دیتا ہے۔ |  |
@@ -1581,6 +1583,7 @@ Source: `apps/android/app/src/main/kotlin/com/scamshield/app/i18n/Strings.kt`
 | `cm.offlineBanner` | You’re offline. Showing the reports we loaded earlier. | آپ کا انٹرنیٹ بند ہے۔ پہلے سے کھلی ہوئی رپورٹیں دکھائی جا رہی ہیں۔ |  |
 | `cm.offlineEmpty` | The scams board needs the internet. Checking messages still works on this laptop. | فراڈ کی فہرست کے لیے انٹرنیٹ چاہیے۔ پیغامات کی جانچ اس لیپ ٹاپ پر اب بھی ہوتی ہے۔ |  |
 | `cm.error` | We couldn’t load the scams board. Try again in a minute. | فراڈ کی فہرست نہیں کھل سکی۔ ایک منٹ بعد دوبارہ کوشش کریں۔ |  |
+| `cm.blockedHint` | An ad blocker may be blocking it. Checking messages still works. | ہو سکتا ہے کوئی ایڈ بلاکر اسے روک رہا ہو۔ میسج کی جانچ پھر بھی ہوتی رہے گی۔ |  |
 | `cm.off` | The scams board is turned off for now. Checking messages still works. | فراڈ کی فہرست ابھی بند ہے۔ پیغامات کی جانچ اب بھی ہوتی ہے۔ |  |
 | `cm.reportTitle` | Got one we haven’t seen? | کوئی ایسا فراڈ آیا جو یہاں نہیں ہے؟ |  |
 | `cm.reportBody` | Share it and ScamShield hides names, numbers and accounts on your laptop first. Your own name and number are never included. | اسے شیئر کریں، ScamShield پہلے آپ کے لیپ ٹاپ پر نام، نمبر اور اکاؤنٹ چھپا دیتا ہے۔ آپ کا اپنا نام اور نمبر کبھی شامل نہیں ہوتا۔ |  |
@@ -1766,7 +1769,7 @@ Source: `apps/android/app/src/main/kotlin/com/scamshield/app/i18n/Strings.kt`
 | `uth.showPrompt` | Show the full prompt | پورا پرامپٹ دکھائیں |  |
 | `uth.nothingLeft` | Nothing left this laptop for this check. | اس جانچ کے لیے اس لیپ ٹاپ سے کچھ باہر نہیں گیا۔ |  |
 | `uth.meta` | Prompt version {pv} · Threshold {th} · Gemini Nano was {av} · Model {model} | پرامپٹ ورژن {pv} · حد {th} · Gemini Nano کی حالت {av} · ماڈل {model} |  |
-| `uth.learned` | Learned check (on this device): score {score} · {state} | سیکھا ہوا چیک (اسی ڈیوائس پر): اسکور {score} · {state} |  |
+| `uth.learned` | Learned check (on this device): score {score} (0 = ordinary chat, 1 = spam-like) · {state} | سیکھا ہوا چیک (اسی ڈیوائس پر): اسکور {score} (0 = عام بات چیت، 1 = اسپام جیسا) · {state} |  |
 | `uth.learnedInfo` | shown for information, not used for the verdict | صرف معلومات کے لیے، فیصلے میں استعمال نہیں ہوا |  |
 | `uth.learnedUsed` | changed the verdict to Check first | فیصلہ بدل کر “پہلے تصدیق کریں” کر دیا |  |
 | `uth.modelNone` | none | کوئی نہیں |  |
@@ -1837,6 +1840,8 @@ Source: `apps/android/app/src/main/kotlin/com/scamshield/app/i18n/Strings.kt`
 | `fam.whatToDo` | What you can do: give them a call, check they didn’t reply or send money, and remind them never to share codes. | آپ کیا کر سکتے ہیں: انہیں فون کریں، دیکھیں کہ انہوں نے جواب تو نہیں دیا یا پیسے تو نہیں بھیجے، اور یاد دلائیں کہ کوڈ کبھی کسی کو نہ بتائیں۔ |  |
 | `fam.offline` | You’re offline. New alerts will appear when you’re back online. | آپ کا انٹرنیٹ بند ہے۔ انٹرنیٹ واپس آنے پر نئے الرٹ نظر آئیں گے۔ |  |
 | `fam.error` | We couldn’t load your family circle. You may have been removed from it. | آپ کا گھر والوں کا حلقہ نہیں کھل سکا۔ ہو سکتا ہے آپ کو اس سے ہٹا دیا گیا ہو۔ |  |
+| `fam.blockedTitle` | We couldn’t load your family circle. | آپ کا گھر والوں کا حلقہ نہیں کھل سکا۔ |  |
+| `fam.blockedHint` | An ad blocker may be blocking it. Checking messages still works. | ہو سکتا ہے کوئی ایڈ بلاکر اسے روک رہا ہو۔ میسج کی جانچ پھر بھی ہوتی رہے گی۔ |  |
 | `fam.createError` | We couldn’t create your family circle. Check your connection and try again. | ہم آپ کا گھر والوں کا حلقہ نہیں بنا سکے۔ اپنا انٹرنیٹ دیکھیں اور دوبارہ کوشش کریں۔ |  |
 | `fam.signedInAs` | Signed in as {email}. | {email} سے سائن اِن ہیں۔ |  |
 | `fam.signedInGoogle` | Signed in with Google. | Google سے سائن اِن ہیں۔ |  |
@@ -2070,6 +2075,16 @@ Source: `apps/android/app/src/main/kotlin/com/scamshield/app/i18n/Strings.kt`
 | `SEE_BOARD` | See scams this week | اس ہفتے کے فراڈ دیکھیں |  |
 | `DISMISS` | Hide this for a week | اسے ایک ہفتے کے لیے چھپائیں |  |
 
+## Shared (core): Urdu second-opinion fallback
+
+### `packages/core/src/urduReply.ts`
+
+| key | English | اردو | notes |
+|---|---|---|---|
+| `SAFE_EXPLANATION` | We found no warning signs in this message. | اس میسج میں فراڈ کی کوئی نشانی نہیں ملی۔ | Shown on the detailed explanation when the cloud's Urdu answer was not usable and the message looks safe. |
+| `REPORT_PTA` | Report the number to PTA. | اس نمبر کی شکایت PTA کو کریں۔ | Fallback 'where to report' line on the detailed explanation (Urdu mode). |
+| `REPORT_BANK` | Tell your bank or wallet using the number printed on your card. | اپنے کارڈ پر لکھے نمبر پر فون کر کے اپنے بینک یا والٹ کو بتائیں۔ |  |
+
 ## Chrome extension
 
 ### `apps/extension/src/i18n/strings.ts`
@@ -2301,7 +2316,7 @@ Source: `apps/android/app/src/main/kotlin/com/scamshield/app/i18n/Strings.kt`
 | `popup.set.bgAlerts.sub` | A Chrome notification, with no message text | Chrome کی اطلاع، جس میں پیغام کا کوئی لفظ نہیں ہوتا |  |
 | `popup.diag.chat` | WhatsApp Web: chat found | WhatsApp Web: چیٹ مل گئی |  |
 | `popup.diag.noChat` | WhatsApp Web: no chat open | WhatsApp Web: کوئی چیٹ کھلی نہیں |  |
-| `popup.diag.notOpen` | WhatsApp Web: not open yet | WhatsApp Web: ابھی نہیں کھلا |  |
+| `popup.diag.notOpen` | WhatsApp Web: not open | WhatsApp Web: کھلا نہیں |  |
 | `popup.diag.seen` | {n} incoming seen | {n} آنے والے پیغام دیکھے |  |
 | `popup.diag.last` | last check {time} | آخری جانچ {time} |  |
 | `popup.diag.never` | no check yet | ابھی کوئی جانچ نہیں ہوئی |  |
@@ -2315,6 +2330,8 @@ Source: `apps/android/app/src/main/kotlin/com/scamshield/app/i18n/Strings.kt`
 | key | English | اردو | notes |
 |---|---|---|---|
 | `row.scam` | Looks like a scam — open to see why | فراڈ لگتا ہے — وجہ جاننے کے لیے چیٹ کھولیں | Small marker inside an UNREAD chat in WhatsApp's chat list, next to a red “Scam” stamp. Must stay short. |
+| `row.scam.short` | Looks like a scam | فراڈ لگتا ہے | The visible label of the chat-list marker (the full sentence is read by screen readers). Very short: it shares one line with the stamp. |
+| `row.check.short` | Check first | پہلے تصدیق کریں | Visible label of the amber marker. Very short. |
 | `row.check` | Check before you reply — open to see why | جواب دینے سے پہلے جانچ لیں — وجہ جاننے کے لیے چیٹ کھولیں | Same marker with the amber “Check first” stamp. |
 | `row.preview` | Checked from the preview. | پیغام کی جھلک سے جانچا گیا۔ | Only the one-line preview in the chat list was checked, not the whole chat. |
 | `row.aria` | ScamShield: {text}. {from} | ScamShield کی وارننگ: {text}۔ {from} |  |

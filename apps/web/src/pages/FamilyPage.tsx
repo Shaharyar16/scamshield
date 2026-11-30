@@ -135,7 +135,7 @@ function FamilyLive({ onExample }: { onExample: () => void }) {
       </div>
     );
   } else if (f.view === "error") {
-    body = <FamilyError onBack={f.retry} />;
+    body = <FamilyError onBack={f.retry} blocked={f.blocked} />;
   } else if (f.view === "signed-out") {
     body = joining ? (
       <div className="fam-intro">

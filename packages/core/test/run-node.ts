@@ -26,6 +26,7 @@ import "./redteam.test.ts";
 import "./learned.test.ts";
 import "./askFamily.test.ts";
 import "./scamWave.test.ts";
+import "./urduReply.test.ts";
 
 const failed = await runQueued();
 if (failed) process.exitCode = 1;

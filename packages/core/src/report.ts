@@ -3,7 +3,7 @@
 
 import type { CheckResult, Language, ScamCategory } from "./types.ts";
 import { maskText, containsPii, looksMaskedForUpload, truncateMasked } from "./redact.ts";
-import { PrivacyViolation } from "./router.ts";
+import { PrivacyViolation } from "./errors.ts";
 import { residualNameRisk } from "./names.ts";
 import { CATEGORIES } from "./schema.ts";
 import type { ReportSite } from "./labels.ts";

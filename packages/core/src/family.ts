@@ -3,7 +3,7 @@
 
 import type { CheckResult, ScamCategory, Source } from "./types.ts";
 import { maskText, containsPii, looksMaskedForUpload, truncateMasked } from "./redact.ts";
-import { PrivacyViolation } from "./router.ts";
+import { PrivacyViolation } from "./errors.ts";
 
 export type AlertSite = "whatsapp" | "gmail" | "web";
 export type AlertAction = "blocked" | "flagged";

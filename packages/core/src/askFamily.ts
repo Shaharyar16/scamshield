@@ -10,7 +10,7 @@
 import type { CheckResult } from "./types.ts";
 import { labelsFor, type UiLang } from "./i18n.ts";
 import { containsPii, looksMaskedForUpload, maskText, truncateMasked } from "./redact.ts";
-import { PrivacyViolation } from "./router.ts";
+import { PrivacyViolation } from "./errors.ts";
 
 export const ASK_FAMILY_SNIPPET_MAX = 160;
 

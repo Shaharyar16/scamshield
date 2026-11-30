@@ -96,8 +96,11 @@ Open one email thread in Gmail and paste probe 2 into the DevTools console. Send
 ```
 
 ## What needs you
-- **App Check, 1 minute (important):** in your normal Chrome, open https://scamshield-drgth.web.app/check, DevTools → Network, type `exchangeRecaptcha` in the filter, reload. It should be **200**. QA's automated browser got 403 (probably a bot score); if you also get 403, tell me.
-0. **One real cloud check in Urdu** (before 12:00 if you want it, or I can do it if you say so): switch the web app to اردو, check a scam, and tap "تفصیل سے سمجھائیں". The answer should be in Urdu. It is unverified with real Gemini; the prompt change is unit-tested only.
+- **Done by you (10:37):** App Check 200 on the hosted site, cloud verdict + Explain OK.
+- **Fixed 10:55 (web deployed; extension + Android in the final release):**
+  - the Urdu Explain answered in Roman Urdu with `account_blocked`. Stricter Urdu prompt + a guard on all 3 surfaces: a mostly-Latin field or one with an id becomes the Urdu category label / the fixed Urdu next step;
+  - ad blocker: board, family page and report sheet now end with "An ad blocker may be blocking it. Checking messages still works."; the wave banner stays hidden; /check is unaffected; /judges has the line.
+0. **Your ONE real Urdu call:** reload https://scamshield-drgth.web.app/check?lang=ur once or twice (the installed-app cache), check a scam, tap "تفصیل سے سمجھائیں". You should see Urdu script only. If Gemini still answers in Roman Urdu you'll see the fixed Urdu label and next step instead (that is the guard working); tell me which one you got.
 1. The checklist above (WhatsApp Web with your friend; the phone).
 2. The Urdu review: docs/URDU_REVIEW.md. The PRIORITY section first; it now includes "Ask family" and the scam-wave banner.
 3. **Video:** record on the J7 Prime with the full APK; the new shot 6b is the chat-row marker. No real cloud calls from 12:00 PKT unless you ask, so the free quota is fresh.

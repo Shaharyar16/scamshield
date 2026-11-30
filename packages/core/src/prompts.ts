@@ -50,7 +50,7 @@ ${message}
 /** How the second opinion's words are written: plain English, or everyday Urdu for an Urdu-mode user (QA8B-P2-09). */
 export const SECOND_OPINION_LANGUAGE: Record<"en" | "ur", string> = {
   en: "Then explain in plain English, for an older parent:",
-  ur: "Then explain for an older parent, writing title, explanation, steps and reportTo in simple everyday Urdu (Urdu script, the words people actually say). Keep words people already say in English as they are: WhatsApp, link, OTP, CNIC, JazzCash, Easypaisa, SMS, PIN, app, bank. Keep placeholders exactly as written:",
+  ur: "Then explain for an older parent. Write title, explanation, steps and reportTo ONLY in Urdu script (اردو رسم الخط), in simple everyday Urdu. Never write Roman Urdu (Urdu in English letters) and never English sentences. Never write a category id or any word_with_underscores: name the scam in plain Urdu words, e.g. title \"یہ اکاؤنٹ بند ہونے کا جعلی پیغام ہے۔\". Only these words may stay in English letters: WhatsApp, OTP, CNIC, JazzCash, Easypaisa, SMS, PIN, PTA, FIA. Keep placeholders exactly as written:",
 };
 
 export function secondOpinionPrompt(maskedMessage: string, firstVerdict: string, category: string, replyLang: "en" | "ur" = "en"): string {

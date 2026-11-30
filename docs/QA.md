@@ -6,6 +6,13 @@ Owners: `web-check-side` (/check, /check/explain, report sheet, screenshot check
 
 ---
 
+## Real-world retest by the human (2026-11-30 10:37)
+- OK: App Check on the hosted site (normal Chrome): cloud verdict and Explain worked, 2.2 s.
+- [x] **RW-P1-01 — Urdu Explain answered in Roman Urdu and leaked `account_blocked`.** Fixed 10:55: stricter Urdu prompt + `guardUrduReply` (core + Kotlin parity). Web deployed; extension/Android in the final release. Needs one real Urdu call to confirm.
+- [x] **RW-P2-01 — Ad blocker blocks Firestore (ERR_BLOCKED_BY_CLIENT).** Fixed 10:55: board / family / report sheet end calmly with an ad-blocker hint, wave banner stays quiet, /check unaffected; /judges line. e2e/ad-blocker.spec.ts.
+
+---
+
 ## Round 10 (final): hosted judge path, docs vs. product, release v1.0.12 (2026-11-30)
 
 **Scope.** Hosted https://scamshield-drgth.web.app (Chrome DevTools MCP, isolated context, no Gemini Nano, `fetch` to Gemini endpoints blocked; 0 cloud requests made, consent dialogs opened and cancelled). /judges end to end, /check (quick check, consent, ask family), /check/explain (ask page), /under-the-hood, /history, /practice, /family?example=1, /community, landing; 1280 and 390 (emulated) in English, Urdu pass at 390 on /, /judges, /check, /community, /under-the-hood. PWA offline reload. The **release zip v1.0.12** (sha256 ca50198f…, matches the release) loaded unpacked in a throwaway Playwright Chromium profile on /try/chat.html and /try/email.html (no Nano; Gemini routes aborted; 0 attempts). README and SUBMISSION on main (local = origin/main). Release links curled. All browsers and profiles closed.

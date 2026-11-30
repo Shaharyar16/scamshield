@@ -38,6 +38,36 @@ class ParityTest {
     }
 
     @Test
+    fun urduReplyGuard() {
+        // Real-world QA 2026-11-30: Urdu second opinions never show Roman Urdu, English or internal ids.
+        val samples = listOf(
+            UrduReplyFields("Yeh aik account_blocked scam hai.", "Scam karne wale bank ya mobile wallet ka naam lekar darate hain.", listOf("PIN kisi ko na batayein.", "اپنا PIN کسی کو نہ بتائیں۔"), listOf("Report the number to PTA")),
+            UrduReplyFields("یہ جعلی پیغام ہے۔", "Ahmed Raza کے نام سے آیا یہ پیغام جعلی ہے، WhatsApp پر OTP نہ بتائیں۔", listOf("[PERSON_1] کو اُس نمبر پر فون کریں جو آپ کے پاس ہے۔"), listOf("اس نمبر کی شکایت PTA کو کریں۔")),
+            UrduReplyFields("", "یہ fake_prize ہے", emptyList(), emptyList()),
+            UrduReplyFields("This is a fake message.", "Do not share your PIN.", listOf("Delete it.", "Call your bank."), listOf("Complain to FIA", "Tell your bank")),
+        )
+        val cases = golden.getValue("urduReply").jsonArray.map { it.jsonObject }
+        assertEquals(ScamCategory.entries.size * 3 * samples.size, cases.size)
+        for (c in cases) {
+            val smp = samples[c.getValue("sample").jsonPrimitive.content.toInt()]
+            val ignore = c.getValue("ignore").jsonArray.map { it.jsonPrimitive.content }
+            val v = Verdict.of(c.string("verdict"))!!
+            val cat = ScamCategory.of(c.string("category"))!!
+            val got = guardUrduReply(smp, v, cat, ignore)
+            val want = c.getValue("out").jsonObject
+            val label = "${c.string("verdict")}/${c.string("category")}/${c.getValue("sample")}"
+            assertEquals(label, want.string("title"), got.title)
+            assertEquals(label, want.string("explanation"), got.explanation)
+            assertEquals(label, want.getValue("steps").jsonArray.map { it.jsonPrimitive.content }, got.steps)
+            assertEquals(label, want.getValue("reportTo").jsonArray.map { it.jsonPrimitive.content }, got.reportTo)
+            assertEquals(label, want.getValue("replaced").jsonArray.map { it.jsonPrimitive.content }, got.replaced)
+        }
+        for (f in golden.getValue("urduField").jsonArray.map { it.jsonObject }) {
+            assertEquals(f.string("t"), f.getValue("ok").jsonPrimitive.content.toBoolean(), isUrduField(f.string("t")))
+        }
+    }
+
+    @Test
     fun goldenCoversEveryFixtureWithTheSameText() {
         val fixtures = Fixtures.all
         assertEquals("fixture count (regenerate the golden: node --experimental-strip-types apps/android/tools/parity-golden.ts)", fixtures.size, entries.size)

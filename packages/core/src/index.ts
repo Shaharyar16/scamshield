@@ -18,4 +18,5 @@ export * from "./practice.ur.ts";
 export * from "./spoken.ts";
 export * from "./askFamily.ts";
 export * from "./scamWave.ts";
+export * from "./urduReply.ts";
 export * from "./learned.ts";

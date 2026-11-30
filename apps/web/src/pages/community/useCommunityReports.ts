@@ -39,8 +39,11 @@ export interface CommunityFeed {
   retry: () => void;
 }
 
-/** Give up waiting for the server after this long with nothing to show. */
-const SERVER_TIMEOUT_MS = 15_000;
+/**
+ * Give up waiting for the server after this long with nothing to show. An ad blocker that blocks Firestore's
+ * Listen channel (net::ERR_BLOCKED_BY_CLIENT) never errors: the SDK just retries, so this is what ends it.
+ */
+const SERVER_TIMEOUT_MS = 10_000;
 
 function toReports(snap: QuerySnapshot): ReportLite[] {
   const out: ReportLite[] = [];

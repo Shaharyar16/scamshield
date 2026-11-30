@@ -15,6 +15,7 @@ import { fileURLToPath } from "node:url";
 import {
   analyzeHeuristics, rulesVerdict, stage0Verdict, findLinks, domainOf, analyzeLink, detectNames, maskText, redact,
   residualNameRisk, looksMaskedForUpload, truncateMasked, containsPii, unmask,
+  guardUrduReply, isUrduField, CATEGORIES,
   checkMessage, secondOpinion, shouldEscalate, rulesOnlyVerdict, stripUnverifiedContacts, tidySentence, PROMPT_VERSION, secondOpinionPrompt,
 } from "../../../packages/core/src/index.ts";
 import type { CheckResult, ModelAdapters } from "../../../packages/core/src/index.ts";
@@ -191,7 +192,20 @@ async function build() {
     };
   });
   const urduPrompt = secondOpinionPrompt("Pay [PHONE_1] to [PERSON_1] now", "scam", "courier_fee", "ur");
-  return `{"promptVersion":${JSON.stringify(PROMPT_VERSION)},"secondOpinionPromptUr":${JSON.stringify(urduPrompt)},"keywords":${JSON.stringify(KEYWORDS)},"fixtures":[\n${out.map((e) => JSON.stringify(e)).join(",\n")}\n],"redteam":[\n${rt.map((e) => JSON.stringify(e)).join(",\n")}\n]}\n`;
+  // Urdu reply guard (real-world QA 2026-11-30): every category x verdict x a few answer shapes.
+  const SAMPLES = [
+    { title: "Yeh aik account_blocked scam hai.", explanation: "Scam karne wale bank ya mobile wallet ka naam lekar darate hain.", steps: ["PIN kisi ko na batayein.", "اپنا PIN کسی کو نہ بتائیں۔"], reportTo: ["Report the number to PTA"], ignore: [] as string[] },
+    { title: "یہ جعلی پیغام ہے۔", explanation: "Ahmed Raza کے نام سے آیا یہ پیغام جعلی ہے، WhatsApp پر OTP نہ بتائیں۔", steps: ["[PERSON_1] کو اُس نمبر پر فون کریں جو آپ کے پاس ہے۔"], reportTo: ["اس نمبر کی شکایت PTA کو کریں۔"], ignore: ["Ahmed Raza"] },
+    { title: "", explanation: "یہ fake_prize ہے", steps: [], reportTo: [], ignore: [] as string[] },
+    { title: "This is a fake message.", explanation: "Do not share your PIN.", steps: ["Delete it.", "Call your bank."], reportTo: ["Complain to FIA", "Tell your bank"], ignore: [] as string[] },
+  ];
+  const urduReply: object[] = [];
+  for (const category of CATEGORIES) for (const verdict of ["scam", "suspicious", "safe"] as const) for (const [i, smp] of SAMPLES.entries()) {
+    const { ignore, ...fields } = smp;
+    urduReply.push({ sample: i, verdict, category, ignore, out: guardUrduReply({ ...fields, verdict, category }, ignore) });
+  }
+  const urduField = [...SAMPLES.flatMap((x) => [x.title, x.explanation, ...x.steps, ...x.reportTo]), "WhatsApp JazzCash PIN", "یہ ATM والا", "a_b ہے"].map((t) => ({ t, ok: isUrduField(t) }));
+  return `{"promptVersion":${JSON.stringify(PROMPT_VERSION)},"secondOpinionPromptUr":${JSON.stringify(urduPrompt)},"urduReply":${JSON.stringify(urduReply)},"urduField":${JSON.stringify(urduField)},"keywords":${JSON.stringify(KEYWORDS)},"fixtures":[\n${out.map((e) => JSON.stringify(e)).join(",\n")}\n],"redteam":[\n${rt.map((e) => JSON.stringify(e)).join(",\n")}\n]}\n`;
 }
 
 const text = await build();

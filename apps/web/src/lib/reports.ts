@@ -112,14 +112,15 @@ export async function submitReport(
     if (!checked.ok) return { ok: false, code: "permission-denied" };
     if (await alreadyReported(checked.fields.maskedText)) return { ok: true, duplicate: true };
     if (opts.online === false) return { ok: false, code: "offline" };
-    const uid = await writer.uid();
-    if (!uid) return { ok: false, code: "unauthenticated" };
     const ms = opts.timeoutMs ?? SUBMIT_TIMEOUT_MS;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const timeout = new Promise<never>((_, reject) => {
       timer = setTimeout(() => reject(new ReportError("offline")), ms);
     });
     try {
+      // Sign-in is inside the timeout too: a blocked identitytoolkit / Firestore request never settles.
+      const uid = await Promise.race([writer.uid(), timeout]);
+      if (!uid) return { ok: false, code: "unauthenticated" };
       const id = await Promise.race([writer.add({ ...checked.fields, uid }), timeout]);
       await rememberReported(checked.fields.maskedText);
       return { ok: true, id };

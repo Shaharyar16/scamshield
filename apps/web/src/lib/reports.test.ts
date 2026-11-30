@@ -100,4 +100,10 @@ describe("submitReport", () => {
     const writer: ReportWriter = { uid: async () => "u", add: () => new Promise(() => {}) };
     expect(await submitReport(d, "web", writer, { timeoutMs: 10 })).toEqual({ ok: false, code: "offline" });
   });
+
+  it("gives up when sign-in never comes back (ad blocker blocking Firebase)", async () => {
+    const d = makeDraft(S06, [], [], { category: "courier_fee", language: "en" })!;
+    const writer: ReportWriter = { uid: () => new Promise(() => {}), add: async () => "x" };
+    expect(await submitReport(d, "web", writer, { timeoutMs: 10 })).toEqual({ ok: false, code: "offline" });
+  });
 });
