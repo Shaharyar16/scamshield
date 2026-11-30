@@ -1,7 +1,8 @@
 # Morning notes (Mon 30 Nov)
 
-## Shipped overnight: v1.0.10 (04:20) and **v1.0.11 (06:00, latest)**, web deployed
-- Release: https://github.com/Shaharyar16/scamshield/releases/tag/v1.0.11. Web: https://scamshield-drgth.web.app
+## Shipped overnight: v1.0.10 (04:20), v1.0.11 (06:00) and **v1.0.12 (06:50, latest)**, web deployed
+- Release: https://github.com/Shaharyar16/scamshield/releases/tag/v1.0.12. Web: https://scamshield-drgth.web.app
+- **v1.0.12:** in Urdu mode, "Explain in detail" asks Gemini to answer in everyday Urdu (still masked). In the extension popup, the WhatsApp lines show only while WhatsApp is open, and each message counts once a day.
 - **v1.0.11:** Urdu Nastaliq clipping fixed everywhere (web, extension card/popup/chat-list marker, Android top bar/chips) at normal and large text. The web app is installable (PWA) and /check opens offline.
 - **WhatsApp Web, before you open the chat:** unread chats whose preview looks like a scam get a small "Looks like a scam" marker in the chat list.
   - Checked on the laptop only.
@@ -19,7 +20,7 @@
 
 ## REAL-WORLD TEST CHECKLIST
 
-### WhatsApp Web (extension 1.0.11)
+### WhatsApp Web (extension 1.0.12)
 1. Download https://github.com/Shaharyar16/scamshield/releases/latest/download/scamshield-extension.zip and unzip it over the old folder. In `chrome://extensions`, click **Reload** on ScamShield, then reload the WhatsApp Web tab.
 2. **Popup:** check two lines:
    - "WhatsApp Web: chat found · …";
@@ -95,6 +96,7 @@ Open one email thread in Gmail and paste probe 2 into the DevTools console. Send
 ```
 
 ## What needs you
+0. **One real cloud check in Urdu** (before 12:00 if you want it, or I can do it if you say so): switch the web app to اردو, check a scam, and tap "تفصیل سے سمجھائیں". The answer should be in Urdu. It is unverified with real Gemini; the prompt change is unit-tested only.
 1. The checklist above (WhatsApp Web with your friend; the phone).
 2. The Urdu review: docs/URDU_REVIEW.md. The PRIORITY section first; it now includes "Ask family" and the scam-wave banner.
 3. **Video:** record on the J7 Prime with the full APK; the new shot 6b is the chat-row marker. No real cloud calls from 12:00 PKT unless you ask, so the free quota is fresh.
