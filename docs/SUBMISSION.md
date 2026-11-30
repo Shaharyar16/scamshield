@@ -156,7 +156,7 @@ The same Firebase AI Logic hybrid API runs both paths. Total length is **2:50 at
 
 **Setup before recording:**
 - **Laptop:** Gemini Nano already **available**. Warm it up with one check first; the verdict appears in about 6 s on a CPU-only laptop.
-- **Chrome:** the extension v1.0.10 loaded, and WhatsApp Web logged in.
+- **Chrome:** the extension v1.0.11 loaded, and WhatsApp Web logged in.
 - **Galaxy J7 Prime:**
   - the **full** APK (`scamshield-android.apk`, latest release) installed with `adb install -r` over USB. The incoming-SMS warning needs the full build; the lite build has no SMS access;
   - onboarding finished, with "Warn me about scam text messages" allowed;
@@ -251,7 +251,7 @@ Paste this into Devpost's "Testing instructions" field.
 ### Before submitting (checklist for the team)
 
 - [ ] **Human:** record the demo video (section 2), upload it, and put the link on Devpost. The README line already says "the link is on the Devpost page"; optionally add the direct link there too.
-- [x] Release **v1.0.10** published with the asset `scamshield-extension.zip`, built with its own revocable App Check debug token (see PROGRESS.md "Needs human"), so `releases/latest/download/scamshield-extension.zip` serves it. The README and the testing steps above use that link.
+- [x] Release **v1.0.11** published with the asset `scamshield-extension.zip`, built with its own revocable App Check debug token (see PROGRESS.md "Needs human"), so `releases/latest/download/scamshield-extension.zip` serves it. The README and the testing steps above use that link.
 - [x] `/try/chat.html` and `/try/email.html` are live, and the release manifest's content scripts match them.
 - [x] The on-device time limit (90 s) and quick-check fallback are wired in both the web app and the extension, as the README and the diagram describe.
 - [x] The repo's About section shows the website URL and the Apache-2.0 license.
