@@ -1,6 +1,15 @@
 # Morning notes (Mon 30 Nov)
 
-## Shipped overnight: v1.0.10 (04:20), v1.0.11 (06:00) and **v1.0.12 (06:15, latest)**, web deployed
+## Afternoon: **v1.0.13 (13:28, latest)**, web deployed from 3646259
+- Release: https://github.com/Shaharyar16/scamshield/releases/tag/v1.0.13 (all three latest/download links checked by hash).
+- **Your P0 is fixed:** weak signs (abhi, jaldi, foran, now, today, bank/app words, verify, a bare OTP/PIN mention, a plain link) never make a warning on their own or together, from the rules or from Nano; the extension also refuses a card without a real risk sign. 150 new safe group/family/uni chats: 0 flagged (49 before). Red-team scams still all at least Check first (171/171).
+- "you have won 25 thousand from BISP … Whatsapp us at <number>" is now Scam.
+- WhatsApp card is aligned to the bubble by measurement (mock-verified only: please look on real WhatsApp).
+- Urdu Explain guard + ad-blocker messages (from 10:55) are now in the extension and Android too.
+- README limitations: tested in Chrome; Brave may block notifications and Firestore.
+- Cost, by your rule: five "Check first" fixture openers with no ask yet (bank "unusual sign-in" alert, "want to be friends", "bank se bol raha hoon, details confirm karni hain") now read safe. Details in README "Accuracy".
+
+## Shipped overnight: v1.0.10 (04:20), v1.0.11 (06:00) and v1.0.12 (06:15), web deployed
 - Release: https://github.com/Shaharyar16/scamshield/releases/tag/v1.0.12. Web: https://scamshield-drgth.web.app
 - **v1.0.12:** in Urdu mode, "Explain in detail" asks Gemini to answer in everyday Urdu (still masked). In the extension popup, the WhatsApp lines show only while WhatsApp is open, and each message counts once a day.
 - **v1.0.11:** Urdu Nastaliq clipping fixed everywhere (web, extension card/popup/chat-list marker, Android top bar/chips) at normal and large text. The web app is installable (PWA) and /check opens offline.
@@ -20,7 +29,7 @@
 
 ## REAL-WORLD TEST CHECKLIST
 
-### WhatsApp Web (extension 1.0.12)
+### WhatsApp Web (extension 1.0.13, in Chrome)
 1. Download https://github.com/Shaharyar16/scamshield/releases/latest/download/scamshield-extension.zip and unzip it over the old folder. In `chrome://extensions`, click **Reload** on ScamShield, then reload the WhatsApp Web tab.
 2. **Popup:** check two lines:
    - "WhatsApp Web: chat found · …";

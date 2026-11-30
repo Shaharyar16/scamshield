@@ -2,9 +2,11 @@
 
 _Rewrite this whole file at the end of every session. Written for a FRESH session that has read only CLAUDE.md._
 
-**Last updated:** 2026-11-30 10:55 PKT by the orchestrator (Claude Code, Opus), during the overnight run while the human sleeps. Deadline: **Tue Dec 1, 03:00 PKT**. **Feature freeze: Mon 16:00 PKT. Nothing new after 14:00**; 14:00–16:00 only fixes, screenshots, docs accuracy, final release + deploy, full gates. **No real cloud calls from Mon 12:00 PKT** unless the human asks. The human is away: never ask, log under "Needs human".
+**Last updated:** 2026-11-30 13:30 PKT by the orchestrator (Claude Code, Opus), during the overnight run while the human sleeps. Deadline: **Tue Dec 1, 03:00 PKT**. **Feature freeze: Mon 16:00 PKT. Nothing new after 14:00**; 14:00–16:00 only fixes, screenshots, docs accuracy, final release + deploy, full gates. **No real cloud calls from Mon 12:00 PKT** unless the human asks. The human is away: never ask, log under "Needs human".
 
 ## Current state
+- **Latest release v1.0.13 (13:28), web deployed from 3646259.** Assets: lite 3fad8f02…, full a71d8fd8…, extension d65b2a9f…. v1.0.13 = weak signs never warn (core `RISK_SIGNALS` / `HeuristicResult.risk`, calibration `weak_only`, extension `gateVerdict`), contact_number sign (BISP prize + "WhatsApp us at <number>" = scam), +150 safe red-team chats (redteam.json now 421), card aligned to the bubble (`alignCardToBubble`), Urdu second-opinion guard, ad-blocker messages. Gates: core 258, web 162, extension 286, e2e 67/67, Android :core 65 + parity current. Nothing unreleased.
+- Real-world results so far (docs/QA.md "Real-world retest"): App Check OK; Urdu Explain fixed (awaiting the human's one verification call); ad blocker handled; P0 false alarm fixed; card clipping fixed on the mock only.
 - **Latest release v1.0.12** (06:15), web deployed. Assets: scamshield-android-lite.apk (15cdbe40…), scamshield-android.apk (f79eb1ec…), scamshield-extension.zip 1.0.12 (ca50198f…). v1.0.12 = second opinion in the UI language (QA8B-P2-09) + popup diagnostics/counters. v1.0.11 = All three latest/download links were checked. Nastaliq fixes + PWA. v1.0.10 (04:20) = the overnight features.
 - **Done tonight:**
   - 2a chat-list row markers (extension);
