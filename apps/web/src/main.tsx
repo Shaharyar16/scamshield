@@ -10,6 +10,7 @@ import "./styles/urdu.css";
 import { router } from "./router";
 import { applyTextParam, applyTextSize, readSettings } from "./lib/settings";
 import { applyLangParam } from "./i18n/lang";
+import { registerServiceWorker } from "./lib/pwa";
 
 // Large text (privacy settings): index.html sets it before paint; this keeps it in sync and applies ?text=.
 applyTextSize(readSettings().largeText);
@@ -22,3 +23,6 @@ createRoot(document.getElementById("root")!).render(
     <RouterProvider router={router} />
   </StrictMode>,
 );
+
+// PWA (PLAN 9.5): production only, after load, never blocks or breaks the app. Dev has no service worker.
+if (import.meta.env.PROD) registerServiceWorker();
