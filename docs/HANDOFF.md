@@ -2,7 +2,7 @@
 
 _Rewrite this whole file at the end of every session. Written for a FRESH session that has read only CLAUDE.md._
 
-**Last updated:** 2026-11-30 06:20 PKT by the orchestrator (Claude Code, Opus), during the overnight run while the human sleeps. Deadline: **Tue Dec 1, 03:00 PKT**. **Feature freeze: Mon 16:00 PKT. Nothing new after 14:00**; 14:00–16:00 only fixes, screenshots, docs accuracy, final release + deploy, full gates. **No real cloud calls from Mon 12:00 PKT** unless the human asks. The human is away: never ask, log under "Needs human".
+**Last updated:** 2026-11-30 06:35 PKT by the orchestrator (Claude Code, Opus), during the overnight run while the human sleeps. Deadline: **Tue Dec 1, 03:00 PKT**. **Feature freeze: Mon 16:00 PKT. Nothing new after 14:00**; 14:00–16:00 only fixes, screenshots, docs accuracy, final release + deploy, full gates. **No real cloud calls from Mon 12:00 PKT** unless the human asks. The human is away: never ask, log under "Needs human".
 
 ## Current state
 - **Latest release v1.0.12** (06:15), web deployed. Assets: scamshield-android-lite.apk (15cdbe40…), scamshield-android.apk (f79eb1ec…), scamshield-extension.zip 1.0.12 (ca50198f…). v1.0.12 = second opinion in the UI language (QA8B-P2-09) + popup diagnostics/counters. v1.0.11 = All three latest/download links were checked. Nastaliq fixes + PWA. v1.0.10 (04:20) = the overnight features.
@@ -18,6 +18,7 @@ _Rewrite this whole file at the end of every session. Written for a FRESH sessio
 - **Real cloud calls since Nov 29 12:40:** 3 (none tonight).
 
 ## Next (in order)
+0. **Unreleased on main since v1.0.12 (web already deployed):** QA10 fixes. Scam waves exclude seeded example reports (extension + Android need the final release); docs numbers, permissions and the built-during list. QA round 10 (final, Opus) is in docs/QA.md: P1-01 App Check is a human check; the P2s are open.
 1. Phase 9 is COMPLETE (9.1c + 9.5 done). The PWA service worker is apps/web/public/sw.js: network-first app shell, static pages never replace the shell.
 2. When the human reports real WhatsApp / phone results: fix fast (chat-list selectors from probe 1, Gmail from probe 2), then the final release.
 3. 14:00–16:00: final screenshots, README/SUBMISSION/judges accuracy, final release + deploy, full gates.
