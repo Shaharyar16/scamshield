@@ -132,6 +132,7 @@ private val UR_STRINGS: CoreStringTable = linkedMapOf(
         "impersonate_official" to "کسی سرکاری ادارے، بینک یا ہیلپ لائن کا نام استعمال کرتا ہے۔",
         "verify_update" to "آپ سے اپنی تفصیلات کی تصدیق یا اپڈیٹ کرنے کو کہتا ہے۔",
         "unknown_contact" to "کسی ایسے شخص کی طرف سے ہے جسے آپ نہیں جانتے۔",
+        "contact_number" to "آپ سے کسی نمبر پر رابطہ کرنے کو کہتا ہے۔",
         "has_link" to "اس میں ایک لنک ہے۔",
         "short_link" to "چھوٹا لنک ہے جو یہ چھپاتا ہے کہ وہ کہاں لے جاتا ہے۔",
         "suspicious_domain" to "لنک کا پتا ایسے آخری حصے پر ختم ہوتا ہے جو اکثر فراڈ ویب سائٹس استعمال کرتی ہیں۔",

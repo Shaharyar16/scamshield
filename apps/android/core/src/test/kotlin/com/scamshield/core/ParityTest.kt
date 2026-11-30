@@ -104,14 +104,14 @@ class ParityTest {
     fun goldenCoversEveryRedTeamMessageWithTheSameText() {
         val fixtures = Fixtures.redteam
         assertEquals("red-team count (regenerate the golden: node --experimental-strip-types apps/android/tools/parity-golden.ts)", fixtures.size, redteam.size)
-        assertEquals(271, fixtures.size)
+        assertEquals(421, fixtures.size)
         for ((f, g) in fixtures.zip(redteam)) {
             assertEquals("red-team order", f.id, g.string("id"))
             assertEquals("${f.id}: text changed since the golden was written", f.text, g.string("text"))
         }
     }
 
-    /** RT1: stage 0 (with and without keywords), the rules verdict, names and masking for all 271 red-team messages. */
+    /** RT1: stage 0 (with and without keywords), the rules verdict, names and masking for all 421 red-team messages. */
     @Test
     fun everyRedTeamMessageMatchesTheTypeScriptCore() {
         val keywords = golden.getValue("keywords").jsonArray.map { it.jsonPrimitive.content }
@@ -254,7 +254,7 @@ class ParityTest {
     }
 
     private fun heur(h: HeuristicResult) = jObj(
-        "score" to j(h.score), "signals" to jStrings(h.signals), "needsModel" to j(h.needsModel), "script" to j(h.script),
+        "score" to j(h.score), "signals" to jStrings(h.signals), "needsModel" to j(h.needsModel), "risk" to j(h.risk), "script" to j(h.script),
         "language" to j(h.language.wire),
         "matches" to JsonArray(h.matches.map { jObj("signal" to j(it.signal), "quote" to j(it.quote)) }),
         "candidates" to JsonArray(h.candidates.map {

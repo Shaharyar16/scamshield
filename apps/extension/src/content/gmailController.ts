@@ -10,7 +10,7 @@ import { accountEmail, findBody, linksInBody, openedEmails, SEL } from "./gmailS
 import { clearUnderline, underline } from "./highlights.ts";
 import { disableLinks, restoreLinks, setDisabledLinkLang } from "./links.ts";
 import { linksToDisable, withoutLowRiskLinkFlags, withQuickFlags } from "./verdictLinks.ts";
-import { PendingLinkGuard, quickScam } from "./quickLook.ts";
+import { PendingLinkGuard, gateVerdict, quickScam } from "./quickLook.ts";
 
 export interface GmailDeps extends Partial<ReportDeps>, AskFamilyDeps {
   doc: Document;
@@ -216,6 +216,8 @@ export class GmailController {
       return;
     }
     const timedOut = "timedOut" in res && !!res.timedOut;
+    // Never a card without a real risk signal (gateVerdict, quickLook.ts).
+    res = { ...res, result: gateVerdict(res.result, e.text, this.deps.extraKeywords?.() ?? []) };
     if (res.result.verdict === "safe") {
       if (body) {
         this.settleLinks(e, body, res.result);

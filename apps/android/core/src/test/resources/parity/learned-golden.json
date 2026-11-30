@@ -20880,6 +20880,6361 @@
      "weight": 0.097606
     }
    ]
+  },
+  {
+   "id": "rt-n101",
+   "text": "link bhejo zoom ka",
+   "tokens": [
+    "link",
+    "bhejo",
+    "zoom",
+    "ka"
+   ],
+   "buckets": 40,
+   "score": 0.276087,
+   "top": [
+    {
+     "text": "bhejo",
+     "kind": "chars",
+     "weight": 0.211711
+    },
+    {
+     "text": "ejo",
+     "kind": "chars",
+     "weight": 0.211677
+    },
+    {
+     "text": "bhe",
+     "kind": "chars",
+     "weight": 0.209731
+    },
+    {
+     "text": " bhe",
+     "kind": "chars",
+     "weight": 0.19901
+    },
+    {
+     "text": "hej",
+     "kind": "chars",
+     "weight": 0.195861
+    }
+   ]
+  },
+  {
+   "id": "rt-n102",
+   "text": "bank ki line bohat lambi thi aaj",
+   "tokens": [
+    "bank",
+    "ki",
+    "line",
+    "bohat",
+    "lambi",
+    "thi",
+    "aaj"
+   ],
+   "buckets": 70,
+   "score": 0.075665,
+   "top": [
+    {
+     "text": "bank",
+     "kind": "word",
+     "weight": 0.154722
+    },
+    {
+     "text": "bank ",
+     "kind": "chars",
+     "weight": 0.138057
+    },
+    {
+     "text": "lin",
+     "kind": "chars",
+     "weight": 0.136835
+    },
+    {
+     "text": " lin",
+     "kind": "chars",
+     "weight": 0.135478
+    },
+    {
+     "text": "aaj",
+     "kind": "word",
+     "weight": 0.123966
+    }
+   ]
+  },
+  {
+   "id": "rt-n103",
+   "text": "کل صبح نو بجے ٹیسٹ ہے تیاری کر لینا",
+   "tokens": [
+    "کل",
+    "صبح",
+    "نو",
+    "بجے",
+    "ٹیسٹ",
+    "ہے",
+    "تیاری",
+    "کر",
+    "لینا"
+   ],
+   "buckets": 71,
+   "score": 0.013678,
+   "top": [
+    {
+     "text": " کر",
+     "kind": "chars",
+     "weight": 0.134902
+    },
+    {
+     "text": "ٹیسٹ",
+     "kind": "word",
+     "weight": 0.104475
+    },
+    {
+     "text": " لی",
+     "kind": "chars",
+     "weight": 0.103765
+    },
+    {
+     "text": " ہے",
+     "kind": "chars",
+     "weight": 0.076604
+    },
+    {
+     "text": "یاری ",
+     "kind": "chars",
+     "weight": 0.075755
+    }
+   ]
+  },
+  {
+   "id": "rt-n104",
+   "text": "I made a GitHub group for the project, add yourselves",
+   "tokens": [
+    "i",
+    "made",
+    "a",
+    "github",
+    "group",
+    "for",
+    "the",
+    "project",
+    "add",
+    "yourselves"
+   ],
+   "buckets": 119,
+   "score": 0.049323,
+   "top": [
+    {
+     "text": "ub ",
+     "kind": "chars",
+     "weight": 0.131907
+    },
+    {
+     "text": "made a",
+     "kind": "pair",
+     "weight": 0.129377
+    },
+    {
+     "text": "git",
+     "kind": "chars",
+     "weight": 0.116502
+    },
+    {
+     "text": " ad",
+     "kind": "chars",
+     "weight": 0.090149
+    },
+    {
+     "text": " a ",
+     "kind": "chars",
+     "weight": 0.088312
+    }
+   ]
+  },
+  {
+   "id": "rt-n105",
+   "text": "Drop a pin of the location please",
+   "tokens": [
+    "drop",
+    "a",
+    "pin",
+    "of",
+    "the",
+    "location",
+    "please"
+   ],
+   "buckets": 74,
+   "score": 0.463333,
+   "top": [
+    {
+     "text": "loc",
+     "kind": "chars",
+     "weight": 0.270662
+    },
+    {
+     "text": "location please",
+     "kind": "pair",
+     "weight": 0.227604
+    },
+    {
+     "text": " loc",
+     "kind": "chars",
+     "weight": 0.189871
+    },
+    {
+     "text": "cati",
+     "kind": "chars",
+     "weight": 0.161847
+    },
+    {
+     "text": "of the",
+     "kind": "pair",
+     "weight": 0.155756
+    }
+   ]
+  },
+  {
+   "id": "rt-n106",
+   "text": "aaj shaam ko cricket hai, jaldi aana",
+   "tokens": [
+    "aaj",
+    "shaam",
+    "ko",
+    "cricket",
+    "hai",
+    "jaldi",
+    "aana"
+   ],
+   "buckets": 78,
+   "score": 0.010072,
+   "top": [
+    {
+     "text": "aaj",
+     "kind": "word",
+     "weight": 0.113012
+    },
+    {
+     "text": " hai ",
+     "kind": "chars",
+     "weight": 0.092248
+    },
+    {
+     "text": "aam",
+     "kind": "chars",
+     "weight": 0.08088
+    },
+    {
+     "text": "jaldi",
+     "kind": "word",
+     "weight": 0.07704
+    },
+    {
+     "text": "hai",
+     "kind": "word",
+     "weight": 0.076812
+    }
+   ]
+  },
+  {
+   "id": "rt-n107",
+   "text": "فوراً دوا لے لو بخار تیز ہے",
+   "tokens": [
+    "فورا",
+    "دوا",
+    "لے",
+    "لو",
+    "بخار",
+    "تیز",
+    "ہے"
+   ],
+   "buckets": 52,
+   "score": 0.065875,
+   "top": [
+    {
+     "text": "لو ",
+     "kind": "chars",
+     "weight": 0.233664
+    },
+    {
+     "text": "ار ",
+     "kind": "chars",
+     "weight": 0.151773
+    },
+    {
+     "text": "یز ",
+     "kind": "chars",
+     "weight": 0.123197
+    },
+    {
+     "text": "فورا ",
+     "kind": "chars",
+     "weight": 0.116756
+    },
+    {
+     "text": " تیز ",
+     "kind": "chars",
+     "weight": 0.115126
+    }
+   ]
+  },
+  {
+   "id": "rt-n108",
+   "text": "وائی فائی کا کوڈ بھیج دو",
+   "tokens": [
+    "وائی",
+    "فائی",
+    "کا",
+    "کوڈ",
+    "بھیج",
+    "دو"
+   ],
+   "buckets": 47,
+   "score": 0.041137,
+   "top": [
+    {
+     "text": " وا",
+     "kind": "chars",
+     "weight": 0.258512
+    },
+    {
+     "text": "کوڈ بھیج",
+     "kind": "pair",
+     "weight": 0.118558
+    },
+    {
+     "text": "بھی",
+     "kind": "chars",
+     "weight": 0.108652
+    },
+    {
+     "text": " بھیج",
+     "kind": "chars",
+     "weight": 0.098621
+    },
+    {
+     "text": "وائی",
+     "kind": "chars",
+     "weight": 0.076533
+    }
+   ]
+  },
+  {
+   "id": "rt-n109",
+   "text": "Please verify the attendance sheet before you leave",
+   "tokens": [
+    "please",
+    "verify",
+    "the",
+    "attendance",
+    "sheet",
+    "before",
+    "you",
+    "leave"
+   ],
+   "buckets": 121,
+   "score": 0.177592,
+   "top": [
+    {
+     "text": "the attendance",
+     "kind": "pair",
+     "weight": 0.172471
+    },
+    {
+     "text": "erify",
+     "kind": "chars",
+     "weight": 0.163173
+    },
+    {
+     "text": "erif",
+     "kind": "chars",
+     "weight": 0.16021
+    },
+    {
+     "text": " veri",
+     "kind": "chars",
+     "weight": 0.146145
+    },
+    {
+     "text": "verif",
+     "kind": "chars",
+     "weight": 0.142286
+    }
+   ]
+  },
+  {
+   "id": "rt-n110",
+   "text": "Don't forget to lock the shared cupboard, I changed the code yesterday",
+   "tokens": [
+    "don",
+    "t",
+    "forget",
+    "to",
+    "lock",
+    "the",
+    "shared",
+    "cupboard",
+    "i",
+    "changed",
+    "the",
+    "code",
+    "yesterday"
+   ],
+   "buckets": 151,
+   "score": 0.137402,
+   "top": [
+    {
+     "text": "loc",
+     "kind": "chars",
+     "weight": 0.173564
+    },
+    {
+     "text": "code ",
+     "kind": "chars",
+     "weight": 0.14573
+    },
+    {
+     "text": "lock",
+     "kind": "chars",
+     "weight": 0.143984
+    },
+    {
+     "text": "code",
+     "kind": "word",
+     "weight": 0.14115
+    },
+    {
+     "text": " cod",
+     "kind": "chars",
+     "weight": 0.141004
+    }
+   ]
+  },
+  {
+   "id": "rt-n111",
+   "text": "Sir ka abhi reply aya come at 2",
+   "tokens": [
+    "sir",
+    "ka",
+    "abhi",
+    "reply",
+    "aya",
+    "come",
+    "at",
+    "0"
+   ],
+   "buckets": 64,
+   "score": 0.324513,
+   "top": [
+    {
+     "text": "ply",
+     "kind": "chars",
+     "weight": 0.220652
+    },
+    {
+     "text": " 0 ",
+     "kind": "chars",
+     "weight": 0.208257
+    },
+    {
+     "text": "0",
+     "kind": "word",
+     "weight": 0.203581
+    },
+    {
+     "text": "bhi ",
+     "kind": "chars",
+     "weight": 0.202255
+    },
+    {
+     "text": "ply ",
+     "kind": "chars",
+     "weight": 0.199021
+    }
+   ]
+  },
+  {
+   "id": "rt-n112",
+   "text": "Traffic is blocked on the highway, will be late",
+   "tokens": [
+    "traffic",
+    "is",
+    "blocked",
+    "on",
+    "the",
+    "highway",
+    "will",
+    "be",
+    "late"
+   ],
+   "buckets": 104,
+   "score": 0.036483,
+   "top": [
+    {
+     "text": "loc",
+     "kind": "chars",
+     "weight": 0.224808
+    },
+    {
+     "text": "lock",
+     "kind": "chars",
+     "weight": 0.186495
+    },
+    {
+     "text": "locke",
+     "kind": "chars",
+     "weight": 0.169827
+    },
+    {
+     "text": " bloc",
+     "kind": "chars",
+     "weight": 0.165494
+    },
+    {
+     "text": "highway",
+     "kind": "word",
+     "weight": 0.161976
+    }
+   ]
+  },
+  {
+   "id": "rt-n113",
+   "text": "ابھی کال کرو",
+   "tokens": [
+    "ابھی",
+    "کال",
+    "کرو"
+   ],
+   "buckets": 26,
+   "score": 0.14005,
+   "top": [
+    {
+     "text": " کال",
+     "kind": "chars",
+     "weight": 0.239771
+    },
+    {
+     "text": " کال ",
+     "kind": "chars",
+     "weight": 0.237609
+    },
+    {
+     "text": " کر",
+     "kind": "chars",
+     "weight": 0.229485
+    },
+    {
+     "text": "بھی",
+     "kind": "chars",
+     "weight": 0.148497
+    },
+    {
+     "text": "بھی ",
+     "kind": "chars",
+     "weight": 0.134497
+    }
+   ]
+  },
+  {
+   "id": "rt-n114",
+   "text": "jaldi aao",
+   "tokens": [
+    "jaldi",
+    "aao"
+   ],
+   "buckets": 21,
+   "score": 0.060007,
+   "top": [
+    {
+     "text": "jaldi",
+     "kind": "word",
+     "weight": 0.137652
+    },
+    {
+     "text": "jaldi",
+     "kind": "chars",
+     "weight": 0.137105
+    },
+    {
+     "text": " jal",
+     "kind": "chars",
+     "weight": 0.136616
+    },
+    {
+     "text": " jald",
+     "kind": "chars",
+     "weight": 0.134307
+    },
+    {
+     "text": "ald",
+     "kind": "chars",
+     "weight": 0.133347
+    }
+   ]
+  },
+  {
+   "id": "rt-n115",
+   "text": "hostel ka gate abhi band ho jayega",
+   "tokens": [
+    "hostel",
+    "ka",
+    "gate",
+    "abhi",
+    "band",
+    "ho",
+    "jayega"
+   ],
+   "buckets": 75,
+   "score": 0.115351,
+   "top": [
+    {
+     "text": "ayega",
+     "kind": "chars",
+     "weight": 0.184574
+    },
+    {
+     "text": "bhi ",
+     "kind": "chars",
+     "weight": 0.164444
+    },
+    {
+     "text": "bhi",
+     "kind": "chars",
+     "weight": 0.159712
+    },
+    {
+     "text": "abhi",
+     "kind": "chars",
+     "weight": 0.156841
+    },
+    {
+     "text": " abhi",
+     "kind": "chars",
+     "weight": 0.155196
+    }
+   ]
+  },
+  {
+   "id": "rt-n116",
+   "text": "paisay wapas kar diye",
+   "tokens": [
+    "paisay",
+    "wapas",
+    "kar",
+    "diye"
+   ],
+   "buckets": 49,
+   "score": 0.067393,
+   "top": [
+    {
+     "text": " wap",
+     "kind": "chars",
+     "weight": 0.23523
+    },
+    {
+     "text": "iye",
+     "kind": "chars",
+     "weight": 0.194551
+    },
+    {
+     "text": "iye ",
+     "kind": "chars",
+     "weight": 0.190131
+    },
+    {
+     "text": "wapas kar",
+     "kind": "pair",
+     "weight": 0.138304
+    },
+    {
+     "text": "say ",
+     "kind": "chars",
+     "weight": 0.134253
+    }
+   ]
+  },
+  {
+   "id": "rt-n117",
+   "text": "abhi class mein hun, baad mein call karta hun",
+   "tokens": [
+    "abhi",
+    "class",
+    "mein",
+    "hun",
+    "baad",
+    "mein",
+    "call",
+    "karta",
+    "hun"
+   ],
+   "buckets": 81,
+   "score": 0.213045,
+   "top": [
+    {
+     "text": "hun ",
+     "kind": "chars",
+     "weight": 0.18358
+    },
+    {
+     "text": "ein ",
+     "kind": "chars",
+     "weight": 0.144566
+    },
+    {
+     "text": "bhi ",
+     "kind": "chars",
+     "weight": 0.144563
+    },
+    {
+     "text": "bhi",
+     "kind": "chars",
+     "weight": 0.140403
+    },
+    {
+     "text": "abhi",
+     "kind": "chars",
+     "weight": 0.137879
+    }
+   ]
+  },
+  {
+   "id": "rt-n118",
+   "text": "jaldi se wo file bhej do, sir mang rahe hain",
+   "tokens": [
+    "jaldi",
+    "se",
+    "wo",
+    "file",
+    "bhej",
+    "do",
+    "sir",
+    "mang",
+    "rahe",
+    "hain"
+   ],
+   "buckets": 91,
+   "score": 0.244099,
+   "top": [
+    {
+     "text": "bhe",
+     "kind": "chars",
+     "weight": 0.141315
+    },
+    {
+     "text": "fil",
+     "kind": "chars",
+     "weight": 0.135215
+    },
+    {
+     "text": " bhe",
+     "kind": "chars",
+     "weight": 0.134091
+    },
+    {
+     "text": "hej",
+     "kind": "chars",
+     "weight": 0.131969
+    },
+    {
+     "text": "bhej",
+     "kind": "chars",
+     "weight": 0.131438
+    }
+   ]
+  },
+  {
+   "id": "rt-n119",
+   "text": "زوم کا لنک کب بھیجو گے؟",
+   "tokens": [
+    "زوم",
+    "کا",
+    "لنک",
+    "کب",
+    "بھیجو",
+    "گے"
+   ],
+   "buckets": 44,
+   "score": 0.110129,
+   "top": [
+    {
+     "text": " لن",
+     "kind": "chars",
+     "weight": 0.176605
+    },
+    {
+     "text": "زوم",
+     "kind": "chars",
+     "weight": 0.161761
+    },
+    {
+     "text": "بھیجو گے",
+     "kind": "pair",
+     "weight": 0.138385
+    },
+    {
+     "text": "یجو",
+     "kind": "chars",
+     "weight": 0.124508
+    },
+    {
+     "text": "بھی",
+     "kind": "chars",
+     "weight": 0.113104
+    }
+   ]
+  },
+  {
+   "id": "rt-n120",
+   "text": "Thanks for returning the money, got it",
+   "tokens": [
+    "thanks",
+    "for",
+    "returning",
+    "the",
+    "money",
+    "got",
+    "it"
+   ],
+   "buckets": 84,
+   "score": 0.027594,
+   "top": [
+    {
+     "text": "nks",
+     "kind": "chars",
+     "weight": 0.126514
+    },
+    {
+     "text": " re",
+     "kind": "chars",
+     "weight": 0.115463
+    },
+    {
+     "text": "one",
+     "kind": "chars",
+     "weight": 0.112937
+    },
+    {
+     "text": "etu",
+     "kind": "chars",
+     "weight": 0.093107
+    },
+    {
+     "text": " mo",
+     "kind": "chars",
+     "weight": 0.090749
+    }
+   ]
+  },
+  {
+   "id": "rt-n121",
+   "text": "abhi nahi, baad mein baat karte hain",
+   "tokens": [
+    "abhi",
+    "nahi",
+    "baad",
+    "mein",
+    "baat",
+    "karte",
+    "hain"
+   ],
+   "buckets": 74,
+   "score": 0.107238,
+   "top": [
+    {
+     "text": " ba",
+     "kind": "chars",
+     "weight": 0.181428
+    },
+    {
+     "text": "bhi ",
+     "kind": "chars",
+     "weight": 0.159255
+    },
+    {
+     "text": "bhi",
+     "kind": "chars",
+     "weight": 0.154672
+    },
+    {
+     "text": "abhi",
+     "kind": "chars",
+     "weight": 0.151892
+    },
+    {
+     "text": " abhi",
+     "kind": "chars",
+     "weight": 0.150299
+    }
+   ]
+  },
+  {
+   "id": "rt-n122",
+   "text": "urgent: lab report kal subah tak",
+   "tokens": [
+    "urgent",
+    "lab",
+    "report",
+    "kal",
+    "subah",
+    "tak"
+   ],
+   "buckets": 71,
+   "score": 0.126166,
+   "top": [
+    {
+     "text": "urgent",
+     "kind": "word",
+     "weight": 0.159648
+    },
+    {
+     "text": " rep",
+     "kind": "chars",
+     "weight": 0.153966
+    },
+    {
+     "text": "rep",
+     "kind": "chars",
+     "weight": 0.137785
+    },
+    {
+     "text": "lab",
+     "kind": "word",
+     "weight": 0.119526
+    },
+    {
+     "text": "sub",
+     "kind": "chars",
+     "weight": 0.11468
+    }
+   ]
+  },
+  {
+   "id": "rt-n123",
+   "text": "paisay mil gaye, shukriya bhai",
+   "tokens": [
+    "paisay",
+    "mil",
+    "gaye",
+    "shukriya",
+    "bhai"
+   ],
+   "buckets": 69,
+   "score": 0.003987,
+   "top": [
+    {
+     "text": "bhai",
+     "kind": "word",
+     "weight": 0.204971
+    },
+    {
+     "text": " bh",
+     "kind": "chars",
+     "weight": 0.133509
+    },
+    {
+     "text": "say ",
+     "kind": "chars",
+     "weight": 0.110525
+    },
+    {
+     "text": "paisa",
+     "kind": "chars",
+     "weight": 0.097994
+    },
+    {
+     "text": " pa",
+     "kind": "chars",
+     "weight": 0.092391
+    }
+   ]
+  },
+  {
+   "id": "rt-n124",
+   "text": "The prize distribution ceremony is at 4 in the auditorium",
+   "tokens": [
+    "the",
+    "prize",
+    "distribution",
+    "ceremony",
+    "is",
+    "at",
+    "0",
+    "in",
+    "the",
+    "auditorium"
+   ],
+   "buckets": 127,
+   "score": 0.113826,
+   "top": [
+    {
+     "text": " 0 ",
+     "kind": "chars",
+     "weight": 0.132161
+    },
+    {
+     "text": "0",
+     "kind": "word",
+     "weight": 0.129193
+    },
+    {
+     "text": "audit",
+     "kind": "chars",
+     "weight": 0.118291
+    },
+    {
+     "text": "ize ",
+     "kind": "chars",
+     "weight": 0.105192
+    },
+    {
+     "text": " priz",
+     "kind": "chars",
+     "weight": 0.103513
+    }
+   ]
+  },
+  {
+   "id": "rt-n125",
+   "text": "The CR said the class is shifted to room 12 today",
+   "tokens": [
+    "the",
+    "cr",
+    "said",
+    "the",
+    "class",
+    "is",
+    "shifted",
+    "to",
+    "room",
+    "00",
+    "today"
+   ],
+   "buckets": 97,
+   "score": 0.018276,
+   "top": [
+    {
+     "text": " 00 ",
+     "kind": "chars",
+     "weight": 0.189748
+    },
+    {
+     "text": "00",
+     "kind": "word",
+     "weight": 0.182783
+    },
+    {
+     "text": " 00",
+     "kind": "chars",
+     "weight": 0.153733
+    },
+    {
+     "text": "00 ",
+     "kind": "chars",
+     "weight": 0.149034
+    },
+    {
+     "text": "room",
+     "kind": "word",
+     "weight": 0.121396
+    }
+   ]
+  },
+  {
+   "id": "rt-n126",
+   "text": "جب فارغ ہو جاؤ تو مجھے فون کرنا",
+   "tokens": [
+    "جب",
+    "فارغ",
+    "ہو",
+    "جاؤ",
+    "تو",
+    "مجھے",
+    "فون",
+    "کرنا"
+   ],
+   "buckets": 63,
+   "score": 0.106581,
+   "top": [
+    {
+     "text": "کرنا ",
+     "kind": "chars",
+     "weight": 0.156135
+    },
+    {
+     "text": " کر",
+     "kind": "chars",
+     "weight": 0.14438
+    },
+    {
+     "text": "کرنا",
+     "kind": "chars",
+     "weight": 0.141933
+    },
+    {
+     "text": " تو",
+     "kind": "chars",
+     "weight": 0.118676
+    },
+    {
+     "text": " ہو",
+     "kind": "chars",
+     "weight": 0.104908
+    }
+   ]
+  },
+  {
+   "id": "rt-n127",
+   "text": "فوراً گھر آؤ کھانا ٹھنڈا ہو رہا ہے",
+   "tokens": [
+    "فورا",
+    "گھر",
+    "آؤ",
+    "کھانا",
+    "ٹھنڈا",
+    "ہو",
+    "رہا",
+    "ہے"
+   ],
+   "buckets": 69,
+   "score": 0.079757,
+   "top": [
+    {
+     "text": "ٹھنڈا",
+     "kind": "word",
+     "weight": 0.158343
+    },
+    {
+     "text": "گھر آؤ",
+     "kind": "pair",
+     "weight": 0.112175
+    },
+    {
+     "text": "ھنڈا ",
+     "kind": "chars",
+     "weight": 0.101916
+    },
+    {
+     "text": " ہو",
+     "kind": "chars",
+     "weight": 0.099881
+    },
+    {
+     "text": "فورا ",
+     "kind": "chars",
+     "weight": 0.093302
+    }
+   ]
+  },
+  {
+   "id": "rt-n128",
+   "text": "sab ko salam, kal society meeting 6 baje hai",
+   "tokens": [
+    "sab",
+    "ko",
+    "salam",
+    "kal",
+    "society",
+    "meeting",
+    "0",
+    "baje",
+    "hai"
+   ],
+   "buckets": 95,
+   "score": 0.00729,
+   "top": [
+    {
+     "text": " 0 ",
+     "kind": "chars",
+     "weight": 0.150788
+    },
+    {
+     "text": "0",
+     "kind": "word",
+     "weight": 0.147403
+    },
+    {
+     "text": "cie",
+     "kind": "chars",
+     "weight": 0.100168
+    },
+    {
+     "text": " ba",
+     "kind": "chars",
+     "weight": 0.098534
+    },
+    {
+     "text": "ting ",
+     "kind": "chars",
+     "weight": 0.089523
+    }
+   ]
+  },
+  {
+   "id": "rt-n129",
+   "text": "Madam, may I get an extension on the deadline?",
+   "tokens": [
+    "madam",
+    "may",
+    "i",
+    "get",
+    "an",
+    "extension",
+    "on",
+    "the",
+    "deadline"
+   ],
+   "buckets": 97,
+   "score": 0.036197,
+   "top": [
+    {
+     "text": "an",
+     "kind": "word",
+     "weight": 0.182742
+    },
+    {
+     "text": "lin",
+     "kind": "chars",
+     "weight": 0.11738
+    },
+    {
+     "text": "ext",
+     "kind": "chars",
+     "weight": 0.107298
+    },
+    {
+     "text": "ten",
+     "kind": "chars",
+     "weight": 0.106722
+    },
+    {
+     "text": "line",
+     "kind": "chars",
+     "weight": 0.10337
+    }
+   ]
+  },
+  {
+   "id": "rt-n130",
+   "text": "کل کلاس ہے",
+   "tokens": [
+    "کل",
+    "کلاس",
+    "ہے"
+   ],
+   "buckets": 19,
+   "score": 0.020801,
+   "top": [
+    {
+     "text": "اس ",
+     "kind": "chars",
+     "weight": 0.217281
+    },
+    {
+     "text": " ہے",
+     "kind": "chars",
+     "weight": 0.14066
+    },
+    {
+     "text": "کلاس ",
+     "kind": "chars",
+     "weight": 0.056423
+    },
+    {
+     "text": "ہے",
+     "kind": "word",
+     "weight": 0.047024
+    },
+    {
+     "text": " ہے ",
+     "kind": "chars",
+     "weight": 0.042607
+    }
+   ]
+  },
+  {
+   "id": "rt-n131",
+   "text": "Zoom ka link meeting se pehle bhej dunga",
+   "tokens": [
+    "zoom",
+    "ka",
+    "link",
+    "meeting",
+    "se",
+    "pehle",
+    "bhej",
+    "dunga"
+   ],
+   "buckets": 90,
+   "score": 0.052069,
+   "top": [
+    {
+     "text": "bhe",
+     "kind": "chars",
+     "weight": 0.14223
+    },
+    {
+     "text": " bhe",
+     "kind": "chars",
+     "weight": 0.134959
+    },
+    {
+     "text": "hej",
+     "kind": "chars",
+     "weight": 0.132823
+    },
+    {
+     "text": "bhej",
+     "kind": "chars",
+     "weight": 0.132289
+    },
+    {
+     "text": " bhej",
+     "kind": "chars",
+     "weight": 0.126304
+    }
+   ]
+  },
+  {
+   "id": "rt-n132",
+   "text": "Please come quickly, dinner is getting cold",
+   "tokens": [
+    "please",
+    "come",
+    "quickly",
+    "dinner",
+    "is",
+    "getting",
+    "cold"
+   ],
+   "buckets": 99,
+   "score": 0.128956,
+   "top": [
+    {
+     "text": "please come",
+     "kind": "pair",
+     "weight": 0.162412
+    },
+    {
+     "text": "cold",
+     "kind": "chars",
+     "weight": 0.144682
+    },
+    {
+     "text": " co",
+     "kind": "chars",
+     "weight": 0.141791
+    },
+    {
+     "text": "nne",
+     "kind": "chars",
+     "weight": 0.122227
+    },
+    {
+     "text": "kly ",
+     "kind": "chars",
+     "weight": 0.117683
+    }
+   ]
+  },
+  {
+   "id": "rt-n133",
+   "text": "Meeting now in room 3",
+   "tokens": [
+    "meeting",
+    "now",
+    "in",
+    "room",
+    "0"
+   ],
+   "buckets": 46,
+   "score": 0.037543,
+   "top": [
+    {
+     "text": " 0 ",
+     "kind": "chars",
+     "weight": 0.270268
+    },
+    {
+     "text": "0",
+     "kind": "word",
+     "weight": 0.264199
+    },
+    {
+     "text": "room",
+     "kind": "word",
+     "weight": 0.202901
+    },
+    {
+     "text": "om ",
+     "kind": "chars",
+     "weight": 0.191555
+    },
+    {
+     "text": "ting ",
+     "kind": "chars",
+     "weight": 0.160458
+    }
+   ]
+  },
+  {
+   "id": "rt-n134",
+   "text": "Can someone share the link to the lecture recording?",
+   "tokens": [
+    "can",
+    "someone",
+    "share",
+    "the",
+    "link",
+    "to",
+    "the",
+    "lecture",
+    "recording"
+   ],
+   "buckets": 111,
+   "score": 0.031001,
+   "top": [
+    {
+     "text": "ecor",
+     "kind": "chars",
+     "weight": 0.151645
+    },
+    {
+     "text": "lin",
+     "kind": "chars",
+     "weight": 0.113915
+    },
+    {
+     "text": " lin",
+     "kind": "chars",
+     "weight": 0.112785
+    },
+    {
+     "text": "link",
+     "kind": "word",
+     "weight": 0.096166
+    },
+    {
+     "text": "ord",
+     "kind": "chars",
+     "weight": 0.092486
+    }
+   ]
+  },
+  {
+   "id": "rt-n135",
+   "text": "Reminder: society meeting at 6 pm",
+   "tokens": [
+    "reminder",
+    "society",
+    "meeting",
+    "at",
+    "0",
+    "pm"
+   ],
+   "buckets": 75,
+   "score": 0.039756,
+   "top": [
+    {
+     "text": " 0 ",
+     "kind": "chars",
+     "weight": 0.173552
+    },
+    {
+     "text": "0",
+     "kind": "word",
+     "weight": 0.169655
+    },
+    {
+     "text": "emind",
+     "kind": "chars",
+     "weight": 0.15068
+    },
+    {
+     "text": "inde",
+     "kind": "chars",
+     "weight": 0.127484
+    },
+    {
+     "text": "cie",
+     "kind": "chars",
+     "weight": 0.115289
+    }
+   ]
+  },
+  {
+   "id": "rt-n136",
+   "text": "bhai exam ka timetable aa gaya, check kar lo",
+   "tokens": [
+    "bhai",
+    "exam",
+    "ka",
+    "timetable",
+    "aa",
+    "gaya",
+    "check",
+    "kar",
+    "lo"
+   ],
+   "buckets": 94,
+   "score": 0.019227,
+   "top": [
+    {
+     "text": "bhai",
+     "kind": "word",
+     "weight": 0.1897
+    },
+    {
+     "text": " ch",
+     "kind": "chars",
+     "weight": 0.141586
+    },
+    {
+     "text": " bh",
+     "kind": "chars",
+     "weight": 0.123561
+    },
+    {
+     "text": "aya ",
+     "kind": "chars",
+     "weight": 0.103538
+    },
+    {
+     "text": "aya",
+     "kind": "chars",
+     "weight": 0.084675
+    }
+   ]
+  },
+  {
+   "id": "rt-n137",
+   "text": "The bank is closed today because of the public holiday",
+   "tokens": [
+    "the",
+    "bank",
+    "is",
+    "closed",
+    "today",
+    "because",
+    "of",
+    "the",
+    "public",
+    "holiday"
+   ],
+   "buckets": 114,
+   "score": 0.033835,
+   "top": [
+    {
+     "text": "bank",
+     "kind": "word",
+     "weight": 0.125103
+    },
+    {
+     "text": "of the",
+     "kind": "pair",
+     "weight": 0.113471
+    },
+    {
+     "text": "bank ",
+     "kind": "chars",
+     "weight": 0.111628
+    },
+    {
+     "text": " cl",
+     "kind": "chars",
+     "weight": 0.107635
+    },
+    {
+     "text": " ba",
+     "kind": "chars",
+     "weight": 0.09463
+    }
+   ]
+  },
+  {
+   "id": "rt-n138",
+   "text": "aaj prize distribution hai school mein, bacchon ko le aana",
+   "tokens": [
+    "aaj",
+    "prize",
+    "distribution",
+    "hai",
+    "school",
+    "mein",
+    "bacchon",
+    "ko",
+    "le",
+    "aana"
+   ],
+   "buckets": 129,
+   "score": 0.026723,
+   "top": [
+    {
+     "text": "ize ",
+     "kind": "chars",
+     "weight": 0.103294
+    },
+    {
+     "text": " priz",
+     "kind": "chars",
+     "weight": 0.101645
+    },
+    {
+     "text": "rize",
+     "kind": "chars",
+     "weight": 0.099798
+    },
+    {
+     "text": "prize",
+     "kind": "chars",
+     "weight": 0.099228
+    },
+    {
+     "text": "riz",
+     "kind": "chars",
+     "weight": 0.099156
+    }
+   ]
+  },
+  {
+   "id": "rt-n139",
+   "text": "call me jab free ho jao",
+   "tokens": [
+    "call",
+    "me",
+    "jab",
+    "free",
+    "ho",
+    "jao"
+   ],
+   "buckets": 46,
+   "score": 0.28052,
+   "top": [
+    {
+     "text": "free",
+     "kind": "chars",
+     "weight": 0.229574
+    },
+    {
+     "text": "fre",
+     "kind": "chars",
+     "weight": 0.219208
+    },
+    {
+     "text": "free ",
+     "kind": "chars",
+     "weight": 0.206539
+    },
+    {
+     "text": " fre",
+     "kind": "chars",
+     "weight": 0.203034
+    },
+    {
+     "text": "ree",
+     "kind": "chars",
+     "weight": 0.192529
+    }
+   ]
+  },
+  {
+   "id": "rt-n140",
+   "text": "My library account has been renewed",
+   "tokens": [
+    "my",
+    "library",
+    "account",
+    "has",
+    "been",
+    "renewed"
+   ],
+   "buckets": 83,
+   "score": 0.028061,
+   "top": [
+    {
+     "text": "new",
+     "kind": "chars",
+     "weight": 0.18384
+    },
+    {
+     "text": "enewe",
+     "kind": "chars",
+     "weight": 0.147191
+    },
+    {
+     "text": "account",
+     "kind": "word",
+     "weight": 0.143748
+    },
+    {
+     "text": " re",
+     "kind": "chars",
+     "weight": 0.099361
+    },
+    {
+     "text": "een",
+     "kind": "chars",
+     "weight": 0.081848
+    }
+   ]
+  },
+  {
+   "id": "rt-n141",
+   "text": "Sana, tumhara code sahi chal gaya, bug fix ho gaya",
+   "tokens": [
+    "sana",
+    "tumhara",
+    "code",
+    "sahi",
+    "chal",
+    "gaya",
+    "bug",
+    "fix",
+    "ho",
+    "gaya"
+   ],
+   "buckets": 94,
+   "score": 0.178484,
+   "top": [
+    {
+     "text": " tu",
+     "kind": "chars",
+     "weight": 0.156124
+    },
+    {
+     "text": "code ",
+     "kind": "chars",
+     "weight": 0.152686
+    },
+    {
+     "text": "aya ",
+     "kind": "chars",
+     "weight": 0.149573
+    },
+    {
+     "text": "code",
+     "kind": "word",
+     "weight": 0.147887
+    },
+    {
+     "text": " cod",
+     "kind": "chars",
+     "weight": 0.147734
+    }
+   ]
+  },
+  {
+   "id": "rt-n142",
+   "text": "Block that number from the group, he keeps posting memes",
+   "tokens": [
+    "block",
+    "that",
+    "number",
+    "from",
+    "the",
+    "group",
+    "he",
+    "keeps",
+    "posting",
+    "memes"
+   ],
+   "buckets": 125,
+   "score": 0.253832,
+   "top": [
+    {
+     "text": "loc",
+     "kind": "chars",
+     "weight": 0.196919
+    },
+    {
+     "text": "lock",
+     "kind": "chars",
+     "weight": 0.163359
+    },
+    {
+     "text": " bloc",
+     "kind": "chars",
+     "weight": 0.144964
+    },
+    {
+     "text": "bloc",
+     "kind": "chars",
+     "weight": 0.125529
+    },
+    {
+     "text": "block",
+     "kind": "word",
+     "weight": 0.124672
+    }
+   ]
+  },
+  {
+   "id": "rt-n143",
+   "text": "No JazzCash agent was open today, I will go tomorrow",
+   "tokens": [
+    "no",
+    "jazzcash",
+    "agent",
+    "was",
+    "open",
+    "today",
+    "i",
+    "will",
+    "go",
+    "tomorrow"
+   ],
+   "buckets": 114,
+   "score": 0.009564,
+   "top": [
+    {
+     "text": "azz",
+     "kind": "chars",
+     "weight": 0.111533
+    },
+    {
+     "text": " tomo",
+     "kind": "chars",
+     "weight": 0.111058
+    },
+    {
+     "text": " to",
+     "kind": "chars",
+     "weight": 0.100422
+    },
+    {
+     "text": "gen",
+     "kind": "chars",
+     "weight": 0.092661
+    },
+    {
+     "text": "age",
+     "kind": "chars",
+     "weight": 0.083653
+    }
+   ]
+  },
+  {
+   "id": "rt-n144",
+   "text": "The deadline for the form is Friday, submit it at the office",
+   "tokens": [
+    "the",
+    "deadline",
+    "for",
+    "the",
+    "form",
+    "is",
+    "friday",
+    "submit",
+    "it",
+    "at",
+    "the",
+    "office"
+   ],
+   "buckets": 113,
+   "score": 0.03085,
+   "top": [
+    {
+     "text": "lin",
+     "kind": "chars",
+     "weight": 0.10876
+    },
+    {
+     "text": "ice ",
+     "kind": "chars",
+     "weight": 0.105933
+    },
+    {
+     "text": "line",
+     "kind": "chars",
+     "weight": 0.095779
+    },
+    {
+     "text": "sub",
+     "kind": "chars",
+     "weight": 0.093756
+    },
+    {
+     "text": " dead",
+     "kind": "chars",
+     "weight": 0.09154
+    }
+   ]
+  },
+  {
+   "id": "rt-n145",
+   "text": "verify kar lena attendance lag gayi ya nahi",
+   "tokens": [
+    "verify",
+    "kar",
+    "lena",
+    "attendance",
+    "lag",
+    "gayi",
+    "ya",
+    "nahi"
+   ],
+   "buckets": 99,
+   "score": 0.156105,
+   "top": [
+    {
+     "text": "erify",
+     "kind": "chars",
+     "weight": 0.160876
+    },
+    {
+     "text": "erif",
+     "kind": "chars",
+     "weight": 0.157955
+    },
+    {
+     "text": " veri",
+     "kind": "chars",
+     "weight": 0.144087
+    },
+    {
+     "text": "verif",
+     "kind": "chars",
+     "weight": 0.140283
+    },
+    {
+     "text": "veri",
+     "kind": "chars",
+     "weight": 0.139936
+    }
+   ]
+  },
+  {
+   "id": "rt-n146",
+   "text": "ایزی پیسہ سے بجلی کا بل بھر دیا",
+   "tokens": [
+    "ایزی",
+    "پیسہ",
+    "سے",
+    "بجلی",
+    "کا",
+    "بل",
+    "بھر",
+    "دیا"
+   ],
+   "buckets": 63,
+   "score": 0.055984,
+   "top": [
+    {
+     "text": "یا ",
+     "kind": "chars",
+     "weight": 0.131388
+    },
+    {
+     "text": "سے بجلی",
+     "kind": "pair",
+     "weight": 0.125753
+    },
+    {
+     "text": " ای",
+     "kind": "chars",
+     "weight": 0.117434
+    },
+    {
+     "text": "سے",
+     "kind": "word",
+     "weight": 0.110489
+    },
+    {
+     "text": " پی",
+     "kind": "chars",
+     "weight": 0.108481
+    }
+   ]
+  },
+  {
+   "id": "rt-n147",
+   "text": "aaj salary aa gayi, chalo dawat karte hain",
+   "tokens": [
+    "aaj",
+    "salary",
+    "aa",
+    "gayi",
+    "chalo",
+    "dawat",
+    "karte",
+    "hain"
+   ],
+   "buckets": 92,
+   "score": 0.01027,
+   "top": [
+    {
+     "text": " cha",
+     "kind": "chars",
+     "weight": 0.155422
+    },
+    {
+     "text": "cha",
+     "kind": "chars",
+     "weight": 0.14511
+    },
+    {
+     "text": " ch",
+     "kind": "chars",
+     "weight": 0.138662
+    },
+    {
+     "text": "chal",
+     "kind": "chars",
+     "weight": 0.110789
+    },
+    {
+     "text": "aaj",
+     "kind": "word",
+     "weight": 0.106106
+    }
+   ]
+  },
+  {
+   "id": "rt-n148",
+   "text": "Bilal ka number do, usay assignment bhejni hai",
+   "tokens": [
+    "bilal",
+    "ka",
+    "number",
+    "do",
+    "usay",
+    "assignment",
+    "bhejni",
+    "hai"
+   ],
+   "buckets": 105,
+   "score": 0.154884,
+   "top": [
+    {
+     "text": "bhe",
+     "kind": "chars",
+     "weight": 0.12885
+    },
+    {
+     "text": " bhe",
+     "kind": "chars",
+     "weight": 0.122263
+    },
+    {
+     "text": "hej",
+     "kind": "chars",
+     "weight": 0.120328
+    },
+    {
+     "text": "bhej",
+     "kind": "chars",
+     "weight": 0.119844
+    },
+    {
+     "text": " bhej",
+     "kind": "chars",
+     "weight": 0.114422
+    }
+   ]
+  },
+  {
+   "id": "rt-n149",
+   "text": "madam ne assignment ki deadline barha di hai",
+   "tokens": [
+    "madam",
+    "ne",
+    "assignment",
+    "ki",
+    "deadline",
+    "barha",
+    "di",
+    "hai"
+   ],
+   "buckets": 101,
+   "score": 0.057993,
+   "top": [
+    {
+     "text": "bar",
+     "kind": "chars",
+     "weight": 0.122062
+    },
+    {
+     "text": "lin",
+     "kind": "chars",
+     "weight": 0.107948
+    },
+    {
+     "text": "ne ",
+     "kind": "chars",
+     "weight": 0.103866
+    },
+    {
+     "text": "line",
+     "kind": "chars",
+     "weight": 0.095064
+    },
+    {
+     "text": " ba",
+     "kind": "chars",
+     "weight": 0.092328
+    }
+   ]
+  },
+  {
+   "id": "rt-n150",
+   "text": "block kar do us larkay ko group se, bohat spam karta hai",
+   "tokens": [
+    "block",
+    "kar",
+    "do",
+    "us",
+    "larkay",
+    "ko",
+    "group",
+    "se",
+    "bohat",
+    "spam",
+    "karta",
+    "hai"
+   ],
+   "buckets": 116,
+   "score": 0.092775,
+   "top": [
+    {
+     "text": "loc",
+     "kind": "chars",
+     "weight": 0.176124
+    },
+    {
+     "text": "lock",
+     "kind": "chars",
+     "weight": 0.146108
+    },
+    {
+     "text": " bloc",
+     "kind": "chars",
+     "weight": 0.129655
+    },
+    {
+     "text": "bloc",
+     "kind": "chars",
+     "weight": 0.112273
+    },
+    {
+     "text": "block",
+     "kind": "word",
+     "weight": 0.111506
+    }
+   ]
+  },
+  {
+   "id": "rt-n151",
+   "text": "match jeet gaye yaar, mubarak ho",
+   "tokens": [
+    "match",
+    "jeet",
+    "gaye",
+    "yaar",
+    "mubarak",
+    "ho"
+   ],
+   "buckets": 71,
+   "score": 0.011738,
+   "top": [
+    {
+     "text": "bar",
+     "kind": "chars",
+     "weight": 0.149154
+    },
+    {
+     "text": "ho ",
+     "kind": "chars",
+     "weight": 0.119203
+    },
+    {
+     "text": "barak",
+     "kind": "chars",
+     "weight": 0.116324
+    },
+    {
+     "text": "bara",
+     "kind": "chars",
+     "weight": 0.095102
+    },
+    {
+     "text": "ara",
+     "kind": "chars",
+     "weight": 0.087424
+    }
+   ]
+  },
+  {
+   "id": "rt-n152",
+   "text": "bijli ka bill bhar diya hai maine, tension na lo",
+   "tokens": [
+    "bijli",
+    "ka",
+    "bill",
+    "bhar",
+    "diya",
+    "hai",
+    "maine",
+    "tension",
+    "na",
+    "lo"
+   ],
+   "buckets": 102,
+   "score": 0.009531,
+   "top": [
+    {
+     "text": " bh",
+     "kind": "chars",
+     "weight": 0.112694
+    },
+    {
+     "text": "ten",
+     "kind": "chars",
+     "weight": 0.099169
+    },
+    {
+     "text": " te",
+     "kind": "chars",
+     "weight": 0.098229
+    },
+    {
+     "text": "bil",
+     "kind": "chars",
+     "weight": 0.087345
+    },
+    {
+     "text": " hai ",
+     "kind": "chars",
+     "weight": 0.08066
+    }
+   ]
+  },
+  {
+   "id": "rt-n153",
+   "text": "Happy Eid to everyone, Eid Mubarak",
+   "tokens": [
+    "happy",
+    "eid",
+    "to",
+    "everyone",
+    "eid",
+    "mubarak"
+   ],
+   "buckets": 70,
+   "score": 0.200028,
+   "top": [
+    {
+     "text": " ei",
+     "kind": "chars",
+     "weight": 0.191726
+    },
+    {
+     "text": "bar",
+     "kind": "chars",
+     "weight": 0.14982
+    },
+    {
+     "text": "happy eid",
+     "kind": "pair",
+     "weight": 0.145127
+    },
+    {
+     "text": "yon",
+     "kind": "chars",
+     "weight": 0.127307
+    },
+    {
+     "text": "yone",
+     "kind": "chars",
+     "weight": 0.119825
+    }
+   ]
+  },
+  {
+   "id": "rt-n154",
+   "text": "CR ne kaha lab kal 10 baje hai",
+   "tokens": [
+    "cr",
+    "ne",
+    "kaha",
+    "lab",
+    "kal",
+    "00",
+    "baje",
+    "hai"
+   ],
+   "buckets": 59,
+   "score": 0.077319,
+   "top": [
+    {
+     "text": " 00 ",
+     "kind": "chars",
+     "weight": 0.223786
+    },
+    {
+     "text": "00",
+     "kind": "word",
+     "weight": 0.215572
+    },
+    {
+     "text": " 00",
+     "kind": "chars",
+     "weight": 0.18131
+    },
+    {
+     "text": "00 ",
+     "kind": "chars",
+     "weight": 0.175769
+    },
+    {
+     "text": "lab",
+     "kind": "word",
+     "weight": 0.130909
+    }
+   ]
+  },
+  {
+   "id": "rt-n155",
+   "text": "I paid my share via Easypaisa yesterday, you can check",
+   "tokens": [
+    "i",
+    "paid",
+    "my",
+    "share",
+    "via",
+    "easypaisa",
+    "yesterday",
+    "you",
+    "can",
+    "check"
+   ],
+   "buckets": 121,
+   "score": 0.015948,
+   "top": [
+    {
+     "text": " ch",
+     "kind": "chars",
+     "weight": 0.129739
+    },
+    {
+     "text": " vi",
+     "kind": "chars",
+     "weight": 0.116597
+    },
+    {
+     "text": "paisa",
+     "kind": "chars",
+     "weight": 0.083104
+    },
+    {
+     "text": " pa",
+     "kind": "chars",
+     "weight": 0.078352
+    },
+    {
+     "text": "via ",
+     "kind": "chars",
+     "weight": 0.075995
+    }
+   ]
+  },
+  {
+   "id": "rt-n156",
+   "text": "Sir, I will submit the assignment by tonight",
+   "tokens": [
+    "sir",
+    "i",
+    "will",
+    "submit",
+    "the",
+    "assignment",
+    "by",
+    "tonight"
+   ],
+   "buckets": 100,
+   "score": 0.00879,
+   "top": [
+    {
+     "text": "ton",
+     "kind": "chars",
+     "weight": 0.167774
+    },
+    {
+     "text": "sub",
+     "kind": "chars",
+     "weight": 0.101367
+    },
+    {
+     "text": "by ",
+     "kind": "chars",
+     "weight": 0.098205
+    },
+    {
+     "text": " by ",
+     "kind": "chars",
+     "weight": 0.086502
+    },
+    {
+     "text": "by",
+     "kind": "word",
+     "weight": 0.083704
+    }
+   ]
+  },
+  {
+   "id": "rt-n157",
+   "text": "ابھی آ رہا ہوں",
+   "tokens": [
+    "ابھی",
+    "آ",
+    "رہا",
+    "ہوں"
+   ],
+   "buckets": 29,
+   "score": 0.238234,
+   "top": [
+    {
+     "text": " ہوں ",
+     "kind": "chars",
+     "weight": 0.153458
+    },
+    {
+     "text": " ہو",
+     "kind": "chars",
+     "weight": 0.143451
+    },
+    {
+     "text": "ہوں",
+     "kind": "word",
+     "weight": 0.140572
+    },
+    {
+     "text": "ہوں ",
+     "kind": "chars",
+     "weight": 0.137334
+    },
+    {
+     "text": "بھی",
+     "kind": "chars",
+     "weight": 0.127752
+    }
+   ]
+  },
+  {
+   "id": "rt-n158",
+   "text": "Bring your original CNIC for the exam hall tomorrow",
+   "tokens": [
+    "bring",
+    "your",
+    "original",
+    "cnic",
+    "for",
+    "the",
+    "exam",
+    "hall",
+    "tomorrow"
+   ],
+   "buckets": 119,
+   "score": 0.146765,
+   "top": [
+    {
+     "text": " cn",
+     "kind": "chars",
+     "weight": 0.134075
+    },
+    {
+     "text": "igi",
+     "kind": "chars",
+     "weight": 0.124696
+    },
+    {
+     "text": "ori",
+     "kind": "chars",
+     "weight": 0.111131
+    },
+    {
+     "text": " tomo",
+     "kind": "chars",
+     "weight": 0.105753
+    },
+    {
+     "text": "nal ",
+     "kind": "chars",
+     "weight": 0.096396
+    }
+   ]
+  },
+  {
+   "id": "rt-n159",
+   "text": "Urgent: assignment due today",
+   "tokens": [
+    "urgent",
+    "assignment",
+    "due",
+    "today"
+   ],
+   "buckets": 63,
+   "score": 0.123373,
+   "top": [
+    {
+     "text": "urgent",
+     "kind": "word",
+     "weight": 0.170777
+    },
+    {
+     "text": "urgen",
+     "kind": "chars",
+     "weight": 0.11938
+    },
+    {
+     "text": " urge",
+     "kind": "chars",
+     "weight": 0.118697
+    },
+    {
+     "text": "rgent",
+     "kind": "chars",
+     "weight": 0.118561
+    },
+    {
+     "text": "urge",
+     "kind": "chars",
+     "weight": 0.11538
+    }
+   ]
+  },
+  {
+   "id": "rt-n160",
+   "text": "road block hai, traffic mein phans gaya hun",
+   "tokens": [
+    "road",
+    "block",
+    "hai",
+    "traffic",
+    "mein",
+    "phans",
+    "gaya",
+    "hun"
+   ],
+   "buckets": 96,
+   "score": 0.056395,
+   "top": [
+    {
+     "text": "loc",
+     "kind": "chars",
+     "weight": 0.207845
+    },
+    {
+     "text": "lock",
+     "kind": "chars",
+     "weight": 0.172423
+    },
+    {
+     "text": " bloc",
+     "kind": "chars",
+     "weight": 0.153007
+    },
+    {
+     "text": "bloc",
+     "kind": "chars",
+     "weight": 0.132494
+    },
+    {
+     "text": "block",
+     "kind": "word",
+     "weight": 0.131589
+    }
+   ]
+  },
+  {
+   "id": "rt-n161",
+   "text": "لوکیشن کا پن بھیجو",
+   "tokens": [
+    "لوکیشن",
+    "کا",
+    "پن",
+    "بھیجو"
+   ],
+   "buckets": 40,
+   "score": 0.079773,
+   "top": [
+    {
+     "text": "یجو",
+     "kind": "chars",
+     "weight": 0.126668
+    },
+    {
+     "text": "بھی",
+     "kind": "chars",
+     "weight": 0.115066
+    },
+    {
+     "text": "یشن",
+     "kind": "chars",
+     "weight": 0.111713
+    },
+    {
+     "text": "جو ",
+     "kind": "chars",
+     "weight": 0.109091
+    },
+    {
+     "text": " بھیج",
+     "kind": "chars",
+     "weight": 0.104443
+    }
+   ]
+  },
+  {
+   "id": "rt-n162",
+   "text": "CNIC ki copy kal office le aana",
+   "tokens": [
+    "cnic",
+    "ki",
+    "copy",
+    "kal",
+    "office",
+    "le",
+    "aana"
+   ],
+   "buckets": 67,
+   "score": 0.057678,
+   "top": [
+    {
+     "text": " cn",
+     "kind": "chars",
+     "weight": 0.162884
+    },
+    {
+     "text": "copy",
+     "kind": "chars",
+     "weight": 0.151092
+    },
+    {
+     "text": "ice ",
+     "kind": "chars",
+     "weight": 0.13374
+    },
+    {
+     "text": "ic ",
+     "kind": "chars",
+     "weight": 0.110177
+    },
+    {
+     "text": " cni",
+     "kind": "chars",
+     "weight": 0.094088
+    }
+   ]
+  },
+  {
+   "id": "rt-n163",
+   "text": "Bank statement printout is on your desk",
+   "tokens": [
+    "bank",
+    "statement",
+    "printout",
+    "is",
+    "on",
+    "your",
+    "desk"
+   ],
+   "buckets": 91,
+   "score": 0.213153,
+   "top": [
+    {
+     "text": "bank",
+     "kind": "word",
+     "weight": 0.141458
+    },
+    {
+     "text": "bank ",
+     "kind": "chars",
+     "weight": 0.126222
+    },
+    {
+     "text": "eme",
+     "kind": "chars",
+     "weight": 0.107007
+    },
+    {
+     "text": " ba",
+     "kind": "chars",
+     "weight": 0.107002
+    },
+    {
+     "text": " pri",
+     "kind": "chars",
+     "weight": 0.098776
+    }
+   ]
+  },
+  {
+   "id": "rt-n164",
+   "text": "quiz kal subah 9 baje hai, notes parh lena",
+   "tokens": [
+    "quiz",
+    "kal",
+    "subah",
+    "0",
+    "baje",
+    "hai",
+    "notes",
+    "parh",
+    "lena"
+   ],
+   "buckets": 89,
+   "score": 0.090999,
+   "top": [
+    {
+     "text": " 0 ",
+     "kind": "chars",
+     "weight": 0.151621
+    },
+    {
+     "text": "0",
+     "kind": "word",
+     "weight": 0.148216
+    },
+    {
+     "text": " qu",
+     "kind": "chars",
+     "weight": 0.130148
+    },
+    {
+     "text": "ote",
+     "kind": "chars",
+     "weight": 0.128433
+    },
+    {
+     "text": " par",
+     "kind": "chars",
+     "weight": 0.11575
+    }
+   ]
+  },
+  {
+   "id": "rt-n165",
+   "text": "mubarak ho, tumhari job lag gayi!",
+   "tokens": [
+    "mubarak",
+    "ho",
+    "tumhari",
+    "job",
+    "lag",
+    "gayi"
+   ],
+   "buckets": 70,
+   "score": 0.133221,
+   "top": [
+    {
+     "text": "ho ",
+     "kind": "chars",
+     "weight": 0.188808
+    },
+    {
+     "text": "bar",
+     "kind": "chars",
+     "weight": 0.139531
+    },
+    {
+     "text": "ri ",
+     "kind": "chars",
+     "weight": 0.125333
+    },
+    {
+     "text": "barak",
+     "kind": "chars",
+     "weight": 0.108819
+    },
+    {
+     "text": "ob ",
+     "kind": "chars",
+     "weight": 0.104495
+    }
+   ]
+  },
+  {
+   "id": "rt-n166",
+   "text": "payment ki receipt shaam ko dikha dunga",
+   "tokens": [
+    "payment",
+    "ki",
+    "receipt",
+    "shaam",
+    "ko",
+    "dikha",
+    "dunga"
+   ],
+   "buckets": 91,
+   "score": 0.007368,
+   "top": [
+    {
+     "text": " pay",
+     "kind": "chars",
+     "weight": 0.143101
+    },
+    {
+     "text": "pay",
+     "kind": "chars",
+     "weight": 0.11139
+    },
+    {
+     "text": "dikha",
+     "kind": "chars",
+     "weight": 0.106234
+    },
+    {
+     "text": " re",
+     "kind": "chars",
+     "weight": 0.090398
+    },
+    {
+     "text": " pa",
+     "kind": "chars",
+     "weight": 0.081042
+    }
+   ]
+  },
+  {
+   "id": "rt-n167",
+   "text": "اس لڑکے کو گروپ سے نکال دو بہت تنگ کرتا ہے",
+   "tokens": [
+    "اس",
+    "لڑکے",
+    "کو",
+    "گروپ",
+    "سے",
+    "نکال",
+    "دو",
+    "بہت",
+    "تنگ",
+    "کرتا",
+    "ہے"
+   ],
+   "buckets": 84,
+   "score": 0.088066,
+   "top": [
+    {
+     "text": " کرتا",
+     "kind": "chars",
+     "weight": 0.169736
+    },
+    {
+     "text": "روپ",
+     "kind": "chars",
+     "weight": 0.160439
+    },
+    {
+     "text": " کر",
+     "kind": "chars",
+     "weight": 0.129705
+    },
+    {
+     "text": "لڑکے",
+     "kind": "word",
+     "weight": 0.123359
+    },
+    {
+     "text": "اس ",
+     "kind": "chars",
+     "weight": 0.113773
+    }
+   ]
+  },
+  {
+   "id": "rt-n168",
+   "text": "بل جمع کرا دیا ہے فکر نہ کرو",
+   "tokens": [
+    "بل",
+    "جمع",
+    "کرا",
+    "دیا",
+    "ہے",
+    "فکر",
+    "نہ",
+    "کرو"
+   ],
+   "buckets": 53,
+   "score": 0.114758,
+   "top": [
+    {
+     "text": " کر",
+     "kind": "chars",
+     "weight": 0.270496
+    },
+    {
+     "text": "جمع کرا",
+     "kind": "pair",
+     "weight": 0.219704
+    },
+    {
+     "text": "یا ",
+     "kind": "chars",
+     "weight": 0.144522
+    },
+    {
+     "text": "نہ ",
+     "kind": "chars",
+     "weight": 0.127669
+    },
+    {
+     "text": "فکر",
+     "kind": "chars",
+     "weight": 0.11352
+    }
+   ]
+  },
+  {
+   "id": "rt-n169",
+   "text": "abhi aa raha hun",
+   "tokens": [
+    "abhi",
+    "aa",
+    "raha",
+    "hun"
+   ],
+   "buckets": 34,
+   "score": 0.244438,
+   "top": [
+    {
+     "text": "raha",
+     "kind": "chars",
+     "weight": 0.260215
+    },
+    {
+     "text": "bhi ",
+     "kind": "chars",
+     "weight": 0.24384
+    },
+    {
+     "text": "bhi",
+     "kind": "chars",
+     "weight": 0.236823
+    },
+    {
+     "text": "abhi",
+     "kind": "chars",
+     "weight": 0.232566
+    },
+    {
+     "text": " abhi",
+     "kind": "chars",
+     "weight": 0.230126
+    }
+   ]
+  },
+  {
+   "id": "rt-n170",
+   "text": "aaj ka lecture cancel hai",
+   "tokens": [
+    "aaj",
+    "ka",
+    "lecture",
+    "cancel",
+    "hai"
+   ],
+   "buckets": 57,
+   "score": 0.018451,
+   "top": [
+    {
+     "text": "aaj",
+     "kind": "word",
+     "weight": 0.139494
+    },
+    {
+     "text": " hai ",
+     "kind": "chars",
+     "weight": 0.113865
+    },
+    {
+     "text": "anc",
+     "kind": "chars",
+     "weight": 0.10371
+    },
+    {
+     "text": "hai",
+     "kind": "word",
+     "weight": 0.094812
+    },
+    {
+     "text": "lect",
+     "kind": "chars",
+     "weight": 0.089461
+    }
+   ]
+  },
+  {
+   "id": "rt-n171",
+   "text": "Eid mubarak sab ko",
+   "tokens": [
+    "eid",
+    "mubarak",
+    "sab",
+    "ko"
+   ],
+   "buckets": 40,
+   "score": 0.02094,
+   "top": [
+    {
+     "text": "bar",
+     "kind": "chars",
+     "weight": 0.195624
+    },
+    {
+     "text": "barak",
+     "kind": "chars",
+     "weight": 0.152566
+    },
+    {
+     "text": " ei",
+     "kind": "chars",
+     "weight": 0.147857
+    },
+    {
+     "text": "bara",
+     "kind": "chars",
+     "weight": 0.124732
+    },
+    {
+     "text": "ara",
+     "kind": "chars",
+     "weight": 0.114662
+    }
+   ]
+  },
+  {
+   "id": "rt-n172",
+   "text": "We won the match! Congratulations team",
+   "tokens": [
+    "we",
+    "won",
+    "the",
+    "match",
+    "congratulations",
+    "team"
+   ],
+   "buckets": 89,
+   "score": 0.189313,
+   "top": [
+    {
+     "text": "won",
+     "kind": "word",
+     "weight": 0.156356
+    },
+    {
+     "text": "ions ",
+     "kind": "chars",
+     "weight": 0.139968
+    },
+    {
+     "text": "ions",
+     "kind": "chars",
+     "weight": 0.130569
+    },
+    {
+     "text": "gratu",
+     "kind": "chars",
+     "weight": 0.129782
+    },
+    {
+     "text": " te",
+     "kind": "chars",
+     "weight": 0.122892
+    }
+   ]
+  },
+  {
+   "id": "rt-n173",
+   "text": "ATM card ghar bhool gaya, kal le aunga",
+   "tokens": [
+    "atm",
+    "card",
+    "ghar",
+    "bhool",
+    "gaya",
+    "kal",
+    "le",
+    "aunga"
+   ],
+   "buckets": 81,
+   "score": 0.009976,
+   "top": [
+    {
+     "text": "bhool",
+     "kind": "chars",
+     "weight": 0.140059
+    },
+    {
+     "text": " bh",
+     "kind": "chars",
+     "weight": 0.131003
+    },
+    {
+     "text": "aya ",
+     "kind": "chars",
+     "weight": 0.109774
+    },
+    {
+     "text": "aya",
+     "kind": "chars",
+     "weight": 0.089775
+    },
+    {
+     "text": "le ",
+     "kind": "chars",
+     "weight": 0.086543
+    }
+   ]
+  },
+  {
+   "id": "rt-n174",
+   "text": "Can you send the wifi code? I forgot it",
+   "tokens": [
+    "can",
+    "you",
+    "send",
+    "the",
+    "wifi",
+    "code",
+    "i",
+    "forgot",
+    "it"
+   ],
+   "buckets": 81,
+   "score": 0.09039,
+   "top": [
+    {
+     "text": "code ",
+     "kind": "chars",
+     "weight": 0.222418
+    },
+    {
+     "text": "code",
+     "kind": "word",
+     "weight": 0.215428
+    },
+    {
+     "text": " cod",
+     "kind": "chars",
+     "weight": 0.215206
+    },
+    {
+     "text": " code",
+     "kind": "chars",
+     "weight": 0.200931
+    },
+    {
+     "text": "ode ",
+     "kind": "chars",
+     "weight": 0.197007
+    }
+   ]
+  },
+  {
+   "id": "rt-n175",
+   "text": "Let's call now, I am free",
+   "tokens": [
+    "let",
+    "s",
+    "call",
+    "now",
+    "i",
+    "am",
+    "free"
+   ],
+   "buckets": 48,
+   "score": 0.467513,
+   "top": [
+    {
+     "text": "free",
+     "kind": "chars",
+     "weight": 0.277144
+    },
+    {
+     "text": "fre",
+     "kind": "chars",
+     "weight": 0.264631
+    },
+    {
+     "text": "free ",
+     "kind": "chars",
+     "weight": 0.249337
+    },
+    {
+     "text": " fre",
+     "kind": "chars",
+     "weight": 0.245105
+    },
+    {
+     "text": "ree",
+     "kind": "chars",
+     "weight": 0.232423
+    }
+   ]
+  },
+  {
+   "id": "rt-n176",
+   "text": "aaj urgent meeting hai 3 baje, sab aa jayen",
+   "tokens": [
+    "aaj",
+    "urgent",
+    "meeting",
+    "hai",
+    "0",
+    "baje",
+    "sab",
+    "aa",
+    "jayen"
+   ],
+   "buckets": 92,
+   "score": 0.026704,
+   "top": [
+    {
+     "text": " 0 ",
+     "kind": "chars",
+     "weight": 0.159108
+    },
+    {
+     "text": "0",
+     "kind": "word",
+     "weight": 0.155535
+    },
+    {
+     "text": "urgent",
+     "kind": "word",
+     "weight": 0.145879
+    },
+    {
+     "text": "aaj",
+     "kind": "word",
+     "weight": 0.110127
+    },
+    {
+     "text": " ba",
+     "kind": "chars",
+     "weight": 0.10397
+    }
+   ]
+  },
+  {
+   "id": "rt-n177",
+   "text": "urgent hai yaar, mera charger de do",
+   "tokens": [
+    "urgent",
+    "hai",
+    "yaar",
+    "mera",
+    "charger",
+    "de",
+    "do"
+   ],
+   "buckets": 75,
+   "score": 0.188137,
+   "top": [
+    {
+     "text": " cha",
+     "kind": "chars",
+     "weight": 0.184921
+    },
+    {
+     "text": "cha",
+     "kind": "chars",
+     "weight": 0.172652
+    },
+    {
+     "text": "urgent",
+     "kind": "word",
+     "weight": 0.16723
+    },
+    {
+     "text": " ch",
+     "kind": "chars",
+     "weight": 0.16498
+    },
+    {
+     "text": "mer",
+     "kind": "chars",
+     "weight": 0.134565
+    }
+   ]
+  },
+  {
+   "id": "rt-n178",
+   "text": "Today's deadline has been extended to 5 pm",
+   "tokens": [
+    "today",
+    "s",
+    "deadline",
+    "has",
+    "been",
+    "extended",
+    "to",
+    "0",
+    "pm"
+   ],
+   "buckets": 93,
+   "score": 0.105277,
+   "top": [
+    {
+     "text": " 0 ",
+     "kind": "chars",
+     "weight": 0.161407
+    },
+    {
+     "text": "0",
+     "kind": "word",
+     "weight": 0.157783
+    },
+    {
+     "text": "lin",
+     "kind": "chars",
+     "weight": 0.123317
+    },
+    {
+     "text": "ext",
+     "kind": "chars",
+     "weight": 0.112724
+    },
+    {
+     "text": "ten",
+     "kind": "chars",
+     "weight": 0.112119
+    }
+   ]
+  },
+  {
+   "id": "rt-n179",
+   "text": "آج بینک بند ہے",
+   "tokens": [
+    "آج",
+    "بینک",
+    "بند",
+    "ہے"
+   ],
+   "buckets": 28,
+   "score": 0.106387,
+   "top": [
+    {
+     "text": " بن",
+     "kind": "chars",
+     "weight": 0.173588
+    },
+    {
+     "text": "بین",
+     "kind": "chars",
+     "weight": 0.139615
+    },
+    {
+     "text": "ینک",
+     "kind": "chars",
+     "weight": 0.139615
+    },
+    {
+     "text": " ہے",
+     "kind": "chars",
+     "weight": 0.119618
+    },
+    {
+     "text": "نک ",
+     "kind": "chars",
+     "weight": 0.118977
+    }
+   ]
+  },
+  {
+   "id": "rt-n180",
+   "text": "abhi abhi pohanch gaya hun",
+   "tokens": [
+    "abhi",
+    "abhi",
+    "pohanch",
+    "gaya",
+    "hun"
+   ],
+   "buckets": 49,
+   "score": 0.192433,
+   "top": [
+    {
+     "text": "bhi ",
+     "kind": "chars",
+     "weight": 0.292897
+    },
+    {
+     "text": "bhi",
+     "kind": "chars",
+     "weight": 0.284468
+    },
+    {
+     "text": "abhi",
+     "kind": "chars",
+     "weight": 0.279354
+    },
+    {
+     "text": " abhi",
+     "kind": "chars",
+     "weight": 0.276424
+    },
+    {
+     "text": "abhi",
+     "kind": "word",
+     "weight": 0.270969
+    }
+   ]
+  },
+  {
+   "id": "rt-n181",
+   "text": "Abbu says come home now, guests are here",
+   "tokens": [
+    "abbu",
+    "says",
+    "come",
+    "home",
+    "now",
+    "guests",
+    "are",
+    "here"
+   ],
+   "buckets": 83,
+   "score": 0.018901,
+   "top": [
+    {
+     "text": "here",
+     "kind": "word",
+     "weight": 0.119778
+    },
+    {
+     "text": " home",
+     "kind": "chars",
+     "weight": 0.111693
+    },
+    {
+     "text": " now",
+     "kind": "chars",
+     "weight": 0.097171
+    },
+    {
+     "text": "uests",
+     "kind": "chars",
+     "weight": 0.094691
+    },
+    {
+     "text": " co",
+     "kind": "chars",
+     "weight": 0.091075
+    }
+   ]
+  },
+  {
+   "id": "rt-n182",
+   "text": "حاضری لگ گئی یا نہیں دیکھ لینا",
+   "tokens": [
+    "حاضری",
+    "لگ",
+    "گئی",
+    "یا",
+    "نہیں",
+    "دیکھ",
+    "لینا"
+   ],
+   "buckets": 64,
+   "score": 0.062572,
+   "top": [
+    {
+     "text": "یں ",
+     "kind": "chars",
+     "weight": 0.159076
+    },
+    {
+     "text": "نہیں",
+     "kind": "chars",
+     "weight": 0.151549
+    },
+    {
+     "text": "یا ",
+     "kind": "chars",
+     "weight": 0.136187
+    },
+    {
+     "text": " حاض",
+     "kind": "chars",
+     "weight": 0.132941
+    },
+    {
+     "text": " لی",
+     "kind": "chars",
+     "weight": 0.115798
+    }
+   ]
+  },
+  {
+   "id": "rt-n183",
+   "text": "پیسے واپس کر دیے",
+   "tokens": [
+    "پیسے",
+    "واپس",
+    "کر",
+    "دیے"
+   ],
+   "buckets": 34,
+   "score": 0.07906,
+   "top": [
+    {
+     "text": " وا",
+     "kind": "chars",
+     "weight": 0.29724
+    },
+    {
+     "text": " کر",
+     "kind": "chars",
+     "weight": 0.193064
+    },
+    {
+     "text": "یے ",
+     "kind": "chars",
+     "weight": 0.172594
+    },
+    {
+     "text": " پی",
+     "kind": "chars",
+     "weight": 0.1442
+    },
+    {
+     "text": " کر ",
+     "kind": "chars",
+     "weight": 0.089158
+    }
+   ]
+  },
+  {
+   "id": "rt-n184",
+   "text": "foran doctor ke paas le jao, bukhar tez hai",
+   "tokens": [
+    "foran",
+    "doctor",
+    "ke",
+    "paas",
+    "le",
+    "jao",
+    "bukhar",
+    "tez",
+    "hai"
+   ],
+   "buckets": 91,
+   "score": 0.069786,
+   "top": [
+    {
+     "text": "ora",
+     "kind": "chars",
+     "weight": 0.142087
+    },
+    {
+     "text": " bukh",
+     "kind": "chars",
+     "weight": 0.1358
+    },
+    {
+     "text": "ke",
+     "kind": "word",
+     "weight": 0.130755
+    },
+    {
+     "text": "bukha",
+     "kind": "chars",
+     "weight": 0.125945
+    },
+    {
+     "text": " ke ",
+     "kind": "chars",
+     "weight": 0.125922
+    }
+   ]
+  },
+  {
+   "id": "rt-n185",
+   "text": "OTP aya?",
+   "tokens": [
+    "otp",
+    "aya"
+   ],
+   "buckets": 15,
+   "score": 0.171157,
+   "top": [
+    {
+     "text": "tp ",
+     "kind": "chars",
+     "weight": 0.292768
+    },
+    {
+     "text": " ay",
+     "kind": "chars",
+     "weight": 0.269013
+    },
+    {
+     "text": "aya ",
+     "kind": "chars",
+     "weight": 0.246216
+    },
+    {
+     "text": " aya",
+     "kind": "chars",
+     "weight": 0.245172
+    },
+    {
+     "text": "aya",
+     "kind": "word",
+     "weight": 0.231365
+    }
+   ]
+  },
+  {
+   "id": "rt-n186",
+   "text": "Interview is at 11 tomorrow, wear something formal",
+   "tokens": [
+    "interview",
+    "is",
+    "at",
+    "00",
+    "tomorrow",
+    "wear",
+    "something",
+    "formal"
+   ],
+   "buckets": 117,
+   "score": 0.025005,
+   "top": [
+    {
+     "text": " 00 ",
+     "kind": "chars",
+     "weight": 0.181295
+    },
+    {
+     "text": "00",
+     "kind": "word",
+     "weight": 0.174641
+    },
+    {
+     "text": "nter",
+     "kind": "chars",
+     "weight": 0.148188
+    },
+    {
+     "text": " 00",
+     "kind": "chars",
+     "weight": 0.146884
+    },
+    {
+     "text": "00 ",
+     "kind": "chars",
+     "weight": 0.142395
+    }
+   ]
+  },
+  {
+   "id": "rt-n187",
+   "text": "آج شام چائے پر آ جاؤ",
+   "tokens": [
+    "آج",
+    "شام",
+    "چائے",
+    "پر",
+    "آ",
+    "جاؤ"
+   ],
+   "buckets": 39,
+   "score": 0.067564,
+   "top": [
+    {
+     "text": " پر",
+     "kind": "chars",
+     "weight": 0.16119
+    },
+    {
+     "text": " پر ",
+     "kind": "chars",
+     "weight": 0.156745
+    },
+    {
+     "text": "پر ",
+     "kind": "chars",
+     "weight": 0.152432
+    },
+    {
+     "text": "پر",
+     "kind": "word",
+     "weight": 0.150941
+    },
+    {
+     "text": "چائے",
+     "kind": "word",
+     "weight": 0.145235
+    }
+   ]
+  },
+  {
+   "id": "rt-n188",
+   "text": "notes ka drive link group mein pin kar diya hai",
+   "tokens": [
+    "notes",
+    "ka",
+    "drive",
+    "link",
+    "group",
+    "mein",
+    "pin",
+    "kar",
+    "diya",
+    "hai"
+   ],
+   "buckets": 101,
+   "score": 0.044394,
+   "top": [
+    {
+     "text": "group mein",
+     "kind": "pair",
+     "weight": 0.144127
+    },
+    {
+     "text": "riv",
+     "kind": "chars",
+     "weight": 0.134227
+    },
+    {
+     "text": "ote",
+     "kind": "chars",
+     "weight": 0.126357
+    },
+    {
+     "text": "lin",
+     "kind": "chars",
+     "weight": 0.113967
+    },
+    {
+     "text": " lin",
+     "kind": "chars",
+     "weight": 0.112836
+    }
+   ]
+  },
+  {
+   "id": "rt-n189",
+   "text": "Sana ki shaadi ka card aa gaya, mubarak ho",
+   "tokens": [
+    "sana",
+    "ki",
+    "shaadi",
+    "ka",
+    "card",
+    "aa",
+    "gaya",
+    "mubarak",
+    "ho"
+   ],
+   "buckets": 89,
+   "score": 0.016445,
+   "top": [
+    {
+     "text": "bar",
+     "kind": "chars",
+     "weight": 0.130904
+    },
+    {
+     "text": "haad",
+     "kind": "chars",
+     "weight": 0.112841
+    },
+    {
+     "text": "ho ",
+     "kind": "chars",
+     "weight": 0.104618
+    },
+    {
+     "text": "ka card",
+     "kind": "pair",
+     "weight": 0.103949
+    },
+    {
+     "text": "barak",
+     "kind": "chars",
+     "weight": 0.102091
+    }
+   ]
+  },
+  {
+   "id": "rt-n190",
+   "text": "Please confirm the number of people for dinner tonight",
+   "tokens": [
+    "please",
+    "confirm",
+    "the",
+    "number",
+    "of",
+    "people",
+    "for",
+    "dinner",
+    "tonight"
+   ],
+   "buckets": 125,
+   "score": 0.187223,
+   "top": [
+    {
+     "text": "ton",
+     "kind": "chars",
+     "weight": 0.166744
+    },
+    {
+     "text": "nne",
+     "kind": "chars",
+     "weight": 0.115291
+    },
+    {
+     "text": " con",
+     "kind": "chars",
+     "weight": 0.10416
+    },
+    {
+     "text": "please confirm",
+     "kind": "pair",
+     "weight": 0.096521
+    },
+    {
+     "text": "numbe",
+     "kind": "chars",
+     "weight": 0.091039
+    }
+   ]
+  },
+  {
+   "id": "rt-n191",
+   "text": "code bhej do wifi ka",
+   "tokens": [
+    "code",
+    "bhej",
+    "do",
+    "wifi",
+    "ka"
+   ],
+   "buckets": 42,
+   "score": 0.517259,
+   "top": [
+    {
+     "text": "code ",
+     "kind": "chars",
+     "weight": 0.26463
+    },
+    {
+     "text": "code",
+     "kind": "word",
+     "weight": 0.256313
+    },
+    {
+     "text": " cod",
+     "kind": "chars",
+     "weight": 0.256049
+    },
+    {
+     "text": " code",
+     "kind": "chars",
+     "weight": 0.239064
+    },
+    {
+     "text": "ode ",
+     "kind": "chars",
+     "weight": 0.234397
+    }
+   ]
+  },
+  {
+   "id": "rt-n192",
+   "text": "Easypaisa se bijli ka bill bhar diya, receipt ghar pe hai",
+   "tokens": [
+    "easypaisa",
+    "se",
+    "bijli",
+    "ka",
+    "bill",
+    "bhar",
+    "diya",
+    "receipt",
+    "ghar",
+    "pe",
+    "hai"
+   ],
+   "buckets": 122,
+   "score": 0.023544,
+   "top": [
+    {
+     "text": " bh",
+     "kind": "chars",
+     "weight": 0.101787
+    },
+    {
+     "text": " se ",
+     "kind": "chars",
+     "weight": 0.085736
+    },
+    {
+     "text": "bil",
+     "kind": "chars",
+     "weight": 0.078892
+    },
+    {
+     "text": " re",
+     "kind": "chars",
+     "weight": 0.078571
+    },
+    {
+     "text": "se",
+     "kind": "word",
+     "weight": 0.077323
+    }
+   ]
+  },
+  {
+   "id": "rt-n193",
+   "text": "mubarak ho bhai, beta hua hai!",
+   "tokens": [
+    "mubarak",
+    "ho",
+    "bhai",
+    "beta",
+    "hua",
+    "hai"
+   ],
+   "buckets": 58,
+   "score": 0.202479,
+   "top": [
+    {
+     "text": "bhai",
+     "kind": "word",
+     "weight": 0.221592
+    },
+    {
+     "text": "bar",
+     "kind": "chars",
+     "weight": 0.157961
+    },
+    {
+     "text": " bh",
+     "kind": "chars",
+     "weight": 0.144335
+    },
+    {
+     "text": "ho ",
+     "kind": "chars",
+     "weight": 0.126242
+    },
+    {
+     "text": "barak",
+     "kind": "chars",
+     "weight": 0.123193
+    }
+   ]
+  },
+  {
+   "id": "rt-n194",
+   "text": "bhai abhi kahan ho?",
+   "tokens": [
+    "bhai",
+    "abhi",
+    "kahan",
+    "ho"
+   ],
+   "buckets": 40,
+   "score": 0.368683,
+   "top": [
+    {
+     "text": "bhai",
+     "kind": "word",
+     "weight": 0.294087
+    },
+    {
+     "text": "bhi ",
+     "kind": "chars",
+     "weight": 0.235673
+    },
+    {
+     "text": "bhi",
+     "kind": "chars",
+     "weight": 0.228891
+    },
+    {
+     "text": "abhi",
+     "kind": "chars",
+     "weight": 0.224776
+    },
+    {
+     "text": " abhi",
+     "kind": "chars",
+     "weight": 0.222418
+    }
+   ]
+  },
+  {
+   "id": "rt-n195",
+   "text": "office ka verify form kal HR se le lena",
+   "tokens": [
+    "office",
+    "ka",
+    "verify",
+    "form",
+    "kal",
+    "hr",
+    "se",
+    "le",
+    "lena"
+   ],
+   "buckets": 81,
+   "score": 0.281288,
+   "top": [
+    {
+     "text": "erify",
+     "kind": "chars",
+     "weight": 0.185942
+    },
+    {
+     "text": "erif",
+     "kind": "chars",
+     "weight": 0.182565
+    },
+    {
+     "text": " veri",
+     "kind": "chars",
+     "weight": 0.166537
+    },
+    {
+     "text": "verif",
+     "kind": "chars",
+     "weight": 0.16214
+    },
+    {
+     "text": "veri",
+     "kind": "chars",
+     "weight": 0.161739
+    }
+   ]
+  },
+  {
+   "id": "rt-n196",
+   "text": "chai pee lo, thandi ho rahi hai",
+   "tokens": [
+    "chai",
+    "pee",
+    "lo",
+    "thandi",
+    "ho",
+    "rahi",
+    "hai"
+   ],
+   "buckets": 61,
+   "score": 0.077427,
+   "top": [
+    {
+     "text": " cha",
+     "kind": "chars",
+     "weight": 0.186628
+    },
+    {
+     "text": "cha",
+     "kind": "chars",
+     "weight": 0.174246
+    },
+    {
+     "text": " ch",
+     "kind": "chars",
+     "weight": 0.166503
+    },
+    {
+     "text": "ho ",
+     "kind": "chars",
+     "weight": 0.127092
+    },
+    {
+     "text": "rahi hai",
+     "kind": "pair",
+     "weight": 0.12628
+    }
+   ]
+  },
+  {
+   "id": "rt-n197",
+   "text": "sir ne kaha presentation aaj hi submit karni hai",
+   "tokens": [
+    "sir",
+    "ne",
+    "kaha",
+    "presentation",
+    "aaj",
+    "hi",
+    "submit",
+    "karni",
+    "hai"
+   ],
+   "buckets": 109,
+   "score": 0.129328,
+   "top": [
+    {
+     "text": " karn",
+     "kind": "chars",
+     "weight": 0.123875
+    },
+    {
+     "text": "senta",
+     "kind": "chars",
+     "weight": 0.122322
+    },
+    {
+     "text": "karn",
+     "kind": "chars",
+     "weight": 0.120321
+    },
+    {
+     "text": "arn",
+     "kind": "chars",
+     "weight": 0.105215
+    },
+    {
+     "text": "aaj",
+     "kind": "word",
+     "weight": 0.097005
+    }
+   ]
+  },
+  {
+   "id": "rt-n198",
+   "text": "Ali's number is saved as 0311 0000482",
+   "tokens": [
+    "ali",
+    "s",
+    "number",
+    "is",
+    "saved",
+    "as",
+    "0000",
+    "0000000"
+   ],
+   "buckets": 64,
+   "score": 0.861442,
+   "top": [
+    {
+     "text": "000",
+     "kind": "chars",
+     "weight": 0.59615
+    },
+    {
+     "text": "0000",
+     "kind": "chars",
+     "weight": 0.539162
+    },
+    {
+     "text": "00000",
+     "kind": "chars",
+     "weight": 0.465883
+    },
+    {
+     "text": " 0000",
+     "kind": "chars",
+     "weight": 0.334136
+    },
+    {
+     "text": "0000 ",
+     "kind": "chars",
+     "weight": 0.331083
+    }
+   ]
+  },
+  {
+   "id": "rt-n199",
+   "text": "Please bring a photocopy of your CNIC to the HR office tomorrow",
+   "tokens": [
+    "please",
+    "bring",
+    "a",
+    "photocopy",
+    "of",
+    "your",
+    "cnic",
+    "to",
+    "the",
+    "hr",
+    "office",
+    "tomorrow"
+   ],
+   "buckets": 142,
+   "score": 0.247875,
+   "top": [
+    {
+     "text": "ocop",
+     "kind": "chars",
+     "weight": 0.134523
+    },
+    {
+     "text": " cn",
+     "kind": "chars",
+     "weight": 0.1253
+    },
+    {
+     "text": "copy",
+     "kind": "chars",
+     "weight": 0.116229
+    },
+    {
+     "text": "hot",
+     "kind": "chars",
+     "weight": 0.114268
+    },
+    {
+     "text": "ice ",
+     "kind": "chars",
+     "weight": 0.10288
+    }
+   ]
+  },
+  {
+   "id": "rt-n200",
+   "text": "بچوں کو اسکول سے جلدی لے آنا",
+   "tokens": [
+    "بچوں",
+    "کو",
+    "اسکول",
+    "سے",
+    "جلدی",
+    "لے",
+    "آنا"
+   ],
+   "buckets": 58,
+   "score": 0.020488,
+   "top": [
+    {
+     "text": "بچوں",
+     "kind": "word",
+     "weight": 0.136265
+    },
+    {
+     "text": "سے",
+     "kind": "word",
+     "weight": 0.115255
+    },
+    {
+     "text": "جلدی",
+     "kind": "word",
+     "weight": 0.108881
+    },
+    {
+     "text": "اسک",
+     "kind": "chars",
+     "weight": 0.10476
+    },
+    {
+     "text": " سے",
+     "kind": "chars",
+     "weight": 0.104525
+    }
+   ]
+  },
+  {
+   "id": "rt-n201",
+   "text": "JazzCash load kar diya tha, tum ne pizza mangwa liya?",
+   "tokens": [
+    "jazzcash",
+    "load",
+    "kar",
+    "diya",
+    "tha",
+    "tum",
+    "ne",
+    "pizza",
+    "mangwa",
+    "liya"
+   ],
+   "buckets": 112,
+   "score": 0.044507,
+   "top": [
+    {
+     "text": "ne pizza",
+     "kind": "pair",
+     "weight": 0.150495
+    },
+    {
+     "text": "azz",
+     "kind": "chars",
+     "weight": 0.093551
+    },
+    {
+     "text": " tu",
+     "kind": "chars",
+     "weight": 0.089968
+    },
+    {
+     "text": "liya",
+     "kind": "word",
+     "weight": 0.089921
+    },
+    {
+     "text": "loa",
+     "kind": "chars",
+     "weight": 0.088392
+    }
+   ]
+  },
+  {
+   "id": "rt-n202",
+   "text": "Congratulations on your prize at the debating competition!",
+   "tokens": [
+    "congratulations",
+    "on",
+    "your",
+    "prize",
+    "at",
+    "the",
+    "debating",
+    "competition"
+   ],
+   "buckets": 135,
+   "score": 0.551048,
+   "top": [
+    {
+     "text": "ati",
+     "kind": "chars",
+     "weight": 0.142895
+    },
+    {
+     "text": " co",
+     "kind": "chars",
+     "weight": 0.121049
+    },
+    {
+     "text": "ion",
+     "kind": "chars",
+     "weight": 0.119824
+    },
+    {
+     "text": "tion",
+     "kind": "chars",
+     "weight": 0.114486
+    },
+    {
+     "text": "tio",
+     "kind": "chars",
+     "weight": 0.111815
+    }
+   ]
+  },
+  {
+   "id": "rt-n203",
+   "text": "kal ka match dekha? kya khela Babar ne",
+   "tokens": [
+    "kal",
+    "ka",
+    "match",
+    "dekha",
+    "kya",
+    "khela",
+    "babar",
+    "ne"
+   ],
+   "buckets": 80,
+   "score": 0.017389,
+   "top": [
+    {
+     "text": "bar",
+     "kind": "chars",
+     "weight": 0.132388
+    },
+    {
+     "text": "dekha",
+     "kind": "chars",
+     "weight": 0.111352
+    },
+    {
+     "text": " ba",
+     "kind": "chars",
+     "weight": 0.100139
+    },
+    {
+     "text": " ne",
+     "kind": "chars",
+     "weight": 0.099263
+    },
+    {
+     "text": "al ",
+     "kind": "chars",
+     "weight": 0.078681
+    }
+   ]
+  },
+  {
+   "id": "rt-n204",
+   "text": "abhi bank se ho kar aa raha hun, bohat rush tha",
+   "tokens": [
+    "abhi",
+    "bank",
+    "se",
+    "ho",
+    "kar",
+    "aa",
+    "raha",
+    "hun",
+    "bohat",
+    "rush",
+    "tha"
+   ],
+   "buckets": 95,
+   "score": 0.178249,
+   "top": [
+    {
+     "text": "raha",
+     "kind": "chars",
+     "weight": 0.156068
+    },
+    {
+     "text": "bhi ",
+     "kind": "chars",
+     "weight": 0.146247
+    },
+    {
+     "text": "bhi",
+     "kind": "chars",
+     "weight": 0.142038
+    },
+    {
+     "text": "abhi",
+     "kind": "chars",
+     "weight": 0.139485
+    },
+    {
+     "text": " abhi",
+     "kind": "chars",
+     "weight": 0.138022
+    }
+   ]
+  },
+  {
+   "id": "rt-n205",
+   "text": "internet band hai, abhi hotspot on karta hun",
+   "tokens": [
+    "internet",
+    "band",
+    "hai",
+    "abhi",
+    "hotspot",
+    "on",
+    "karta",
+    "hun"
+   ],
+   "buckets": 99,
+   "score": 0.348465,
+   "top": [
+    {
+     "text": "bhi ",
+     "kind": "chars",
+     "weight": 0.140658
+    },
+    {
+     "text": "nter",
+     "kind": "chars",
+     "weight": 0.138916
+    },
+    {
+     "text": "bhi",
+     "kind": "chars",
+     "weight": 0.136611
+    },
+    {
+     "text": "abhi",
+     "kind": "chars",
+     "weight": 0.134155
+    },
+    {
+     "text": " abhi",
+     "kind": "chars",
+     "weight": 0.132747
+    }
+   ]
+  },
+  {
+   "id": "rt-n206",
+   "text": "Payment received, thank you for the quick settlement",
+   "tokens": [
+    "payment",
+    "received",
+    "thank",
+    "you",
+    "for",
+    "the",
+    "quick",
+    "settlement"
+   ],
+   "buckets": 116,
+   "score": 0.026047,
+   "top": [
+    {
+     "text": " pay",
+     "kind": "chars",
+     "weight": 0.143135
+    },
+    {
+     "text": "pay",
+     "kind": "chars",
+     "weight": 0.111416
+    },
+    {
+     "text": "leme",
+     "kind": "chars",
+     "weight": 0.098978
+    },
+    {
+     "text": "eme",
+     "kind": "chars",
+     "weight": 0.096972
+    },
+    {
+     "text": "uick",
+     "kind": "chars",
+     "weight": 0.091258
+    }
+   ]
+  },
+  {
+   "id": "rt-n207",
+   "text": "wifi ka password kya hai?",
+   "tokens": [
+    "wifi",
+    "ka",
+    "password",
+    "kya",
+    "hai"
+   ],
+   "buckets": 54,
+   "score": 0.04482,
+   "top": [
+    {
+     "text": "ord",
+     "kind": "chars",
+     "weight": 0.114804
+    },
+    {
+     "text": " hai ",
+     "kind": "chars",
+     "weight": 0.104568
+    },
+    {
+     "text": "ord ",
+     "kind": "chars",
+     "weight": 0.101826
+    },
+    {
+     "text": " pa",
+     "kind": "chars",
+     "weight": 0.101102
+    },
+    {
+     "text": "ifi",
+     "kind": "chars",
+     "weight": 0.095354
+    }
+   ]
+  },
+  {
+   "id": "rt-n208",
+   "text": "Check your email for the exam schedule",
+   "tokens": [
+    "check",
+    "your",
+    "email",
+    "for",
+    "the",
+    "exam",
+    "schedule"
+   ],
+   "buckets": 86,
+   "score": 0.022734,
+   "top": [
+    {
+     "text": " ch",
+     "kind": "chars",
+     "weight": 0.151942
+    },
+    {
+     "text": "dul",
+     "kind": "chars",
+     "weight": 0.095783
+    },
+    {
+     "text": "le ",
+     "kind": "chars",
+     "weight": 0.087597
+    },
+    {
+     "text": "our ",
+     "kind": "chars",
+     "weight": 0.076376
+    },
+    {
+     "text": "your ",
+     "kind": "chars",
+     "weight": 0.071992
+    }
+   ]
+  },
+  {
+   "id": "rt-n209",
+   "text": "OTP wala msg aya tha, maine khud login kar liya",
+   "tokens": [
+    "otp",
+    "wala",
+    "msg",
+    "aya",
+    "tha",
+    "maine",
+    "khud",
+    "login",
+    "kar",
+    "liya"
+   ],
+   "buckets": 99,
+   "score": 0.100838,
+   "top": [
+    {
+     "text": "msg",
+     "kind": "chars",
+     "weight": 0.151733
+    },
+    {
+     "text": "tp ",
+     "kind": "chars",
+     "weight": 0.116613
+    },
+    {
+     "text": "gin ",
+     "kind": "chars",
+     "weight": 0.107884
+    },
+    {
+     "text": " ay",
+     "kind": "chars",
+     "weight": 0.107151
+    },
+    {
+     "text": "liya",
+     "kind": "word",
+     "weight": 0.102313
+    }
+   ]
+  },
+  {
+   "id": "rt-n210",
+   "text": "ammi bol rahi hain jaldi ghar aao",
+   "tokens": [
+    "ammi",
+    "bol",
+    "rahi",
+    "hain",
+    "jaldi",
+    "ghar",
+    "aao"
+   ],
+   "buckets": 73,
+   "score": 0.064763,
+   "top": [
+    {
+     "text": "bol ",
+     "kind": "chars",
+     "weight": 0.169943
+    },
+    {
+     "text": "bol",
+     "kind": "chars",
+     "weight": 0.132442
+    },
+    {
+     "text": " bol ",
+     "kind": "chars",
+     "weight": 0.130815
+    },
+    {
+     "text": "bol",
+     "kind": "word",
+     "weight": 0.130815
+    },
+    {
+     "text": "amm",
+     "kind": "chars",
+     "weight": 0.106757
+    }
+   ]
+  },
+  {
+   "id": "rt-n211",
+   "text": "Call me when free",
+   "tokens": [
+    "call",
+    "me",
+    "when",
+    "free"
+   ],
+   "buckets": 37,
+   "score": 0.149197,
+   "top": [
+    {
+     "text": "free",
+     "kind": "chars",
+     "weight": 0.335532
+    },
+    {
+     "text": "fre",
+     "kind": "chars",
+     "weight": 0.320382
+    },
+    {
+     "text": "free ",
+     "kind": "chars",
+     "weight": 0.301866
+    },
+    {
+     "text": " fre",
+     "kind": "chars",
+     "weight": 0.296742
+    },
+    {
+     "text": "ree",
+     "kind": "chars",
+     "weight": 0.281389
+    }
+   ]
+  },
+  {
+   "id": "rt-n212",
+   "text": "PIN location bhejo",
+   "tokens": [
+    "pin",
+    "location",
+    "bhejo"
+   ],
+   "buckets": 44,
+   "score": 0.726708,
+   "top": [
+    {
+     "text": "loc",
+     "kind": "chars",
+     "weight": 0.307927
+    },
+    {
+     "text": " loc",
+     "kind": "chars",
+     "weight": 0.216013
+    },
+    {
+     "text": "bhejo",
+     "kind": "chars",
+     "weight": 0.206234
+    },
+    {
+     "text": "ejo",
+     "kind": "chars",
+     "weight": 0.206201
+    },
+    {
+     "text": "bhe",
+     "kind": "chars",
+     "weight": 0.204306
+    }
+   ]
+  },
+  {
+   "id": "rt-n213",
+   "text": "foran reply do, kal ka plan kya hai?",
+   "tokens": [
+    "foran",
+    "reply",
+    "do",
+    "kal",
+    "ka",
+    "plan",
+    "kya",
+    "hai"
+   ],
+   "buckets": 70,
+   "score": 0.185532,
+   "top": [
+    {
+     "text": "ply",
+     "kind": "chars",
+     "weight": 0.199969
+    },
+    {
+     "text": "ora",
+     "kind": "chars",
+     "weight": 0.180703
+    },
+    {
+     "text": "ply ",
+     "kind": "chars",
+     "weight": 0.180365
+    },
+    {
+     "text": "reply",
+     "kind": "chars",
+     "weight": 0.175165
+    },
+    {
+     "text": "reply",
+     "kind": "word",
+     "weight": 0.171542
+    }
+   ]
+  },
+  {
+   "id": "rt-n214",
+   "text": "امی نے جاز کیش کر دیا تھا مل گئے؟",
+   "tokens": [
+    "امی",
+    "نے",
+    "جاز",
+    "کیش",
+    "کر",
+    "دیا",
+    "تھا",
+    "مل",
+    "گئے"
+   ],
+   "buckets": 62,
+   "score": 0.071141,
+   "top": [
+    {
+     "text": " کر",
+     "kind": "chars",
+     "weight": 0.142049
+    },
+    {
+     "text": "یا ",
+     "kind": "chars",
+     "weight": 0.128501
+    },
+    {
+     "text": "نے",
+     "kind": "word",
+     "weight": 0.118189
+    },
+    {
+     "text": "جاز",
+     "kind": "chars",
+     "weight": 0.106742
+    },
+    {
+     "text": " مل",
+     "kind": "chars",
+     "weight": 0.105654
+    }
+   ]
+  },
+  {
+   "id": "rt-n215",
+   "text": "Dinner today? Let's go right now",
+   "tokens": [
+    "dinner",
+    "today",
+    "let",
+    "s",
+    "go",
+    "right",
+    "now"
+   ],
+   "buckets": 68,
+   "score": 0.009954,
+   "top": [
+    {
+     "text": "nne",
+     "kind": "chars",
+     "weight": 0.170813
+    },
+    {
+     "text": " now",
+     "kind": "chars",
+     "weight": 0.124866
+    },
+    {
+     "text": " now ",
+     "kind": "chars",
+     "weight": 0.110643
+    },
+    {
+     "text": "nner",
+     "kind": "chars",
+     "weight": 0.103677
+    },
+    {
+     "text": " to",
+     "kind": "chars",
+     "weight": 0.086523
+    }
+   ]
+  },
+  {
+   "id": "rt-n216",
+   "text": "میچ جیت گئے مبارک ہو",
+   "tokens": [
+    "میچ",
+    "جیت",
+    "گئے",
+    "مبارک",
+    "ہو"
+   ],
+   "buckets": 42,
+   "score": 0.035052,
+   "top": [
+    {
+     "text": "یچ ",
+     "kind": "chars",
+     "weight": 0.190565
+    },
+    {
+     "text": " ہو",
+     "kind": "chars",
+     "weight": 0.133761
+    },
+    {
+     "text": "مبار",
+     "kind": "chars",
+     "weight": 0.099781
+    },
+    {
+     "text": " می",
+     "kind": "chars",
+     "weight": 0.094745
+    },
+    {
+     "text": "گئے مبارک",
+     "kind": "pair",
+     "weight": 0.077269
+    }
+   ]
+  },
+  {
+   "id": "rt-n217",
+   "text": "Sir shared the project template in the group",
+   "tokens": [
+    "sir",
+    "shared",
+    "the",
+    "project",
+    "template",
+    "in",
+    "the",
+    "group"
+   ],
+   "buckets": 94,
+   "score": 0.008624,
+   "top": [
+    {
+     "text": " te",
+     "kind": "chars",
+     "weight": 0.104359
+    },
+    {
+     "text": " grou",
+     "kind": "chars",
+     "weight": 0.082048
+    },
+    {
+     "text": "in the",
+     "kind": "pair",
+     "weight": 0.075646
+    },
+    {
+     "text": "tem",
+     "kind": "chars",
+     "weight": 0.070944
+    },
+    {
+     "text": "share",
+     "kind": "chars",
+     "weight": 0.066225
+    }
+   ]
+  },
+  {
+   "id": "rt-n218",
+   "text": "Phone battery is dying, will call you in an hour",
+   "tokens": [
+    "phone",
+    "battery",
+    "is",
+    "dying",
+    "will",
+    "call",
+    "you",
+    "in",
+    "an",
+    "hour"
+   ],
+   "buckets": 102,
+   "score": 0.056565,
+   "top": [
+    {
+     "text": "an",
+     "kind": "word",
+     "weight": 0.213723
+    },
+    {
+     "text": "call ",
+     "kind": "chars",
+     "weight": 0.128748
+    },
+    {
+     "text": "call",
+     "kind": "word",
+     "weight": 0.12493
+    },
+    {
+     "text": " ba",
+     "kind": "chars",
+     "weight": 0.117415
+    },
+    {
+     "text": "call",
+     "kind": "chars",
+     "weight": 0.11651
+    }
+   ]
+  },
+  {
+   "id": "rt-n219",
+   "text": "The OTP just came, I logged in to the portal myself",
+   "tokens": [
+    "the",
+    "otp",
+    "just",
+    "came",
+    "i",
+    "logged",
+    "in",
+    "to",
+    "the",
+    "portal",
+    "myself"
+   ],
+   "buckets": 102,
+   "score": 0.087625,
+   "top": [
+    {
+     "text": "tp ",
+     "kind": "chars",
+     "weight": 0.120219
+    },
+    {
+     "text": " po",
+     "kind": "chars",
+     "weight": 0.111337
+    },
+    {
+     "text": "cam",
+     "kind": "chars",
+     "weight": 0.111282
+    },
+    {
+     "text": " log",
+     "kind": "chars",
+     "weight": 0.093118
+    },
+    {
+     "text": "ort",
+     "kind": "chars",
+     "weight": 0.088337
+    }
+   ]
+  },
+  {
+   "id": "rt-n220",
+   "text": "I am on my way, will reach in ten minutes",
+   "tokens": [
+    "i",
+    "am",
+    "on",
+    "my",
+    "way",
+    "will",
+    "reach",
+    "in",
+    "ten",
+    "minutes"
+   ],
+   "buckets": 83,
+   "score": 0.001862,
+   "top": [
+    {
+     "text": "ten",
+     "kind": "chars",
+     "weight": 0.132892
+    },
+    {
+     "text": " te",
+     "kind": "chars",
+     "weight": 0.131632
+    },
+    {
+     "text": " re",
+     "kind": "chars",
+     "weight": 0.116572
+    },
+    {
+     "text": "way will",
+     "kind": "pair",
+     "weight": 0.068967
+    },
+    {
+     "text": "am ",
+     "kind": "chars",
+     "weight": 0.063016
+    }
+   ]
+  },
+  {
+   "id": "rt-n221",
+   "text": "kal class hai",
+   "tokens": [
+    "kal",
+    "class",
+    "hai"
+   ],
+   "buckets": 29,
+   "score": 0.02151,
+   "top": [
+    {
+     "text": " cl",
+     "kind": "chars",
+     "weight": 0.234172
+    },
+    {
+     "text": "cla",
+     "kind": "chars",
+     "weight": 0.223937
+    },
+    {
+     "text": " cla",
+     "kind": "chars",
+     "weight": 0.213973
+    },
+    {
+     "text": " hai ",
+     "kind": "chars",
+     "weight": 0.178004
+    },
+    {
+     "text": "al ",
+     "kind": "chars",
+     "weight": 0.161761
+    }
+   ]
+  },
+  {
+   "id": "rt-n222",
+   "text": "foran ghar aao khana thanda ho raha hai",
+   "tokens": [
+    "foran",
+    "ghar",
+    "aao",
+    "khana",
+    "thanda",
+    "ho",
+    "raha",
+    "hai"
+   ],
+   "buckets": 86,
+   "score": 0.032703,
+   "top": [
+    {
+     "text": "raha",
+     "kind": "chars",
+     "weight": 0.163231
+    },
+    {
+     "text": "ora",
+     "kind": "chars",
+     "weight": 0.150795
+    },
+    {
+     "text": "raha ",
+     "kind": "chars",
+     "weight": 0.13336
+    },
+    {
+     "text": "raha hai",
+     "kind": "pair",
+     "weight": 0.121823
+    },
+    {
+     "text": "ho raha",
+     "kind": "pair",
+     "weight": 0.119921
+    }
+   ]
+  },
+  {
+   "id": "rt-n223",
+   "text": "نانی کی طبیعت اب ٹھیک ہے",
+   "tokens": [
+    "نانی",
+    "کی",
+    "طبیعت",
+    "اب",
+    "ٹھیک",
+    "ہے"
+   ],
+   "buckets": 50,
+   "score": 0.022129,
+   "top": [
+    {
+     "text": "طبیع",
+     "kind": "chars",
+     "weight": 0.132312
+    },
+    {
+     "text": " ہے",
+     "kind": "chars",
+     "weight": 0.088094
+    },
+    {
+     "text": "یعت ",
+     "kind": "chars",
+     "weight": 0.076546
+    },
+    {
+     "text": "ٹھیک",
+     "kind": "word",
+     "weight": 0.075289
+    },
+    {
+     "text": "کی طبیعت",
+     "kind": "pair",
+     "weight": 0.067102
+    }
+   ]
+  },
+  {
+   "id": "rt-n224",
+   "text": "عید مبارک سب کو",
+   "tokens": [
+    "عید",
+    "مبارک",
+    "سب",
+    "کو"
+   ],
+   "buckets": 31,
+   "score": 0.01183,
+   "top": [
+    {
+     "text": "مبار",
+     "kind": "chars",
+     "weight": 0.112612
+    },
+    {
+     "text": "مبارک",
+     "kind": "chars",
+     "weight": 0.084018
+    },
+    {
+     "text": "سب ",
+     "kind": "chars",
+     "weight": 0.079721
+    },
+    {
+     "text": " مبا",
+     "kind": "chars",
+     "weight": 0.067117
+    },
+    {
+     "text": "رک ",
+     "kind": "chars",
+     "weight": 0.062085
+    }
+   ]
+  },
+  {
+   "id": "rt-n225",
+   "text": "Sorry I missed your call, calling you back now",
+   "tokens": [
+    "sorry",
+    "i",
+    "missed",
+    "your",
+    "call",
+    "calling",
+    "you",
+    "back",
+    "now"
+   ],
+   "buckets": 93,
+   "score": 0.061554,
+   "top": [
+    {
+     "text": "call",
+     "kind": "chars",
+     "weight": 0.205524
+    },
+    {
+     "text": " call",
+     "kind": "chars",
+     "weight": 0.202724
+    },
+    {
+     "text": " cal",
+     "kind": "chars",
+     "weight": 0.187446
+    },
+    {
+     "text": "cal",
+     "kind": "chars",
+     "weight": 0.182903
+    },
+    {
+     "text": "all",
+     "kind": "chars",
+     "weight": 0.144501
+    }
+   ]
+  },
+  {
+   "id": "rt-n226",
+   "text": "mera number save kar lo 0311 0000482",
+   "tokens": [
+    "mera",
+    "number",
+    "save",
+    "kar",
+    "lo",
+    "0000",
+    "0000000"
+   ],
+   "buckets": 64,
+   "score": 0.970911,
+   "top": [
+    {
+     "text": "000",
+     "kind": "chars",
+     "weight": 0.598231
+    },
+    {
+     "text": "0000",
+     "kind": "chars",
+     "weight": 0.541043
+    },
+    {
+     "text": "00000",
+     "kind": "chars",
+     "weight": 0.467509
+    },
+    {
+     "text": " 0000",
+     "kind": "chars",
+     "weight": 0.335302
+    },
+    {
+     "text": "0000 ",
+     "kind": "chars",
+     "weight": 0.332239
+    }
+   ]
+  },
+  {
+   "id": "rt-n227",
+   "text": "abhi abhi OTP aya, apna login kar liya",
+   "tokens": [
+    "abhi",
+    "abhi",
+    "otp",
+    "aya",
+    "apna",
+    "login",
+    "kar",
+    "liya"
+   ],
+   "buckets": 70,
+   "score": 0.548103,
+   "top": [
+    {
+     "text": "bhi ",
+     "kind": "chars",
+     "weight": 0.248122
+    },
+    {
+     "text": "bhi",
+     "kind": "chars",
+     "weight": 0.240982
+    },
+    {
+     "text": "abhi",
+     "kind": "chars",
+     "weight": 0.23665
+    },
+    {
+     "text": " abhi",
+     "kind": "chars",
+     "weight": 0.234168
+    },
+    {
+     "text": "abhi",
+     "kind": "word",
+     "weight": 0.229546
+    }
+   ]
+  },
+  {
+   "id": "rt-n228",
+   "text": "Quiz tomorrow at 9, please revise chapters 3 and 4",
+   "tokens": [
+    "quiz",
+    "tomorrow",
+    "at",
+    "0",
+    "please",
+    "revise",
+    "chapters",
+    "0",
+    "and",
+    "0"
+   ],
+   "buckets": 107,
+   "score": 0.280239,
+   "top": [
+    {
+     "text": " 0 ",
+     "kind": "chars",
+     "weight": 0.318259
+    },
+    {
+     "text": "0",
+     "kind": "word",
+     "weight": 0.311112
+    },
+    {
+     "text": " cha",
+     "kind": "chars",
+     "weight": 0.153753
+    },
+    {
+     "text": "cha",
+     "kind": "chars",
+     "weight": 0.143552
+    },
+    {
+     "text": " ch",
+     "kind": "chars",
+     "weight": 0.137173
+    }
+   ]
+  },
+  {
+   "id": "rt-n229",
+   "text": "ابھی میٹنگ ہے بعد میں بات کرتا ہوں",
+   "tokens": [
+    "ابھی",
+    "میٹنگ",
+    "ہے",
+    "بعد",
+    "میں",
+    "بات",
+    "کرتا",
+    "ہوں"
+   ],
+   "buckets": 71,
+   "score": 0.281646,
+   "top": [
+    {
+     "text": " کرتا",
+     "kind": "chars",
+     "weight": 0.189661
+    },
+    {
+     "text": "یں ",
+     "kind": "chars",
+     "weight": 0.153142
+    },
+    {
+     "text": " کر",
+     "kind": "chars",
+     "weight": 0.14493
+    },
+    {
+     "text": " می",
+     "kind": "chars",
+     "weight": 0.126292
+    },
+    {
+     "text": " با",
+     "kind": "chars",
+     "weight": 0.116128
+    }
+   ]
+  },
+  {
+   "id": "rt-n230",
+   "text": "Your attendance is marked, madam confirmed",
+   "tokens": [
+    "your",
+    "attendance",
+    "is",
+    "marked",
+    "madam",
+    "confirmed"
+   ],
+   "buckets": 99,
+   "score": 0.028318,
+   "top": [
+    {
+     "text": "ten",
+     "kind": "chars",
+     "weight": 0.106264
+    },
+    {
+     "text": " con",
+     "kind": "chars",
+     "weight": 0.104168
+    },
+    {
+     "text": "is marked",
+     "kind": "pair",
+     "weight": 0.08446
+    },
+    {
+     "text": " co",
+     "kind": "chars",
+     "weight": 0.078998
+    },
+    {
+     "text": "anc",
+     "kind": "chars",
+     "weight": 0.078722
+    }
+   ]
+  },
+  {
+   "id": "rt-n231",
+   "text": "Verify the final slides before we present",
+   "tokens": [
+    "verify",
+    "the",
+    "final",
+    "slides",
+    "before",
+    "we",
+    "present"
+   ],
+   "buckets": 97,
+   "score": 0.339837,
+   "top": [
+    {
+     "text": "erify",
+     "kind": "chars",
+     "weight": 0.173211
+    },
+    {
+     "text": "erif",
+     "kind": "chars",
+     "weight": 0.170066
+    },
+    {
+     "text": " veri",
+     "kind": "chars",
+     "weight": 0.155135
+    },
+    {
+     "text": "verif",
+     "kind": "chars",
+     "weight": 0.151039
+    },
+    {
+     "text": "veri",
+     "kind": "chars",
+     "weight": 0.150666
+    }
+   ]
+  },
+  {
+   "id": "rt-n232",
+   "text": "جلدی آؤ کھانا تیار ہے",
+   "tokens": [
+    "جلدی",
+    "آؤ",
+    "کھانا",
+    "تیار",
+    "ہے"
+   ],
+   "buckets": 45,
+   "score": 0.013193,
+   "top": [
+    {
+     "text": "ار ",
+     "kind": "chars",
+     "weight": 0.15018
+    },
+    {
+     "text": "جلدی",
+     "kind": "word",
+     "weight": 0.122324
+    },
+    {
+     "text": "جلد",
+     "kind": "chars",
+     "weight": 0.09894
+    },
+    {
+     "text": " ہے",
+     "kind": "chars",
+     "weight": 0.096655
+    },
+    {
+     "text": "کھانا",
+     "kind": "word",
+     "weight": 0.082833
+    }
+   ]
+  },
+  {
+   "id": "rt-n233",
+   "text": "کل چھٹی ہے اسکول بند رہے گا",
+   "tokens": [
+    "کل",
+    "چھٹی",
+    "ہے",
+    "اسکول",
+    "بند",
+    "رہے",
+    "گا"
+   ],
+   "buckets": 54,
+   "score": 0.021041,
+   "top": [
+    {
+     "text": "چھٹی",
+     "kind": "word",
+     "weight": 0.278676
+    },
+    {
+     "text": " بن",
+     "kind": "chars",
+     "weight": 0.128883
+    },
+    {
+     "text": "ٹی ",
+     "kind": "chars",
+     "weight": 0.115444
+    },
+    {
+     "text": "اسک",
+     "kind": "chars",
+     "weight": 0.108145
+    },
+    {
+     "text": " چھٹ",
+     "kind": "chars",
+     "weight": 0.089309
+    }
+   ]
+  },
+  {
+   "id": "rt-n234",
+   "text": "bank band hai aaj, kal chalay jayenge",
+   "tokens": [
+    "bank",
+    "band",
+    "hai",
+    "aaj",
+    "kal",
+    "chalay",
+    "jayenge"
+   ],
+   "buckets": 79,
+   "score": 0.180156,
+   "top": [
+    {
+     "text": " ba",
+     "kind": "chars",
+     "weight": 0.179068
+    },
+    {
+     "text": " ban",
+     "kind": "chars",
+     "weight": 0.165272
+    },
+    {
+     "text": " cha",
+     "kind": "chars",
+     "weight": 0.16409
+    },
+    {
+     "text": "aaj kal",
+     "kind": "pair",
+     "weight": 0.157184
+    },
+    {
+     "text": "cha",
+     "kind": "chars",
+     "weight": 0.153204
+    }
+   ]
+  },
+  {
+   "id": "rt-n235",
+   "text": "abhi call karo",
+   "tokens": [
+    "abhi",
+    "call",
+    "karo"
+   ],
+   "buckets": 32,
+   "score": 0.619056,
+   "top": [
+    {
+     "text": "bhi ",
+     "kind": "chars",
+     "weight": 0.27298
+    },
+    {
+     "text": "bhi",
+     "kind": "chars",
+     "weight": 0.265125
+    },
+    {
+     "text": "abhi",
+     "kind": "chars",
+     "weight": 0.260359
+    },
+    {
+     "text": " abhi",
+     "kind": "chars",
+     "weight": 0.257628
+    },
+    {
+     "text": "abhi",
+     "kind": "word",
+     "weight": 0.252543
+    }
+   ]
+  },
+  {
+   "id": "rt-n236",
+   "text": "lunch pe chalen? abhi nikal rahe hain",
+   "tokens": [
+    "lunch",
+    "pe",
+    "chalen",
+    "abhi",
+    "nikal",
+    "rahe",
+    "hain"
+   ],
+   "buckets": 82,
+   "score": 0.163556,
+   "top": [
+    {
+     "text": " cha",
+     "kind": "chars",
+     "weight": 0.161453
+    },
+    {
+     "text": "bhi ",
+     "kind": "chars",
+     "weight": 0.154657
+    },
+    {
+     "text": "cha",
+     "kind": "chars",
+     "weight": 0.150741
+    },
+    {
+     "text": "bhi",
+     "kind": "chars",
+     "weight": 0.150207
+    },
+    {
+     "text": "abhi",
+     "kind": "chars",
+     "weight": 0.147506
+    }
+   ]
+  },
+  {
+   "id": "rt-n237",
+   "text": "meeting now",
+   "tokens": [
+    "meeting",
+    "now"
+   ],
+   "buckets": 27,
+   "score": 0.027954,
+   "top": [
+    {
+     "text": "ting ",
+     "kind": "chars",
+     "weight": 0.220263
+    },
+    {
+     "text": " now",
+     "kind": "chars",
+     "weight": 0.204408
+    },
+    {
+     "text": " now ",
+     "kind": "chars",
+     "weight": 0.181125
+    },
+    {
+     "text": "now",
+     "kind": "word",
+     "weight": 0.135616
+    },
+    {
+     "text": "now",
+     "kind": "chars",
+     "weight": 0.12177
+    }
+   ]
+  },
+  {
+   "id": "rt-n238",
+   "text": "سر نے اسائنمنٹ کی آخری تاریخ بڑھا دی ہے",
+   "tokens": [
+    "سر",
+    "نے",
+    "اسائنمنٹ",
+    "کی",
+    "آخری",
+    "تاریخ",
+    "بڑھا",
+    "دی",
+    "ہے"
+   ],
+   "buckets": 83,
+   "score": 0.01351,
+   "top": [
+    {
+     "text": " آخ",
+     "kind": "chars",
+     "weight": 0.16657
+    },
+    {
+     "text": "نے",
+     "kind": "word",
+     "weight": 0.110839
+    },
+    {
+     "text": "نے ",
+     "kind": "chars",
+     "weight": 0.095902
+    },
+    {
+     "text": " ہے",
+     "kind": "chars",
+     "weight": 0.075647
+    },
+    {
+     "text": "خری ",
+     "kind": "chars",
+     "weight": 0.0662
+    }
+   ]
+  },
+  {
+   "id": "rt-n239",
+   "text": "jaldi jaldi tayyar ho jao, bus aa gayi",
+   "tokens": [
+    "jaldi",
+    "jaldi",
+    "tayyar",
+    "ho",
+    "jao",
+    "bus",
+    "aa",
+    "gayi"
+   ],
+   "buckets": 67,
+   "score": 0.018606,
+   "top": [
+    {
+     "text": "jaldi",
+     "kind": "word",
+     "weight": 0.117422
+    },
+    {
+     "text": "jaldi",
+     "kind": "chars",
+     "weight": 0.116955
+    },
+    {
+     "text": " jal",
+     "kind": "chars",
+     "weight": 0.116539
+    },
+    {
+     "text": " jald",
+     "kind": "chars",
+     "weight": 0.114568
+    },
+    {
+     "text": "ald",
+     "kind": "chars",
+     "weight": 0.113749
+    }
+   ]
+  },
+  {
+   "id": "rt-n240",
+   "text": "account ka kaam ho gaya, shukriya",
+   "tokens": [
+    "account",
+    "ka",
+    "kaam",
+    "ho",
+    "gaya",
+    "shukriya"
+   ],
+   "buckets": 72,
+   "score": 0.009028,
+   "top": [
+    {
+     "text": "gaya shukriya",
+     "kind": "pair",
+     "weight": 0.217081
+    },
+    {
+     "text": "account",
+     "kind": "word",
+     "weight": 0.150442
+    },
+    {
+     "text": "ho ",
+     "kind": "chars",
+     "weight": 0.117829
+    },
+    {
+     "text": "aya ",
+     "kind": "chars",
+     "weight": 0.112884
+    },
+    {
+     "text": "ka kaam",
+     "kind": "pair",
+     "weight": 0.105358
+    }
+   ]
+  },
+  {
+   "id": "rt-n241",
+   "text": "مبارک ہو آپ کے بھائی کی نوکری لگ گئی",
+   "tokens": [
+    "مبارک",
+    "ہو",
+    "آپ",
+    "کے",
+    "بھائی",
+    "کی",
+    "نوکری",
+    "لگ",
+    "گئی"
+   ],
+   "buckets": 73,
+   "score": 0.063853,
+   "top": [
+    {
+     "text": " نوکر",
+     "kind": "chars",
+     "weight": 0.142263
+    },
+    {
+     "text": "کے",
+     "kind": "word",
+     "weight": 0.115756
+    },
+    {
+     "text": " کے ",
+     "kind": "chars",
+     "weight": 0.107761
+    },
+    {
+     "text": " کے",
+     "kind": "chars",
+     "weight": 0.106077
+    },
+    {
+     "text": " ہو",
+     "kind": "chars",
+     "weight": 0.099563
+    }
+   ]
+  },
+  {
+   "id": "rt-n242",
+   "text": "ammi ne JazzCash kar diya tha mil gaye?",
+   "tokens": [
+    "ammi",
+    "ne",
+    "jazzcash",
+    "kar",
+    "diya",
+    "tha",
+    "mil",
+    "gaye"
+   ],
+   "buckets": 84,
+   "score": 0.015893,
+   "top": [
+    {
+     "text": "azz",
+     "kind": "chars",
+     "weight": 0.116656
+    },
+    {
+     "text": " ne",
+     "kind": "chars",
+     "weight": 0.105251
+    },
+    {
+     "text": "amm",
+     "kind": "chars",
+     "weight": 0.10257
+    },
+    {
+     "text": "ammi ",
+     "kind": "chars",
+     "weight": 0.086911
+    },
+    {
+     "text": "mil",
+     "kind": "word",
+     "weight": 0.085973
+    }
+   ]
+  },
+  {
+   "id": "rt-n243",
+   "text": "کل دفتر آتے ہوئے شناختی کارڈ کی کاپی لے آنا",
+   "tokens": [
+    "کل",
+    "دفتر",
+    "آتے",
+    "ہوئے",
+    "شناختی",
+    "کارڈ",
+    "کی",
+    "کاپی",
+    "لے",
+    "آنا"
+   ],
+   "buckets": 90,
+   "score": 0.05107,
+   "top": [
+    {
+     "text": "پی ",
+     "kind": "chars",
+     "weight": 0.123091
+    },
+    {
+     "text": "کار",
+     "kind": "chars",
+     "weight": 0.121377
+    },
+    {
+     "text": "ارڈ ",
+     "kind": "chars",
+     "weight": 0.093426
+    },
+    {
+     "text": "کارڈ",
+     "kind": "word",
+     "weight": 0.08978
+    },
+    {
+     "text": " ہو",
+     "kind": "chars",
+     "weight": 0.0875
+    }
+   ]
+  },
+  {
+   "id": "rt-n244",
+   "text": "او ٹی پی آیا؟",
+   "tokens": [
+    "او",
+    "ٹی",
+    "پی",
+    "آیا"
+   ],
+   "buckets": 22,
+   "score": 0.338002,
+   "top": [
+    {
+     "text": " آی",
+     "kind": "chars",
+     "weight": 0.263571
+    },
+    {
+     "text": "پی ",
+     "kind": "chars",
+     "weight": 0.254962
+    },
+    {
+     "text": "یا ",
+     "kind": "chars",
+     "weight": 0.225646
+    },
+    {
+     "text": "پی",
+     "kind": "word",
+     "weight": 0.214093
+    },
+    {
+     "text": " پی ",
+     "kind": "chars",
+     "weight": 0.198327
+    }
+   ]
+  },
+  {
+   "id": "rt-n245",
+   "text": "Can you send me the zoom link for the class?",
+   "tokens": [
+    "can",
+    "you",
+    "send",
+    "me",
+    "the",
+    "zoom",
+    "link",
+    "for",
+    "the",
+    "class"
+   ],
+   "buckets": 84,
+   "score": 0.025928,
+   "top": [
+    {
+     "text": "lin",
+     "kind": "chars",
+     "weight": 0.152834
+    },
+    {
+     "text": " lin",
+     "kind": "chars",
+     "weight": 0.151318
+    },
+    {
+     "text": " cl",
+     "kind": "chars",
+     "weight": 0.148683
+    },
+    {
+     "text": "cla",
+     "kind": "chars",
+     "weight": 0.142185
+    },
+    {
+     "text": "om ",
+     "kind": "chars",
+     "weight": 0.141782
+    }
+   ]
+  },
+  {
+   "id": "rt-n246",
+   "text": "Urgent meeting at 3, please be on time",
+   "tokens": [
+    "urgent",
+    "meeting",
+    "at",
+    "0",
+    "please",
+    "be",
+    "on",
+    "time"
+   ],
+   "buckets": 81,
+   "score": 0.111124,
+   "top": [
+    {
+     "text": " 0 ",
+     "kind": "chars",
+     "weight": 0.204217
+    },
+    {
+     "text": "0",
+     "kind": "word",
+     "weight": 0.199632
+    },
+    {
+     "text": "urgent",
+     "kind": "word",
+     "weight": 0.187238
+    },
+    {
+     "text": "urgen",
+     "kind": "chars",
+     "weight": 0.130887
+    },
+    {
+     "text": " urge",
+     "kind": "chars",
+     "weight": 0.130138
+    }
+   ]
+  },
+  {
+   "id": "rt-n247",
+   "text": "ابھی ابھی پہنچا ہوں",
+   "tokens": [
+    "ابھی",
+    "ابھی",
+    "پہنچا",
+    "ہوں"
+   ],
+   "buckets": 33,
+   "score": 0.150677,
+   "top": [
+    {
+     "text": "بھی",
+     "kind": "chars",
+     "weight": 0.165786
+    },
+    {
+     "text": "بھی ",
+     "kind": "chars",
+     "weight": 0.150156
+    },
+    {
+     "text": " ہوں ",
+     "kind": "chars",
+     "weight": 0.117618
+    },
+    {
+     "text": " ہو",
+     "kind": "chars",
+     "weight": 0.109948
+    },
+    {
+     "text": "ہوں",
+     "kind": "word",
+     "weight": 0.107742
+    }
+   ]
+  },
+  {
+   "id": "rt-n248",
+   "text": "Lab report is due Monday",
+   "tokens": [
+    "lab",
+    "report",
+    "is",
+    "due",
+    "monday"
+   ],
+   "buckets": 54,
+   "score": 0.031536,
+   "top": [
+    {
+     "text": " rep",
+     "kind": "chars",
+     "weight": 0.17856
+    },
+    {
+     "text": "rep",
+     "kind": "chars",
+     "weight": 0.159795
+    },
+    {
+     "text": "lab",
+     "kind": "word",
+     "weight": 0.138618
+    },
+    {
+     "text": "lab ",
+     "kind": "chars",
+     "weight": 0.125625
+    },
+    {
+     "text": " due ",
+     "kind": "chars",
+     "weight": 0.123813
+    }
+   ]
+  },
+  {
+   "id": "rt-n249",
+   "text": "madam, assignment kal tak de dun?",
+   "tokens": [
+    "madam",
+    "assignment",
+    "kal",
+    "tak",
+    "de",
+    "dun"
+   ],
+   "buckets": 71,
+   "score": 0.012325,
+   "top": [
+    {
+     "text": "de ",
+     "kind": "chars",
+     "weight": 0.109059
+    },
+    {
+     "text": "al ",
+     "kind": "chars",
+     "weight": 0.086695
+    },
+    {
+     "text": " assi",
+     "kind": "chars",
+     "weight": 0.06815
+    },
+    {
+     "text": "ign",
+     "kind": "chars",
+     "weight": 0.06065
+    },
+    {
+     "text": "men",
+     "kind": "chars",
+     "weight": 0.059612
+    }
+   ]
+  },
+  {
+   "id": "rt-n250",
+   "text": "Send me the notes ASAP please",
+   "tokens": [
+    "send",
+    "me",
+    "the",
+    "notes",
+    "asap",
+    "please"
+   ],
+   "buckets": 65,
+   "score": 0.173315,
+   "top": [
+    {
+     "text": "sap",
+     "kind": "chars",
+     "weight": 0.303565
+    },
+    {
+     "text": "sap ",
+     "kind": "chars",
+     "weight": 0.193961
+    },
+    {
+     "text": "ap ",
+     "kind": "chars",
+     "weight": 0.192555
+    },
+    {
+     "text": "ote",
+     "kind": "chars",
+     "weight": 0.180193
+    },
+    {
+     "text": " se",
+     "kind": "chars",
+     "weight": 0.125802
+    }
+   ]
   }
  ]
 }

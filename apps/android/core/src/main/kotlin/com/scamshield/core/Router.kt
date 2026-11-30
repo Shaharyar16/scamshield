@@ -399,6 +399,14 @@ fun calibrateVerdict(v: NormalizedVerdict, h: HeuristicResult): NormalizedVerdic
     fun toSafe(reason: CalibrationReason) = v.copy(verdict = Verdict.SAFE, category = ScamCategory.NONE, redFlags = emptyList(), confidence = lowered,
         advice = "Looks like a normal message.", calibrated = Calibration(v.verdict, Verdict.SAFE, reason))
     fun toSuspicious(reason: CalibrationReason) = v.copy(verdict = Verdict.SUSPICIOUS, confidence = lowered, calibrated = Calibration(v.verdict, Verdict.SUSPICIOUS, reason))
+    // Weak signs only (urgency, a bank or app word, a bare "OTP" mention...) or none at all: never a warning, whatever
+    // the model says. Real WhatsApp false alarm 2026-11-30: "Sir ka abhi reply aya come at 2" got "Check first".
+    if (!h.risk && h.signals.none { it.startsWith("keyword:") }) {
+        // Keep the more specific reason when there is one (a harmless link, money that already moved, a code notice).
+        val reason = if ("low_risk_link" in h.signals) CalibrationReason.LOW_RISK_LINK else if ("reassurance" in h.signals) CalibrationReason.REASSURANCE
+            else if ("safety_notice" in h.signals) CalibrationReason.SAFETY_NOTICE else CalibrationReason.WEAK_ONLY
+        return toSafe(reason)
+    }
     val risky = h.signals.filter { it !in NOT_WARNING_SIGNALS }
     val keyword = h.signals.any { it.startsWith("keyword:") }
 

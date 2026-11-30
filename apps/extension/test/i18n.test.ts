@@ -157,6 +157,9 @@ describe("live language switch", () => {
     const c = new WhatsAppController({
       doc: document, check, explain: vi.fn(), feedback: vi.fn(async () => ({ ok: true as const })), askBeforeCloud: () => true, debounceMs: 1, checkingDelayMs: 0,
       now: () => new Date(2026, 10, 29, 10, 45).getTime(), // the fixture chat's messages are from 10:41-10:42
+      // The fixture chat is ordinary; a Remote Config keyword makes one message risky so the mocked verdict gets a card
+      // (cards need a real risk signal, gateVerdict).
+      extraKeywords: () => ["plan for eid"],
     });
     c.start();
     for (let i = 0; i < 30; i++) await new Promise((r) => setTimeout(r, 2));

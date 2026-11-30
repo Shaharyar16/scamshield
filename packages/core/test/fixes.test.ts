@@ -123,9 +123,9 @@ test("calibration: never downgrades verdicts with rule evidence, confident verdi
   const scam = await checkMessage(u04, recorder({ available: true, reply: () => verdict({ verdict: "scam", confidence: 0.6 }) }).models);
   eq(scam.result.verdict, "scam", "scam with strong signals stays scam"); eq(scam.result.calibrated, undefined, "no marker");
   const sure = await checkMessage(fixture("n27").text, recorder({ available: true, reply: () => verdict({ verdict: "suspicious", confidence: 0.85 }) }).models);
-  eq(sure.result.verdict, "suspicious", "confidence >= 0.8 is respected");
+  eq(sure.result.verdict, "safe", "weak signs only: never a warning, even at 0.85 (real WhatsApp false alarm 2026-11-30)");
   const weakScam = await checkMessage(fixture("n27").text, recorder({ available: true, reply: () => verdict({ verdict: "scam", confidence: 0.6 }) }).models);
-  eq(weakScam.result.verdict, "suspicious", "scam without any evidence → one step down only");
+  eq(weakScam.result.verdict, "safe", "scam without any real risk signal → safe");
   const safe = await checkMessage(fixture("s01").text, recorder({ available: true, reply: () => verdict({ verdict: "safe", confidence: 0.6 }) }).models);
   eq(safe.result.verdict, "safe", "rules never upgrade a model's safe");
   const urdu = calibrateVerdict({ verdict: "suspicious", confidence: 0.5, category: "other", redFlags: [], advice: "" }, analyzeHeuristics(fixture("u08").text));
@@ -173,8 +173,10 @@ test("reassurance never shields a real scam: links, asks, codes and fake-payment
 test("weak evidence: a model 'scam' with no ask/link/code/fee signal is capped at suspicious (u08, u14)", async () => {
   for (const id of ["u08", "u14", "u03", "u15"]) {
     const out = await checkMessage(fixture(id).text, mockScam(0.95));
-    eq(out.result.verdict, "suspicious", `${id}`);
-    eq(out.result.calibrated?.reason, "weak_evidence", `${id} marker`);
+    // u03 / u14 / u15 have weak signs only (bank words, "verify"): safe. u08 has a real risk sign: capped at "Check first".
+    const risky = analyzeHeuristics(fixture(id).text).risk;
+    eq(out.result.verdict, risky ? "suspicious" : "safe", `${id}`);
+    eq(out.result.calibrated?.reason, risky ? "weak_evidence" : "weak_only", `${id} marker`);
   }
   // every scam fixture keeps "scam" when the model says so
   for (const f of fixtures.filter((x) => x.label === "scam")) {
@@ -203,7 +205,7 @@ test("calibration: genuine OTP notices (en, Roman Urdu, Urdu) are never 'scam', 
     assert(analyzeHeuristics(f.text).signals.includes("safety_notice"), `${id} has safety_notice`);
     const out = await checkMessage(f.text, recorder({ available: true, reply: () => verdict({ verdict: "scam", confidence: 0.95, category: "account_blocked" }) }).models);
     if (out.result.stage === 0) continue; // answered by the rules
-    eq(out.result.verdict, "suspicious", `${id} capped at suspicious`);
+    eq(out.result.verdict, "safe", `${id}: a notice with weak signs only is safe`);
     eq(out.result.calibrated?.reason, "safety_notice", `${id} marker`);
   }
   const scam = await checkMessage("Never share your PIN with anyone else. Send it only to our agent at 0300 0000123 with Rs 500 fee.", recorder({ available: true, reply: () => verdict({ confidence: 0.95 }) }).models);

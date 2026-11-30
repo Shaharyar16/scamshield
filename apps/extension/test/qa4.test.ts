@@ -72,7 +72,8 @@ describe("QA4-P1-03: a harmless link is not a 'Dangerous link'", () => {
     const c = new WhatsAppController({ doc: document, check, explain: vi.fn(), feedback: vi.fn(async () => ({ ok: true as const })), askBeforeCloud: () => true, debounceMs: 1, checkingDelayMs: 0 });
     c.start();
     await settle();
-    const msg = addRow(SHARE.replace("https://www.google.com/maps", link("https://www.google.com/maps")));
+    // A real risk sign (a money ask) so the Check first card shows at all (cards need one, gateVerdict).
+    const msg = addRow(("Pay Rs 500 for " + SHARE).replace("https://www.google.com/maps", link("https://www.google.com/maps")));
     await settle();
     expect(msg.querySelector("a")!.hasAttribute("data-ss-disabled")).toBe(false);
     const entry = c._entry((msg.nextElementSibling as HTMLElement).getAttribute("data-ss-for")!)!;

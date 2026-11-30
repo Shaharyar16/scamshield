@@ -9,6 +9,13 @@ export interface HeuristicResult {
   signals: string[];
   /** false = clearly ordinary chat, return "safe" without calling a model */
   needsModel: boolean;
+  /**
+   * At least one REAL risk signal (RISK_SIGNALS: a money / fee / payment ask, a code / CNIC / details ask, a prize
+   * claim aimed at you, a blocking threat, a scam-looking link, a new number, a job fee, an investment) or a Remote
+   * Config keyword. Weak signs alone (urgency, a bank or app word, a plain link, a bare "OTP" / "PIN" mention,
+   * "contact us at <number>") never make "Check first" (real WhatsApp false alarm, 2026-11-30).
+   */
+  risk: boolean;
   /** Script-based language guess */
   script: "latin" | "arabic" | "mixed";
   /** Cheap language guess: Urdu script, Roman Urdu (common function words) or English. */
@@ -64,7 +71,7 @@ const AAP_JEETE = String.raw`\b(?:aap|ap|apne|aapne|tum|tumne)\b[^.!?\n]{0,30}\b
  * "hum match jeet gaye" or "office lucky draw tomorrow" alone stay safe.
  */
 const PRIZE_STRONG = new RegExp(String.raw`\b(?:you have won|has won|(?:lucky )?winner of|(?:you|u)(?:'re|\s+are|\s+r)?\s+(?:the\s+|a\s+|our\s+)?(?:lucky\s+)?winner|(?:payment|amount|rs\.? ?[\d,]+) (?:has been |is )?approved|approved for your family|jackpot|lottery|(?:inaam|inam) nikla|nikla hai)\b|${YOU_WON}|${WON_AMOUNT}|${AAP_JEETE}|\b(?:qurandazi|qura andazi)\b[^.!?\n]{0,40}\b(?:jeet|nikla|nikal)|\b(?:inaam|inam|prize|reward|lottery)\b[^.!?\n]{0,25}${AMOUNT}|${AMOUNT}[\d,]*[^.!?\n]{0,25}\b(?:inaam|inam|prize|reward)\b|\b(?:your|ur|aap ka|ap ka|apka|aapka)\s+(?:number|sim|cnic)\b[^.!?\n]{0,30}\b(?:won|selected|jeet|nikla)\b`, "i");
-const PRIZE_STRONG_UR = /آپ[^۔.!?\n]{0,30}جیت|انعام[^۔.!?\n]{0,25}[\d۰-۹]|[\d۰-۹][^۔.!?\n]{0,25}انعام|قرعہ اندازی[^۔.!?\n]{0,40}(?:جیت|منتخب|نکل)|نمبر[^۔.!?\n]{0,30}(?:جیت|منتخب)|منتخب/u;
+const PRIZE_STRONG_UR = /[\d۰-۹][^۔.!?\n]{0,25}منظور|آپ[^۔.!?\n]{0,30}جیت|انعام[^۔.!?\n]{0,25}[\d۰-۹]|[\d۰-۹][^۔.!?\n]{0,25}انعام|قرعہ اندازی[^۔.!?\n]{0,40}(?:جیت|منتخب|نکل)|نمبر[^۔.!?\n]{0,30}(?:جیت|منتخب)|منتخب/u;
 /** Weight of a prize sign with no claim aimed at you and no amount (PRIZE_STRONG / PRIZE_STRONG_UR don't match). */
 export const PRIZE_WEAK_WEIGHT = 0.15;
 const PAY_VERB = String.raw`(?:send|transfer|pay|deposit|bhej(?:o|ein|dein|en|do|dain|diye)?|jama kar(?:ao|wa|wayein|wa dein)|kar dein|(?:jazzcash|easypaisa) kar\s?(?:ein|o|dein|do|den|en))`;
@@ -77,19 +84,19 @@ const RULES: Rule[] = [
   { id: "cnic_ask", weight: 0.3, re: /\b(cnic|id card|shanakhti)\b/i, ur: /شناختی کارڈ/u },
   // Underline the claim itself ("won Rs 50,000 in the BISP lucky draw"), not "Congratulations" (QA5).
   // RT1: also "you just won 10000rs", "u won 10k", "won Rs 5000", "aap ne 50 hazar jeete" (YOU_WON, WON_AMOUNT, AAP_JEETE).
-  { id: "prize", weight: 0.3, quote: new RegExp(String.raw`\bwon\b[^.!?\n]{0,50}?\b(?:lucky draw|draw|lottery|prize|jackpot)\b|\b(?:lucky )?winner of [^.!?,\n]{1,30}|\b(?:qurandazi|qura andazi)\b[^.!?\n]{0,30}?\bjeet ga(?:ya|ye|yi)\b|\b(?:rs\.? ?[\d,]+(?: lakh)?|[\d,]+ rupees?) ka (?:inaam|inam) nikla\b|قرعہ اندازی[^۔.!?\n]{0,40}?جیت گ[یئ][اے]?|${YOU_WON_QUOTE}|${WON_AMOUNT}[\d,]*`, "iu"), re: new RegExp(String.raw`\b(?:congratulations|you have won|has won|winner|lucky draw|jackpot|prize|lottery|inaam|inam|qurandazi|qura andazi|jeet gaya|jeet gaye|mubarak ho|(?:payment|amount|rs\.? ?[\d,]+) (?:has been |is )?approved|approved for your family)\b|${YOU_WON}|${WON_AMOUNT}|${AAP_JEETE}`, "i"), ur: /انعام|قرعہ اندازی|مبارک ہو|جیت گی|جیت گئ|منتخب|آپ[^۔.!?\n]{0,30}جیت/u },
-  { id: "threat_block", weight: 0.3, re: /\b(blocked|block|locked|suspended|suspension|deactivated|will be closed|band ho|legal action|fir will|police case)\b/i, ur: /بند کر دیا|بند ہو جائے|بلاک|معطل/u },
+  { id: "prize", weight: 0.3, quote: new RegExp(String.raw`\bwon\b[^.!?\n]{0,50}?\b(?:lucky draw|draw|lottery|prize|jackpot)\b|\b(?:lucky )?winner of [^.!?,\n]{1,30}|\b(?:qurandazi|qura andazi)\b[^.!?\n]{0,30}?\bjeet ga(?:ya|ye|yi)\b|\b(?:rs\.? ?[\d,]+(?: lakh)?|[\d,]+ rupees?) ka (?:inaam|inam) nikla\b|قرعہ اندازی[^۔.!?\n]{0,40}?جیت گ[یئ][اے]?|${YOU_WON_QUOTE}|${WON_AMOUNT}[\d,]*`, "iu"), re: new RegExp(String.raw`\b(?:congratulations|you have won|has won|winner|lucky draw|jackpot|prize|lottery|inaam|inam|qurandazi|qura andazi|jeet gaya|jeet gaye|mubarak ho|(?:payment|amount|rs\.? ?[\d,]+) (?:has been |is )?approved|approved for your family)\b|${YOU_WON}|${WON_AMOUNT}|${AAP_JEETE}`, "i"), ur: /[\d۰-۹][^۔.!?\n]{0,25}منظور|انعام|قرعہ اندازی|مبارک ہو|جیت گی|جیت گئ|منتخب|آپ[^۔.!?\n]{0,30}جیت/u },
+  { id: "threat_block", weight: 0.3, re: /\b(?:account|acc|a\/c|sim|wallet|card|easypaisa|jazzcash|cnic|whatsapp|bank account)\b[^.!?\n]{0,40}\b(?:blocked|block|locked|suspended|deactivated|band|bandh|closed|disabled?)\b|\b(?:will be|has been|have been|is going to be|ho jayega|ho jaye ga|kar diya jayega|kar di jayegi)\s+(?:permanently\s+|temporarily\s+)?(?:blocked|locked|suspended|deactivated|closed|band)\b|\b(?:blocked|block|band|suspended)\b[^.!?\n]{0,15}\b(?:in|within)\s+\d+\s*(?:hours?|hrs?|minutes?|mins?|ghante)\b|\b(will be closed|legal action|fir will|police case|suspension)\b/i, ur: /بند کر دیا|بند ہو جائے|بلاک|معطل/u },
   { id: "urgency", weight: 0.2, re: /\b(urgent(ly)?|immediately|right now|within \d+ ?(hours?|minutes?|hrs?)|in \d+ ?(hours?|minutes?)|today before|before \d+ ?(pm|am)|abhi|jaldi|foran|fori|aaj \d+ baje|warna)\b/i, ur: /فوری|فوراً|فورا|ابھی|جلدی|گھنٹے میں|آج ہی/u },
   // Underline just "pay Rs 500" when the verb is right before the amount (a long span would hide other signs).
-  { id: "money_request", weight: 0.25, quote: new RegExp(String.raw`\b${PAY_VERB}\s+(?:me\s+|us\s+|the\s+)?${AMOUNT}[\d,]*`, "i"), re: new RegExp(String.raw`\b${PAY_VERB}\b[^.!?\n]{0,40}${AMOUNT}|${AMOUNT}[^.!?\n]{0,40}\b${PAY_VERB}\b`, "i"), ur: /(بھیج|جمع کر|ٹرانسفر)[^۔.!?\n]{0,40}(روپے|\d)|روپے[^۔.!?\n]{0,40}(بھیج|جمع کر|ٹرانسفر)/u },
+  { id: "money_request", weight: 0.25, quote: new RegExp(String.raw`\b${PAY_VERB}\s+(?:me\s+|us\s+|the\s+)?${AMOUNT}[\d,]*`, "i"), re: new RegExp(String.raw`\b${PAY_VERB}\b[^.!?\n]{0,40}${AMOUNT}|${AMOUNT}[^.!?\n]{0,40}\b${PAY_VERB}\b|(?<![\d,.])\b\d{3,6}\s+${PAY_VERB}\b`, "i"), ur: /(بھیج|جمع کر|ٹرانسفر)[^۔.!?\n]{0,40}(روپے|\d)|روپے[^۔.!?\n]{0,40}(بھیج|جمع کر|ٹرانسفر)|[\d۰-۹]+\s*(?:ہزار|لاکھ)\s*(?:روپے\s*)?(?:بھیج|جمع کر|ٹرانسفر)/u },
   // Short, bare money asks: "send 5000 to this number", "is number par 3000 bhej do"
   // Bare money asks to a number or account: "send 5000 to this number", "JazzCash karein 0312 0000473".
   // The number must be phone- or account-shaped (never an amount like "Rs 1,450"), or "this/is number/account".
   { id: "money_to_number", weight: 0.3, re: new RegExp(String.raw`\b${PAY_VERB}\b[^.!?\n]{0,30}(?:${NUMBER_TARGET})|(?:${NUMBER_TARGET})[^.!?\n]{0,30}\b${PAY_VERB}\b`, "i"), ur: /اس (نمبر|اکاؤنٹ)[^۔.!?\n]{0,30}بھیج/u },
   // Asks for bank / card / account details or a CNIC copy: "send me your bank details so I can pay"
-  { id: "details_ask", weight: 0.3, re: /\b(send|share|give|provide|confirm|tell|bhej(o|ein|dein|do)?|bata(o|dein|do| do)?|de do)\b[^.!?\n]{0,30}\b(bank|account|card|atm|wallet|jazzcash|easypaisa)\s+(details?|number|info(rmation)?|tafseel)\b|\b(bank|account|card|atm|jazzcash|easypaisa) (details?|info|number)\b[^.!?\n]{0,25}\b(send|share|bhej(o|ein|dein|do)?|batao|bata do|de do)\b|\bcnic (copy|picture|photo|pic|front|back)\b|\b(picture|photo|copy) of (your )?(cnic|id card)\b/i, ur: /(بینک|اکاؤنٹ|کارڈ)[^۔.!?\n]{0,15}(تفصیل|نمبر)[^۔.!?\n]{0,20}(بھیج|بتائیں|دیں)|شناختی کارڈ کی (کاپی|تصویر)/u },
-  { id: "money_need", weight: 0.2, re: /\b(need|chahiye|zaroorat)\b[^.!?\n]{0,25}(rs\.?\s?\d|pkr|rupees|\d{1,3}(,\d{3})+)|(rs\.?\s?\d[\d,]*|rupees)[^.!?\n]{0,15}\b(chahiye|chahiyen)\b/i },
-  { id: "new_number", weight: 0.3, quote: /\b(?:mera )?(?:new|naya) number\b/i, re: /\b(new number|naya number|mera number|phone (fell|broke|lost|is broken)|mine is broken|friend'?s phone|phone kho|lost my phone|purana kho|phone is broken)\b/i, ur: /نیا نمبر/u },
+  { id: "details_ask", weight: 0.3, re: /\b(send|share|give|provide|confirm|tell|bhej(o|ein|dein|do)?|bata(o|dein|do| do)?|de do)\b[^.!?\n]{0,30}\b(bank|account|card|atm|wallet|jazzcash|easypaisa)\s+(details?|number|info(rmation)?|tafseel)\b|\b(bank|account|card|atm|jazzcash|easypaisa) (details?|info|number)\b[^.!?\n]{0,25}\b(send|share|bhej(o|ein|dein|do)?|batao|bata do|de do)\b|\bcnic (copy|picture|photo|pic|front|back)\b|\b(picture|photo|copy) of (your )?(cnic|id card)\b/i, ur: /(بینک|اکاؤنٹ|کارڈ)[^۔.!?\n]{0,15}(تفصیل|نمبر)[^۔.!?\n]{0,20}(بھیج|بتائیں|دیں)|شناختی کارڈ کی (کاپی|تصویر)[^۔.!?\n]{0,25}(بھیج|واٹس ?ایپ|شیئر)/u },
+  { id: "money_need", weight: 0.2, re: /\b(need|chahiye|zaroorat)\b[^.!?\n]{0,25}(rs\.?\s?\d|pkr|rupees|\d{1,3}(,\d{3})+)|(rs\.?\s?\d[\d,]*|rupees|(?<![\d,.])\b\d{3,6}|\d+\s?(?:hazar|hazaar|k|lakh))[^.!?\n]{0,15}\b(chahiye|chahiyen|chahiyeh)\b/i },
+  { id: "new_number", weight: 0.3, quote: /\b(?:mera )?(?:new|naya) number\b/i, re: /\b(new number|naya number|dusra number|doosra number|another number|phone (fell|broke|lost|is broken)|mine is broken|friend'?s phone|phone kho|lost my phone|purana kho|phone is broken)\b/i, ur: /نیا نمبر/u },
   { id: "dont_call", weight: 0.25, re: /\b(don'?t call|can'?t talk|call mat|call nahi kar|baat nahi kar sakta)\b/i, ur: /کال مت|فون مت|کال نہ کریں/u },
   // Underline the payment ("Pay Rs 1,450", "Rs 350 delivery charges"), not "parcel is held" (QA4-P2-04).
   { id: "fee_to_release", weight: 0.25, quote: new RegExp(String.raw`\b${PAY_VERB}\s+(?:me\s+|us\s+|the\s+)?${AMOUNT}[\d,]*|${AMOUNT}[\d,]*\s+(?:(?:delivery|customs|redelivery|release)\s+)?(?:fee|charges)\b|\b(?:customs|delivery|redelivery|release)\s+(?:fee|charges)\b`, "i"), re: /\b(customs|parcel|package|courier|delivery|redelivery|deliver)\b[^.!?\n]{0,60}\b(fee|charges?|pay|held|ruka)\b|\b(redelivery|delivery) (fee|charges)\b/i },
@@ -107,10 +114,13 @@ const RULES: Rule[] = [
   { id: "payment_claim", weight: 0.2, re: /\b(i have (sent|transferred|paid)|maine [^.!?\n]{0,30}bhej diye|payment will (show|reflect)|will (show|reflect) in your account|zyada (chale|bhej) (gaye|diye))\b/i },
   { id: "too_good", weight: 0.2, re: /\b(business opportunity|change your life|easy money|risk[- ]free|koi risk nahi)\b/i },
   // RT1: also "bitcoin", "usdt", Roman Urdu "pakka munafa", "rozana 3 hazar munafa".
-  { id: "investment", weight: 0.25, re: /\b(double your money|guaranteed (profit|return)|guaranteed|crypto|bitcoin|usdt|forex|investment plan|\d+% (daily|weekly) (profit|return)|\d+% profit|double pao|investment club)\b|\b(?:pakka|guaranteed|rozana|daily|double|garanti)\b[^.!?\n]{0,15}\bmunaf[ae]\b|\bmunaf[ae]\b[^.!?\n]{0,10}\b(?:pakka|guaranteed|garanti)\b/i, ur: /منافع|سرمایہ کاری|ڈبل/u },
+  { id: "investment", weight: 0.25, re: /\b(double your money|guaranteed (profit|return)|guaranteed|crypto|bitcoin|usdt|forex|investment plan|\d+% (daily|weekly) (profit|return)|\d+% profit|double pao|investment club)\b|\b(?:paise|paisay|paisa|money|raqam)\s+double\b|\blagao\b[^.!?\n]{0,30}(?:\b(?:pao|paao|milenge|kamao)\b|\d+\s?(?:lakh|lac|hazar|k)\b)|\b\d[\d,.]*\s?(?:k|lakh|hazar)?\s+becomes\b|\b(?:pakka|guaranteed|rozana|daily|double|garanti)\b[^.!?\n]{0,15}\bmunaf[ae]\b|\bmunaf[ae]\b[^.!?\n]{0,10}\b(?:pakka|guaranteed|garanti)\b/i, ur: /منافع|سرمایہ کاری|ڈبل/u },
   { id: "scarcity", weight: 0.15, re: /\b(limited (seats|slots|offer|time)|only \d+ (slots|seats|spots) left|\d+ slots left|last chance|offer ends|seats (khatam|left)|seats are filling)\b/i, ur: /سیٹیں ختم/u },
   { id: "impersonate_official", weight: 0.15, re: /\b(bisp|ehsaas|fbr|nadra|pta|state bank|sbp|bank manager|customer care|helpline|bank se bol raha|bank ki taraf se|calling from (your |the )?bank|our officer)\b/i, ur: /بی آئی ایس پی|احساس|نادرا|ایف بی آر|جاز کیش|ایزی پیسہ/u },
   { id: "verify_update", weight: 0.15, quote: /\bupdate now\b|\bverification\b|\bverify\b(?![-.\w]*\.[a-z]{2,})/i, re: /\b(verify|verification|update (now|your)|kyc|biometric|unlock|reactivate|details confirm|confirm (your )?(details|account))\b/i, ur: /تصدیق|دوبارہ چالو/u },
+  // "Whatsapp us at 0300 0000123", "call on 0311-0000482", "is number pe rabta karein": a weak sign alone (friends
+  // share numbers), but with a prize claim it's the "BISP / lucky draw, contact our officer" scam (real phone, 2026-11-30).
+  { id: "contact_number", weight: 0.2, re: new RegExp(String.raw`\b(?:whatsapp|whats app|watsapp|call|contact|msg|message|text|sms|rabta)\b[^.!?\n]{0,25}?(?<![\d,.])(?:\+92[\s-]?\d{2,3}[\s-]?\d{3}[\s-]?\d{4}|0\d{2,3}[\s-]?\d{6,8})(?![\d,])`, "i"), ur: /(?:رابطہ|واٹس ?ایپ|کال)[^۔.!?\n]{0,25}(?:\+92|0)[\d\s-]{9,}/u },
   { id: "unknown_contact", weight: 0.15, re: /\b(got your number|saw your profile|wrong number|who is this)\b/i, ur: /رابطہ کریں/u },
 ];
 
@@ -160,6 +170,12 @@ const UR_CODE_ASK = /(?<!وائی فائی (?:کا )?)(?<!\p{L})(کوڈ|او ٹ�
 const UR_CODE_WHATSAPP = /واٹس ?ایپ[^۔.!?\n]{0,20}(?:کوڈ|او ٹی پی)|(?:کوڈ|او ٹی پی)[^۔.!?\n]{0,30}واٹس ?ایپ/u;
 /** A hand-over verb anywhere (for the descriptive forms). */
 const CODE_HANDOVER = /\b(?:tell|give|share|send|forward|fwd|reply|bata(?:o|do|dein|den|dain|ein|en|na|yein|dijiye|de)?|btao|bta|bhej\s?(?:o|do|dein|den|dain|ein|en|na|de|dena)|de do|dedo|de dein)\b|بتا|بھیج/iu;
+/** An OTP for the delivery rider, or a location pin: not a code ask. */
+const CODE_FOR_RIDER = /\b(?:rider|driver|delivery|courier|location|loc)\b|لوکیشن|ڈیلیوری|رائیڈر/iu;
+
+/** A CNIC is asked for (send / tell / share / enter it), not just mentioned ("bring your original CNIC tomorrow"). */
+const CNIC_ASK = /\b(?:send|share|bhej\w*|bata\w*|btao|provide|give|confirm|enter|type|likh\w*|verify)\b[^.!?\n]{0,30}\b(?:cnic|id card|shanakhti)\b|\b(?:cnic|id card|shanakhti)\b[^.!?\n]{0,30}\b(?:send|share|bhej\w*|bata\w*|btao|provide|confirm|enter|number|no\.?|verify)\b|شناختی کارڈ[^۔.!?\n]{0,30}(?:بھیج|بتا|نمبر|شیئر)|(?:بھیج|بتا|شیئر)[^۔.!?\n]{0,30}شناختی کارڈ/iu;
+
 /** A negation earlier in the same clause cancels the ask: "never share your OTP", "kabhi bhi code na batayein". */
 const CLAUSE_NEGATION = /\b(?:not|never|don'?t|dont|don’t|na|mat|nahi|nahin|kabhi)\b|(?<!\p{L})(?:نہ|مت|نہیں|کبھی)(?!\p{L})/iu;
 
@@ -252,6 +268,17 @@ export const HARD_EVIDENCE: readonly string[] = ["credential_ask", "whatsapp_cod
 export const STRONG_SIGNALS: readonly string[] = ["credential_ask", "whatsapp_code", "cnic_ask", "details_ask", "money_request", "money_to_number", "money_need",
   "has_link", "short_link", "suspicious_domain", "lookalike_domain", "urgency", "new_number", "dont_call", "fake_payment",
   "payment_claim", "prize", "threat_block", "fee_to_release", "upfront_fee", "investment", "job_easy_money", "loan_offer"];
+
+/**
+ * Real risk signals: the only ones that can make a "Check first" or "Scam" (with a Remote Config keyword). "prize"
+ * counts only as a claim aimed at you or with an amount (PRIZE_STRONG), not a bare "congratulations" / "mubarak ho".
+ * Everything else (urgency, impersonate_official, verify_update, credential_ask = a bare OTP / PIN mention, has_link,
+ * dont_call, contact_number, scarcity, too_good, stranger_friendly, account_alert, unknown_contact) is weak: it can
+ * only add to a message that already has one of these.
+ */
+export const RISK_SIGNALS: readonly string[] = ["whatsapp_code", "cnic_ask", "details_ask", "money_request", "money_to_number", "money_need",
+  "fee_to_release", "upfront_fee", "fake_payment", "payment_claim", "prize", "threat_block", "suspicious_domain", "short_link", "lookalike_domain",
+  "new_number", "job_easy_money", "investment", "loan_offer", "too_good"];
 
 /** Signals that are not warning signs (never underlined, never "risky"). */
 export const NOT_WARNING_SIGNALS: readonly string[] = ["safety_notice", "reassurance", "low_risk_link"];
@@ -400,9 +427,14 @@ export function analyzeHeuristics(text: string, extraKeywords: string[] = []): H
     found.splice(found.indexOf(money), 1);
   }
 
+  const prizeWeak = !PRIZE_STRONG.test(text) && !PRIZE_STRONG_UR.test(text);
+  const risk = signals.some((sig) => sig.startsWith("keyword:") || (RISK_SIGNALS.includes(sig) && !(sig === "prize" && prizeWeak) && !(sig === "cnic_ask" && !CNIC_ASK.test(text))))
+    // A bare "OTP aya?" / "PIN location" is weak; "send the code we sent u" (an OTP word + a hand-over verb) is an ask.
+    || (signals.includes("credential_ask") && !signals.includes("safety_notice") && CODE_HANDOVER.test(text) && !CODE_FOR_RIDER.test(text));
+
   const candidates = firstPerSignal(found);
   const matches = pickByPriority(candidates).map(({ signal, quote }) => ({ signal, quote }));
-  return { score, signals: [...new Set(signals)], needsModel, script, language, matches, candidates };
+  return { score, signals: [...new Set(signals)], needsModel, risk, script, language, matches, candidates };
 }
 
 /** Score thresholds for the rules-only verdict (used when no model may run, and for stage-0 accuracy). */
@@ -431,7 +463,8 @@ export function guessCategory(signals: readonly string[]): ScamCategory {
 
 /** Verdict from the rules alone. */
 export function rulesVerdict(h: HeuristicResult): { verdict: Verdict; confidence: number; category: ScamCategory } {
-  const verdict: Verdict = h.score >= RULE_THRESHOLDS.scam ? "scam" : h.score >= RULE_THRESHOLDS.suspicious ? "suspicious" : "safe";
+  // Weak signs alone never warn, however many (h.risk).
+  const verdict: Verdict = !h.risk ? "safe" : h.score >= RULE_THRESHOLDS.scam ? "scam" : h.score >= RULE_THRESHOLDS.suspicious ? "suspicious" : "safe";
   return {
     verdict,
     confidence: Math.min(0.85, 0.4 + h.score / 2),

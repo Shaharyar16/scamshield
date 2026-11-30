@@ -6,6 +6,22 @@ import { analyzeHeuristics, rulesOnlyVerdict, type CheckResult, type UiLang } fr
 import { LinkGuard } from "./linkCard.ts";
 
 /** The rules result when stage 0 alone already says "scam"; otherwise null (wait for the real check). */
+/**
+ * Belt and braces for the cards (real WhatsApp false alarm 2026-11-30, "Sir ka abhi reply aya come at 2"): a card is
+ * shown only when the message has a real risk signal (core RISK_SIGNALS: a money / code / CNIC ask, a prize claim, a
+ * blocking threat, a scam-looking link...). Weak signs alone (urgency, bank words) never get a card, whatever the
+ * model said. Core already calibrates such verdicts to safe; this keeps the page safe if that ever regresses.
+ */
+export function hasRealRisk(text: string, extraKeywords: string[] = []): boolean {
+  return analyzeHeuristics(text, extraKeywords).risk;
+}
+
+/** A verdict the card may show, or a safe one when the message has no real risk signal. */
+export function gateVerdict(r: CheckResult, text: string, extraKeywords: string[] = []): CheckResult {
+  if (r.verdict === "safe" || hasRealRisk(text, extraKeywords)) return r;
+  return { ...r, verdict: "safe", category: "none", redFlags: [], advice: "Looks like a normal message." };
+}
+
 export function quickScam(text: string, extraKeywords: string[] = []): CheckResult | null {
   const h = analyzeHeuristics(text, extraKeywords);
   if (!h.needsModel) return null;

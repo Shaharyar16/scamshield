@@ -6,8 +6,8 @@ Built for Google's **#BuildHybridAI 2026** hackathon (Web/Chrome track) with **F
 
 - **Judges, start here:** https://scamshield-drgth.web.app/judges is a guided tour (steps 1 to 3 take 2 minutes) that works with or without Gemini Nano.
 - **Hosted demo:** https://scamshield-drgth.web.app
-- **Chrome extension:** [download `scamshield-extension.zip`](https://github.com/Shaharyar16/scamshield/releases/latest/download/scamshield-extension.zip) (v1.0.12), then follow [Try it](#try-it). You don't need a WhatsApp or Gmail account: it runs on a hosted [practice chat](https://scamshield-drgth.web.app/try/chat.html) and [practice inbox](https://scamshield-drgth.web.app/try/email.html).
-- **Android app:** [download `scamshield-android-lite.apk`](https://github.com/Shaharyar16/scamshield/releases/latest/download/scamshield-android-lite.apk) (v1.0.12, Android 8+). It installs straight from a phone browser and checks anything you paste or share to it. The [full version](https://github.com/Shaharyar16/scamshield/releases/latest/download/scamshield-android.apk) also warns about incoming scam texts; it installs from a computer (see [Android app](#android-app)). On phones with Gemini Nano the check runs on the phone; on budget phones without Nano it masks names and numbers on the phone first, then asks cloud Gemini.
+- **Chrome extension:** [download `scamshield-extension.zip`](https://github.com/Shaharyar16/scamshield/releases/latest/download/scamshield-extension.zip) (v1.0.13), then follow [Try it](#try-it). You don't need a WhatsApp or Gmail account: it runs on a hosted [practice chat](https://scamshield-drgth.web.app/try/chat.html) and [practice inbox](https://scamshield-drgth.web.app/try/email.html).
+- **Android app:** [download `scamshield-android-lite.apk`](https://github.com/Shaharyar16/scamshield/releases/latest/download/scamshield-android-lite.apk) (v1.0.13, Android 8+). It installs straight from a phone browser and checks anything you paste or share to it. The [full version](https://github.com/Shaharyar16/scamshield/releases/latest/download/scamshield-android.apk) also warns about incoming scam texts; it installs from a computer (see [Android app](#android-app)). On phones with Gemini Nano the check runs on the phone; on budget phones without Nano it masks names and numbers on the phone first, then asks cloud Gemini.
 - **Demo video:** the link is on the Devpost page.
 
 ![A fake BISP prize message checked on /check. A rotated red SCAM stamp, four warning signs underlined and numbered in the message (a prize, a CNIC request, a code request, a deadline), one next step ("Delete it. A real prize or payment never asks you for a fee, a code or your CNIC by message."), and the line "Checked on this laptop in 47.4 s. Nothing was sent."](docs/screenshots/readme/check-result-scam-1280.png)
@@ -261,8 +261,8 @@ All test messages are invented, and every number in them uses a `0000` block. **
 
 | Measure | Result |
 |---|---|
-| Right direction (scams and suspicious flagged, safe not called a scam) | 120/120 (100%) |
-| Exact label | 113/120 (94.2%); 7 scams read as "suspicious" |
+| Right direction (scams and suspicious flagged, safe not called a scam) | 115/120 (95.8%) |
+| Exact label | 106/120 (88.3%); 7 scams read as "suspicious" |
 | Safe called a scam | 0 |
 | PII masking recall without the model | 60/60 labelled names and numbers masked |
 
@@ -271,10 +271,21 @@ Stage-0 confusion matrix (rows are the real label, columns the rules' verdict):
 | | Scam | Suspicious | Safe |
 |---|---|---|---|
 | Scam | 47 | 7 | 0 |
-| Suspicious | 0 | 15 | 0 |
+| Suspicious | 2 | 8 | 5 |
 | Safe | 0 | 0 | 51 |
 
-**Real Gemini Nano through Firebase AI Logic** (`ONLY_ON_DEVICE`, shipped prompt v7, every cloud endpoint blocked and counted: 0 cloud attempts; [`scripts/dev/nano-eval.mjs`](scripts/dev/nano-eval.mjs); results in [`docs/eval/`](docs/eval)). The test laptop is CPU-only: 6 cores, 15.4 GB RAM, no usable GPU.
+**Why five "suspicious" fixtures now read safe (v1.0.13).** On a real WhatsApp group chat, "Sir ka abhi reply aya come at 2" got "Check first" for the word "abhi". Since v1.0.13 weak signs (urgency, bank or app names, "verify", a bare "OTP" or "PIN" mention, "contact us at a number", a plain link) can never make a warning on their own or together, from the rules or from the model. "Check first" needs a real risk sign: a money, fee, code, CNIC or details ask, a prize claim aimed at you, a blocking threat, a scam-looking link, a new number, a job fee or an investment pitch. The five fixtures that lost their warning are openers with no ask yet (a bank "unusual sign-in" alert, "I saw your profile, want to be friends", "main bank se bol raha hoon, details confirm karni hain"). Before v1.0.13 the rules scored 120/120 right direction and 113/120 exact.
+
+**Red team** (421 invented messages written like real chats: 171 scams, 250 safe, of which 150 are Pakistani group / family / university chats in Roman Urdu, English and Urdu script added in v1.0.13):
+
+| Rules only | Before v1.0.13 | v1.0.13 |
+|---|---|---|
+| Scams at least "Check first" | 171/171 | **171/171** (79 "Scam") |
+| Safe called a scam | 1 | **0** |
+| Safe at "Check first" | 58 (48 of the 150 new chats) | **8** (each has a real risk sign, e.g. a family member asking for fee money) |
+| The 150 new chats flagged | 49 | **0** |
+
+**Real Gemini Nano through Firebase AI Logic** (measured before the v1.0.13 weak-sign rule, which can only turn warnings into "safe"; `ONLY_ON_DEVICE`, shipped prompt v7, every cloud endpoint blocked and counted: 0 cloud attempts; [`scripts/dev/nano-eval.mjs`](scripts/dev/nano-eval.mjs); results in [`docs/eval/`](docs/eval)). The test laptop is CPU-only: 6 cores, 15.4 GB RAM, no usable GPU.
 
 | Measure | Prompt v7 (shipped), all 120 fixtures | First run, prompt v3 |
 |---|---|---|
@@ -338,7 +349,7 @@ Both paths end on the side-by-side page: yellow values stayed on the laptop, and
 
 ### Chrome extension
 
-1. Download [`scamshield-extension.zip`](https://github.com/Shaharyar16/scamshield/releases/latest/download/scamshield-extension.zip) from the latest [GitHub Release](https://github.com/Shaharyar16/scamshield/releases) (v1.0.12) and unzip it.
+1. Download [`scamshield-extension.zip`](https://github.com/Shaharyar16/scamshield/releases/latest/download/scamshield-extension.zip) from the latest [GitHub Release](https://github.com/Shaharyar16/scamshield/releases) (v1.0.13) and unzip it.
 2. Open `chrome://extensions` and turn on **Developer mode** (top right).
 3. Click **Load unpacked** and choose the unzipped folder (the one that contains `manifest.json`).
 4. The welcome tab opens. Follow its three steps. Step 2 starts the Gemini Nano download if Chrome doesn't have it yet.
@@ -431,7 +442,7 @@ pnpm check            # typecheck + test + build
 pnpm e2e              # Playwright: the judge demo path + axe accessibility on every route
 ```
 
-Test counts at submission time: core 248, web 161, extension 282, plus 64 Playwright end-to-end tests. Android has 63+ tests in `:core` and about 199 JVM tests in the app, plus parity goldens (120 fixtures and 271 red-team messages).
+Test counts at submission time: core 258, web 162, extension 286, plus 67 Playwright end-to-end tests. Android has 65 tests in `:core` and about 199 JVM tests in the app, plus parity goldens (120 fixtures and 421 red-team messages).
 
 **Core engine** ([`packages/core/test`](packages/core/test), 248 tests):
 
@@ -531,7 +542,7 @@ Everything in this repository was built during the hackathon, Nov 28 to 30, 2026
   - An offscreen document running Firebase AI Logic (we checked that the Prompt API is exposed there).
   - The WhatsApp Web card and the popup.
   - The welcome tab, the Gmail card, link hover checks, live Remote Config, larger text, family alerts and the report flow.
-  - Release packaging (v1.0.12 zip on GitHub Releases) and hosted practice pages for trying it.
+  - Release packaging (v1.0.13 zip on GitHub Releases) and hosted practice pages for trying it.
   - **Days 2 and 3, the rest of the product:**
     - Android app, full and lite (Kotlin and Compose), with the same masking rules and parity tests against core.
     - Urdu mode on the web app, the extension and Android, with right-to-left layout.
@@ -554,10 +565,11 @@ Everything in this repository was built during the hackathon, Nov 28 to 30, 2026
 
 ## Known limitations
 
-- **Real WhatsApp Web and Gmail:** the content scripts were checked against pages that copy WhatsApp Web's and Gmail's structure (the local mocks and the hosted practice pages), with real Gemini Nano, but not yet against a live logged-in WhatsApp Web or Gmail session. Their markup can change.
+- **Browser:** tested in Google Chrome. Brave may block extension notifications and Firestore (Shields), and any ad blocker can stop the Scams this week board and the family circle from loading (checks still work).
+- **Real WhatsApp Web and Gmail:** the WhatsApp content script has been tried on a live WhatsApp Web session (group chat, Brave) as well as the mocks and the hosted practice pages; Gmail only against the mock and the practice inbox. Their markup can change.
 - **First-time Nano download:** we haven't yet tested the first Gemini Nano download in a fresh Chrome profile (the development profile already had the model).
 - **Slow without a strong GPU:** on our CPU-only laptop the verdict appears at a median of 6.1 s (p90 8.3 s), and the red flags and advice take about 12 s (p90 27 s). The instant quick look and **Stop waiting and keep the quick check** cover the wait.
-- **Over-flagging:** Nano tends to flag "suspicious" messages as scams. Calibration removed the safe→scam cases in the targeted re-run. The full set has been re-run with the shipped prompt v7 (see [Accuracy and performance](#accuracy-and-performance)).
+- **Over-flagging:** a real group-chat message ("Sir ka abhi reply aya come at 2") got "Check first" for the word "abhi". Fixed in v1.0.13: urgency, bank or app words, a bare "OTP" mention and similar weak signs can never make a warning on their own; "Check first" needs a real risk sign (a money, code or CNIC ask, a prize claim, a blocking threat, a scam-looking link, a new number, a job fee or an investment pitch). Nano also tends to flag "suspicious" messages as scams. Calibration removed the safe→scam cases in the targeted re-run. The full set has been re-run with the shipped prompt v7 (see [Accuracy and performance](#accuracy-and-performance)).
 - **Urdu script uses the cloud:** the on-device session is English text, so Urdu-script messages get a masked cloud second opinion. Roman Urdu stays on-device.
 - **Cloud quota:** the free tier of the Gemini Developer API has a small daily quota. Cloud model names live in Remote Config and fall back to `gemini-3.5-flash-lite` on HTTP 429, but a busy day can still use it up. On-device checks are not affected.
 - **Masking:** masking is rule-based and can miss an unusual name (see [Privacy](#privacy)).

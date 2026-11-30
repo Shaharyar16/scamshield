@@ -36,7 +36,7 @@ test("QA4-P1-01: a PIN/code/CNIC ask + a scam-looking link or a blocking threat 
 test("QA4-P1-01: a calibrated verdict's confidence never contradicts it", () => {
   const h = analyzeHeuristics("Hello, how are you? Long time no see, let's catch up soon at the cafe near the old school.");
   const down = calibrateVerdict({ verdict: "scam" as const, confidence: 0.95, category: "other" as const, redFlags: [], advice: "x" }, h);
-  eq(down.verdict, "suspicious", "weak evidence");
+  eq(down.verdict, "safe", "no real risk signal");
   assert(down.confidence <= CALIBRATED_MAX_CONFIDENCE && confidenceLabel(down.confidence) !== "Very sure", `stepped down: ${down.confidence}`);
   const safe = calibrateVerdict({ verdict: "suspicious" as const, confidence: 0.95, category: "other" as const, redFlags: [], advice: "x" }, analyzeHeuristics(LUNCH));
   eq(safe.verdict, "safe", "harmless link");

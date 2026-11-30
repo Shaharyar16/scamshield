@@ -107,6 +107,7 @@ export const SIGNAL_LABEL: Record<string, string> = {
   impersonate_official: "Uses the name of a government body, bank or helpline.",
   verify_update: "Asks you to verify or update your details.",
   unknown_contact: "Comes from someone you don’t know.",
+  contact_number: "Asks you to contact them on a number.",
   has_link: "Contains a link.",
   short_link: "Uses a short link that hides where it goes.",
   suspicious_domain: "The link ends in an address often used by scam sites.",

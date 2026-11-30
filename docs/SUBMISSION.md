@@ -110,7 +110,7 @@ Anything that can reach the cloud is masked on the laptop and passes a `contains
 **Testing and measurement.**
 
 - **Fixtures:** 120 invented, labelled messages in English, Roman Urdu and Urdu script.
-- **Automated tests:** about 690 web, core and extension unit tests (core 248, web 161, extension 282), 64 Playwright end-to-end tests, and on Android 63+ `:core` tests, about 199 JVM app tests and parity goldens (120 fixtures and 271 red-team messages). The end-to-end tests walk the judge demo path and check every cloud request body for fixture PII, and axe accessibility tests cover every route. Ten independent QA rounds checked the product against the designs, the privacy rule and the hackathon requirements.
+- **Automated tests:** about 700 web, core and extension unit tests (core 258, web 162, extension 286), 67 Playwright end-to-end tests, and on Android 65 `:core` tests, about 199 JVM app tests and parity goldens (120 fixtures and 421 red-team messages). The end-to-end tests walk the judge demo path and check every cloud request body for fixture PII, and axe accessibility tests cover every route. Ten independent QA rounds checked the product against the designs, the privacy rule and the hackathon requirements.
 - **Real Gemini Nano:** a harness drives real Chrome to run all 120 fixtures through Gemini Nano with the shipped prompt (v7), with every cloud endpoint blocked (0 cloud attempts).
   - On a CPU-only laptop, Nano plus calibration got the direction right on 120 of 120 messages, with 0 safe messages called a scam (the first run, with prompt v3, had 114/120 and 5).
   - Streamed, the verdict is on screen at a median of 6.1 s (p90 8.3 s); the full answer with red flags takes a median of 12.3 s. Before streaming it was 13.3 s / 25.5 s. The rules were tuned on these fixtures, so real-world numbers will be lower.
@@ -167,7 +167,7 @@ The same Firebase AI Logic hybrid API runs both paths. Total length is **2:50 at
 
 **Setup before recording:**
 - **Laptop:** Gemini Nano already **available**. Warm it up with one check first; the verdict appears in about 6 s on a CPU-only laptop.
-- **Chrome:** the extension v1.0.12 loaded, and WhatsApp Web logged in.
+- **Chrome:** the extension v1.0.13 loaded, and WhatsApp Web logged in.
 - **Galaxy J7 Prime:**
   - the **full** APK (`scamshield-android.apk`, latest release) installed with `adb install -r` over USB. The incoming-SMS warning needs the full build; the lite build has no SMS access;
   - onboarding finished, with "Warn me about scam text messages" allowed;
@@ -262,7 +262,7 @@ Paste this into Devpost's "Testing instructions" field.
 ### Before submitting (checklist for the team)
 
 - [ ] **Human:** record the demo video (section 2), upload it, and put the link on Devpost. The README line already says "the link is on the Devpost page"; optionally add the direct link there too.
-- [x] Release **v1.0.12** published with the asset `scamshield-extension.zip`, built with its own revocable App Check debug token (see PROGRESS.md "Needs human"), so `releases/latest/download/scamshield-extension.zip` serves it. The README and the testing steps above use that link.
+- [x] Release **v1.0.13** published with the asset `scamshield-extension.zip`, built with its own revocable App Check debug token (see PROGRESS.md "Needs human"), so `releases/latest/download/scamshield-extension.zip` serves it. The README and the testing steps above use that link.
 - [x] `/try/chat.html` and `/try/email.html` are live, and the release manifest's content scripts match them.
 - [x] The on-device time limit (90 s) and quick-check fallback are wired in both the web app and the extension, as the README and the diagram describe.
 - [x] The repo's About section shows the website URL and the Apache-2.0 license.

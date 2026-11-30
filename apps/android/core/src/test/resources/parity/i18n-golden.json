@@ -62,6 +62,7 @@
    "SIGNAL_LABEL.impersonate_official": "Uses the name of a government body, bank or helpline.",
    "SIGNAL_LABEL.verify_update": "Asks you to verify or update your details.",
    "SIGNAL_LABEL.unknown_contact": "Comes from someone you don’t know.",
+   "SIGNAL_LABEL.contact_number": "Asks you to contact them on a number.",
    "SIGNAL_LABEL.has_link": "Contains a link.",
    "SIGNAL_LABEL.short_link": "Uses a short link that hides where it goes.",
    "SIGNAL_LABEL.suspicious_domain": "The link ends in an address often used by scam sites.",
@@ -205,6 +206,7 @@
    "SIGNAL_LABEL.impersonate_official": "کسی سرکاری ادارے، بینک یا ہیلپ لائن کا نام استعمال کرتا ہے۔",
    "SIGNAL_LABEL.verify_update": "آپ سے اپنی تفصیلات کی تصدیق یا اپڈیٹ کرنے کو کہتا ہے۔",
    "SIGNAL_LABEL.unknown_contact": "کسی ایسے شخص کی طرف سے ہے جسے آپ نہیں جانتے۔",
+   "SIGNAL_LABEL.contact_number": "آپ سے کسی نمبر پر رابطہ کرنے کو کہتا ہے۔",
    "SIGNAL_LABEL.has_link": "اس میں ایک لنک ہے۔",
    "SIGNAL_LABEL.short_link": "چھوٹا لنک ہے جو یہ چھپاتا ہے کہ وہ کہاں لے جاتا ہے۔",
    "SIGNAL_LABEL.suspicious_domain": "لنک کا پتا ایسے آخری حصے پر ختم ہوتا ہے جو اکثر فراڈ ویب سائٹس استعمال کرتی ہیں۔",
@@ -1029,6 +1031,10 @@
     [
      "unknown_contact",
      "Comes from someone you don’t know."
+    ],
+    [
+     "contact_number",
+     "Asks you to contact them on a number."
     ],
     [
      "has_link",
@@ -4744,6 +4750,10 @@
     [
      "unknown_contact",
      "کسی ایسے شخص کی طرف سے ہے جسے آپ نہیں جانتے۔"
+    ],
+    [
+     "contact_number",
+     "آپ سے کسی نمبر پر رابطہ کرنے کو کہتا ہے۔"
     ],
     [
      "has_link",

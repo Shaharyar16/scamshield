@@ -40,7 +40,7 @@ const entries = <V>(o: Record<string, V>) => Object.entries(o);
 function heur(text: string, kw: string[] = []) {
   const h = analyzeHeuristics(text, kw);
   return {
-    score: h.score, signals: h.signals, needsModel: h.needsModel, script: h.script, language: h.language,
+    score: h.score, signals: h.signals, needsModel: h.needsModel, risk: h.risk, script: h.script, language: h.language,
     matches: h.matches,
     candidates: (h.candidates ?? []).map((c) => ({ signal: c.signal, quote: c.quote, index: c.index, span: c.span ?? null })),
   };

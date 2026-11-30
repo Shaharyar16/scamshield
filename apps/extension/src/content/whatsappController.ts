@@ -9,9 +9,9 @@ import { isReportAction, runReportAction, type ReportDeps } from "./reportFlow.t
 import { askFamilyText, copyText, type AskFamilyDeps } from "./askFamily.ts";
 import { clearUnderline, underline } from "./highlights.ts";
 import { disableLinks, restoreLinks, setDisabledLinkLang } from "./links.ts";
-import { PendingLinkGuard, quickScam } from "./quickLook.ts";
+import { PendingLinkGuard, gateVerdict, quickScam } from "./quickLook.ts";
 import { linksToDisable, withoutLowRiskLinkFlags, withQuickFlags } from "./verdictLinks.ts";
-import { classify, dataIdOf, findPanel, hasPrePlainText, initialPicks, linksIn, messageElements, messageId, messageText, textElement, type Classified } from "./whatsappSelectors.ts";
+import { alignCardToBubble, classify, dataIdOf, pageIsRtl, findPanel, hasPrePlainText, initialPicks, linksIn, messageElements, messageId, messageText, textElement, type Classified } from "./whatsappSelectors.ts";
 
 /** Structure-only health of the WhatsApp watcher, for the popup's diagnostic line. Counts and a time, never text. */
 export interface WaDiag {
@@ -276,7 +276,24 @@ export class WhatsAppController {
         this.underline(entry);
       }
       el.after(entry.card.host);
+      this.align(entry);
     }
+  }
+
+  /** Keep the card under its bubble, inside the chat panel (alignCardToBubble). Never throws. */
+  private align(e: Entry) {
+    const host = e.card?.host;
+    if (!host) return;
+    const run = () => {
+      try {
+        alignCardToBubble(host, this.current(e), this.panel, pageIsRtl(this.deps.doc));
+      } catch {
+        /* layout only */
+      }
+    };
+    const win = this.deps.doc.defaultView;
+    if (win?.requestAnimationFrame) win.requestAnimationFrame(run);
+    else run();
   }
 
   /** The entry's message element as it is in the page now (after any re-render). */
@@ -379,6 +396,8 @@ export class WhatsAppController {
       return;
     }
     const timedOut = "timedOut" in res && !!res.timedOut;
+    // Never a card without a real risk signal (gateVerdict, quickLook.ts).
+    res = { ...res, result: gateVerdict(res.result, e.text, this.deps.extraKeywords?.() ?? []) };
     if (res.result.verdict === "safe") {
       this.settleLinks(e, el, res.result);
       const t = textElement(el);
@@ -466,6 +485,7 @@ export class WhatsAppController {
     if (el.nextElementSibling !== e.card.host) el.after(e.card.host);
     e.view = view;
     e.card.render(view, focus);
+    this.align(e);
   }
 
   private async act(e: Entry, action: CardAction, data?: string) {

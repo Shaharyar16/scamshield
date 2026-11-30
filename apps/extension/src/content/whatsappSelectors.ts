@@ -75,6 +75,36 @@ export function pageIsRtl(doc: Document): boolean {
   return dir(doc.documentElement) === "rtl" || dir(doc.body) === "rtl";
 }
 
+/**
+ * Line the card up with the bubble (real WhatsApp, 2026-11-30: the card's left edge was cut off in a group chat).
+ * Measures, so it doesn't depend on WhatsApp's layout classes: the card's start edge goes to the bubble's start edge
+ * (the text container minus the bubble's padding), never outside the chat panel, and its width never past the panel.
+ * No layout (hidden tab, jsdom): does nothing.
+ */
+export function alignCardToBubble(host: HTMLElement, msg: Element, panel: Element | null, rtl: boolean): void {
+  const text = msg.querySelector(TEXT_CONTAINER_SELECTOR) ?? msg;
+  const box = text.getBoundingClientRect();
+  const pane = (panel ?? msg.ownerDocument.body).getBoundingClientRect();
+  if (box.width <= 0 || pane.width <= 0) return;
+  host.style.marginLeft = "";
+  host.style.marginRight = "";
+  host.style.maxWidth = "";
+  const own = host.getBoundingClientRect();
+  if (own.width <= 0) return;
+  const PAD = 8;
+  if (!rtl) {
+    const target = Math.max(pane.left + PAD, box.left - PAD);
+    const shift = Math.round(target - own.left);
+    if (shift !== 0) host.style.marginLeft = `${shift}px`;
+    host.style.maxWidth = `${Math.max(240, Math.round(pane.right - PAD - target))}px`;
+  } else {
+    const target = Math.min(pane.right - PAD, box.right + PAD);
+    const shift = Math.round(own.right - target);
+    if (shift !== 0) host.style.marginRight = `${shift}px`;
+    host.style.maxWidth = `${Math.max(240, Math.round(target - pane.left - PAD))}px`;
+  }
+}
+
 /** (d) Geometry: the bubble's box vs the panel's centre. null when there is no layout (hidden tab, jsdom). */
 export function geometrySide(msg: Element, panel: Element, rtl: boolean): Side | null {
   const box = (msg.querySelector(TEXT_CONTAINER_SELECTOR) ?? msg).getBoundingClientRect();

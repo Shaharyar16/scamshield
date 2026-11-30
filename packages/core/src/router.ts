@@ -418,9 +418,18 @@ export const CALIBRATION_MAX_CONFIDENCE = 0.8; // inclusive: Nano often answers 
  * a fee or money demand plus a scam-looking link is a "scam" even when the model says "suspicious".
  */
 export function calibrateVerdict<T extends { verdict: Verdict; confidence: number; category: ScamCategory; redFlags: RedFlag[]; advice: string }>(
-  v: T, h: Pick<ReturnType<typeof analyzeHeuristics>, "score" | "signals" | "script">,
+  v: T, h: Pick<ReturnType<typeof analyzeHeuristics>, "score" | "signals" | "script" | "risk">,
 ): T & { calibrated?: Calibration } {
   if (v.verdict === "safe") return v; // never upgrade a "safe"
+  // Weak signs only (urgency, a bank or app word, a bare "OTP" mention...) or none at all: never a warning, whatever
+  // the model says. Real WhatsApp false alarm 2026-11-30: "Sir ka abhi reply aya come at 2" got "Check first".
+  if (!h.risk && !h.signals.some((s) => s.startsWith("keyword:"))) {
+    // Keep the more specific reason when there is one (a harmless link, money that already moved, a code notice).
+    const reason: Calibration["reason"] = h.signals.includes("low_risk_link") ? "low_risk_link" : h.signals.includes("reassurance") ? "reassurance"
+      : h.signals.includes("safety_notice") ? "safety_notice" : "weak_only";
+    return { ...v, verdict: "safe" as const, category: "none" as const, redFlags: [], confidence: Math.min(v.confidence, CALIBRATED_MAX_CONFIDENCE),
+      advice: "Looks like a normal message.", calibrated: { from: v.verdict, to: "safe" as const, reason } };
+  }
   // A calibrated verdict never keeps a meter that contradicts it (QA4-P1-01: "Check first" + "Very sure"):
   // a step down is at most "Fairly sure"; the floor's "scam" is at least as sure as the rules alone.
   const lowered = Math.min(v.confidence, CALIBRATED_MAX_CONFIDENCE);

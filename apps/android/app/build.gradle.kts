@@ -34,9 +34,9 @@ android {
         // firebase-ai-ondevice (ML Kit Prompt API) needs API 26.
         minSdk = 26
         targetSdk = 37
-        // Matches the GitHub release v1.0.12 (both flavors).
-        versionCode = 12
-        versionName = "1.0.12"
+        // Matches the GitHub release v1.0.13 (both flavors).
+        versionCode = 13
+        versionName = "1.0.13"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

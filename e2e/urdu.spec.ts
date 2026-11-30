@@ -125,8 +125,10 @@ test.describe("Urdu UI", () => {
     await page.getByRole("button", { name: "تفصیل سے سمجھائیں" }).click();
     const confirm = page.getByRole("button", { name: /بھیجیں اور سمجھائیں|چھپائی ہوئی کاپی بھیجیں/ });
     if (await confirm.isVisible().catch(() => false)) await confirm.click();
-    // Gemini's own words stay as returned (names swapped back on this laptop).
-    await expect(page.getByText("Someone is pretending to be Bilal")).toBeVisible({ timeout: 30_000 });
+    // The canned cloud answer is English: in Urdu mode the guard (core urduReply.ts) shows the Urdu category name
+    // and the fixed Urdu next step instead, never English or Roman Urdu.
+    await expect(page.getByText("گھر کی ایمرجنسی کے نام پر پیسوں کا تقاضا").first()).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByText("Someone is pretending to be Bilal")).toHaveCount(0);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("دوسری رائے کے لیے ہم نے کیا بھیجا");
     await noSidewaysScroll(page, "explain 1280");
     await axeClean(page, "explain 1280");

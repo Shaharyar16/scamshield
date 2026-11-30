@@ -9,6 +9,9 @@ Owners: `web-check-side` (/check, /check/explain, report sheet, screenshot check
 ## Real-world retest by the human (2026-11-30 10:37)
 - OK: App Check on the hosted site (normal Chrome): cloud verdict and Explain worked, 2.2 s.
 - [x] **RW-P1-01 — Urdu Explain answered in Roman Urdu and leaked `account_blocked`.** Fixed 10:55: stricter Urdu prompt + `guardUrduReply` (core + Kotlin parity). Web deployed; extension/Android in the final release. Needs one real Urdu call to confirm.
+- [x] **RW-P0-01 — False alarm on ordinary group chat ("Sir ka abhi reply aya come at 2" → Check first, "abhi" underlined).** Fixed 13:40 (v1.0.13): weak signs never warn (core rules + calibration + extension card gate, Kotlin parity). Red team +150 safe chats, all safe.
+- [x] **RW-P1-02 — "you have won 25 thousand from BISP … Whatsapp us at <number>" was only Check first.** Fixed: contact_number sign; now Scam from the rules.
+- [x] **RW-P1-03 — Card's left edge clipped on real WhatsApp.** Fixed by measuring the bubble (alignCardToBubble). Verified on the mock only; needs a look on real WhatsApp.
 - [x] **RW-P2-01 — Ad blocker blocks Firestore (ERR_BLOCKED_BY_CLIENT).** Fixed 10:55: board / family / report sheet end calmly with an ad-blocker hint, wave banner stays quiet, /check unaffected; /judges line. e2e/ad-blocker.spec.ts.
 
 ---

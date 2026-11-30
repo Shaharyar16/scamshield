@@ -19,8 +19,8 @@ import java.io.File
 
 /**
  * Parity of the learned first check (task 9.2b) with packages/core/src/learned.ts.
- * - learned-golden.json is a byte copy of packages/core/test/golden/learned.json (407 entries: 16 tokeniser edge
- *   cases, 120 fixtures, 271 red-team messages): same tokens, same bucket count, score and top weights within 1e-6,
+ * - learned-golden.json is a byte copy of packages/core/test/golden/learned.json (557 entries: 16 tokeniser edge
+ *   cases, 120 fixtures, 421 red-team messages): same tokens, same bucket count, score and top weights within 1e-6,
  *   same top n-grams in the same order.
  * - learned-attach-golden.json (apps/android/tools/learned-golden.ts): how applyLearned attaches `learned` to a result.
  * - The model the phone loads is a byte copy of packages/core/src/learned/model.json (check-parity fails if stale).
@@ -49,7 +49,7 @@ class LearnedParityTest {
 
     @Test fun everyEntryMatches() {
         val entries = golden.getValue("entries").jsonArray
-        assertEquals(407, entries.size)
+        assertEquals(557, entries.size)
         for (e in entries) {
             val o = e.jsonObject
             val id = o.string("id")
@@ -81,7 +81,7 @@ class LearnedParityTest {
     @Test fun attachingIsIdentical() {
         assertEquals(attach.getValue("ships").jsonPrimitive.boolean, LEARNED_SHIPS)
         val cases = attach.getValue("cases").jsonArray
-        assertEquals(391, cases.size)
+        assertEquals(541, cases.size)
         var lifted = 0
         for (e in cases) {
             val c = e.jsonObject

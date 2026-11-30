@@ -30,6 +30,7 @@ enum class RulesReason(val wire: String) {
 enum class CalibrationReason(val wire: String) {
     NO_RULE_EVIDENCE("no_rule_evidence"), SAFETY_NOTICE("safety_notice"), REASSURANCE("reassurance"),
     WEAK_EVIDENCE("weak_evidence"), RULE_FLOOR("rule_floor"), LOW_RISK_LINK("low_risk_link"),
+    WEAK_ONLY("weak_only"),
 }
 
 data class Calibration(val from: Verdict, val to: Verdict, val reason: CalibrationReason)

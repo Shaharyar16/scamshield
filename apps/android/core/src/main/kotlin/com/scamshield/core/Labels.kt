@@ -97,6 +97,7 @@ val SIGNAL_LABEL: Map<String, String> = mapOf(
     "impersonate_official" to "Uses the name of a government body, bank or helpline.",
     "verify_update" to "Asks you to verify or update your details.",
     "unknown_contact" to "Comes from someone you don’t know.",
+    "contact_number" to "Asks you to contact them on a number.",
     "has_link" to "Contains a link.",
     "short_link" to "Uses a short link that hides where it goes.",
     "suspicious_domain" to "The link ends in an address often used by scam sites.",

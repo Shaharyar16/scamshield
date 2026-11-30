@@ -84,7 +84,7 @@ export interface LearnedInfo {
   top: { text: string; kind: "word" | "pair" | "chars"; weight: number }[];
 }
 
-export interface Calibration { from: Verdict; to: Verdict; reason: "no_rule_evidence" | "safety_notice" | "reassurance" | "weak_evidence" | "rule_floor" | "low_risk_link" }
+export interface Calibration { from: Verdict; to: Verdict; reason: "no_rule_evidence" | "safety_notice" | "reassurance" | "weak_evidence" | "rule_floor" | "low_risk_link" | "weak_only" }
 
 export type RulesReason = "ordinary" | "on_device_unavailable" | "cloud_not_allowed" | "model_error" | "model_timeout";
 
