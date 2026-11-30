@@ -70,7 +70,10 @@ const MARKER_CSS = `
 .txt{min-width:0;overflow:hidden;text-overflow:ellipsis}
 :host([lang="ur"]) .m{font-family:'ScamShield Nastaliq','ScamShield Fira Sans','Fira Sans',system-ui,sans-serif;line-height:1.7}
 :host([lang="ur"]) .stamp{font-family:'ScamShield Nastaliq','ScamShield Bitter','Bitter',Georgia,serif;letter-spacing:0;text-transform:none;font-weight:700;line-height:1.5}
-:host([lang="ur"]) .m{border-radius:10px 4px 10px 10px}
+:host([lang="ur"]) .m{border-radius:10px 4px 10px 10px;padding-top:3px}
+/* 9.1c: Nastaliq ascenders (the stroke of گ / ک) rise ~6px above the line box and were cut by .txt's overflow:hidden.
+   Padding grows the clip box; the equal negative margin keeps the layout (and the ellipsis) exactly where it was. */
+:host([lang="ur"]) .txt{padding-block:7px 3px;margin-block:-7px -3px}
 @media (forced-colors:active){.stamp{mix-blend-mode:normal;forced-color-adjust:none;color:CanvasText;background:Canvas}.m{border-color:CanvasText}}
 `;
 

@@ -81,6 +81,8 @@ html[data-text="large"] body, html[data-text="large"] .pop { width: 460px; }
 html[lang="ur"] .site, html[lang="ur"] .settings summary { line-height: 1.75; }
 html[lang="ur"] .site { padding-block: 0.5rem; }
 html[lang="ur"] .site span, html[lang="ur"] .today div span:not(.big), html[lang="ur"] .split .key { line-height: 1.7; }
+/* 9.1c: a two-line row label ("Ask me before using the cloud") touched its sub-line (ک over ں). */
+html[lang="ur"] .site > :is(div, label) > span { margin-top: 0.25rem; }
 html[lang="ur"] .pb { padding-top: 0.75rem; padding-bottom: 0.75rem; }
 html[lang="ur"] .ph { padding-block: 0.625rem; }
 html[lang="ur"] .sites { margin-top: 0.75rem; }

@@ -33,7 +33,8 @@ export const URDU_CARD_CSS = `
 :host([lang="ur"]) .stamp.mini .big{font-size:calc(20*var(--u))}
 :host([lang="ur"]) .guard{grid-template-columns:auto 1fr}
 :host([lang="ur"]) .more ol li::before{line-height:1}
-:host([lang="ur"]) .mask{font-family:'ScamShield Nastaliq','ScamShield Fira Sans','Fira Sans',system-ui,sans-serif;line-height:1.6;padding:calc(2*var(--u)) calc(5*var(--u)) calc(4*var(--u))}
+:host([lang="ur"]) .mask{font-family:'ScamShield Nastaliq','ScamShield Fira Sans','Fira Sans',system-ui,sans-serif;line-height:1.6;padding:calc(6*var(--u)) calc(5*var(--u)) calc(4*var(--u))}
+:host([lang="ur"]) .checking{line-height:2;padding-block:calc(2*var(--u)) calc(6*var(--u))}
 :host([lang="ur"]) .rp input{height:auto;min-height:calc(36*var(--u))}
 :host([lang="ur"]) details summary{line-height:2}
 `;
